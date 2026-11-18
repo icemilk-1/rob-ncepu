@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "link": {
+    "kind": "onboard",
+    "options": {}
+  },
+  "limits": {
+    "max_forward_m_s": 1.0,
+    "max_reverse_m_s": 1.0,
+    "max_yaw_rad_s": 1.0,
+    "max_accel_m_s2": 0.8,
+    "max_yaw_accel_rad_s2": 3.0,
+    "teleop_linear_m_s": 0.78,
+    "teleop_angular_rad_s": 0.4
+  },
+  "safety": {
+    "command_timeout_s": 0.35,
+    "state_timeout_s": 1.5,
+    "ready_basic": 6,
+    "joystick_threshold": 0.03,
+    "takeover_hold_s": 0.5,
+    "estop_reset_hold_s": 1.2,
+    "low_battery_percent": 20.0,
+    "nav_operator_timeout_s": 1.5,
+    "require_operator": true,
+    "vendor_estop_on_estop": true
+  },
+  "posture": {
+    "timeout_s": 10.0,
+    "settle_margin_s": 1.0
+  },
+  "nav": {
+    "enabled": true,
+    "max_speed_m_s": 0.5,
+    "max_yaw_rad_s": 0.5,
+    "tolerance_m": 0.3,
+    "yaw_tolerance_deg": 15.0,
+    "lookahead_m": 0.45,
+    "adaptive_lookahead_enabled": false,
+    "adaptive_lookahead_min_m": 0.2,
+    "adaptive_lookahead_time_s": 0.8,
+    "collision_horizon_s": 2.0,
+    "inflate_m": 0.45,
+    "allow_unknown": false
+  },
+  "explore": {
+    "exploration_controller": "sim_ported",
+    "shared_core_enabled": false,
+    "risk_weight": 1.0,
+    "goal_hold_s": 2.0,
+    "switch_improvement": 0.25,
+    "enabled": true,
+    "min_frontier_cells": 8,
+    "min_goal_distance_m": 0.8,
+    "max_goal_distance_m": 15.0,
+    "gain_weight": 0.5,
+    "blacklist_radius_m": 0.3,
+    "max_backoff_m": 1.5,
+    "max_consecutive_failures": 3,
+    "blacklist_ttl_s": 30.0,
+    "observation_wait_s": 3.0,
+    "observation_timeout_s": 15.0,
+    "start_clearance_retry_s": 1.0,
+    "start_clearance_max_attempts": 5
+  },
+  "map": {
+    "file": null,
+    "demo": false,
+    "align": {
+      "x": 0.0,
+      "y": 0.0,
+      "yaw_deg": 0.0
+    }
+  },
+  "web": {
+    "host": "127.0.0.1",
+    "port": 8720,
+    "token": "",
+    "allowed_origins": [],
+    "max_clients": 6,
+    "max_message_bytes": 65536
+  },
+  "record": {
+    "enabled": false,
+    "dir": "/home/ysc/airace_p6_onboard/data/sessions",
+    "hz": 10.0
+  },
+  "onboard": {
+    "socket_path": "/tmp/airace-p6-ingress.sock",
+    "ledger_path": "/home/ysc/airace_p6_onboard/data/tasks.json",
+    "map_timeout_s": 8.0
+  }
+}

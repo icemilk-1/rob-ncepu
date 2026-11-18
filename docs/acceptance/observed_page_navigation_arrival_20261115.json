@@ -1,0 +1,1234 @@
+{
+  "operator_origin": "existing page operator, Codex observation only",
+  "onsite_confirmation": "User confirmed actual arrival near target, stopped stable, no abnormality",
+  "samples": [
+    {
+      "server_time": 1794746646.036,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.523,
+        "y": 0.1,
+        "yaw_deg": -25.1638
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.032,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.129,
+          1.01,
+          -27.152
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.0530000000001528,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2779,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.14,
+        "active": true,
+        "last_heartbeat": 2461.005381688
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746646.29,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5249,
+        "y": 0.1002,
+        "yaw_deg": -25.199
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.032,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.133,
+          0.999,
+          -27.152
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.08900000000015279,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2780,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.189,
+        "active": true,
+        "last_heartbeat": 2461.205956075
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746646.545,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.521,
+        "y": 0.1005,
+        "yaw_deg": -25.1559
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.094,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.131,
+          0.998,
+          -27.153
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.11700000000048022,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2782,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.036,
+        "active": true,
+        "last_heartbeat": 2461.606920428
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746646.799,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5248,
+        "y": 0.1006,
+        "yaw_deg": -25.1962
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.094,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.128,
+          0.978,
+          -27.151
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.023,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2783,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.133,
+        "active": true,
+        "last_heartbeat": 2461.807980073
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746647.053,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5227,
+        "y": 0.1008,
+        "yaw_deg": -25.1483
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.0,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.12,
+          0.974,
+          -27.154
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.026,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2784,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.184,
+        "active": true,
+        "last_heartbeat": 2462.008246101
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746647.323,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5257,
+        "y": 0.1005,
+        "yaw_deg": -25.1938
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.016,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.117,
+          0.982,
+          -27.149
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.05199999999962165,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2786,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.033,
+        "active": true,
+        "last_heartbeat": 2462.408882479
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746647.597,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5264,
+        "y": 0.0998,
+        "yaw_deg": -25.2209
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.094,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.111,
+          0.986,
+          -27.152
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.12499999999957072,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2787,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.084,
+        "active": true,
+        "last_heartbeat": 2462.60927219
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746647.865,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5236,
+        "y": 0.1002,
+        "yaw_deg": -25.1815
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.125,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.109,
+          1.012,
+          -27.157
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.04200000000053114,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2788,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.172,
+        "active": true,
+        "last_heartbeat": 2462.809676429
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746648.128,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5244,
+        "y": 0.1005,
+        "yaw_deg": -25.1804
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.14,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.104,
+          1.007,
+          -27.148
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.2199999999998472,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2789,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.183,
+        "active": true,
+        "last_heartbeat": 2463.011075761
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746648.385,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5231,
+        "y": 0.0996,
+        "yaw_deg": -25.1698
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.093,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.117,
+          1.026,
+          -27.152
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.11499999999994907,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2791,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.08,
+        "active": true,
+        "last_heartbeat": 2463.411826478
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746648.64,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.5218,
+        "y": 0.1,
+        "yaw_deg": -25.18
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.063,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.12,
+          1.029,
+          -27.159
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.034,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2792,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.175,
+        "active": true,
+        "last_heartbeat": 2463.612164795
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    },
+    {
+      "server_time": 1794746648.894,
+      "nav": {
+        "active": false,
+        "state": "arrived",
+        "goal": null,
+        "path": [],
+        "distance_m": 0.0,
+        "message": "\u5df2\u5230\u8fbe\u76ee\u6807\u70b9",
+        "progress": 1.0,
+        "planned_at": 7297.906
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 6800.031,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "map_pose": {
+        "x": 1.525,
+        "y": 0.1003,
+        "yaw_deg": -25.1998
+      },
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 73.0,
+        "age_s": 0.063,
+        "position": [
+          1.6617,
+          -0.0091,
+          0.2939
+        ],
+        "rpy_deg": [
+          1.118,
+          1.037,
+          -27.157
+        ],
+        "velocity_body": [
+          -0.0428,
+          0.039,
+          0.0965
+        ],
+        "velocity_world": [
+          -0.0175,
+          0.0516,
+          0.0985
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 73.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.027000000000531144,
+        "pending": null,
+        "last_error": ""
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2793,
+        "generation": 9,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.188,
+        "active": true,
+        "last_heartbeat": 2463.81258001
+      },
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "no_input",
+        "flags": {}
+      }
+    }
+  ],
+  "limitations": [
+    "Target coordinates and full movement interval were not captured in these post-arrival samples.",
+    "No external metric goal-error measurement available."
+  ]
+}

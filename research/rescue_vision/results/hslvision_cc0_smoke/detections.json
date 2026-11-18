@@ -1,0 +1,41 @@
+{
+  "schema": "lite2-soccer-detection-demo-v1",
+  "weights": "research/rescue_vision/weights/yolov8n_hslvision.pt",
+  "class_policy": "trained ball category: ball",
+  "input": "research\\rescue_vision\\fixtures\\Soccer_ball_on_ground.jpg",
+  "frames": 1,
+  "frames_with_detections": 0,
+  "mean_inference_ms": 516.537800000151,
+  "accuracy_metrics": null,
+  "metrics_reason": "No independent labeled soccer validation set supplied.",
+  "results": [
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 0.0,
+      "source_camera": "offline_camera",
+      "frame_id": "Soccer_ball_on_ground.jpg",
+      "image_valid": true,
+      "depth_valid": false,
+      "localization_valid": false,
+      "detections": [],
+      "other_detections": [
+        {
+          "label": "robot",
+          "confidence": 0.9010267853736877,
+          "bbox_xyxy": [
+            311.37701416015625,
+            19.88250732421875,
+            1264.427001953125,
+            1170.31396484375
+          ],
+          "model_class_id": 2
+        }
+      ],
+      "inference_ms": 516.537800000151,
+      "source": "offline_image_or_video",
+      "source_path": "research\\rescue_vision\\fixtures\\Soccer_ball_on_ground.jpg",
+      "target_events": [],
+      "image_reference": "Soccer_ball_on_ground_000000.jpg"
+    }
+  ]
+}

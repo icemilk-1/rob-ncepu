@@ -1,0 +1,69 @@
+{
+  "source_map": "F:\\airace\\plan\\acceptance\\exploration_no_candidates_map_20261115.json",
+  "source_sha256": "25bf1c10968fdd3914bda5f31b19d0948ee260536a874b6927da132b9fe4fee8",
+  "upstream": "https://github.com/hrnr/m-explore",
+  "upstream_commit": "712bdd41027b645c9c876a4c0071478f090825ea",
+  "map_unchanged": true,
+  "hardware_motion_tested": false,
+  "results": [
+    {
+      "planner": "RayOnlyPlanner",
+      "config": {
+        "min_frontier_cells": 8,
+        "max_goal_distance_m": 15.0,
+        "gain_weight": 0.5,
+        "blacklist_radius_m": 0.3,
+        "inflate_m": 0.3,
+        "max_backoff_m": 0.6,
+        "revisit_radius_m": 0.8999999999999999,
+        "revisit_min_new_area_m2": 0.02
+      },
+      "goal": null,
+      "route": null,
+      "stats": {
+        "frontiers": 27,
+        "raw_frontiers": 84,
+        "blacklisted": 0,
+        "visited": 0,
+        "decision_reason": "no_candidates",
+        "last_goal": null,
+        "last_score": null
+      }
+    },
+    {
+      "planner": "ExplorationPlanner",
+      "config": {
+        "min_frontier_cells": 8,
+        "max_goal_distance_m": 15.0,
+        "gain_weight": 0.5,
+        "blacklist_radius_m": 0.3,
+        "inflate_m": 0.3,
+        "max_backoff_m": 0.6,
+        "revisit_radius_m": 0.8999999999999999,
+        "revisit_min_new_area_m2": 0.02
+      },
+      "goal": [
+        2.9250003214925524,
+        -3.6250001113861803
+      ],
+      "route": {
+        "ok": true,
+        "reason": "路径规划成功",
+        "expanded": 855,
+        "points": 11
+      },
+      "stats": {
+        "frontiers": 27,
+        "raw_frontiers": 84,
+        "blacklisted": 0,
+        "visited": 0,
+        "decision_reason": "goal_selected",
+        "last_goal": [
+          2.9250003214925524,
+          -3.6250001113861803
+        ],
+        "last_score": 1.7033489073328285
+      }
+    }
+  ]
+}

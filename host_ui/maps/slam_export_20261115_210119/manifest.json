@@ -1,0 +1,156 @@
+{
+  "schema": "lite2-map-bundle-v1",
+  "created_at_utc": "2026-11-15T13:01:29.302939+00:00",
+  "format": "occupancy_grid_2d",
+  "map": {
+    "name": "map",
+    "width": 214,
+    "height": 218,
+    "resolution": 0.05000000074505806,
+    "origin": {
+      "x": -6.349999809265137,
+      "y": -9.750000381469727,
+      "yaw_deg": 0.0
+    }
+  },
+  "provenance": {
+    "parameters": {
+      "hdl_graph_slam_nodelet": {
+        "min_edge_interval": 1.0,
+        "imu_orientation_edge_robust_kernel": "NONE",
+        "imu_orientation_edge_stddev": 1.0,
+        "gps_edge_stddev_xy": 20.0,
+        "imu_acceleration_edge_stddev": 1.0,
+        "reg_correspondence_randomness": 20,
+        "g2o_solver_type": "lm_var_cholmod",
+        "max_stddev_q": 0.2,
+        "odom_frame_id": "odom",
+        "reg_resolution": 1,
+        "reg_use_reciprocal_correspondences": false,
+        "loop_closure_edge_robust_kernel_size": 1.0,
+        "const_stddev_q": 0.1,
+        "imu_acceleration_edge_robust_kernel": "NONE",
+        "reg_nn_search_method": "DIRECT7",
+        "max_stddev_x": 5.0,
+        "fix_first_node_adaptive": true,
+        "const_stddev_x": 0.5,
+        "loop_closure_edge_robust_kernel": "Huber",
+        "min_stddev_x": 0.1,
+        "fix_first_node_stddev": "10 10 10 1 1 1",
+        "enable_imu_acceleration": false,
+        "fitness_score_thresh": 0.5,
+        "accum_distance_thresh": 3.0,
+        "graph_update_interval": 1.5,
+        "map_cloud_resolution": 0.01,
+        "distance_thresh": 1.0,
+        "floor_edge_robust_kernel": "NONE",
+        "gps_edge_robust_kernel": "NONE",
+        "keyframe_delta_angle": 2.0,
+        "floor_edge_stddev": 10.0,
+        "var_gain_a": 20.0,
+        "min_stddev_q": 0.05,
+        "g2o_solver_num_iterations": 20,
+        "points_topic": "/rslidar_points",
+        "gps_edge_robust_kernel_size": 1.0,
+        "odometry_edge_robust_kernel_size": 1.0,
+        "enable_imu_orientation": false,
+        "reg_maximum_iterations": 64,
+        "enable_gps": false,
+        "reg_transformation_epsilon": 0.1,
+        "max_keyframes_per_update": 10,
+        "registration_method": "FAST_VGICP",
+        "keyframe_delta_trans": 1.0,
+        "reg_max_optimizer_iterations": 20,
+        "fix_first_node": true,
+        "odometry_edge_robust_kernel": "NONE",
+        "map_cloud_update_interval": 3.0,
+        "gps_edge_stddev_z": 5.0,
+        "map_frame_id": "map",
+        "use_const_inf_matrix": false,
+        "reg_num_threads": 3,
+        "reg_max_correspondence_distance": 2.0
+      },
+      "octomap_server": {
+        "ground_filter_plane_distance": 0.07,
+        "sensor_model_max": 0.97,
+        "filter_ground": false,
+        "occupancy_min_z": 0.0,
+        "incremental_2D_projection": false,
+        "compress_map": true,
+        "pointcloud_min_z": 0.15,
+        "frame_id": "map",
+        "ground_filter_distance": 0.04,
+        "sensor_model": {
+          "max_range": 12.0
+        },
+        "filter_speckles": false,
+        "ground_filter_angle": 0.15,
+        "sensor_model_hit": 0.7,
+        "pointcloud_max_z": 1.5,
+        "occupancy_max_z": 1.5,
+        "sensor_model_miss": 0.4,
+        "sensor_model_max_range": -1.0,
+        "resolution": 0.05,
+        "max_depth": 16,
+        "sensor_model_min": 0.12,
+        "latch": true
+      },
+      "scan_matching_odometry_nodelet": {
+        "odom_frame_id": "odom",
+        "reg_maximum_iterations": 64,
+        "downsample_resolution": 0.1,
+        "keyframe_delta_trans": 0.25,
+        "max_acceptable_angle": 1.0,
+        "keyframe_delta_angle": 1.0,
+        "reg_correspondence_randomness": 20,
+        "keyframe_delta_time": 10000.0,
+        "downsample_method": "NONE",
+        "reg_max_optimizer_iterations": 20,
+        "reg_resolution": 1.0,
+        "transform_thresholding": false,
+        "reg_use_reciprocal_correspondences": false,
+        "reg_num_threads": 3,
+        "max_acceptable_trans": 1.0,
+        "reg_nn_search_method": "DIRECT7",
+        "points_topic": "/rslidar_points",
+        "reg_transformation_epsilon": 0.1,
+        "registration_method": "FAST_VGICP",
+        "reg_max_correspondence_distance": 2.0
+      }
+    },
+    "exports_synchronized": false,
+    "map_stamp": 1517158594.188409,
+    "capture_ros_time": 1517158595.464577,
+    "pcd_request_ros_time": 1517158595.669359,
+    "source_files": {
+      "include/hdl_graph_slam/keyframe_updater.hpp": {
+        "sha256": "c69bb1e71f92511502bf7b35fca22f490c3b6eb9134d4ff8544e27aa191ed69a",
+        "angle_lines": [
+          "    keyframe_delta_angle = pnh.param<double>(\"keyframe_delta_angle\", 2.0);",
+          "    double da = Eigen::AngleAxisd(delta.linear()).angle();",
+          "    if(dx < keyframe_delta_trans && da < keyframe_delta_angle) {",
+          "  double keyframe_delta_angle;  //"
+        ]
+      }
+    },
+    "pcd_saved": true,
+    "hdl_package_path": "/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam",
+    "pcd_return_ros_time": 1517158595.748677,
+    "source": "live ROS /projected_map and hdl_graph_slam/save_map",
+    "robot_motion_commanded": false
+  },
+  "files": {
+    "map.json": {
+      "sha256": "c19268658414d9dec8a1151e1f4c86aeef326284f2188ea63a6abe989ebc9010",
+      "bytes": 62423
+    },
+    "map.pgm": {
+      "sha256": "0d4dcc09bb13537f37ea9f85a6f8168b8cc4508a3bc9ec4dd24a3df0473d5dd7",
+      "bytes": 46667
+    },
+    "map.yaml": {
+      "sha256": "27d76de1e090793f570f40f3acb9b20cbf80a63dd46bc874affe3b4879090fa2",
+      "bytes": 199
+    }
+  }
+}

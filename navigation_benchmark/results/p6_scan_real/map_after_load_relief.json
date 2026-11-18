@@ -1,0 +1,146 @@
+[
+  {
+    "server_time": 1794923185.079,
+    "map_health": {
+      "valid": true,
+      "age_s": 3.530682119369885,
+      "received_age_s": 1.6090000000003783,
+      "source_stamp": 1517159356.867302,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.21167611694363586
+  },
+  {
+    "server_time": 1794923186.085,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.698352947235435,
+      "received_age_s": 0.7650000000003274,
+      "source_stamp": 1517159358.767405,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.22651294136085198
+  },
+  {
+    "server_time": 1794923187.092,
+    "map_health": {
+      "valid": true,
+      "age_s": 1.8498400955195393,
+      "received_age_s": 0.2029999999995198,
+      "source_stamp": 1517159360.668447,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.24052000045776367
+  },
+  {
+    "server_time": 1794923188.125,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.8808400955194884,
+      "received_age_s": 1.2339999999994689,
+      "source_stamp": 1517159360.668447,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.16337306213335978
+  },
+  {
+    "server_time": 1794923189.131,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.2677610244745665,
+      "received_age_s": 0.7339999999994689,
+      "source_stamp": 1517159362.268284,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.1503901481628418
+  },
+  {
+    "server_time": 1794923190.137,
+    "map_health": {
+      "valid": true,
+      "age_s": 1.8391169490814718,
+      "received_age_s": 0.21900000000005093,
+      "source_stamp": 1517159363.669796,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.201658895492983
+  },
+  {
+    "server_time": 1794923191.143,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.839116949081472,
+      "received_age_s": 1.219000000000051,
+      "source_stamp": 1517159363.669796,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.1712501735692058
+  },
+  {
+    "server_time": 1794923192.149,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.4015429382325237,
+      "received_age_s": 0.8130000000001019,
+      "source_stamp": 1517159365.17028,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.1850729999541727
+  },
+  {
+    "server_time": 1794923193.156,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.0113958988185914,
+      "received_age_s": 0.39099999999962165,
+      "source_stamp": 1517159366.570609,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.2109420337674237
+  },
+  {
+    "server_time": 1794923194.177,
+    "map_health": {
+      "valid": true,
+      "age_s": 3.026395898818919,
+      "received_age_s": 1.405999999999949,
+      "source_stamp": 1517159366.570609,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.23000519561810506
+  },
+  {
+    "server_time": 1794923195.205,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.5316050014498614,
+      "received_age_s": 0.9210000000002765,
+      "source_stamp": 1517159368.068558,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.2586079978946145
+  },
+  {
+    "server_time": 1794923196.235,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.0203400344853435,
+      "received_age_s": 0.4220000000004802,
+      "source_stamp": 1517159369.568179,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization_age_s": 0.16147797775283834
+  }
+]

@@ -1,0 +1,102 @@
+camera:
+  realsense2_camera: {accel_fps: 250, accel_frame_id: camera_accel_frame, accel_optical_frame_id: camera_accel_optical_frame,
+    align_depth: true, aligned_depth_to_color_frame_id: camera_aligned_depth_to_color_frame,
+    aligned_depth_to_fisheye1_frame_id: camera_aligned_depth_to_fisheye1_frame, aligned_depth_to_fisheye2_frame_id: camera_aligned_depth_to_fisheye2_frame,
+    aligned_depth_to_fisheye_frame_id: camera_aligned_depth_to_fisheye_frame, aligned_depth_to_infra1_frame_id: camera_aligned_depth_to_infra1_frame,
+    aligned_depth_to_infra2_frame_id: camera_aligned_depth_to_infra2_frame, allow_no_texture_points: false,
+    base_frame_id: camera_link, calib_odom_file: '', clip_distance: -2.0, color_fps: 30,
+    color_frame_id: camera_color_frame, color_height: 240, color_optical_frame_id: camera_color_optical_frame,
+    color_width: 424, depth_fps: 30, depth_frame_id: camera_depth_frame, depth_height: 240,
+    depth_optical_frame_id: camera_depth_optical_frame, depth_width: 424, device_type: '',
+    enable_accel: false, enable_color: true, enable_depth: true, enable_fisheye: false,
+    enable_fisheye1: true, enable_fisheye2: true, enable_gyro: false, enable_infra1: false,
+    enable_infra2: false, enable_pointcloud: true, enable_sync: true, filters: '',
+    fisheye1_frame_id: camera_fisheye1_frame, fisheye1_optical_frame_id: camera_fisheye1_optical_frame,
+    fisheye2_frame_id: camera_fisheye2_frame, fisheye2_optical_frame_id: camera_fisheye2_optical_frame,
+    fisheye_fps: 30, fisheye_frame_id: camera_fisheye_frame, fisheye_height: 240,
+    fisheye_optical_frame_id: camera_fisheye_optical_frame, fisheye_width: 424, gyro_fps: 400,
+    gyro_frame_id: camera_gyro_frame, gyro_optical_frame_id: camera_gyro_optical_frame,
+    imu_optical_frame_id: camera_imu_optical_frame, infra1_frame_id: camera_infra1_frame,
+    infra1_optical_frame_id: camera_infra1_optical_frame, infra2_frame_id: camera_infra2_frame,
+    infra2_optical_frame_id: camera_infra2_optical_frame, infra_fps: 30, infra_height: 240,
+    infra_width: 424, initial_reset: false, json_file_path: '', linear_accel_cov: 0.01,
+    odom_frame_id: camera_odom_frame, pointcloud_texture_index: 0, pointcloud_texture_stream: RS2_STREAM_COLOR,
+    pose_frame_id: camera_pose_frame, pose_optical_frame_id: camera_pose_optical_frame,
+    publish_odom_tf: true, publish_tf: true, rosbag_filename: '', serial_no: '', tf_publish_rate: 0.0,
+    topic_odom_in: odom_in, unite_imu_method: '', usb_port_id: ''}
+cloud_node: {angle_path: /home/ysc/jueying_mapping_localization_ws/src/ros_rslidar-master/rslidar_pointcloud/data/rs_lidar_16//angle.csv,
+  channel_path: /home/ysc/jueying_mapping_localization_ws/src/ros_rslidar-master/rslidar_pointcloud/data/rs_lidar_16//ChannelNum.csv,
+  curves_path: /home/ysc/jueying_mapping_localization_ws/src/ros_rslidar-master/rslidar_pointcloud/data/rs_lidar_16//curves.csv,
+  intensity_mode: 1, max_distance: 200, min_distance: 0.4, model: RS16, resolution_type: 0.5cm,
+  time_offset: 0.0}
+hdl_graph_slam_nodelet: {accum_distance_thresh: 3.0, const_stddev_q: 0.1, const_stddev_x: 0.5,
+  distance_thresh: 1.0, enable_gps: false, enable_imu_acceleration: false, enable_imu_orientation: false,
+  fitness_score_thresh: 0.5, fix_first_node: true, fix_first_node_adaptive: true,
+  fix_first_node_stddev: 10 10 10 1 1 1, floor_edge_robust_kernel: NONE, floor_edge_stddev: 10.0,
+  g2o_solver_num_iterations: 20, g2o_solver_type: lm_var_cholmod, gps_edge_robust_kernel: NONE,
+  gps_edge_robust_kernel_size: 1.0, gps_edge_stddev_xy: 20.0, gps_edge_stddev_z: 5.0,
+  graph_update_interval: 1.5, imu_acceleration_edge_robust_kernel: NONE, imu_acceleration_edge_stddev: 1.0,
+  imu_orientation_edge_robust_kernel: NONE, imu_orientation_edge_stddev: 1.0, keyframe_delta_angle: 2.0,
+  keyframe_delta_trans: 1.0, loop_closure_edge_robust_kernel: Huber, loop_closure_edge_robust_kernel_size: 1.0,
+  map_cloud_resolution: 0.01, map_cloud_update_interval: 3.0, map_frame_id: map, max_keyframes_per_update: 10,
+  max_stddev_q: 0.2, max_stddev_x: 5.0, min_edge_interval: 1.0, min_stddev_q: 0.05,
+  min_stddev_x: 0.1, odom_frame_id: odom, odometry_edge_robust_kernel: NONE, odometry_edge_robust_kernel_size: 1.0,
+  points_topic: /rslidar_points, reg_correspondence_randomness: 20, reg_max_correspondence_distance: 2.0,
+  reg_max_optimizer_iterations: 20, reg_maximum_iterations: 64, reg_nn_search_method: DIRECT7,
+  reg_num_threads: 3, reg_resolution: 1, reg_transformation_epsilon: 0.1, reg_use_reciprocal_correspondences: false,
+  registration_method: FAST_VGICP, use_const_inf_matrix: false, var_gain_a: 20.0}
+host_ui: {map_topic: /projected_map}
+launchfilename: 1::/home/ysc/peopleTracking-deeprobotics/app.launch, 2::/home/ysc/ultrasound_ws/run.launch,
+  3::/home/ysc/microphone-deeprobotics/sound.launch, 4::/home/ysc/height_map_ws/parking.launch,
+  5::/home/ysc/realsense-driver-jetson/src/realsense-ros/realsense2_camera/launch/rs_camera_424_240.launch,
+  6::/home/ysc/height_map_ws/safety_control_assist.launch, 7::/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/mapping_rslidar_indoor.launch,
+  8::/home/ysc/jueying_mapping_localization_ws/src/hdl_localization/launch/local_rslidar_imu.launch,
+  9::/home/ysc/jueying_mapping_localization_ws/src/message_transformer_cpp_localization/launch/tf_to_pose2d.launch,
+  10::/home/ysc/jueying_mapping_localization_ws/src/message_transformer_cpp_localization/launch/pointcloud_to_2d.launch,
+  11::/home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/launch/octomap.launch
+octomap_server:
+  compress_map: true
+  filter_ground: false
+  filter_speckles: false
+  frame_id: map
+  ground_filter_angle: 0.15
+  ground_filter_distance: 0.04
+  ground_filter_plane_distance: 0.07
+  incremental_2D_projection: true
+  latch: true
+  max_depth: 16
+  occupancy_max_z: 1.5
+  occupancy_min_z: 0.0
+  pointcloud_max_z: 1.5
+  pointcloud_min_z: 0.15
+  resolution: 0.05
+  sensor_model: {max_range: 12.0}
+  sensor_model_hit: 0.7
+  sensor_model_max: 0.85
+  sensor_model_max_range: -1.0
+  sensor_model_min: 0.12
+  sensor_model_miss: 0.2
+prefiltering_nodelet: {base_link_frame: base_link, distance_far_thresh: 100.0, distance_near_thresh: 0.4,
+  downsample_method: VOXELGRID, downsample_resolution: 0.1, outlier_removal_method: RADIUS,
+  radius_min_neighbors: 2, radius_radius: 0.5, statistical_mean_k: 30, statistical_stddev: 1.2,
+  use_distance_filter: true}
+rosdistro: 'melodic
+
+  '
+roslaunch:
+  uris: {host_ysc_desktop__33249: 'http://ysc-desktop:33249/', host_ysc_desktop__33435: 'http://ysc-desktop:33435/',
+    host_ysc_desktop__36651: 'http://ysc-desktop:36651/', host_ysc_desktop__45007: 'http://ysc-desktop:45007/'}
+rosversion: '1.14.6
+
+  '
+rslidar_node: {cut_angle: 0, device_ip: 192.168.1.201, difop_port: 7788, model: RS16,
+  msop_port: 6699, time_offset: 0.0}
+run_id: 1d04b68c-0444-11e8-b4c2-48b02d67567b
+scan_matching_odometry_nodelet: {downsample_method: NONE, downsample_resolution: 0.1,
+  keyframe_delta_angle: 1.0, keyframe_delta_time: 10000.0, keyframe_delta_trans: 0.25,
+  max_acceptable_angle: 1.0, max_acceptable_trans: 1.0, odom_frame_id: odom, points_topic: /rslidar_points,
+  reg_correspondence_randomness: 20, reg_max_correspondence_distance: 2.0, reg_max_optimizer_iterations: 20,
+  reg_maximum_iterations: 64, reg_nn_search_method: DIRECT7, reg_num_threads: 3, reg_resolution: 1.0,
+  reg_transformation_epsilon: 0.1, reg_use_reciprocal_correspondences: false, registration_method: FAST_VGICP,
+  transform_thresholding: false}
+use_sim_time: false

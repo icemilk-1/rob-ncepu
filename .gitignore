@@ -1,0 +1,26 @@
+# Python environments / caches
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+# Runtime data / outputs
+runs/
+sessions/
+onboard_data/
+*.log
+# Build artifacts
+build/
+devel/
+dist/
+*.egg-info/
+# OS / editor
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+# Large raw data (kept in old workspace F:\airace)
+*.bag
+*.mjb.tmp
+tmp_test/

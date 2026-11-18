@@ -1,0 +1,35 @@
+{
+  "backend": {
+    "angle_kind": "full_angle_axis",
+    "bytes": 233,
+    "evidence_lines": [
+      "keyframe_delta_angle = pnh.param<double>(\"keyframe_delta_angle\", 2.0);",
+      "double da = Eigen::AngleAxisd(delta.linear()).angle();",
+      "if(dx < keyframe_delta_trans && da < keyframe_delta_angle) {",
+      "double keyframe_delta_angle;  //"
+    ],
+    "label": "backend",
+    "matches_expected": true,
+    "relative": "include/hdl_graph_slam/keyframe_updater.hpp",
+    "sha256": "c69bb1e71f92511502bf7b35fca22f490c3b6eb9134d4ff8544e27aa191ed69a",
+    "status": "present"
+  },
+  "content_semantics_checked": true,
+  "frontend": {
+    "angle_kind": "unknown",
+    "status": "missing"
+  },
+  "read_only": true,
+  "real_robot_validated": false,
+  "schema": "lite2-keyframe-angle-semantics-v1",
+  "source": "captured_evidence",
+  "turns_candidate": {
+    "assumed_physical_deg": 17.189,
+    "backend_param": 0.3,
+    "backend_physical_deg": 17.188733853924695,
+    "frontend_param": 0.15,
+    "frontend_physical_deg": null,
+    "params_physically_aligned": false,
+    "safe_to_interpret_as_upstream": false
+  }
+}

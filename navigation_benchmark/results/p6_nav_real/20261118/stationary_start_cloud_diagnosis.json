@@ -1,0 +1,1357 @@
+{
+  "frames": [
+    {
+      "stamp": 1795010066.41144,
+      "capture_age_s": 0.8082950115203857,
+      "hash": "9138e3bb3c271c54934beb11457584fc77b0c6d98668780c475d13f40d401edb",
+      "start": [
+        81,
+        266
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.28670274009101215,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.3350688273188842,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.38385384856090954,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.39711562996209354,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17394,
+      "filtered_count": 3525,
+      "raw_near_base_04_count": 125,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010066.710942,
+      "capture_age_s": 0.889056921005249,
+      "hash": "8b353f19a1d77983f38f39a4a571056853a078358e42b84c2797ece068203c1f",
+      "start": [
+        81,
+        267
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.2850666019213196,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.33343376840623745,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            76,
+            274
+          ],
+          "value": 100,
+          "center": [
+            -0.2749997522681955,
+            0.3750003952533003
+          ],
+          "distance_m": 0.4624963601757828,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.38222138669259764,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3954820979437945,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            275
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.42500039599835837
+          ],
+          "distance_m": 0.44308148288397764,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17357,
+      "filtered_count": 3546,
+      "raw_near_base_04_count": 120,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010067.110122,
+      "capture_age_s": 0.8576569557189941,
+      "hash": "62e6b902cf7a77ca78b672b7150df10c03fe6019dd86098250832d2e0151b68a",
+      "start": [
+        81,
+        267
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.28325414337459975,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.33156122705560837,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            76,
+            274
+          ],
+          "value": 100,
+          "center": [
+            -0.2749997522681955,
+            0.3750003952533003
+          ],
+          "distance_m": 0.4602132549144975,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3803061726863957,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.39374865878054127,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            275
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.42500039599835837
+          ],
+          "distance_m": 0.4412912237256036,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17352,
+      "filtered_count": 3535,
+      "raw_near_base_04_count": 124,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010067.510731,
+      "capture_age_s": 0.7937309741973877,
+      "hash": "a85b9ae1abc4f1df9b86b7d6da9ce6938d012ddc8a16839f79d268e53383a7e2",
+      "start": [
+        81,
+        267
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.28452711968477845,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.3328756149116549,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            76,
+            274
+          ],
+          "value": 100,
+          "center": [
+            -0.2749997522681955,
+            0.3750003952533003
+          ],
+          "distance_m": 0.46179868749202585,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.38164992901678907,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.39496750733466823,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            275
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.42500039599835837
+          ],
+          "distance_m": 0.4425492349048641,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17256,
+      "filtered_count": 3525,
+      "raw_near_base_04_count": 131,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010067.810411,
+      "capture_age_s": 0.850600004196167,
+      "hash": "de4fa2e8cd0fe4f865223fc5972b31bf4be0c9de5d7095e287b6a344edbd8c7f",
+      "start": [
+        81,
+        267
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.2843709981208028,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.3327434581018175,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            76,
+            274
+          ],
+          "value": 100,
+          "center": [
+            -0.2749997522681955,
+            0.3750003952533003
+          ],
+          "distance_m": 0.46215761358009205,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.38153578258913273,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3947814533835679,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            275
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.42500039599835837
+          ],
+          "distance_m": 0.44238415497280165,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17336,
+      "filtered_count": 3524,
+      "raw_near_base_04_count": 140,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010068.210086,
+      "capture_age_s": 0.8881678581237793,
+      "hash": "4105d2224b5bcb7b724897405f86425dfbff4912f9541a8f80fade05499ce7be",
+      "start": [
+        81,
+        267
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.28532328921231526,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.33369541646722456,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            76,
+            274
+          ],
+          "value": 100,
+          "center": [
+            -0.2749997522681955,
+            0.3750003952533003
+          ],
+          "distance_m": 0.4627540126900225,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3824864477658601,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3957318337510853,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            275
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.42500039599835837
+          ],
+          "distance_m": 0.4433361435145118,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17289,
+      "filtered_count": 3521,
+      "raw_near_base_04_count": 134,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010068.61023,
+      "capture_age_s": 0.8693211078643799,
+      "hash": "e680c92bbe0fef6fcfc1a82eac30f2d204a987366962dce3b8cb6cd8d7c72391",
+      "start": [
+        82,
+        266
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.28657089295826227,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.33510752262776006,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3840198261829007,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3967521273451163,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17576,
+      "filtered_count": 3553,
+      "raw_near_base_04_count": 175,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010069.010017,
+      "capture_age_s": 0.8414361476898193,
+      "hash": "cb3d3b8348a5662cf01d1119c2e075ec4b6ef74e12ab590d15055eac436e5f73",
+      "start": [
+        81,
+        267
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.28472943976836496,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.33306927215385024,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            76,
+            274
+          ],
+          "value": 100,
+          "center": [
+            -0.2749997522681955,
+            0.3750003952533003
+          ],
+          "distance_m": 0.46176171527274285,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3818369107150273,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3951801638955986,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            275
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.42500039599835837
+          ],
+          "distance_m": 0.4427546142242495,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17345,
+      "filtered_count": 3510,
+      "raw_near_base_04_count": 133,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010069.31166,
+      "capture_age_s": 0.8905110359191895,
+      "hash": "3660de051199547222d90df171226242475c2b4702664c9a6b815820905da0ea",
+      "start": [
+        81,
+        266
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.2869152471241993,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.3352790488693544,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.38406213343435597,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3973305311673839,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17431,
+      "filtered_count": 3498,
+      "raw_near_base_04_count": 134,
+      "filtered_near_base_04_count": 0
+    },
+    {
+      "stamp": 1795010069.710777,
+      "capture_age_s": 0.8673958778381348,
+      "hash": "724729e69ceb7defd42cf5b56d0363a2241d9d5499ec6b53f4e9e978fd6b75dd",
+      "start": [
+        81,
+        267
+      ],
+      "start_value": 0,
+      "cells": [
+        {
+          "cell": [
+            83,
+            272
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.2750003937631842
+          ],
+          "distance_m": 0.2850501428594365,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            273
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.32500039450824225
+          ],
+          "distance_m": 0.33342315314529203,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            76,
+            274
+          ],
+          "value": 100,
+          "center": [
+            -0.2749997522681955,
+            0.3750003952533003
+          ],
+          "distance_m": 0.4625979324618013,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            83,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.07500025294721091,
+            0.3750003952533003
+          ],
+          "distance_m": 0.382215141394901,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            274
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.3750003952533003
+          ],
+          "distance_m": 0.3954582281618891,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        },
+        {
+          "cell": [
+            84,
+            275
+          ],
+          "value": -1,
+          "center": [
+            0.12500025369226897,
+            0.42500039599835837
+          ],
+          "distance_m": 0.4430627784277615,
+          "raw": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          },
+          "filtered": {
+            "points": 0,
+            "z_band_points": 0,
+            "z_m": []
+          }
+        }
+      ],
+      "raw_count": 17244,
+      "filtered_count": 3502,
+      "raw_near_base_04_count": 122,
+      "filtered_near_base_04_count": 0
+    }
+  ],
+  "candidates": {
+    "disarmed": 77,
+    "localization_invalid": 10
+  },
+  "near_filter_m": 0.4
+}

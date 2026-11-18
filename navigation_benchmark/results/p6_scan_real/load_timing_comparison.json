@@ -1,0 +1,686 @@
+{
+  "idle": {
+    "streams": {
+      "/odom": {
+        "receive_age_s": {
+          "n": 151,
+          "median": 0.11863303184509277,
+          "p95": 0.1724475622177124,
+          "max": 0.2239077091217041
+        },
+        "receive_interval_s": {
+          "n": 150,
+          "median": 0.09784120650010664,
+          "p95": 0.14654588789999246,
+          "max": 0.1906699880000815
+        },
+        "callback_duration_ms": {
+          "n": 151,
+          "median": 0.08960200011642883,
+          "p95": 0.17008400027407333,
+          "max": 4.378618999908213
+        }
+      },
+      "/rslidar_points": {
+        "receive_age_s": {
+          "n": 151,
+          "median": 0.018983125686645508,
+          "p95": 0.03842771053314209,
+          "max": 0.07226109504699707
+        },
+        "receive_interval_s": {
+          "n": 150,
+          "median": 0.09898777400030667,
+          "p95": 0.11912362245011533,
+          "max": 0.15771429300002637
+        },
+        "callback_duration_ms": {
+          "n": 151,
+          "median": 0.14480299978458788,
+          "p95": 0.6420295003408683,
+          "max": 12.219485999594326
+        }
+      },
+      "/tf odom->base_link": {
+        "receive_age_s": {
+          "n": 152,
+          "median": 0.12095522880554199,
+          "p95": 0.17008054256439206,
+          "max": 0.19303059577941895
+        },
+        "receive_interval_s": {
+          "n": 151,
+          "median": 0.09714909600006649,
+          "p95": 0.14485556250019727,
+          "max": 0.18670699399990554
+        },
+        "callback_duration_ms": {
+          "n": 152,
+          "median": 0.06742549976479495,
+          "p95": 0.1165662000403244,
+          "max": 1.6816350007502479
+        }
+      },
+      "/tf_static base_link->rslidar": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 705.944746017456,
+          "p95": 705.944746017456,
+          "max": 705.944746017456
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.11568199988687411,
+          "p95": 0.11568199988687411,
+          "max": 0.11568199988687411
+        }
+      },
+      "/tf_static camera_link->camera_depth_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4335.428182601929,
+          "p95": 4335.428182601929,
+          "max": 4335.428182601929
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.07392199950118084,
+          "p95": 0.07392199950118084,
+          "max": 0.07392199950118084
+        }
+      },
+      "/tf_static camera_depth_frame->camera_depth_optical_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4335.428182601929,
+          "p95": 4335.428182601929,
+          "max": 4335.428182601929
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.10134599961020285,
+          "p95": 0.10134599961020285,
+          "max": 0.10134599961020285
+        }
+      },
+      "/tf_static camera_link->camera_color_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4335.426987409592,
+          "p95": 4335.426987409592,
+          "max": 4335.426987409592
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.11325099967507413,
+          "p95": 0.11325099967507413,
+          "max": 0.11325099967507413
+        }
+      },
+      "/tf_static camera_aligned_depth_to_color_frame->camera_color_optical_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4335.426987409592,
+          "p95": 4335.426987409592,
+          "max": 4335.426987409592
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.12403499931679107,
+          "p95": 0.12403499931679107,
+          "max": 0.12403499931679107
+        }
+      },
+      "/tf_static camera_link->camera_aligned_depth_to_color_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4335.426987409592,
+          "p95": 4335.426987409592,
+          "max": 4335.426987409592
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.13321899950824445,
+          "p95": 0.13321899950824445,
+          "max": 0.13321899950824445
+        }
+      },
+      "/tf map->odom": {
+        "receive_age_s": {
+          "n": 150,
+          "median": 0.002830028533935547,
+          "p95": 0.0117140769958496,
+          "max": 0.03497624397277832
+        },
+        "receive_interval_s": {
+          "n": 149,
+          "median": 0.10003690000030474,
+          "p95": 0.10900523420023092,
+          "max": 0.13217164900015632
+        },
+        "callback_duration_ms": {
+          "n": 150,
+          "median": 0.08544200045434991,
+          "p95": 0.15285259978554652,
+          "max": 7.346968999627279
+        }
+      },
+      "/tf odom->keyframe": {
+        "receive_age_s": {
+          "n": 150,
+          "median": 0.120025634765625,
+          "p95": 0.16795431375503536,
+          "max": 0.19236445426940918
+        },
+        "receive_interval_s": {
+          "n": 149,
+          "median": 0.09754632000021957,
+          "p95": 0.14394264020011177,
+          "max": 0.17962412599990785
+        },
+        "callback_duration_ms": {
+          "n": 150,
+          "median": 0.08787349997874117,
+          "p95": 0.1510798002072988,
+          "max": 0.20464400040509645
+        }
+      },
+      "/projected_map": {
+        "receive_age_s": {
+          "n": 11,
+          "median": 1.575624942779541,
+          "p95": 2.206197738647461,
+          "max": 2.7544593811035156
+        },
+        "receive_interval_s": {
+          "n": 10,
+          "median": 1.4024320970002009,
+          "p95": 1.5799777446000915,
+          "max": 1.6204880640007104
+        },
+        "callback_duration_ms": {
+          "n": 11,
+          "median": 283.8557370005219,
+          "p95": 343.30081600000995,
+          "max": 352.87205500026175
+        },
+        "unique_content_hashes": 11
+      }
+    },
+    "cpu_utilization_percent": {
+      "n": 14,
+      "median": 93.82097800360455,
+      "p95": 98.01629640456008,
+      "max": 98.55305466237942
+    },
+    "gpu_utilization_percent": {
+      "n": 15,
+      "median": 26.8,
+      "p95": 41.67999999999999,
+      "max": 44.9
+    },
+    "use_sim_time": false
+  },
+  "shadow": {
+    "streams": {
+      "/tf_static camera_link->camera_depth_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4360.025341033936,
+          "p95": 4360.025341033936,
+          "max": 4360.025341033936
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.09702599982119864,
+          "p95": 0.09702599982119864,
+          "max": 0.09702599982119864
+        }
+      },
+      "/tf_static camera_depth_frame->camera_depth_optical_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4360.025341033936,
+          "p95": 4360.025341033936,
+          "max": 4360.025341033936
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.12153900024713948,
+          "p95": 0.12153900024713948,
+          "max": 0.12153900024713948
+        }
+      },
+      "/tf_static camera_link->camera_color_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4360.0241458415985,
+          "p95": 4360.0241458415985,
+          "max": 4360.0241458415985
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.13379499978327658,
+          "p95": 0.13379499978327658,
+          "max": 0.13379499978327658
+        }
+      },
+      "/tf_static camera_aligned_depth_to_color_frame->camera_color_optical_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4360.0241458415985,
+          "p95": 4360.0241458415985,
+          "max": 4360.0241458415985
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.14438699963648105,
+          "p95": 0.14438699963648105,
+          "max": 0.14438699963648105
+        }
+      },
+      "/tf_static camera_link->camera_aligned_depth_to_color_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4360.0241458415985,
+          "p95": 4360.0241458415985,
+          "max": 4360.0241458415985
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.1543709995530662,
+          "p95": 0.1543709995530662,
+          "max": 0.1543709995530662
+        }
+      },
+      "/rslidar_points": {
+        "receive_age_s": {
+          "n": 150,
+          "median": 0.021972298622131348,
+          "p95": 0.04115254878997801,
+          "max": 0.11955809593200684
+        },
+        "receive_interval_s": {
+          "n": 149,
+          "median": 0.0995838669996374,
+          "p95": 0.12374512500009587,
+          "max": 0.16364728099961212
+        },
+        "callback_duration_ms": {
+          "n": 150,
+          "median": 0.14814749965808005,
+          "p95": 0.35010355004487687,
+          "max": 5.810777000078815
+        }
+      },
+      "/tf_static base_link->rslidar": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 730.5654320716858,
+          "p95": 730.5654320716858,
+          "max": 730.5654320716858
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.07539400030509569,
+          "p95": 0.07539400030509569,
+          "max": 0.07539400030509569
+        }
+      },
+      "/tf map->odom": {
+        "receive_age_s": {
+          "n": 150,
+          "median": 0.0031936168670654297,
+          "p95": 0.015759146213531493,
+          "max": 0.0387117862701416
+        },
+        "receive_interval_s": {
+          "n": 149,
+          "median": 0.0999948509997921,
+          "p95": 0.10833750179954223,
+          "max": 0.126719568000226
+        },
+        "callback_duration_ms": {
+          "n": 150,
+          "median": 0.08536199948139256,
+          "p95": 0.13642539952343208,
+          "max": 1.6822750003484543
+        }
+      },
+      "/tf odom->base_link": {
+        "receive_age_s": {
+          "n": 151,
+          "median": 0.14677643775939941,
+          "p95": 0.25190436840057373,
+          "max": 0.2874164581298828
+        },
+        "receive_interval_s": {
+          "n": 150,
+          "median": 0.09785970250004539,
+          "p95": 0.14225507900018783,
+          "max": 0.22400271399965277
+        },
+        "callback_duration_ms": {
+          "n": 151,
+          "median": 0.05996900017635198,
+          "p95": 0.11904199982382124,
+          "max": 5.3258710004229215
+        }
+      },
+      "/odom": {
+        "receive_age_s": {
+          "n": 150,
+          "median": 0.14581584930419922,
+          "p95": 0.2527313113212585,
+          "max": 0.28448057174682617
+        },
+        "receive_interval_s": {
+          "n": 149,
+          "median": 0.09797103299933951,
+          "p95": 0.1448322715998074,
+          "max": 0.22077583099962794
+        },
+        "callback_duration_ms": {
+          "n": 150,
+          "median": 0.08828999989418662,
+          "p95": 0.16879554996194196,
+          "max": 0.7420640004056622
+        }
+      },
+      "/tf odom->keyframe": {
+        "receive_age_s": {
+          "n": 140,
+          "median": 0.142403244972229,
+          "p95": 0.23383625745773315,
+          "max": 0.27752232551574707
+        },
+        "receive_interval_s": {
+          "n": 139,
+          "median": 0.09784955800023454,
+          "p95": 0.1429659735995301,
+          "max": 0.5902199760002986
+        },
+        "callback_duration_ms": {
+          "n": 140,
+          "median": 0.08489750052831369,
+          "p95": 0.18469360043127375,
+          "max": 16.164272999958484
+        }
+      },
+      "/projected_map": {
+        "receive_age_s": {
+          "n": 10,
+          "median": 1.6524407863616943,
+          "p95": 3.7249319314956644,
+          "max": 4.65940260887146
+        },
+        "receive_interval_s": {
+          "n": 9,
+          "median": 1.5485684850000325,
+          "p95": 1.85724157859986,
+          "max": 1.9087222289999772
+        },
+        "callback_duration_ms": {
+          "n": 10,
+          "median": 380.17304000004515,
+          "p95": 553.910741049458,
+          "max": 573.7668969995866
+        },
+        "unique_content_hashes": 10
+      }
+    },
+    "cpu_utilization_percent": {
+      "n": 14,
+      "median": 96.96274723941269,
+      "p95": 98.75124850721963,
+      "max": 99.17218543046357
+    },
+    "gpu_utilization_percent": {
+      "n": 15,
+      "median": 28.0,
+      "p95": 40.62,
+      "max": 41.6
+    },
+    "use_sim_time": false
+  },
+  "build": {
+    "streams": {
+      "/tf_static base_link->rslidar": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 754.400096654892,
+          "p95": 754.400096654892,
+          "max": 754.400096654892
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.0952339996729279,
+          "p95": 0.0952339996729279,
+          "max": 0.0952339996729279
+        }
+      },
+      "/tf_static camera_link->camera_depth_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4383.885488510132,
+          "p95": 4383.885488510132,
+          "max": 4383.885488510132
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.07414500032609794,
+          "p95": 0.07414500032609794,
+          "max": 0.07414500032609794
+        }
+      },
+      "/tf_static camera_depth_frame->camera_depth_optical_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4383.885488510132,
+          "p95": 4383.885488510132,
+          "max": 4383.885488510132
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.09344200043415185,
+          "p95": 0.09344200043415185,
+          "max": 0.09344200043415185
+        }
+      },
+      "/tf_static camera_link->camera_color_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4383.884293317795,
+          "p95": 4383.884293317795,
+          "max": 4383.884293317795
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.10435400054120691,
+          "p95": 0.10435400054120691,
+          "max": 0.10435400054120691
+        }
+      },
+      "/tf_static camera_aligned_depth_to_color_frame->camera_color_optical_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4383.884293317795,
+          "p95": 4383.884293317795,
+          "max": 4383.884293317795
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.11433800045779208,
+          "p95": 0.11433800045779208,
+          "max": 0.11433800045779208
+        }
+      },
+      "/tf_static camera_link->camera_aligned_depth_to_color_frame": {
+        "receive_age_s": {
+          "n": 1,
+          "median": 4383.884293317795,
+          "p95": 4383.884293317795,
+          "max": 4383.884293317795
+        },
+        "receive_interval_s": null,
+        "callback_duration_ms": {
+          "n": 1,
+          "median": 0.12464300016290508,
+          "p95": 0.12464300016290508,
+          "max": 0.12464300016290508
+        }
+      },
+      "/tf map->odom": {
+        "receive_age_s": {
+          "n": 149,
+          "median": 0.0033423900604248047,
+          "p95": 0.014576101303100584,
+          "max": 0.03867745399475098
+        },
+        "receive_interval_s": {
+          "n": 148,
+          "median": 0.09978383850011596,
+          "p95": 0.11114650954991703,
+          "max": 0.12729308400048467
+        },
+        "callback_duration_ms": {
+          "n": 149,
+          "median": 0.08579399946029298,
+          "p95": 0.20884940004179936,
+          "max": 2.976157999910356
+        }
+      },
+      "/rslidar_points": {
+        "receive_age_s": {
+          "n": 149,
+          "median": 0.022921323776245117,
+          "p95": 0.044456720352172845,
+          "max": 0.0732717514038086
+        },
+        "receive_interval_s": {
+          "n": 148,
+          "median": 0.09936496599993916,
+          "p95": 0.12002883474970077,
+          "max": 0.14936797600057616
+        },
+        "callback_duration_ms": {
+          "n": 149,
+          "median": 0.14422700041905046,
+          "p95": 0.6634632003624557,
+          "max": 44.14767199978087
+        }
+      },
+      "/tf odom->base_link": {
+        "receive_age_s": {
+          "n": 149,
+          "median": 0.1612548828125,
+          "p95": 0.2344736576080322,
+          "max": 0.2533245086669922
+        },
+        "receive_interval_s": {
+          "n": 148,
+          "median": 0.09536678700033008,
+          "p95": 0.14955378630011182,
+          "max": 0.225563162999606
+        },
+        "callback_duration_ms": {
+          "n": 149,
+          "median": 0.06012900030327728,
+          "p95": 0.12696580015472134,
+          "max": 3.7979989992891205
+        }
+      },
+      "/odom": {
+        "receive_age_s": {
+          "n": 149,
+          "median": 0.16022109985351562,
+          "p95": 0.23500847816467285,
+          "max": 0.271834135055542
+        },
+        "receive_interval_s": {
+          "n": 148,
+          "median": 0.09634115850030867,
+          "p95": 0.15028056444962204,
+          "max": 0.2262546330002806
+        },
+        "callback_duration_ms": {
+          "n": 149,
+          "median": 0.08953799988375977,
+          "p95": 0.18694800055527586,
+          "max": 36.26273999998375
+        }
+      },
+      "/projected_map": {
+        "receive_age_s": {
+          "n": 9,
+          "median": 1.7389030456542969,
+          "p95": 2.471551895141601,
+          "max": 2.8843960762023926
+        },
+        "receive_interval_s": {
+          "n": 8,
+          "median": 1.6488759670005493,
+          "p95": 1.9102210002995887,
+          "max": 1.9658263619994614
+        },
+        "callback_duration_ms": {
+          "n": 9,
+          "median": 341.8395059998147,
+          "p95": 503.09087799978437,
+          "max": 558.8213060000271
+        },
+        "unique_content_hashes": 9
+      },
+      "/tf odom->keyframe": {
+        "receive_age_s": {
+          "n": 131,
+          "median": 0.15558266639709473,
+          "p95": 0.2302842140197754,
+          "max": 0.25069761276245117
+        },
+        "receive_interval_s": {
+          "n": 130,
+          "median": 0.0991168169998673,
+          "p95": 0.15132315219980227,
+          "max": 0.8764728509995621
+        },
+        "callback_duration_ms": {
+          "n": 131,
+          "median": 0.08492899996781489,
+          "p95": 0.1699709996501042,
+          "max": 2.5939739998648292
+        }
+      }
+    },
+    "cpu_utilization_percent": {
+      "n": 14,
+      "median": 98.47437800177272,
+      "p95": 99.34426229508196,
+      "max": 99.34426229508196
+    },
+    "gpu_utilization_percent": {
+      "n": 15,
+      "median": 25.3,
+      "p95": 41.959999999999994,
+      "max": 44.9
+    },
+    "use_sim_time": false
+  }
+}

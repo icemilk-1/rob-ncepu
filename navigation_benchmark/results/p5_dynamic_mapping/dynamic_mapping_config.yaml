@@ -1,0 +1,17 @@
+# Candidate ROS1 dynamic overlay. Disabled until installed/deployed and replay
+# results have been accepted. It never changes nav.inflate_m or unknown policy.
+dynamic_obstacle_enabled: false
+map_topic: /projected_map
+cloud_topic: /rslidar_points
+output_topic: /p5_dynamic_map
+observation_timeout: 0.50
+free_evidence_threshold: 3
+dynamic_obstacle_decay: 8.0
+local_map_window: 8.0
+sensor_stale_timeout: 0.50
+pointcloud_min_z: 0.15
+pointcloud_max_z: 1.50
+start_clearance_retry_s: 1.0
+start_clearance_max_attempts: 5
+inflate_m: 0.45
+allow_unknown: false

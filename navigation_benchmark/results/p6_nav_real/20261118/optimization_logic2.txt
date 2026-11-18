@@ -1,0 +1,82 @@
+  void optimization_timer_callback(const ros::WallTimerEvent& event) {
+    std::lock_guard<std::mutex> lock(main_thread_mutex);
+
+    // add keyframes and floor coeffs in the queues to the pose graph
+    bool keyframe_updated = flush_keyframe_queue();
+
+    if(!keyframe_updated) {
+      std_msgs::Header read_until;
+      read_until.stamp = ros::Time::now() + ros::Duration(30, 0);
+      read_until.frame_id = points_topic;
+      read_until_pub.publish(read_until);
+      read_until.frame_id = "/filtered_points";
+      read_until_pub.publish(read_until);
+    }
+
+    if(!keyframe_updated & !flush_floor_queue() & !flush_gps_queue() & !flush_imu_queue()) {
+      return;
+    }
+
+    // loop detection
+    std::vector<Loop::Ptr> loops = loop_detector->detect(keyframes, new_keyframes, *graph_slam);
+    for(const auto& loop : loops) {
+      Eigen::Isometry3d relpose(loop->relative_pose.cast<double>());
+      Eigen::MatrixXd information_matrix = inf_calclator->calc_information_matrix(loop->key1->cloud, loop->key2->cloud, relpose);
+      auto edge = graph_slam->add_se3_edge(loop->key1->node, loop->key2->node, relpose, information_matrix);
+      graph_slam->add_robust_kernel(edge, private_nh.param<std::string>("loop_closure_edge_robust_kernel", "NONE"), private_nh.param<double>("loop_closure_edge_robust_kernel_size", 1.0));
+    }
+
+    std::copy(new_keyframes.begin(), new_keyframes.end(), std::back_inserter(keyframes));
+    new_keyframes.clear();
+
+    // move the first node anchor position to the current estimate of the first node pose
+    // so the first node moves freely while trying to stay around the origin
+    if(anchor_node && private_nh.param<bool>("fix_first_node_adaptive", true)) {
+      Eigen::Isometry3d anchor_target = static_cast<g2o::VertexSE3*>(anchor_edge->vertices()[1])->estimate();
+      anchor_node->setEstimate(anchor_target);
+    }
+
+    // optimize the pose graph
+    int num_iterations = private_nh.param<int>("g2o_solver_num_iterations", 1024);
+    graph_slam->optimize(num_iterations);
+
+    // publish tf
+    const auto& keyframe = keyframes.back();
+    Eigen::Isometry3d trans = keyframe->node->estimate() * keyframe->odom.inverse();
+    trans_odom2map_mutex.lock();
+    trans_odom2map = trans.matrix().cast<float>();
+    trans_odom2map_mutex.unlock();
+
+    std::vector<KeyFrameSnapshot::Ptr> snapshot(keyframes.size());
+    std::transform(keyframes.begin(), keyframes.end(), snapshot.begin(), [=](const KeyFrame::Ptr& k) { return std::make_shared<KeyFrameSnapshot>(k); });
+
+    keyframes_snapshot_mutex.lock();
+    keyframes_snapshot.swap(snapshot);
+    keyframes_snapshot_mutex.unlock();
+    graph_updated = true;
+
+    if(odom2map_pub.getNumSubscribers()) {
+      geometry_msgs::TransformStamped ts = matrix2transform(keyframe->stamp, trans.matrix().cast<float>(), map_frame_id, odom_frame_id);
+      odom2map_pub.publish(ts);
+    }
+
+    if(markers_pub.getNumSubscribers()) {
+      auto markers = create_marker_array(ros::Time::now());
+      markers_pub.publish(markers);
+    }
+  }
+
+  /**
+   * @brief create visualization marker
+   * @param stamp
+   * @return
+   */
+  visualization_msgs::MarkerArray create_marker_array(const ros::Time& stamp) const {
+    visualization_msgs::MarkerArray markers;
+    markers.markers.resize(4);
+
+    // node markers
+    visualization_msgs::Marker& traj_marker = markers.markers[0];
+    traj_marker.header.frame_id = "map";
+    traj_marker.header.stamp = stamp;
+

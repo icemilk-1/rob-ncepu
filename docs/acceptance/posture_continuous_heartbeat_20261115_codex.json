@@ -1,0 +1,6845 @@
+{
+  "started": "2026-11-15 13:34:22",
+  "ok": true,
+  "steps": [
+    {
+      "type": "takeover_control",
+      "ack": {
+        "ok": true,
+        "message": "已接管操控权",
+        "type": "ack",
+        "id": 1
+      }
+    },
+    {
+      "type": "record",
+      "action": "start",
+      "ack": {
+        "ok": true,
+        "message": "录制已在进行",
+        "type": "ack",
+        "id": 2
+      }
+    },
+    {
+      "type": "posture",
+      "action": "stand",
+      "ack": {
+        "ok": true,
+        "message": "正在起立…",
+        "type": "ack",
+        "id": 3
+      }
+    },
+    {
+      "confirmed": "stand",
+      "basic": 6,
+      "elapsed_s": 10.032
+    },
+    {
+      "type": "posture",
+      "action": "lie",
+      "ack": {
+        "ok": true,
+        "message": "正在趴下…",
+        "type": "ack",
+        "id": 4
+      }
+    },
+    {
+      "confirmed": "lie",
+      "basic": 1,
+      "elapsed_s": 17.907
+    },
+    {
+      "type": "stop",
+      "ack": {
+        "ok": true,
+        "message": "已发送零速指令",
+        "type": "ack",
+        "id": 5
+      }
+    },
+    {
+      "type": "release_control",
+      "ack": {
+        "ok": true,
+        "message": "操控权已释放",
+        "type": "ack",
+        "id": 6
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "basic": 1,
+      "elapsed_s": 0.094
+    },
+    {
+      "basic": 17,
+      "elapsed_s": 3.469
+    },
+    {
+      "basic": 4,
+      "elapsed_s": 7.953
+    },
+    {
+      "basic": 5,
+      "elapsed_s": 8.985
+    },
+    {
+      "basic": 6,
+      "elapsed_s": 9.907
+    },
+    {
+      "basic": 7,
+      "elapsed_s": 15.297
+    },
+    {
+      "basic": 1,
+      "elapsed_s": 17.828
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_s": 0.094,
+      "frame": null,
+      "posture": null,
+      "execution": null
+    },
+    {
+      "elapsed_s": 0.453,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 0.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.387,
+          -0.306,
+          -169.811
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 0.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 0.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1609999999995707,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 0.594,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.062,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.393,
+          -0.3,
+          -169.809
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 0.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.07099999999962164,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 0.75,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.397,
+          -0.304,
+          -169.809
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 0.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.01999999999962165,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 0.907,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.125,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.394,
+          -0.312,
+          -169.806
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 0.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06399999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 1.063,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.079,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.394,
+          -0.318,
+          -169.81
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 0.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11999999999957071,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 1.203,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.39,
+          -0.312,
+          -169.81
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 1.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13299999999994905,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 1.36,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.392,
+          -0.319,
+          -169.809
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 1.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.09199999999957072,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 1.516,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.125,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.393,
+          -0.332,
+          -169.81
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 1.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1660000000004802,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 1.657,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.079,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.395,
+          -0.341,
+          -169.814
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 1.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.0420000000001528,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 1.797,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.391,
+          -0.337,
+          -169.814
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 1.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1410000000004802,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 1.953,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.394,
+          -0.351,
+          -169.812
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 1.7
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.059999999999949066,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 2.11,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.062,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.399,
+          -0.353,
+          -169.815
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 1.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.03500000000032742,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 2.266,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.032,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.398,
+          -0.339,
+          -169.814
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 2.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08500000000015279,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 2.422,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.393,
+          -0.34,
+          -169.817
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 2.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.12500000000048023,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 2.578,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.109,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.389,
+          -0.341,
+          -169.815
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 2.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14799999999994906,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 2.735,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.046,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.396,
+          -0.335,
+          -169.815
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 2.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.15300000000027647,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 2.875,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.399,
+          -0.33,
+          -169.816
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 2.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.12599999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 3.032,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.396,
+          -0.327,
+          -169.813
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 2.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06199999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 3.188,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.395,
+          -0.33,
+          -169.813
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 2.9
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06899999999957071,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 3.344,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.11,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.398,
+          -0.329,
+          -169.815
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 3.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08199999999994906,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 3.5,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.389,
+          -0.323,
+          -169.795
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 3.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13099999999957074,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 3.657,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.383,
+          -0.324,
+          -169.806
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 3.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13100000000053114,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 3.813,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.39,
+          -0.327,
+          -169.805
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 3.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13399999999994905,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 3.953,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.387,
+          -0.322,
+          -169.806
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 3.7
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.16599999999994908,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 4.11,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.387,
+          -0.317,
+          -169.806
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 3.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.04699999999962165,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 4.266,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.015,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.404,
+          -0.288,
+          -169.807
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 4.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.03100000000032742,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 4.407,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.425,
+          -0.279,
+          -169.799
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 4.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.0690000000001528,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 4.563,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.109,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.376,
+          -0.241,
+          -169.757
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 4.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13700000000053114,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 4.719,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.42,
+          -0.278,
+          -169.753
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 4.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13599999999994905,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 4.875,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.423,
+          -0.27,
+          -169.75
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 4.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.04099999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 5.016,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.428,
+          -0.261,
+          -169.75
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 4.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.09500000000053115,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 5.157,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.424,
+          -0.262,
+          -169.751
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 4.9
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.063,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 5.313,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.421,
+          -0.259,
+          -169.749
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 5.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06300000000048021,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 5.469,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.423,
+          -0.249,
+          -169.745
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 5.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11399999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 5.61,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.424,
+          -0.243,
+          -169.744
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 5.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1470000000001528,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 5.766,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.412,
+          -0.224,
+          -169.746
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 5.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.10499999999957071,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 5.922,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.403,
+          -0.226,
+          -169.742
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 5.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13199999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 6.078,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.109,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.405,
+          -0.228,
+          -169.742
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 5.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.051000000000327415,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 6.219,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.398,
+          -0.225,
+          -169.744
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 5.9
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.026,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 6.375,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.397,
+          -0.227,
+          -169.743
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 6.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06599999999957072,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 6.532,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.415,
+          -0.234,
+          -169.739
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 6.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.057000000000480215,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 6.672,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.015,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.432,
+          -0.231,
+          -170.171
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 6.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14100000000032742,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 6.828,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.438,
+          -0.241,
+          -170.181
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 6.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08700000000053114,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 6.969,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.447,
+          -0.238,
+          -170.179
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 6.7
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.10399999999994906,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 7.125,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.015,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.443,
+          -0.253,
+          -170.179
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 6.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.01700000000032742,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 7.282,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.032,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.443,
+          -0.251,
+          -170.176
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 7.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.057000000000152796,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 7.438,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.445,
+          -0.255,
+          -170.175
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 7.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08000000000053115,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 7.594,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.444,
+          -0.257,
+          -170.173
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 7.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11699999999994906,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 7.735,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.448,
+          -0.257,
+          -170.177
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 7.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.15899999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 7.891,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.45,
+          -0.255,
+          -170.179
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 17,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 7.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.036999999999621655,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 8.047,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.452,
+          -0.246,
+          -170.178
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 4,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 7.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.042999999999949065,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 8.203,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.468,
+          -0.26,
+          -170.166
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 4,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 7.9
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11299999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 8.344,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.109,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.462,
+          -0.259,
+          -170.168
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 4,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 8.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.12899999999962164,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 8.5,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.418,
+          -0.208,
+          -170.154
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 4,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 8.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.10699999999957072,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 8.657,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.183,
+          2.016,
+          -168.798
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 4,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 8.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14900000000053115,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 8.813,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.125,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.51,
+          0.488,
+          -169.189
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 4,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 8.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.04999999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 8.953,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.14,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.778,
+          -0.053,
+          -169.074
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 4,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 8.7
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06500000000048022,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 9.11,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.49,
+          0.034,
+          -168.975
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 5,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 8.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08199999999994906,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 9.266,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.92,
+          -2.616,
+          -169.379
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 5,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 9.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1330000000004802,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 9.422,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          1.511,
+          -0.459,
+          -169.627
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 5,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 9.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.043999999999949066,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 9.578,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.772,
+          -0.035,
+          -169.049
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 5,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 9.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06000000000048021,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 9.719,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.141,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.453,
+          0.149,
+          -168.921
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 5,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 9.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.18299999999957073,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 9.875,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.785,
+          0.244,
+          -169.263
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 5,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "stand",
+        "message": "正在切换，请勿操作",
+        "since": 5640.093,
+        "age_s": 9.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.10699999999994907,
+        "pending": "posture",
+        "last_error": "Robot entered protection state basic=8 during standing; stop and recover manually"
+      }
+    },
+    {
+      "elapsed_s": 12.328,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.079,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.808,
+          0.268,
+          -169.276
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 0.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14300000000015278,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 12.485,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.809,
+          0.264,
+          -169.277
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 0.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13899999999994905,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 12.641,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.093,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.817,
+          0.253,
+          -169.272
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 0.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1440000000002765,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 12.797,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.813,
+          0.239,
+          -169.273
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 0.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08500000000053115,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 12.938,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.094,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.806,
+          0.236,
+          -169.273
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 0.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11199999999957072,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 13.094,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.015,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.804,
+          0.241,
+          -169.274
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 0.9
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06600000000032741,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 13.25,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.806,
+          0.237,
+          -169.275
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 1.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11199999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 13.407,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.807,
+          0.228,
+          -169.282
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 1.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.03400000000053115,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 13.563,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.803,
+          0.232,
+          -169.283
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 1.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.05499999999957072,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 13.703,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.804,
+          0.224,
+          -169.277
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 1.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.05300000000053114,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 13.86,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.803,
+          0.221,
+          -169.276
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 1.7
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.07499999999962165,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 14.0,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.799,
+          0.222,
+          -169.277
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 1.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08399999999994906,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 14.141,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.798,
+          0.237,
+          -169.279
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 2.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.15599999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 14.282,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.0,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.797,
+          0.233,
+          -169.278
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 2.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.112,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 14.422,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.795,
+          0.243,
+          -169.28
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 2.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08899999999994906,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 14.578,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.795,
+          0.238,
+          -169.281
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 2.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14799999999962166,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 14.735,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.125,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.794,
+          0.233,
+          -169.282
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 2.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.15299999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 14.875,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.796,
+          0.244,
+          -169.274
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 2.7
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1559999999995707,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 15.016,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.797,
+          0.249,
+          -169.269
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 2.9
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.05700000000053115,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 15.172,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.793,
+          0.254,
+          -169.272
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 6,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": true,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 3.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.09699999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 15.328,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.825,
+          0.355,
+          -169.3
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 3.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.10800000000048021,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 15.485,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          1.089,
+          0.271,
+          -169.521
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 3.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.0980000000004802,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 15.641,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.015,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          1.29,
+          -4.079,
+          -169.479
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 3.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1330000000003274,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 15.797,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.047,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          1.281,
+          -4.965,
+          -169.456
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 3.6
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.030999999999417924,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 15.953,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.14,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          1.048,
+          -3.422,
+          -169.336
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 3.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.05100000000048022,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 16.094,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          1.083,
+          -2.193,
+          -169.687
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 4.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.10599999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 16.25,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.062,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.897,
+          -2.715,
+          -169.964
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 4.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08200000000032742,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 16.407,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.078,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.15,
+          0.396,
+          -170.154
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 4.2
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.09000000000015279,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 16.547,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.125,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.195,
+          0.742,
+          -170.349
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 4.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14699999999994906,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 16.703,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.242,
+          0.176,
+          -169.334
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 4.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.03799999999962165,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 16.844,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.016,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.083,
+          -2.054,
+          -168.342
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 4.7
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06399999999962165,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 16.985,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.11,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.083,
+          -2.054,
+          -168.342
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 4.8
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.05799999999962165,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 17.125,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.187,
+          -0.826,
+          -168.084
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 5.0
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13199999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 17.282,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.208,
+          -0.813,
+          -168.084
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 5.1
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.09599999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 17.438,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.211,
+          -0.823,
+          -168.083
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 5.3
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.12899999999994907,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 17.594,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.063,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.214,
+          -0.831,
+          -168.081
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 5.4
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.04799999999962165,
+        "pending": "posture",
+        "last_error": ""
+      }
+    },
+    {
+      "elapsed_s": 17.75,
+      "frame": {
+        "source": "ssh_ros",
+        "battery_level_raw": 83.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.21,
+          -0.839,
+          -168.079
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 7,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 83.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "posture": {
+        "state": "pending",
+        "action": "lie",
+        "message": "正在切换，请勿操作",
+        "since": 5651.968,
+        "age_s": 5.5
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14599999999994906,
+        "pending": "posture",
+        "last_error": ""
+      }
+    }
+  ],
+  "final_state": {
+    "server_time": 1794720882.223,
+    "uptime_s": 4316.7,
+    "link": {
+      "kind": "ssh_ros",
+      "label": "机载 ROS · SSH",
+      "connected": true,
+      "stale": false,
+      "frames": 28633,
+      "last_frame_age_s": 0.031,
+      "basic": 1,
+      "execution": {
+        "control": {
+          "mode_confirmed": false,
+          "armed": false,
+          "requested_at": 0.0,
+          "automatic_ack": 0.0,
+          "depth_time": 435.926160768
+        },
+        "requested": [
+          0.0,
+          0.0,
+          436.017586033
+        ],
+        "depth_fresh": true,
+        "limits": {
+          "max_forward_m_s": 1.0,
+          "max_reverse_m_s": 1.0,
+          "max_yaw_rad_s": 1.0
+        },
+        "received_monotonic": 436.018024538,
+        "state": {
+          "received": 436.012584073,
+          "command_received": 436.011501394,
+          "angular": [
+            -0.0010070025455206633,
+            0.0028009044472128153,
+            0.0005604077596217394
+          ],
+          "goal_velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "automatic_ack_monotonic": 0.0,
+          "velocity_body": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gait": 0,
+          "motion": 0,
+          "velocity_world": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basic": 1,
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "joystick": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rpy_deg": [
+            -0.33246099948883057,
+            -0.7740430235862732,
+            -168.06564331054688
+          ],
+          "battery_level_raw": 83.0,
+          "error_state": 0
+        },
+        "reason": "disarmed",
+        "source_port": 43893,
+        "control_session": {
+          "started_at": 85.468591451,
+          "heartbeat_sent": 1747,
+          "generation": 5,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.085,
+          "active": true,
+          "last_heartbeat": 435.932743913
+        },
+        "host_ui_depth_age_s": 0.016,
+        "packets_hex": [
+          "4001000008000000010000000000000000000000",
+          "4501000008000000010000000000000000000000",
+          "4101000008000000010000000000000000000000"
+        ],
+        "sent": [
+          0.0,
+          0.0
+        ],
+        "depth_age_s": 0.092
+      },
+      "execution_age_s": 0.03099999999994907,
+      "mapping": {
+        "state": "idle",
+        "message": "建图未运行"
+      },
+      "map_health": {
+        "valid": false,
+        "age_s": null,
+        "received_age_s": null,
+        "source_stamp": null,
+        "timeout_s": 8.0,
+        "reason": "链路已断开，等待新鲜地图"
+      },
+      "localization": {
+        "source": "hdl_graph_slam",
+        "valid": false,
+        "transform_age_s": 0.03497886657714844,
+        "yaw_deg": -7.579621747894179,
+        "y": -0.1045951023697853,
+        "x": -0.03977548331022262,
+        "age_s": 450.7414400215148,
+        "frame": "map"
+      },
+      "control": {
+        "armed": false,
+        "mode_confirmed": false,
+        "pending": null,
+        "last_error": "",
+        "depth_age_s": 0.12299999999994907,
+        "bridge_depth_age_s": 0.12299999999994907,
+        "camera_depth_age_s": 0.04699999999994907,
+        "depth_fresh": true,
+        "control_session": {
+          "started_at": 85.468591451,
+          "heartbeat_sent": 1747,
+          "generation": 5,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.085,
+          "active": true,
+          "last_heartbeat": 435.932743913
+        },
+        "automatic_ack_age_s": null
+      },
+      "reconnect": {
+        "enabled": true,
+        "attempts": 39,
+        "next_retry_in_s": null
+      },
+      "bad_lines": 0,
+      "pending_overflow": 0,
+      "health": {
+        "stamp": 1517155527.774962,
+        "temperature_c": 57.8,
+        "temperature_source": "/temperature",
+        "received": 5658.953
+      },
+      "system": {
+        "python": "2.7.17",
+        "rosdistro": "melodic",
+        "hostname": "ysc-desktop",
+        "ros_version": "1.14.6\n"
+      },
+      "host_key": "unverified",
+      "read_only": false,
+      "ssh_connected": true,
+      "detail": "机载 ROS 实时状态"
+    },
+    "mapping": {
+      "state": "idle",
+      "message": "建图未运行",
+      "map_saved": "F:\\airace\\host_ui\\maps\\mapped_20261115_123038_6d3928\\map.json"
+    },
+    "localization": {
+      "source": "hdl_graph_slam",
+      "valid": false,
+      "transform_age_s": 0.03497886657714844,
+      "yaw_deg": -7.579621747894179,
+      "y": -0.1045951023697853,
+      "x": -0.03977548331022262,
+      "age_s": 450.7414400215148,
+      "frame": "map"
+    },
+    "map_health": {
+      "valid": false,
+      "age_s": null,
+      "received_age_s": null,
+      "source_stamp": null,
+      "timeout_s": 8.0,
+      "reason": "链路已断开，等待新鲜地图"
+    },
+    "frame": {
+      "source": "ssh_ros",
+      "battery_level_raw": 83.0,
+      "age_s": 0.031,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rpy_deg": [
+        -0.332,
+        -0.774,
+        -168.066
+      ],
+      "velocity_body": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "basic": 1,
+      "gait": 0,
+      "motion": 0,
+      "joystick": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "goal_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode_ready": false,
+      "takeover": false,
+      "battery_percent": 83.0,
+      "error_state": 0,
+      "is_charging": null,
+      "motion_state": 0,
+      "zero_position_flag": null
+    },
+    "pose": null,
+    "map_pose": null,
+    "map": {
+      "loaded": true,
+      "describe": {
+        "name": "map",
+        "width": 838,
+        "height": 247,
+        "resolution": 0.05000000074505806,
+        "origin": {
+          "x": -6.950000190734864,
+          "y": -8.349999809265137,
+          "yaw_deg": 0.0
+        }
+      },
+      "align": {
+        "x": 0.0,
+        "y": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    "safety": {
+      "estop": false,
+      "estop_reason": "",
+      "estop_engages": 0,
+      "output": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "source": "idle",
+        "zero_reason": "mode_not_ready",
+        "flags": {
+          "basic": 1,
+          "ready_basic": 6
+        }
+      },
+      "teleop": {
+        "linear": 0.0,
+        "angular": 0.0,
+        "deadman": false,
+        "age_s": 901.7969999999996
+      },
+      "nav_active": false,
+      "counters": {
+        "ticks": 100144,
+        "zero_outputs": 59390,
+        "clamped": 0
+      }
+    },
+    "battery": {
+      "percent": 83.0,
+      "low": false,
+      "charging": null
+    },
+    "health": {
+      "execution_reason": "disarmed",
+      "armed": false,
+      "mode_confirmed": false,
+      "depth_age_s": 0.12299999999994907,
+      "bridge_depth_age_s": 0.12299999999994907,
+      "camera_depth_age_s": 0.04699999999994907,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1747,
+        "generation": 5,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.085,
+        "active": true,
+        "last_heartbeat": 435.932743913
+      },
+      "error_state": 0,
+      "battery_percent": 83.0,
+      "low_battery": false,
+      "temperature_c": 57.8,
+      "temperature_source": "/temperature",
+      "joint_temperature_c": null,
+      "reconnect_attempts": 39,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.0",
+        "robot": "melodic@ysc-desktop"
+      },
+      "system": {
+        "python": "2.7.17",
+        "rosdistro": "melodic",
+        "hostname": "ysc-desktop",
+        "ros_version": "1.14.6\n"
+      }
+    },
+    "execution": {
+      "armed": false,
+      "mode_confirmed": false,
+      "reason": "disarmed",
+      "depth_age_s": 0.12299999999994907,
+      "pending": null,
+      "last_error": ""
+    },
+    "posture": {
+      "state": "ok",
+      "action": "lie",
+      "message": "lying confirmed (basic=1), heartbeat continues",
+      "since": 5657.531,
+      "age_s": 2.4
+    },
+    "exploration": {
+      "state": "cancelled",
+      "message": "地图定位失效，探索已取消",
+      "since": 2223.968,
+      "frontiers": 37,
+      "goals_visited": 0,
+      "blacklisted": 1,
+      "consecutive_failures": 1,
+      "last_goal": null,
+      "frontiers_preview": []
+    },
+    "operator": {
+      "id": null,
+      "since": null,
+      "clients": 1,
+      "lease_age_s": 0.28
+    },
+    "capabilities": {
+      "mapping": true,
+      "arm": true,
+      "posture": true,
+      "vendor_estop": true,
+      "sensors": true,
+      "reconnect": true
+    },
+    "version": "1.4.0",
+    "nav": {
+      "active": false,
+      "state": "idle",
+      "goal": null,
+      "path": [],
+      "distance_m": null,
+      "message": "姿态切换，导航取消",
+      "progress": 0.0,
+      "planned_at": 0.0
+    },
+    "limits": {
+      "max_forward_m_s": 1.0,
+      "max_reverse_m_s": 1.0,
+      "max_yaw_rad_s": 1.0,
+      "max_accel_m_s2": 0.8,
+      "max_yaw_accel_rad_s2": 3.0,
+      "teleop_linear_m_s": 0.5,
+      "teleop_angular_rad_s": 0.5
+    },
+    "nav_config": {
+      "enabled": true,
+      "max_speed_m_s": 0.5,
+      "max_yaw_rad_s": 0.5,
+      "tolerance_m": 0.15,
+      "yaw_tolerance_deg": 15.0,
+      "lookahead_m": 0.45,
+      "inflate_m": 0.3,
+      "allow_unknown": false
+    },
+    "safety_config": {
+      "command_timeout_s": 0.35,
+      "state_timeout_s": 0.8,
+      "ready_basic": 6,
+      "joystick_threshold": 0.03,
+      "takeover_hold_s": 0.5,
+      "estop_reset_hold_s": 1.2,
+      "low_battery_percent": 20.0,
+      "nav_operator_timeout_s": 2.5,
+      "require_operator": true
+    },
+    "counters": {
+      "frames": 28633,
+      "frame_hz": 9.0,
+      "control_hz": 25.3,
+      "broadcast_hz": 17.8,
+      "odometer_m": 1.97,
+      "trail_points": 27,
+      "scan_points": 0,
+      "clients": 1
+    },
+    "recording": {
+      "active": true,
+      "path": "F:\\airace\\host_ui\\sessions\\session_20261115_132938_d23e52",
+      "rows": 2499,
+      "events": 32,
+      "elapsed_s": 303.6
+    },
+    "simulation": false,
+    "events": [
+      {
+        "seq": 6236,
+        "ts": 1794720882.060913,
+        "time": "13:34:42.060",
+        "level": "info",
+        "code": "operator_release",
+        "message": "客户端 1 释放操控权"
+      }
+    ]
+  },
+  "onsite_confirmation": "User confirmed complete standing and normal lying, no abnormal behavior."
+}

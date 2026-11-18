@@ -1,0 +1,314 @@
+[
+  {
+    "Id": "test_course_navigation.CourseNavigationTests",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "unittest.loader._FailedTest.test_curriculum",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_exploration.ExplorationSessionTests.test_a_blocked_start_is_terminal_after_the_attempt_limit",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_exploration.ExplorationSessionTests.test_exploration_finishes_only_when_no_frontier_remains",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_exploration.ExplorationSessionTests.test_exploration_mode_counts_distance",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_exploration.ExplorationSessionTests.test_exploration_mode_has_no_goal_and_reports_map_statistics",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_exploration.ExplorationSessionTests.test_exploration_mode_never_terminates_on_a_blocked_start",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_exploration.ExplorationSessionTests.test_recovery_never_drives_forward",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_exploration.ExplorationSessionTests.test_recovery_waits_for_a_clear_body_before_rotating",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_cancellation_and_stale_observation_precede_policy",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_encoder_failure_stops_before_inference",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_encoder_shape_finite_and_unknown_edges",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_guard_clips_and_maps_actions",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_guard_rejects_nan_and_wrong_shape",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_guard_rejects_occupied_swept_body",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_policy_timeout_stops",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_replay_event_float_tolerance_keeps_structure_checks",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_replay_keeps_original_sensor_time_at_float_clock_boundary",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_local_policy.LocalPolicyTests.test_unified_step_runs_encoder_and_policy_on_real_navigation_state",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_mujoco_baseline.MujocoBaselineTests.test_camera_axes_and_joint_limit_validation",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_mujoco_baseline.MujocoBaselineTests.test_confirmed_ramp_and_covered_culvert_geometry",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_mujoco_baseline.MujocoBaselineTests.test_partition_culvert_and_ramp_side_opening",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_mujoco_baseline.MujocoBaselineTests.test_rubble_stays_outside_ramp_surfaces",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "scene='sensor_lab'",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "scene='ruins_reference'",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_multimodal_observation.MultimodalObservationTests.test_mujoco_depth_runtime_shapes_latency_range_and_seed_determinism",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_avoidance_audit_rejects_footprint_overlap_with_a_low_stone",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_cancel_timeout_and_invalid_motion_emit_zero",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_closed_viewer_cancels_and_confirms_stop",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_continuous_support_can_clear_a_false_footprint_hazard_but_not_a_rock_top",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_dead_end_hairpin_never_commands_a_standstill",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_forward_only_checkpoint_filters_reverse_commands",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_fresh_continuous_floor_clears_a_stale_height_hazard",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_height_interpolation_does_not_propagate_unobserved_cells",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_local_rollout_stops_when_body_overlaps_an_entry_hazard",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_low_obstacle_is_inflated_and_not_cleared_as_a_step",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_low_riser_is_an_obstacle",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_mapping_clearance_covers_the_actual_body_envelope_height",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_measured_displacement_and_path_arc_refresh_progress",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_measured_support_seeds_the_lidar_blind_spot_without_overwriting_heights",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_no_hazard_evidence_preserves_observed_free_space",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_oriented_rollout_can_pass_a_narrow_straight_corridor",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_oriented_start_recovers_an_overconservative_circle",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_overhead_plane_is_not_a_ground_surface",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_planner_descends_by_the_continuous_side_of_a_support_edge",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_projection_accounts_for_the_tilted_lidar_mount",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_projection_ground_next_to_missing_elevation_layer",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_raised_support_blocks_a_drop_at_the_ramp_edge",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_recovery_backs_out_instead_of_rotating_without_clearance",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_recovery_reverse_obeys_the_full_observed_body_envelope",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_recovery_rotation_keeps_counting_and_attempts_are_bounded",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_recovery_window_is_not_cancelled_by_the_next_tick",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_replay_applies_external_collision_stop_on_the_following_tick",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_reverse_tracking_uses_the_direction_of_travel",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_rollout_can_leave_a_conflicting_soft_margin",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_rollout_drives_head_first_unless_a_checkpoint_asks_for_reverse",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_rollout_rejects_rotation_inside_wall_clearance",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_rollout_uses_a_configured_lookahead",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_rotating_frontier_times_out_and_stays_excluded_after_recovery",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_rotation_and_replanning_preserve_progress_deadline",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_stale_heights_cannot_create_a_new_ground_discontinuity",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_navigation_session.NavigationSessionTests.test_velocity_expiry_acceleration_and_ramp_support",
+    "Cause": "ruins_reference"
+  },
+  {
+    "Id": "unittest.loader._FailedTest.test_onboard_ros_ingress",
+    "Cause": "other"
+  },
+  {
+    "Id": "unittest.loader._FailedTest.test_onboard_runtime",
+    "Cause": "other"
+  },
+  {
+    "Id": "unittest.loader._FailedTest.test_onboard_transport_regressions",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_p3_1_diagnostics.P31GuardDiagnosticsTests.test_invalid_observation_features_stop_before_policy_inference",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_p3_1_diagnostics.P31GuardDiagnosticsTests.test_repeated_dangerous_action_is_rejected_and_trace_is_observational",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_p3_1_diagnostics.P31GuardDiagnosticsTests.test_tiny_positive_ppo_speed_still_passes_through_guard",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_randomization_wiring.RandomizationWiringTests.test_disabled_profile_leaves_sensor_config_untouched",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_randomization_wiring.RandomizationWiringTests.test_ideal_profile_preserves_the_sensor_baseline",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_randomization_wiring.RandomizationWiringTests.test_profile_sampling_is_reproducible_and_bounded",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "unittest.loader._FailedTest.test_scan_race_adapter",
+    "Cause": "scan_race"
+  },
+  {
+    "Id": "unittest.loader._FailedTest.test_sim_frontier_port",
+    "Cause": "other"
+  },
+  {
+    "Id": "unittest.loader._FailedTest.test_unified_frontier",
+    "Cause": "other"
+  },
+  {
+    "Id": "test_unified_frontier_session.SharedSessionTests.test_blocked_start_never_enters_native_radius_reduction_or_recovery",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_unified_frontier_session.SharedSessionTests.test_disabled_uses_original_planner",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_unified_frontier_session.SharedSessionTests.test_enabled_uses_shared_target_and_path",
+    "Cause": "sensor_lab"
+  },
+  {
+    "Id": "test_unified_frontier_session.SharedSessionTests.test_invalid_localization_stops_before_shared_planning",
+    "Cause": "sensor_lab"
+  }
+]

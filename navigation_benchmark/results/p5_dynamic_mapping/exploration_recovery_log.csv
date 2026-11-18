@@ -1,0 +1,6 @@
+time_s,event,map_revision,start_status,attempt,goal_selected,command,notes
+0.0,frontier_selected,1,START_CLEAR,0,True,existing_nav_and_SafetyCore,Host integration fixture
+0.1,start_rejected,2,START_BLOCKED_STATIC,1,False,zero,synthetic occupied cell; no map mutation
+0.2,waiting_for_map_clearance,2,START_BLOCKED_STATIC,1,False,zero,bounded retry; no recovery velocity
+2.1,new_clear_map_received,3,START_CLEAR,1,True,existing_nav_and_SafetyCore,full inflation mask recomputed
+2.1,planning_resumed,3,START_CLEAR,1,True,existing_nav_and_SafetyCore,deterministic Host integration test

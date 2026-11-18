@@ -1,0 +1,181 @@
+"""Regressions for bounded IPC and fail-closed sensor/candidate adaptation."""
+import base64
+import importlib.util
+from collections import deque
+import threading
+from pathlib import Path
+from types import SimpleNamespace as Object
+
+import pytest
+
+
+SOURCE = Path(__file__).resolve().parents[1] / 'hardware/onboard_ros_ingress.py'
+spec = importlib.util.spec_from_file_location('onboard_ros_ingress', SOURCE)
+ingress = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ingress)
+
+
+def test_latest_queue_bounds_map_flood_and_preserves_control_priority():
+    queue = ingress.LatestSnapshots()
+    for number in range(100):
+        queue.put('map', {'number': number})
+    queue.put('state', {'basic': 6})
+    assert len(queue.pending) == 2
+    assert queue.replaced == {'map': 99}
+    assert queue.take() == {'basic': 6}
+    assert queue.take() == {'number': 99}
+
+
+def test_task_queue_preserves_order_and_prioritizes_cancel_over_sensor_flood():
+    queue = ingress.LatestSnapshots()
+    queue.put('map', {'data': {'number': 1}})
+    queue.put('task', {'data': {'command': 'GOTO', 'task_id': 'a'}})
+    queue.put('task', {'data': {'command': 'CANCEL', 'task_id': 'a'}})
+    assert queue.take()['data']['command'] == 'GOTO'
+    assert queue.take()['data']['command'] == 'CANCEL'
+
+
+def test_detection_event_is_latest_only_and_never_blocks_task_channel():
+    queue = ingress.LatestSnapshots()
+    queue.put('detection', {'data': {'frame': 1}})
+    queue.put('detection', {'data': {'frame': 2}})
+    queue.put('task', {'data': {'command': 'PAUSE'}})
+    assert queue.take()['data']['command'] == 'PAUSE'
+    assert queue.take()['data']['frame'] == 2
+    assert queue.replaced['detection'] == 1
+
+
+def candidate(**changes):
+    value = dict(linear_m_s=.2, angular_rad_s=.1, created_monotonic_s=10.,
+                 valid_until_monotonic_s=10.2, shadow=True, motion_output_enabled=False)
+    value.update(changes)
+    return value
+
+
+@pytest.mark.parametrize('changes,now', [
+    ({'motion_output_enabled': True}, 10.1),
+    ({'shadow': False}, 10.1),
+    ({'linear_m_s': float('nan')}, 10.1),
+    ({'valid_until_monotonic_s': 12.}, 10.1),
+    ({'created_monotonic_s': 10.15}, 10.1),
+    ({}, 10.21),
+])
+def test_candidate_rejects_authority_changes_and_bad_lifetime(changes, now):
+    with pytest.raises(ValueError):
+        ingress.validate_candidate(candidate(**changes), now)
+
+
+def test_candidate_preserves_suggestion_as_shadow_diagnostic():
+    result = ingress.validate_candidate(candidate(), 10.1)
+    assert result['linear_m_s'] == .2
+    assert result['motion_output_enabled'] is False
+    assert result['candidate_ipc_latency_s'] == pytest.approx(.1)
+
+
+def test_map_preserves_signed_occupancy_source_stamp_and_rotated_origin():
+    orientation = Object(x=0., y=0., z=2**-.5, w=2**-.5)
+    message = Object(header=Object(frame_id='map', stamp=Object(to_sec=lambda: 123.)),
+                     info=Object(width=2, height=2, resolution=.05,
+                                 origin=Object(position=Object(x=1., y=2.), orientation=orientation)),
+                     data=[-1, 0, 49, 100])
+    result = ingress.map_payload(message, 5., 123.15)
+    assert base64.b64decode(result['data']) == bytes([255, 0, 49, 100])
+    assert result['source_stamp_s'] == 123.
+    assert result['received_monotonic_s'] == 5.
+    assert result['age_s'] == pytest.approx(.15)
+    assert result['origin']['yaw_deg'] == pytest.approx(90.)
+
+
+def test_invalid_sensor_timestamp_is_rejected():
+    for stamp in (0., float('nan'), float('inf')):
+        with pytest.raises(ValueError):
+            ingress.source_age(stamp, 100.)
+
+
+def test_ros_shadow_topics_cannot_alias_sdk_velocity_topic():
+    assert ingress.CANDIDATE_TOPIC == '/airace/onboard/candidate'
+    assert ingress.STATUS_TOPIC == '/airace/onboard/ingress_status'
+    assert 'rospy.Publisher("/airace/cmd_vel"' not in SOURCE.read_text(encoding='utf-8')
+
+
+def test_localization_uses_cloud_stamp_and_reports_missing_original_map_correction(monkeypatch):
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.lock = threading.RLock()
+    node.args = Object(sensor_max_age=.36, map_correction_max_age=8.)
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: 123.15)))
+    node.last_processed_cloud = None
+    node.last_localization = None
+    node.map_correction = None
+    node.stats = {'matched_clouds': 0}
+    node.timing_samples = deque()
+    stamp = Object(to_sec=lambda: 123., to_nsec=lambda: 123000000000)
+    node.pending_clouds = [(stamp, 'rslidar', {'received_monotonic_s': 10.1, 'age_s': .1})]
+    node.tf = Object(transformations=Object(euler_from_quaternion=lambda rotation: (0, 0, 0)))
+    lookups = []
+
+    def lookup(target, source, requested_stamp):
+        lookups.append((target, source, requested_stamp))
+        return [1., 2., 0.], [0., 0., 0., 1.]
+
+    node.transforms = Object(lookupTransform=lookup)
+    messages = []
+    node.enqueue = lambda kind, data: messages.append((kind, data))
+    monkeypatch.setattr(ingress, 'monotonic', lambda: 10.15)
+    node.localization()
+    assert len(lookups) == 3
+    assert all(requested is stamp for _, _, requested in lookups)
+    assert messages[0][0] == 'localization'
+    result = messages[0][1]
+    assert result['exact_tf'] is True
+    assert result['map_correction_valid'] is False
+    assert result['pose_monotonic_s'] == pytest.approx(10.)
+
+
+def test_graph_activity_keeps_a_fresh_accepted_correction_valid_while_stationary():
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.lock = threading.RLock()
+    node.args = Object(map_correction_max_age=8., sensor_max_age=.36)
+    node.map_correction = dict(age_s=.1, received_monotonic_s=10., source_stamp_s=123.,
+                               accepted_at_receipt=True)
+    node.graph_activity_received_monotonic_s = 30.
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: 143.3)))
+
+    result = node.correction_health(30.2)
+
+    assert result['map_correction_valid'] is True
+    assert result['map_correction_age_s'] == pytest.approx(20.3)
+    assert result['graph_activity_age_s'] == pytest.approx(.2)
+
+
+def test_graph_activity_timeout_and_stale_initial_correction_fail_closed():
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.lock = threading.RLock()
+    node.args = Object(map_correction_max_age=8., sensor_max_age=.36)
+    node.map_correction = dict(age_s=7.9, received_monotonic_s=10., source_stamp_s=123.,
+                               accepted_at_receipt=True)
+    node.graph_activity_received_monotonic_s = 30.
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: 151.27)))
+    assert node.correction_health(30.37)['map_correction_valid'] is False
+
+    node.map_correction['accepted_at_receipt'] = False
+    node.graph_activity_received_monotonic_s = 30.3
+    result = node.correction_health(30.4)
+    assert result['map_correction_valid'] is False
+    assert result['map_correction_reason'] == 'original_graph_correction_invalid_at_receipt'
+
+
+def test_graph_correction_expires_across_ros_clock_jump():
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.lock = threading.RLock()
+    node.args = Object(sensor_max_age=.36)
+    node.map_correction = dict(age_s=.1, received_monotonic_s=10., source_stamp_s=123.,
+                               accepted_at_receipt=True)
+    node.graph_activity_received_monotonic_s = 30.
+    ros_now = [1795009330.]
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: ros_now[0])))
+    assert node.correction_health(30.2)['map_correction_reason'] == 'graph_correction_precedes_ros_clock_jump'
+    ros_now[0] = 143.4
+    assert not node.correction_health(30.3)['map_correction_valid']
+    node.map_correction = dict(age_s=.1, received_monotonic_s=30.3, source_stamp_s=143.3,
+                               accepted_at_receipt=True)
+    assert node.correction_health(30.3)['map_correction_valid']

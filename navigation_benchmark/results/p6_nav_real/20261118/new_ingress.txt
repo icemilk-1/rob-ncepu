@@ -1,0 +1,21 @@
+  PID  PPID STAT     ELAPSED COMMAND
+15619 15288 Sl         00:04 /usr/bin/python -u /home/ysc/airace_p6_nav_real_20261118/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-nav-real.sock --report /home/ysc/airace_p6_nav_real_20261118/evidence/ingress.json
+15806     1 Sl         31:53 /home/ysc/airace_p6_onboard/venv/bin/python -u -m lite2_sim.onboard.runtime_node --socket /tmp/airace-p6-nav-real.sock --config /home/ysc/airace_p6_onboard/data/config.json --ledger /home/ysc/airace_p6_nav_real_20261118/tasks.json
+Type: std_msgs/Header
+
+Publishers: 
+ * /velodyne_nodelet_manager (http://127.0.0.1:36307/)
+
+Subscribers: 
+ * /p6_onboard_ros_ingress (http://127.0.0.1:40263/)
+
+
+Type: geometry_msgs/Twist
+
+Publishers: None
+
+Subscribers: 
+ * /airace_vendor_bridge (http://192.168.1.103:46271/)
+
+
+

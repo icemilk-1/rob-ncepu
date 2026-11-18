@@ -1,0 +1,12 @@
+  PID  PPID  PGID STAT     ELAPSED COMMAND
+13110 12850 12850 SN         41:39 catkin_make
+13807 13110 12850 SN         41:04 make
+14289 13807 12850 SN         40:40 make
+15610 14289 12850 SN         33:50 make
+15832 15831 12850 SN         33:12 c++
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+[ 25%] Built target bspline_opt
+Scanning dependencies of target traj_utils
+make[2]: 警告：文件“/home/ysc/airace_scan_real_20261117/src/planner/traj_utils/src/planning_visualization.cpp”的修改时间在未来 277722481 秒后
+[ 27%] Building CXX object planner/traj_utils/CMakeFiles/traj_utils.dir/src/planning_visualization.cpp.o
+[ 30%] Building CXX object planner/traj_utils/CMakeFiles/traj_utils.dir/src/polynomial_traj.cpp.o

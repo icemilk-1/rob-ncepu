@@ -1,0 +1,54 @@
+{
+  "schema": "lite2-soccer-labeled-eval-v1",
+  "weights": "research/rescue_vision/weights/yolov8n_hslvision.pt",
+  "class_policy": "detector ball class",
+  "iou_threshold": 0.5,
+  "images": 4,
+  "tp": 0,
+  "fp": 0,
+  "fn": 0,
+  "precision": null,
+  "recall": null,
+  "f1": null,
+  "negative_images": 4,
+  "negative_images_with_fp": 0,
+  "error_cases": [
+    {
+      "image": "research\\rescue_vision\\fixtures\\decoys\\images\\basketball.jpg",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "matched": [],
+      "prediction_count": 0,
+      "ground_truth_count": 0
+    },
+    {
+      "image": "research\\rescue_vision\\fixtures\\decoys\\images\\stone.jpg",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "matched": [],
+      "prediction_count": 0,
+      "ground_truth_count": 0
+    },
+    {
+      "image": "research\\rescue_vision\\fixtures\\decoys\\images\\synthetic_pipe.png",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "matched": [],
+      "prediction_count": 0,
+      "ground_truth_count": 0
+    },
+    {
+      "image": "research\\rescue_vision\\fixtures\\decoys\\images\\synthetic_stone.png",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "matched": [],
+      "prediction_count": 0,
+      "ground_truth_count": 0
+    }
+  ],
+  "split_note": "Caller must provide a session-separated validation/test split."
+}

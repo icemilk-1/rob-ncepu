@@ -1,0 +1,35 @@
+{
+  "source": "HSLVision",
+  "repo": "whirlwind-ams/hslvision",
+  "revision": "7c0b480d8ecbc3ccb8bc2efc46db8dfd5a4fa67a",
+  "license": "CC BY 4.0",
+  "splits": {
+    "train": {
+      "images": 20,
+      "bytes": 1906199,
+      "upstream_split": "train"
+    },
+    "val": {
+      "images": 10,
+      "bytes": 1543110,
+      "upstream_split": "valid"
+    },
+    "test": {
+      "images": 10,
+      "bytes": 1155534,
+      "upstream_split": "test"
+    }
+  },
+  "classes": [
+    "ball",
+    "goalpost",
+    "robot",
+    "l_intersection",
+    "penalty_mark",
+    "t_intersection",
+    "x_intersection"
+  ],
+  "bbox_source_format": "absolute COCO xywh",
+  "images_downloaded": 40,
+  "bytes_downloaded": 4604843
+}

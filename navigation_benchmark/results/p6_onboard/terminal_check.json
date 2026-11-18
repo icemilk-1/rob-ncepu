@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "runtime": {
+    "location": "onboard",
+    "motion_output_enabled": false
+  },
+  "windows_navigation_process": false,
+  "task_service": {
+    "active_task_id": null,
+    "tasks": [],
+    "location": "onboard",
+    "shadow": true,
+    "motion_output_enabled": false,
+    "last_stop": {},
+    "stage_observer": {
+      "source": "navigation_core.race_stages.RaceStageManager",
+      "stage_id": "S0",
+      "state": "ready",
+      "attempts": 0,
+      "path_version": null,
+      "observer_only": true,
+      "motion_gate_validated": false,
+      "stage_passed": false,
+      "completion_evidence": "pending_field_evaluator"
+    }
+  }
+}

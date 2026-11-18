@@ -1,0 +1,19 @@
+[Unit]
+Description=Lite2 onboard shared-core autonomous navigation (shadow only)
+After=network.target airace-onboard-ingress.service
+Requires=airace-onboard-ingress.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ysc/airace_p6_onboard/source
+ExecStart=/bin/bash /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/run_onboard_navigation.sh
+Environment=ROS_MASTER_URI=http://127.0.0.1:11311
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=2
+KillSignal=SIGINT
+TimeoutStopSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

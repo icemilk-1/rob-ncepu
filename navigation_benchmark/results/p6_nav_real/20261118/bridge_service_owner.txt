@@ -1,0 +1,53 @@
+�� bridge.service - bridge_server
+   Loaded: loaded (/lib/systemd/system/bridge.service; enabled; vendor preset: enabled)
+   Active: active (running) since Sun 2018-01-28 23:58:30 CST; 41min ago
+  Process: 6862 ExecStart=/bin/bash -ic /etc/bridge_start (code=exited, status=0/SUCCESS)
+    Tasks: 106 (limit: 4915)
+   CGroup: /system.slice/bridge.service
+           ����7310 /usr/bin/python /opt/ros/melodic/bin/roslaunch dispatch dispatch.launch
+           ����7372 python3 -u main.py
+           ����7373 python3 -u run_tracker.py
+           ����8553 /usr/bin/python /opt/ros/melodic/bin/rosmaster --core -p 11311 -w 3 __log:=/root/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/master.log
+           ����8607 /opt/ros/melodic/lib/rosout/rosout __name:=rosout __log:=/root/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/rosout-1.log
+           ����8612 python /home/ysc/dispatch_ws/src/dispatch/scripts/Dispatch.py __name:=Dispatch __log:=/root/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/Dispatch-2.log
+
+1�� 28 23:58:30 ysc-desktop systemd[1]: Started bridge_server.
+1�� 28 23:58:57 ysc-desktop sudo[8614]:     root : TTY=unknown ; PWD=/home/ysc/bridge_server ; USER=root ; COMMAND=/usr/bin/touch -a /home/ysc/map/jueying.pgm
+1�� 28 23:58:57 ysc-desktop sudo[8614]: pam_unix(sudo:session): session opened for user root by (uid=0)
+1�� 28 23:58:57 ysc-desktop sudo[8614]: pam_unix(sudo:session): session closed for user root
+1�� 28 23:58:57 ysc-desktop sudo[8617]:     root : TTY=unknown ; PWD=/home/ysc/bridge_server ; USER=root ; COMMAND=/usr/bin/touch -a /home/ysc/map/jueying.pcd
+1�� 28 23:58:57 ysc-desktop sudo[8617]: pam_unix(sudo:session): session opened for user root by (uid=0)
+1�� 28 23:58:57 ysc-desktop sudo[8617]: pam_unix(sudo:session): session closed for user root
+1�� 28 23:58:57 ysc-desktop sudo[8620]:     root : TTY=unknown ; PWD=/home/ysc/bridge_server ; USER=root ; COMMAND=/usr/bin/touch -a /home/ysc/map/jueying.yaml
+1�� 28 23:58:57 ysc-desktop sudo[8620]: pam_unix(sudo:session): session opened for user root by (uid=0)
+1�� 28 23:58:57 ysc-desktop sudo[8620]: pam_unix(sudo:session): session closed for user root
+MainPID=0
+ExecStart={ path=/bin/bash ; argv[]=/bin/bash -ic /etc/bridge_start ; ignore_errors=no ; start_time=[Sun 2018-01-28 23:58:27 CST] ; stop_time=[Sun 2018-01-28 23:58:30 CST] ; pid=6862 ; code=exited ; status=0 }
+ControlGroup=/system.slice/bridge.service
+FragmentPath=/lib/systemd/system/bridge.service
+# /lib/systemd/system/bridge.service
+[Unit]
+Description=bridge_server
+After=multi-user.target
+
+[Service]
+Type=forking
+ExecStart=/bin/bash -ic "/etc/bridge_start"
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
+ls: �޷���ȡ��������'/proc/7372/cwd': Ȩ�޲���
+ls: �޷���ȡ��������'/proc/7373/cwd': Ȩ�޲���
+ls: �޷���ȡ��������'/proc/7372/exe': Ȩ�޲���
+ls: �޷���ȡ��������'/proc/7373/exe': Ȩ�޲���
+dr-xr-xr-x 9 root root 0 1��  28 23:58 /proc/7372
+lrwxrwxrwx 1 root root 0 1��  29 00:33 /proc/7372/cwd
+lrwxrwxrwx 1 root root 0 1��  29 00:33 /proc/7372/exe
+dr-xr-xr-x 9 root root 0 1��  28 23:58 /proc/7373
+lrwxrwxrwx 1 root root 0 1��  29 00:33 /proc/7373/cwd
+lrwxrwxrwx 1 root root 0 1��  28 23:58 /proc/7373/exe
+  PID   UID   GID  PPID                  STARTED STAT %CPU COMMAND
+ 7372     0     0     1 Sun Jan 28 23:58:29 2018 Sl   39.8 python3
+ 7373     0     0     1 Sun Jan 28 23:58:29 2018 Rl    102 python3
+

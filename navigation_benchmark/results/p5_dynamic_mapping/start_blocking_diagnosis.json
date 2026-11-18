@@ -1,0 +1,32 @@
+{
+  "diagnosis_version": "p5-map-01-v1",
+  "evidence_source": "navigation_benchmark/results/p5_exp02/20261116_211347 read-only capture",
+  "planner_map_topic": "/projected_map",
+  "planner_start_cell_value": 0,
+  "planner_rejection": "start_blocked_by_inflation",
+  "diagnosis_code": "START_BLOCKED_UNKNOWN_SOURCE",
+  "inflation_m": {
+    "historical_p3_1": 0.30,
+    "current_live_host": 0.45
+  },
+  "nearest_projected_occupied_cells_m": [0.204, 0.235],
+  "classification": "unresolved_static_dynamic_or_mapping_artifact",
+  "candidate_statuses": [
+    "START_BLOCKED_STATIC",
+    "START_BLOCKED_DYNAMIC",
+    "START_BLOCKED_UNKNOWN",
+    "START_BLOCKED_SELF_OBSERVATION",
+    "START_INVALID_TF",
+    "START_SENSOR_STALE"
+  ],
+  "evidence_flags": {
+    "map_source_age_at_receive_s": 2.225,
+    "map_origin_quaternion_valid": false,
+    "exact_time_map_to_base_tf_available_in_capture": true,
+    "synchronized_physical_obstacle_measurement": false,
+    "self_observation_proven": false,
+    "cell_temporal_provenance_available": false
+  },
+  "safety_result": "remain_stopped; do_not_clear_or_snap_start",
+  "required_followup": "capture timestamp-aligned raw cloud, TF, projected map and OctoMap leaves across the person leaving; classify by repeated hit/free rays"
+}

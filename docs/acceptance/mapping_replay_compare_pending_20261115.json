@@ -1,0 +1,21 @@
+{
+  "schema": "lite2-mapping-replay-compare-v1",
+  "scope": "offline_metrics_only",
+  "production_launch_modified": false,
+  "real_robot_validated": false,
+  "bags_present": false,
+  "promotion": {
+    "recommend_update_production": false,
+    "reasons": [],
+    "blockers": [
+      "bags_not_recorded",
+      "reports_not_from_same_bag",
+      "missing_core_accuracy_metrics"
+    ]
+  },
+  "notes": [
+    "baseline.launch and turns.launch exist under research/mapping_replay/.",
+    "Record the five scenarios in research/mapping_replay/bag_manifest.json, then run compare_mapping_replay.py.",
+    "Do not edit lite2_sim/hardware/navigation_mapping.launch until promotion recommends it."
+  ]
+}

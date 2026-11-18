@@ -1,0 +1,33 @@
+{
+  "schema": "lite2-fastlio-input-gate-v1",
+  "scope": "input_readiness_only",
+  "real_robot_validated": false,
+  "checks": {
+    "has_raw_lidar_topic": true,
+    "lidar_frame_known": true,
+    "point_timestamps_present": false,
+    "point_timestamp_unit_known": false,
+    "imu_topic_present": false,
+    "imu_rate_hz_ok": false,
+    "imu_gravity_axis_known": false,
+    "extrinsic_lidar_imu_known": false,
+    "time_sync_method_known": false
+  },
+  "failed_checks": [
+    "point_timestamps_present",
+    "point_timestamp_unit_known",
+    "imu_topic_present",
+    "imu_rate_hz_ok",
+    "imu_gravity_axis_known",
+    "extrinsic_lidar_imu_known",
+    "time_sync_method_known"
+  ],
+  "fastlio_comparison_authorized": false,
+  "kiss_icp_baseline_authorized": true,
+  "production_frontend_unchanged": true,
+  "notes": [
+    "Passing this gate only authorizes same-bag offline comparison.",
+    "Do not replace /projected_map host contract when swapping a frontend.",
+    "Loop-closure occupancy rebuild remains required regardless of frontend."
+  ]
+}

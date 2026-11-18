@@ -1,0 +1,22 @@
+{
+  "old_pid": 8668,
+  "new_pid": 25392,
+  "started_wall": 1794747899.5997167,
+  "bridge_restart_requested": false,
+  "motion_requested": false,
+  "heartbeat_observation": {
+    "samples": 765,
+    "duration_s": 32.0062358379364,
+    "heartbeat_first": 8953,
+    "heartbeat_last": 9113,
+    "max_heartbeat_age_s": 0.2,
+    "all_active": true,
+    "paused_reasons": [
+      ""
+    ],
+    "all_sent_zero": true,
+    "session_start_values": [
+      1903.656380217
+    ]
+  }
+}

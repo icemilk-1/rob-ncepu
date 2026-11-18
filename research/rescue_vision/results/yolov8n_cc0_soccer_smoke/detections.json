@@ -1,0 +1,41 @@
+{
+  "schema": "lite2-soccer-detection-demo-v1",
+  "weights": "research/rescue_vision/weights/yolov8n.pt",
+  "class_policy": "COCO sports ball; not soccer-specific",
+  "input": "research\\rescue_vision\\fixtures\\Soccer_ball_on_ground.jpg",
+  "frames": 1,
+  "frames_with_detections": 0,
+  "mean_inference_ms": 1431.2890000001062,
+  "accuracy_metrics": null,
+  "metrics_reason": "No independent labeled soccer validation set supplied.",
+  "results": [
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 0.0,
+      "source_camera": "offline_camera",
+      "frame_id": "Soccer_ball_on_ground.jpg",
+      "image_valid": true,
+      "depth_valid": false,
+      "localization_valid": false,
+      "detections": [],
+      "other_detections": [
+        {
+          "label": "toilet",
+          "confidence": 0.8806477785110474,
+          "bbox_xyxy": [
+            342.6136779785156,
+            144.93003845214844,
+            1233.7568359375,
+            1048.537353515625
+          ],
+          "model_class_id": 61
+        }
+      ],
+      "inference_ms": 1431.2890000001062,
+      "source": "offline_image_or_video",
+      "source_path": "research\\rescue_vision\\fixtures\\Soccer_ball_on_ground.jpg",
+      "target_events": [],
+      "image_reference": "Soccer_ball_on_ground_000000.jpg"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+2018-01-29T00:17:56+08:00
+{"mode": "host"}MainPID=5617
+ExecStart={ path=/bin/bash ; argv[]=/bin/bash /home/ysc/airace_deployment_20261114/hardware/run_bridge_service.sh ; ignore_errors=no ; start_time=[Sun 2018-01-28 23:58:23 CST] ; stop_time=[n/a] ; pid=5617 ; code=(null) ; status=0/0 }
+-rwxr-xr-x 1 ysc ysc 19218616 1��  29  2018 /home/ysc/airace_p6_onboard/venv/bin/python
+
+/home/ysc/airace_p6_onboard/data:
+������ 4
+-rw-rw-r-- 1 ysc ysc 2293 1��  29  2018 config.json
+-rw-rw-r-- 1 ysc ysc    0 1��  29  2018 tasks.json.lock
+
+/home/ysc/airace_p6_onboard/evidence:
+������ 468
+-rw-rw-r-- 1 ysc ysc  13685 1��  29  2018 current_status.json
+-rw-rw-r-- 1 ysc ysc     70 1��  29  2018 ingress.log
+-rw-rw-r-- 1 ysc ysc 234244 1��  29  2018 ingress_status.json
+-rw-rw-r-- 1 ysc ysc      0 1��  29  2018 ingress_status.json.tmp
+-rw-rw-r-- 1 ysc ysc 203318 1��  29  2018 latency.json
+-rw-rw-r-- 1 ysc ysc   6751 1��  29  2018 parity_arm.json
+-rw-rw-r-- 1 ysc ysc   5445 1��  29  2018 runtime.log
+
+/home/ysc/airace_p6_onboard/source/lite2_sim/onboard:
+������ 64
+-rw-r--r-- 1 ysc ysc    82 1��   1  1970 __init__.py
+-rw-r--r-- 1 ysc ysc  1474 1��   1  1970 __main__.py
+-rw-r--r-- 1 ysc ysc  5092 1��   1  1970 missions.py
+drwxrwxr-x 2 ysc ysc  4096 1��  29  2018 __pycache__
+-rw-r--r-- 1 ysc ysc 11582 1��   1  1970 recorder.py
+-rw-r--r-- 1 ysc ysc 16316 1��   1  1970 runtime.py
+-rw-r--r-- 1 ysc ysc 15260 1��   1  1970 transport.py
+  PID %CPU %MEM COMMAND
+ 7373  108 39.7 python3 -u run_tracker.py
+10273 38.1  1.6 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/camera-realsense2_camera_manager-1.log
+13690 15.0  0.0 bash -lc source /opt/ros/melodic/setup.bash export ROS_MASTER_URI=http://127.0.0.1:11311 date -Is timedatectl show -p NTPSynchronized -p NTP || true cat ~/.local/state/airace/control_owner.json systemctl show airac
+ 5617 12.4  0.5 python3 -u lite2_live.py bridge
+ 9179  6.0  0.3 /usr/lib/packagekit/packagekitd
+10302  5.9  0.2 /home/ysc/jueying_mapping_localization_ws/devel/lib/rslidar_pointcloud/cloud_node __name:=cloud_node __log:=/home/ysc/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/cloud_node-2.log
+ 7372  5.1  0.9 python3 -u main.py
+10301  3.6  0.2 /home/ysc/jueying_mapping_localization_ws/devel/lib/rslidar_driver/rslidar_node __name:=rslidar_node __log:=/home/ysc/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/rslidar_node-1.log
+  848  2.3  0.0 [nvmap-bz]
+13640  1.2  0.0 sshd: ysc [priv]
+ 5813  1.1  0.0 [sugov:0]
+ 9064  1.1  2.0 /usr/bin/gnome-software --gapplication-service
+  975  1.0  0.0 [irq/70-host_syn]
+  976  0.8  0.0 [irq/71-host_sta]
+ 8977  0.8  0.2 /usr/NX/bin/nxclient.bin --update ask --background --root /var/NX/nx/.nx
+ 2083  0.7  0.0 [mmcqd/1]
+ 8612  0.6  1.1 python /home/ysc/dispatch_ws/src/dispatch/scripts/Dispatch.py __name:=Dispatch __log:=/root/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/Dispatch-2.log
+ 5866  0.5  0.9 /usr/NX/bin/nxserver.bin --daemon
+ 7310  0.5  0.6 /usr/bin/python /opt/ros/melodic/bin/roslaunch dispatch dispatch.launch
+10169  0.5  0.6 /usr/bin/python /opt/ros/melodic/bin/roslaunch realsense2_camera rs_camera_424_240.launch
+10226  0.5  0.6 /usr/bin/python /opt/ros/melodic/bin/roslaunch rslidar_pointcloud rs_lidar_16.launch
+ 5369  0.4  0.1 /usr/lib/policykit-1/polkitd --no-debug
+ 8250  0.4  1.1 /usr/bin/compiz
+ 8553  0.4  0.6 /usr/bin/python /opt/ros/melodic/bin/rosmaster --core -p 11311 -w 3 __log:=/root/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/master.log
+    6  0.3  0.0 [kworker/u12:0]
+ 1018  0.3  0.0 [kswapd0]
+ 8832  0.3  0.8 /usr/NX/bin/nxserver.bin ysc 8766 noloop upnpstatus
+10274  0.3  0.2 /opt/ros/melodic/lib/nodelet/nodelet load realsense2_camera/RealSenseNodeFactory realsense2_camera_manager __name:=realsense2_camera __log:=/home/ysc/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/camera-realsense2_
+    1  0.2  0.1 /sbin/init 2
+/Dispatch
+/airace_vendor_bridge
+/bridge_server_7372_1517155120910
+/camera/realsense2_camera
+/camera/realsense2_camera_manager
+/cloud_node
+/people_tracking_7373_1517155137064
+/rosout
+/rslidar_node
+Type: sensor_msgs/PointCloud2
+
+Publishers: 
+ * /cloud_node (http://ysc-desktop:39321/)
+
+Subscribers: None
+
+
+Type: tf2_msgs/TFMessage
+
+Publishers: 
+ * /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+
+Subscribers: None
+
+
+Type: tf2_msgs/TFMessage
+
+Publishers: 
+ * /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+
+Subscribers: None
+
+
+Type: nav_msgs/OccupancyGrid
+
+Publishers: None
+
+Subscribers: 
+ * /bridge_server_7372_1517155120910 (http://ysc-desktop:35545/)
+
+
+Type: std_msgs/String
+
+Publishers: 
+ * /airace_vendor_bridge (http://192.168.1.103:46271/)
+
+Subscribers: None
+
+
+Type: std_msgs/String
+
+Publishers: 
+ * /airace_vendor_bridge (http://192.168.1.103:46271/)
+
+Subscribers: None
+
+
+Type: geometry_msgs/Twist
+
+Publishers: None
+
+Subscribers: 
+ * /airace_vendor_bridge (http://192.168.1.103:46271/)
+
+
+

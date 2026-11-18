@@ -1,0 +1,46 @@
+2018-01-29T00:28:16+08:00
+  PID STAT %CPU     ELAPSED COMMAND
+14890 Ssl   0.5       09:29 /usr/bin/python /opt/ros/melodic/bin/roslaunch /home/ysc/airace_deployment_20261114/hardware/navigation_mapping.launch
+14940 Ssl  66.4       09:26 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1d285916-0444-11e8-86d0-48b02d67567b/velodyne_nodelet_manager-2.log
+15805 Sl   40.9       09:04 /usr/bin/python -u lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-nav-real.sock --report /home/ysc/airace_p6_nav_real_20261118/evidence/ingress.json
+15806 Sl   32.9       09:04 /home/ysc/airace_p6_onboard/venv/bin/python -u -m lite2_sim.onboard.runtime_node --socket /tmp/airace-p6-nav-real.sock --config /home/ysc/airace_p6_onboard/data/config.json --ledger /home/ysc/airace_p6_nav_real_20261118/tasks.json
+{"mode": "host"}Type: geometry_msgs/TransformStamped
+
+Publishers: 
+ * /velodyne_nodelet_manager (http://127.0.0.1:38643/)
+
+Subscribers: 
+ * /map2odom_publisher (http://127.0.0.1:39773/)
+ * /p6_onboard_ros_ingress (http://127.0.0.1:38443/)
+
+
+seq: 0
+stamp: 
+  secs: 1517156910
+  nsecs: 228494000
+frame_id: "/rslidar_points"
+---
+Node: /velodyne_nodelet_manager
+URI: rosrpc://127.0.0.1:39495
+Type: hdl_graph_slam/DumpGraph
+ * /octomap_server/sensor_model/max_range: 12.0
+ * /octomap_server/sensor_model_hit: 0.7
+ * /octomap_server/sensor_model_max: 0.85
+ * /octomap_server/sensor_model_min: 0.12
+ * /octomap_server/sensor_model_miss: 0.2
+ * /prefiltering_nodelet/base_link_frame: base_link
+ * /prefiltering_nodelet/distance_far_thresh: 100.0
+ * /prefiltering_nodelet/distance_near_thresh: 0.4
+ * /prefiltering_nodelet/downsample_method: VOXELGRID
+ * /prefiltering_nodelet/downsample_resolutthe rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'
+[33m[ WARN] [1517156332.998393038]: Nothing to publish, octree is empty[0m
+[0m[ INFO] [1517156331.035661813]: Initializing nodelet with 6 worker threads.[0m
+downsample: NONE
+registration: FAST_VGICP
+downsample: VOXELGRID 0.1
+outlier_removal: RADIUS 0.5 - 2
+construct solver: lm_var_cholmod
+# Using CHOLMOD poseDim -1 landMarkDim -1 blockordering 1
+done
+registration: FAST_VGICP
+

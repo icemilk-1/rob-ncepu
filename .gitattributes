@@ -1,0 +1,19 @@
+# Binary assets: mark non-text, do NOT use LFS filters (offline-friendly local repo).
+*.mjb binary
+*.pt binary
+*.torchscript binary
+*.stl binary
+*.dae binary
+*.obj binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.npz binary
+*.gz binary
+*.zip binary
+*.pdf binary
+*.mp4 binary
+# Normalize shell scripts to LF (deployed on Xavier Linux).
+*.sh text eol=lf
+*.service text eol=lf
+*.launch text eol=lf

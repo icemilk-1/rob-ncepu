@@ -1,0 +1,55 @@
+Type: geometry_msgs/TransformStamped
+
+Publishers: 
+ * /velodyne_nodelet_manager (http://ysc-desktop:40461/)
+
+Subscribers: 
+ * /map2odom_publisher (http://ysc-desktop:38111/)
+
+
+--------------------------------------------------------------------------------
+Node [/map2odom_publisher]
+Publications: 
+ * /rosout [rosgraph_msgs/Log]
+ * /tf [tf2_msgs/TFMessage]
+
+Subscriptions: 
+ * /hdl_graph_slam/odom2pub [geometry_msgs/TransformStamped]
+
+Services: 
+ * /map2odom_publisher/get_loggers
+ * /map2odom_publisher/set_logger_level
+
+
+contacting node http://ysc-desktop:38111/ ...
+Pid: 14523
+Connections:
+ * topic: /rosout
+    * to: /rosout
+    * direction: outbound (35789 - 127.0.0.1:54444) [16]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /airace_host_ui_9892_1517155358866
+    * direction: outbound (35789 - 127.0.0.1:54442) [8]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /octomap_server
+    * direction: outbound (35789 - 127.0.0.1:54446) [11]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /velodyne_nodelet_manager
+    * direction: outbound (35789 - 127.0.0.1:54448) [13]
+    * transport: TCPROS
+ * topic: /hdl_graph_slam/odom2pub
+    * to: /velodyne_nodelet_manager (http://ysc-desktop:40461/)
+    * direction: inbound
+    * transport: TCPROS
+
+FAST_VGICP
+RAM 5718/7771MB (lfb 79x4MB) SWAP 282/3886MB (cached 3MB) CPU [92%@1420,94%@1420,91%@1420,97%@1420,94%@1420,95%@1420] EMC_FREQ 0% GR3D_FREQ 24% AO@43.5C GPU@44.5C PMIC@100C AUX@44C CPU@48C thermal@45.55C VDD_IN 7107/7107 VDD_CPU_GPU_CV 3272/3272 VDD_SOC 1734/1734
+RAM 5721/7771MB (lfb 79x4MB) SWAP 282/3886MB (cached 3MB) CPU [92%@1420,87%@1420,92%@1420,100%@1420,86%@1420,88%@1420] EMC_FREQ 0% GR3D_FREQ 29% AO@43.5C GPU@44.5C PMIC@100C AUX@44.5C CPU@48C thermal@45.55C VDD_IN 7068/7087 VDD_CPU_GPU_CV 3232/3252 VDD_SOC 1734/1734
+总用量 0
+Scanning dependencies of target traj_utils
+make[2]: 警告：文件“/home/ysc/airace_scan_real_20261117/src/planner/traj_utils/src/planning_visualization.cpp”的修改时间在未来 277722481 秒后
+[ 27%] Building CXX object planner/traj_utils/CMakeFiles/traj_utils.dir/src/planning_visualization.cpp.o
+[ 30%] Building CXX object planner/traj_utils/CMakeFiles/traj_utils.dir/src/polynomial_traj.cpp.o

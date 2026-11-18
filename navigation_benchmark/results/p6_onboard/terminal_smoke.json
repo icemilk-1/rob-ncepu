@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "error": "Failed to resolve Python.Runtime.Loader.Initialize from F:\\airace\\host_ui\\.venv-desktop\\Lib\\site-packages\\pythonnet\\runtime\\Python.Runtime.dll"
+}

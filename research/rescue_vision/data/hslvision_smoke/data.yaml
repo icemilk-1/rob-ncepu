@@ -1,0 +1,12 @@
+path: F:/airace/research/rescue_vision/data/hslvision_smoke
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: ball
+  1: goalpost
+  2: robot
+  3: l_intersection
+  4: penalty_mark
+  5: t_intersection
+  6: x_intersection

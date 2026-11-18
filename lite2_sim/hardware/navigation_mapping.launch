@@ -1,0 +1,248 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Lite2 机载建图链路（自包含 v2，2026-11-14 批次）
+
+    参数来源
+    ========
+    旧版本文件只 include 机载 hdl_graph_slam/mapping_rslidar_indoor.launch，
+    而该机载 launch 内部会再次启动雷达驱动 rs_lidar_16.launch，与机器人上已在
+    运行的 /rslidar_points 驱动形成双驱动冲突。本文件改为自包含：static TF、
+    nodelet manager、PrefilteringNodelet、ScanMatchingOdometryNodelet、
+    HdlGraphSlamNodelet、map2odom_publisher 的节点与参数逐项照抄 2026-11-14
+    机载抓取快照 tmp/mapping_rslidar_indoor.launch.snapshot。其中的场景参数
+    （FAST_VGICP、keyframe_delta_trans 0.25 / keyframe_delta_angle 1.0、
+    回环 distance_thresh 1.0、accum_distance_thresh 3.0、fitness_score_thresh 0.5、
+    graph_update_interval 1.5、map_cloud_update_interval 3.0 等）是现场调好的，
+    改动任何 SLAM 参数都必须重新实机验证。
+
+    雷达驱动
+    ========
+    start_lidar_driver（默认 false）：机器人上通常已有雷达驱动在发布
+    /rslidar_points，此时不要再起第二次（双驱动冲突）。只有确认没有驱动时，
+    可由人工显式传 start_lidar_driver:=true。上位机 ssh_ros_stream.py 使用
+    独立 ensure_lidar_runtime 恢复驱动并验证真实点云，建图复用该驱动，
+    保持本参数 false。该参数只控制 rs_lidar_16.launch 的 include，
+    不影响任何 SLAM 参数。
+
+    floor detection
+    ===============
+    本文件不启动 FloorDetectionNodelet，等价于旧版 enable_floor_detection=false。
+
+    自体点云过滤（实验选项，默认关闭）
+    ==============================
+    地图诊断只证明机身附近存在误占据，尚未用同步原始点云证实线缆根因。
+    下方 CropBox 为未经验证的实验包络，会同时删除范围内的真实墙、桌腿和箱体；
+    深度帧龄门禁不能代替近障距离裁决。保留原始点云作为默认输入。
+    仅在机械外形、TF、线缆 A/B 和真实障碍保留验证后，显式启用
+    enable_self_filter:=true。坐标系为输入点云 rslidar，现有参数不代表实测外形。
+  -->
+  <param name="/use_sim_time" value="false" />
+
+  <!-- 雷达驱动：仅当显式要求时启动（默认复用机载已有驱动） -->
+  <arg name="start_lidar_driver" default="false" />
+  <include file="$(find rslidar_pointcloud)/launch/rs_lidar_16.launch"
+           if="$(arg start_lidar_driver)" />
+
+  <arg name="nodelet_manager" default="velodyne_nodelet_manager" />
+  <arg name="enable_gps" default="false" />
+  <arg name="enable_imu_acc" default="false" />
+  <arg name="enable_imu_ori" default="false" />
+  <arg name="enable_self_filter" default="false" />
+  <!-- Candidate temporal map layer is opt-in; requires lite2_dynamic_mapping catkin package. -->
+  <arg name="enable_dynamic_map_layer" default="false" />
+  <param name="/host_ui/map_topic" value="$(eval '/p5_dynamic_map' if arg('enable_dynamic_map_layer') else '/projected_map')" />
+  <arg name="points_topic" default="$(eval '/rslidar_points_self_filtered' if arg('enable_self_filter') else '/rslidar_points')" />
+
+  <!-- lidar 与 base_link 的静态 TF（snapshot 原值：x 0.243、z 0.058） -->
+  <node pkg="tf2_ros" type="static_transform_publisher" name="base_laser_tf_broadcaster" args="0.243 0 0.058 0 0 0 base_link rslidar" />
+
+  <!-- 自体点云过滤：剔除机身/腿部/雷达后连接线包络内的点（见文件头说明） -->
+  <node pkg="nodelet" type="nodelet" name="self_filter_crop_box" args="standalone pcl/CropBox" output="screen" if="$(arg enable_self_filter)">
+    <param name="min_x" value="-0.75" />
+    <param name="max_x" value="0.15" />
+    <param name="min_y" value="-0.35" />
+    <param name="max_y" value="0.35" />
+    <param name="min_z" value="-1.5" />
+    <param name="max_z" value="0.25" />
+    <param name="negative" value="true" />
+    <remap from="~input" to="/rslidar_points" />
+    <remap from="~output" to="/rslidar_points_self_filtered" />
+  </node>
+
+  <!-- nodelet manager -->
+  <node pkg="nodelet" type="nodelet" name="$(arg nodelet_manager)" args="manager" output="screen"/>
+
+  <!-- prefiltering_nodelet -->
+  <node pkg="nodelet" type="nodelet" name="prefiltering_nodelet" args="load hdl_graph_slam/PrefilteringNodelet $(arg nodelet_manager)">
+    <remap from="/velodyne_points" to="$(arg points_topic)" />
+    <!-- in case base_link_frame is blank, mapping will be performed in the lidar frame -->
+    <param name="base_link_frame" value="base_link" />
+    <!-- distance filter -->
+    <param name="use_distance_filter" value="true" />
+    <param name="distance_near_thresh" value="0.4" />
+    <param name="distance_far_thresh" value="100.0" />
+    <!-- NONE, VOXELGRID, or APPROX_VOXELGRID -->
+    <param name="downsample_method" value="VOXELGRID" />
+    <param name="downsample_resolution" value="0.1" />
+    <!-- NONE, RADIUS, or STATISTICAL -->
+    <param name="outlier_removal_method" value="RADIUS" />
+    <param name="statistical_mean_k" value="30" />
+    <param name="statistical_stddev" value="1.2" />
+    <param name="radius_radius" value="0.5" />
+    <param name="radius_min_neighbors" value="2" />
+  </node>
+
+  <!-- scan_matching_odometry_nodelet -->
+  <node pkg="nodelet" type="nodelet" name="scan_matching_odometry_nodelet" args="load hdl_graph_slam/ScanMatchingOdometryNodelet $(arg nodelet_manager)">
+    <param name="points_topic" value="$(arg points_topic)" />
+    <param name="odom_frame_id" value="odom" />
+    <param name="keyframe_delta_trans" value="0.25" />
+    <param name="keyframe_delta_angle" value="1.0" />
+    <param name="keyframe_delta_time" value="10000.0" />
+    <param name="transform_thresholding" value="false" />
+    <param name="max_acceptable_trans" value="1.0" />
+    <param name="max_acceptable_angle" value="1.0" />
+    <param name="downsample_method" value="NONE" />
+    <param name="downsample_resolution" value="0.1" />
+    <!-- ICP, GICP, NDT, GICP_OMP, NDT_OMP, FAST_GICP(recommended), or FAST_VGICP -->
+    <param name="registration_method" value="FAST_VGICP" />
+    <param name="reg_num_threads" value="3" />
+    <param name="reg_transformation_epsilon" value="0.1"/>
+    <param name="reg_maximum_iterations" value="64"/>
+    <param name="reg_max_correspondence_distance" value="2.0"/>
+    <param name="reg_max_optimizer_iterations" value="20"/>
+    <param name="reg_use_reciprocal_correspondences" value="false"/>
+    <param name="reg_correspondence_randomness" value="20"/>
+    <param name="reg_resolution" value="1.0" />
+    <param name="reg_nn_search_method" value="DIRECT7" />
+  </node>
+
+  <!-- floor_detection_nodelet：本文件刻意不启动（保持旧版 enable_floor_detection=false 语义） -->
+
+  <!-- hdl_graph_slam_nodelet -->
+  <node pkg="nodelet" type="nodelet" name="hdl_graph_slam_nodelet" args="load hdl_graph_slam/HdlGraphSlamNodelet $(arg nodelet_manager)">
+    <param name="points_topic" value="$(arg points_topic)" />
+    <!-- frame settings -->
+    <param name="map_frame_id" value="map" />
+    <param name="odom_frame_id" value="odom" />
+    <!-- optimization params -->
+    <!-- typical solvers: gn_var, gn_fix6_3, gn_var_cholmod, lm_var, lm_fix6_3, lm_var_cholmod, ... -->
+    <param name="g2o_solver_type" value="lm_var_cholmod" />
+    <param name="g2o_solver_num_iterations" value="20" />
+    <!-- constraint switches -->
+    <param name="enable_gps" value="$(arg enable_gps)" />
+    <param name="enable_imu_acceleration" value="$(arg enable_imu_acc)" />
+    <param name="enable_imu_orientation" value="$(arg enable_imu_ori)" />
+    <!-- keyframe registration params -->
+    <param name="max_keyframes_per_update" value="10" />
+    <param name="keyframe_delta_trans" value="1.0" />
+    <param name="keyframe_delta_angle" value="2.0" />
+    <!-- fix first node for optimization stability -->
+    <param name="fix_first_node" value="true"/>
+    <param name="fix_first_node_stddev" value="10 10 10 1 1 1"/>
+    <param name="fix_first_node_adaptive" value="true"/>
+    <!-- loop closure params -->
+    <param name="distance_thresh" value="1.0" />
+    <param name="accum_distance_thresh" value="3.0" />
+    <param name="min_edge_interval" value="1.0" />
+    <param name="fitness_score_thresh" value="0.5" />
+    <!-- scan matching params -->
+    <param name="registration_method" value="FAST_VGICP" />
+    <param name="reg_num_threads" value="3" />
+    <param name="reg_transformation_epsilon" value="0.1"/>
+    <param name="reg_maximum_iterations" value="64"/>
+    <param name="reg_max_correspondence_distance" value="2.0"/>
+    <param name="reg_max_optimizer_iterations" value="20"/>
+    <param name="reg_use_reciprocal_correspondences" value="false"/>
+    <param name="reg_correspondence_randomness" value="20"/>
+    <param name="reg_resolution" value="1" />
+    <param name="reg_nn_search_method" value="DIRECT7" />
+    <!-- edge params -->
+    <!-- GPS -->
+    <param name="gps_edge_robust_kernel" value="NONE" />
+    <param name="gps_edge_robust_kernel_size" value="1.0" />
+    <param name="gps_edge_stddev_xy" value="20.0" />
+    <param name="gps_edge_stddev_z" value="5.0" />
+    <!-- IMU orientation -->
+    <param name="imu_orientation_edge_robust_kernel" value="NONE" />
+    <param name="imu_orientation_edge_stddev" value="1.0" />
+    <!-- IMU acceleration (gravity vector) -->
+    <param name="imu_acceleration_edge_robust_kernel" value="NONE" />
+    <param name="imu_acceleration_edge_stddev" value="1.0" />
+    <!-- ground plane -->
+    <param name="floor_edge_robust_kernel" value="NONE" />
+    <param name="floor_edge_stddev" value="10.0" />
+    <!-- scan matching -->
+    <!-- robust kernels: NONE, Cauchy, DCS, Fair, GemanMcClure, Huber, PseudoHuber, Saturated, Tukey, Welsch -->
+    <param name="odometry_edge_robust_kernel" value="NONE" />
+    <param name="odometry_edge_robust_kernel_size" value="1.0" />
+    <param name="loop_closure_edge_robust_kernel" value="Huber" />
+    <param name="loop_closure_edge_robust_kernel_size" value="1.0" />
+    <param name="use_const_inf_matrix" value="false" />
+    <param name="const_stddev_x" value="0.5" />
+    <param name="const_stddev_q" value="0.1" />
+    <param name="var_gain_a" value="20.0" />
+    <param name="min_stddev_x" value="0.1" />
+    <param name="max_stddev_x" value="5.0" />
+    <param name="min_stddev_q" value="0.05" />
+    <param name="max_stddev_q" value="0.2" />
+    <!-- update params -->
+    <param name="graph_update_interval" value="1.5" />
+    <param name="map_cloud_update_interval" value="3.0" />
+    <param name="map_cloud_resolution" value="0.01" />
+  </node>
+
+  <!-- map -> odom 由 hdl_graph_slam 优化结果发布 -->
+  <node pkg="hdl_graph_slam" type="map2odom_publisher.py" name="map2odom_publisher" />
+
+  <!-- octomap_server：/filtered_points（预滤波后的雷达点）转二维占据栅格 /projected_map -->
+  <node pkg="octomap_server" type="octomap_server_node" name="octomap_server" output="screen">
+    <param name="frame_id" value="map" />
+    <param name="resolution" value="0.05" />
+    <param name="latch" value="true" />
+    <param name="sensor_model/max_range" value="12.0" />
+    <!-- Clear transient returns using observed free rays rather than allowing
+         occupied confidence to saturate for many scans. A hit still marks an
+         obstacle immediately; occluded/unobserved cells are never timed free. -->
+    <param name="sensor_model_hit" value="0.7" />
+    <!-- One verified free ray should promptly remove a transient person/object.
+         Unobserved or occluded cells are still never cleared by time alone. -->
+    <param name="sensor_model_miss" value="0.2" />
+    <param name="sensor_model_min" value="0.12" />
+    <param name="sensor_model_max" value="0.85" />
+    <!-- Incremental 2-D projection (2026-11-15 live measurement).
+         Full reproject (false) on a ~960x480 grid published /projected_map only
+         about every 1.5 s (host age ~2 s), which made exploration paths go
+         blocked between refreshes. Incremental updates only the changed 3-D
+         region so the OccupancyGrid can keep up with scans; octree hit/miss
+         clearing is unchanged. Periodic full rebuild is still available by
+         restarting mapping if a stale 2-D cell is suspected. -->
+    <param name="incremental_2D_projection" value="true" />
+    <param name="pointcloud_min_z" value="0.15" />
+    <param name="pointcloud_max_z" value="1.5" />
+    <!-- Include low free ray cells around the sensor origin in the projection.
+         Keeping pointcloud_min_z=0.15 still excludes low returns from insertion.
+         The 2026-11-15 live A/B found min_z=0.15 leaves the robot start unknown. -->
+    <param name="occupancy_min_z" value="0.0" />
+    <param name="occupancy_max_z" value="1.5" />
+    <remap from="cloud_in" to="/filtered_points" />
+  </node>
+
+  <!-- Static OctoMap plus a bounded temporal ray-clear overlay. Disabled by default. -->
+  <node pkg="lite2_dynamic_mapping" type="dynamic_map_layer_node.py"
+        name="p5_dynamic_map_layer" output="screen"
+        if="$(arg enable_dynamic_map_layer)">
+    <param name="dynamic_obstacle_enabled" value="true" />
+    <param name="map_topic" value="/projected_map" />
+    <param name="cloud_topic" value="/rslidar_points" />
+    <param name="output_topic" value="/p5_dynamic_map" />
+    <param name="observation_timeout" value="0.50" />
+    <param name="free_evidence_threshold" value="3" />
+    <param name="dynamic_obstacle_decay" value="8.0" />
+    <param name="local_map_window" value="8.0" />
+    <param name="sensor_stale_timeout" value="0.50" />
+    <param name="pointcloud_min_z" value="0.15" />
+    <param name="pointcloud_max_z" value="1.50" />
+  </node>
+</launch>

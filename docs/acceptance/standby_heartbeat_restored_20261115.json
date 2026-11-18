@@ -1,0 +1,269 @@
+{
+  "hardware_observation": true,
+  "samples": [
+    {
+      "received_monotonic": 2014.799404209,
+      "requested": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "reason": "disarmed",
+      "state": {
+        "received": 2014.79409453,
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "error_state": 0,
+        "battery_level_raw": 75.0,
+        "rpy_deg": [
+          0.2232770025730133,
+          -0.8288679718971252,
+          -0.058580998331308365
+        ],
+        "angular": [
+          0.00039966293843463063,
+          -0.0036265498492866755,
+          -0.0019410678651183844
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "command_received": 2014.793562007,
+        "automatic_ack_monotonic": 0.0
+      },
+      "depth_age_s": null,
+      "depth_fresh": false,
+      "control_session": {
+        "active": true,
+        "heartbeat_sent": 303,
+        "started_at": 1954.406389474,
+        "last_heartbeat": 2014.742996538,
+        "paused_reason": "",
+        "generation": 2,
+        "heartbeat_age_s": 0.056
+      },
+      "source_port": 43893,
+      "control": {
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_time": 0.0,
+        "automatic_ack": 0.0,
+        "requested_at": 0.0
+      },
+      "packets_hex": [
+        "4001000008000000010000000000000000000000",
+        "4501000008000000010000000000000000000000",
+        "4101000008000000010000000000000000000000"
+      ]
+    },
+    {
+      "received_monotonic": 2015.864106678,
+      "requested": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "reason": "disarmed",
+      "state": {
+        "received": 2015.860930164,
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "error_state": 0,
+        "battery_level_raw": 75.0,
+        "rpy_deg": [
+          0.2142370045185089,
+          -0.8584240078926086,
+          -0.06213200092315674
+        ],
+        "angular": [
+          0.0015226776013150811,
+          0.0008525234879925847,
+          -0.0006705729174427688
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "command_received": 2015.860464234,
+        "automatic_ack_monotonic": 0.0
+      },
+      "depth_age_s": null,
+      "depth_fresh": false,
+      "control_session": {
+        "active": true,
+        "heartbeat_sent": 308,
+        "started_at": 1954.406389474,
+        "last_heartbeat": 2015.745033893,
+        "paused_reason": "",
+        "generation": 2,
+        "heartbeat_age_s": 0.119
+      },
+      "source_port": 43893,
+      "control": {
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_time": 0.0,
+        "automatic_ack": 0.0,
+        "requested_at": 0.0
+      },
+      "packets_hex": [
+        "4001000008000000010000000000000000000000",
+        "4501000008000000010000000000000000000000",
+        "4101000008000000010000000000000000000000"
+      ]
+    },
+    {
+      "received_monotonic": 2016.926181252,
+      "requested": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0
+      },
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "reason": "disarmed",
+      "state": {
+        "received": 2016.90970222,
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "error_state": 0,
+        "battery_level_raw": 75.0,
+        "rpy_deg": [
+          0.2006330043077469,
+          -0.8838300108909607,
+          -0.05976799875497818
+        ],
+        "angular": [
+          -0.00016591099847573787,
+          0.002225818345323205,
+          -0.0020932257175445557
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "command_received": 2016.909224098,
+        "automatic_ack_monotonic": 0.0
+      },
+      "depth_age_s": null,
+      "depth_fresh": false,
+      "control_session": {
+        "active": true,
+        "heartbeat_sent": 313,
+        "started_at": 1954.406389474,
+        "last_heartbeat": 2016.747260724,
+        "paused_reason": "",
+        "generation": 2,
+        "heartbeat_age_s": 0.179
+      },
+      "source_port": 43893,
+      "control": {
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_time": 0.0,
+        "automatic_ack": 0.0,
+        "requested_at": 0.0
+      },
+      "packets_hex": [
+        "4001000008000000010000000000000000000000",
+        "4501000008000000010000000000000000000000",
+        "4101000008000000010000000000000000000000"
+      ]
+    }
+  ],
+  "motion_tested": false,
+  "service_enabled_for_boot": true,
+  "current_bridge_supervision": "manual nohup; service not started to preserve active heartbeat"
+}

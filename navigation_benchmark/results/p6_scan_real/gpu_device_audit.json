@@ -1,0 +1,4 @@
+{
+  "stdout": "{\"gpu\": \"Xavier\", \"compute_capability\": [7, 2], \"memory_bytes\": 8148779008, \"device_count\": 1}\n",
+  "stderr": ""
+}

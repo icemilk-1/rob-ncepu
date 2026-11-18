@@ -1,0 +1,4 @@
+# Python 3.10+ controller runtime on Xavier; ROS Melodic ingress uses system Python 2.
+numpy>=1.23,<2.0
+# Optional acceleration. SpatialGuard falls back to its Python implementation.
+# numba>=0.57,<0.60

@@ -1,0 +1,168 @@
+{
+  "schema": "lite2-soccer-detection-demo-v1",
+  "weights": "research/rescue_vision/weights/yolov8n_hslvision.pt",
+  "class_policy": "trained ball category: ball",
+  "input": "research\\rescue_vision\\data\\hslvision_yolo\\images\\test\\cologne-2026-field-a_image_00003_000353.jpg",
+  "frames": 1,
+  "frames_with_detections": 1,
+  "mean_inference_ms": 460.4424999997718,
+  "accuracy_metrics": null,
+  "metrics_reason": "No independent labeled soccer validation set supplied.",
+  "results": [
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 0.0,
+      "source_camera": "offline_camera",
+      "frame_id": "cologne-2026-field-a_image_00003_000353.jpg",
+      "image_valid": true,
+      "depth_valid": false,
+      "localization_valid": false,
+      "detections": [
+        {
+          "label": "sports_ball",
+          "confidence": 0.7952687740325928,
+          "bbox_xyxy": [
+            222.11509704589844,
+            640.5050048828125,
+            252.71788024902344,
+            666.1431884765625
+          ],
+          "pixel": [
+            237.41648864746094,
+            653.3240966796875
+          ],
+          "track_id": "ball-track-0001",
+          "model_class_id": 0,
+          "detector": "ultralytics",
+          "target_id": "target-001",
+          "candidate_state": "CANDIDATE"
+        }
+      ],
+      "other_detections": [
+        {
+          "label": "t_intersection",
+          "confidence": 0.8666975498199463,
+          "bbox_xyxy": [
+            753.6480712890625,
+            806.59765625,
+            832.5089111328125,
+            871.263916015625
+          ],
+          "model_class_id": 5
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.8475683927536011,
+          "bbox_xyxy": [
+            537.4541015625,
+            716.02099609375,
+            585.7789306640625,
+            756.5516357421875
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.8284408450126648,
+          "bbox_xyxy": [
+            606.0148315429688,
+            626.2125854492188,
+            646.4786987304688,
+            648.9951782226562
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "t_intersection",
+          "confidence": 0.7976068258285522,
+          "bbox_xyxy": [
+            725.8006591796875,
+            722.7374267578125,
+            777.9920654296875,
+            761.548583984375
+          ],
+          "model_class_id": 5
+        },
+        {
+          "label": "goalpost",
+          "confidence": 0.7023554444313049,
+          "bbox_xyxy": [
+            703.8402099609375,
+            446.54095458984375,
+            726.7696533203125,
+            644.3348999023438
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "penalty_mark",
+          "confidence": 0.6334567666053772,
+          "bbox_xyxy": [
+            440.33575439453125,
+            660.3665771484375,
+            480.31365966796875,
+            678.35791015625
+          ],
+          "model_class_id": 4
+        },
+        {
+          "label": "goalpost",
+          "confidence": 0.5169018507003784,
+          "bbox_xyxy": [
+            725.536865234375,
+            362.1923828125,
+            766.3916015625,
+            720.558837890625
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.3821932375431061,
+          "bbox_xyxy": [
+            454.35400390625,
+            617.0802001953125,
+            488.3470458984375,
+            636.7130126953125
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.263346403837204,
+          "bbox_xyxy": [
+            680.5850830078125,
+            609.154296875,
+            705.5594482421875,
+            624.59814453125
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "t_intersection",
+          "confidence": 0.2598150074481964,
+          "bbox_xyxy": [
+            694.679931640625,
+            627.5340576171875,
+            722.345458984375,
+            644.8680419921875
+          ],
+          "model_class_id": 5
+        }
+      ],
+      "inference_ms": 460.4424999997718,
+      "source": "offline_image_or_video",
+      "source_path": "research\\rescue_vision\\data\\hslvision_yolo\\images\\test\\cologne-2026-field-a_image_00003_000353.jpg",
+      "target_events": [
+        {
+          "type": "TargetCandidate",
+          "target_id": "target-001",
+          "timestamp_s": 0.0,
+          "source_camera": "offline_camera",
+          "confidence": 0.7952687740325928
+        }
+      ],
+      "image_reference": "cologne-2026-field-a_image_00003_000353_000000.jpg"
+    }
+  ]
+}

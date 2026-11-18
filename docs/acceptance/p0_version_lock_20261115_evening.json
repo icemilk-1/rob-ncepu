@@ -1,0 +1,40 @@
+{
+  "phase": "P0_version_lock",
+  "time_local": "2026-11-15 19:15:00",
+  "host_ui_version": "1.4.0",
+  "robot": "melodic@ysc-desktop",
+  "onboard_versions": {
+    "queried": false,
+    "reason": "SSH password unavailable (HOST_UI_SSH_PASSWORD unset; Windows Credential Manager empty)"
+  },
+  "files": {
+    "nav.py": "a1a814b1ef37f507",
+    "explore.py": "08d077c0db158ebd",
+    "node.py": "4e1d00479955d583",
+    "server.py": "d7f4757f10cfb143",
+    "ssh_ros.py": "a8b47a59d1b0aa99",
+    "ssh_ros_stream.py": "2bcaa5a6b21a6c0e",
+    "navigation_mapping.launch": "038c3b8af31fd6b1",
+    "lite2_live.py": "4ce78bf1b8408a2f",
+    "bridge_runtime.py": "4cc2d1cb44e6e43c"
+  },
+  "drift_from_afternoon_lock": {
+    "node.py": {
+      "afternoon": "90c4546c231ab1a5",
+      "now": "4e1d00479955d583",
+      "note": "pre-existing drift before this evening heartbeat change"
+    },
+    "lite2_live.py": {
+      "afternoon": "fb9d25f783e58d01",
+      "now": "4ce78bf1b8408a2f",
+      "note": "heartbeat moved before rospy.init_node"
+    }
+  },
+  "limits_locked": {
+    "nav_max_speed_m_s": 0.5,
+    "nav_max_yaw_rad_s": 0.5,
+    "allow_unknown": false,
+    "teb_or_slam_swap": false,
+    "ros2_migration": false
+  }
+}

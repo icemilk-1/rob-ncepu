@@ -1,0 +1,417 @@
+{
+  "server_time": 1794749154.22,
+  "uptime_s": 1254.6,
+  "link": {
+    "kind": "ssh_ros",
+    "label": "机载 ROS · SSH",
+    "connected": true,
+    "stale": false,
+    "frames": 2590,
+    "last_frame_age_s": 0.094,
+    "basic": 9,
+    "execution": {
+      "control": {
+        "stream_attached": false,
+        "requested_at": 0.0,
+        "automatic_ack": 0.0,
+        "depth_time": 191.117697341,
+        "stream_received": 82.802138676,
+        "mode_confirmed": false,
+        "armed": false
+      },
+      "requested": [
+        0.0,
+        0.0,
+        191.162593669
+      ],
+      "depth_fresh": true,
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0
+      },
+      "received_monotonic": 191.188681988,
+      "state": {
+        "received": 191.186373076,
+        "command_received": 191.185582916,
+        "angular": [
+          -0.0018193835858255625,
+          0.002303031738847494,
+          0.0006191555294208229
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "automatic_ack_monotonic": 0.0,
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gait": 0,
+        "motion": 0,
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 9,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          0.5357099771499634,
+          -0.748924970626831,
+          -0.07819899916648865
+        ],
+        "battery_level_raw": 95.0,
+        "error_state": 0
+      },
+      "reason": "disarmed",
+      "source_port": 43893,
+      "control_session": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 516,
+        "generation": 7,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.142,
+        "active": true,
+        "last_heartbeat": 191.046498514
+      },
+      "host_ui_depth_age_s": 0.014,
+      "packets_hex": [
+        "4001000008000000010000000000000000000000",
+        "4501000008000000010000000000000000000000",
+        "4101000008000000010000000000000000000000"
+      ],
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "depth_age_s": 0.071
+    },
+    "execution_age_s": 0.0,
+    "mapping": {
+      "state": "idle",
+      "message": "建图未运行"
+    },
+    "map_health": {
+      "valid": false,
+      "age_s": null,
+      "received_age_s": null,
+      "source_stamp": null,
+      "timeout_s": 8.0,
+      "reason": "尚未收到实时地图"
+    },
+    "localization": {},
+    "control": {
+      "armed": false,
+      "mode_confirmed": false,
+      "pending": "reset_estop",
+      "last_error": "/airace/claim 服务调用失败: Legacy recovery requires fresh basic=1/6 and host/estop ownership (basic=9 owner=u'' state_age=0.013 exec_age=0.01)",
+      "depth_age_s": 0.071,
+      "bridge_depth_age_s": 0.071,
+      "camera_depth_age_s": 0.014,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 516,
+        "generation": 7,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.142,
+        "active": true,
+        "last_heartbeat": 191.046498514
+      },
+      "automatic_ack_age_s": null
+    },
+    "reconnect": {
+      "enabled": true,
+      "attempts": 0,
+      "next_retry_in_s": null
+    },
+    "bad_lines": 0,
+    "pending_overflow": 0,
+    "health": {
+      "stamp": 1517155282.595067,
+      "temperature_c": 57.4,
+      "temperature_source": "/temperature",
+      "received": 9829.671
+    },
+    "system": {
+      "python": "2.7.17",
+      "rosdistro": "melodic",
+      "hostname": "ysc-desktop",
+      "ros_version": "1.14.6\n"
+    },
+    "host_key": "unverified",
+    "read_only": false,
+    "ssh_connected": true,
+    "detail": "机载 ROS 实时状态"
+  },
+  "mapping": {
+    "state": "idle",
+    "message": "建图未运行",
+    "map_saved": null
+  },
+  "localization": {},
+  "map_health": {
+    "valid": false,
+    "age_s": null,
+    "received_age_s": null,
+    "source_stamp": null,
+    "timeout_s": 8.0,
+    "reason": "尚未收到实时地图"
+  },
+  "frame": {
+    "source": "ssh_ros",
+    "battery_level_raw": 95.0,
+    "age_s": 0.094,
+    "position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rpy_deg": [
+      0.535,
+      -0.753,
+      -0.077
+    ],
+    "velocity_body": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "velocity_world": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "basic": 9,
+    "gait": 0,
+    "motion": 0,
+    "joystick": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "goal_velocity": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mode_ready": false,
+    "takeover": false,
+    "battery_percent": 95.0,
+    "error_state": 0,
+    "is_charging": null,
+    "motion_state": 0,
+    "zero_position_flag": null
+  },
+  "pose": null,
+  "map_pose": null,
+  "map": {
+    "loaded": true,
+    "describe": {
+      "name": "map",
+      "width": 214,
+      "height": 218,
+      "resolution": 0.05000000074505806,
+      "origin": {
+        "x": -6.349999809265137,
+        "y": -9.750000381469727,
+        "yaw_deg": 0.0
+      }
+    },
+    "align": {
+      "x": 0.0,
+      "y": 0.0,
+      "yaw_deg": 0.0
+    }
+  },
+  "safety": {
+    "estop": true,
+    "estop_reason": "机载急停恢复中",
+    "estop_engages": 2,
+    "output": {
+      "linear": 0.0,
+      "angular": 0.0,
+      "source": "idle",
+      "zero_reason": "estop",
+      "flags": {
+        "estop": true
+      }
+    },
+    "teleop": {
+      "linear": 0.0,
+      "angular": 0.0,
+      "deadman": false,
+      "age_s": null
+    },
+    "nav_active": false,
+    "counters": {
+      "ticks": 24147,
+      "zero_outputs": 19852,
+      "clamped": 0
+    }
+  },
+  "battery": {
+    "percent": 95.0,
+    "low": false,
+    "charging": null
+  },
+  "health": {
+    "execution_reason": "disarmed",
+    "armed": false,
+    "mode_confirmed": false,
+    "depth_age_s": 0.071,
+    "bridge_depth_age_s": 0.071,
+    "camera_depth_age_s": 0.014,
+    "depth_fresh": true,
+    "control_session": {
+      "started_at": 87.778165188,
+      "heartbeat_sent": 516,
+      "generation": 7,
+      "paused_reason": "",
+      "heartbeat_age_s": 0.142,
+      "active": true,
+      "last_heartbeat": 191.046498514
+    },
+    "error_state": 0,
+    "battery_percent": 95.0,
+    "low_battery": false,
+    "temperature_c": 57.4,
+    "temperature_source": "/temperature",
+    "joint_temperature_c": null,
+    "reconnect_attempts": 0,
+    "bridge_ok": true,
+    "versions": {
+      "host_ui": "1.4.0",
+      "robot": "melodic@ysc-desktop"
+    },
+    "system": {
+      "python": "2.7.17",
+      "rosdistro": "melodic",
+      "hostname": "ysc-desktop",
+      "ros_version": "1.14.6\n"
+    }
+  },
+  "execution": {
+    "armed": false,
+    "mode_confirmed": false,
+    "reason": "disarmed",
+    "depth_age_s": 0.071,
+    "pending": "reset_estop",
+    "last_error": "/airace/claim 服务调用失败: Legacy recovery requires fresh basic=1/6 and host/estop ownership (basic=9 owner=u'' state_age=0.013 exec_age=0.01)"
+  },
+  "posture": {
+    "state": "failed",
+    "action": "stand",
+    "message": "Robot entered protection state basic=8 during standing; stop and recover manually",
+    "since": 9734.906,
+    "age_s": 95.6
+  },
+  "exploration": {
+    "state": "idle",
+    "message": "",
+    "since": 8575.906,
+    "frontiers": 0,
+    "goals_visited": 0,
+    "blacklisted": 0,
+    "consecutive_failures": 0,
+    "last_goal": null,
+    "frontiers_preview": []
+  },
+  "operator": {
+    "id": 1,
+    "since": 9724.968,
+    "clients": 1,
+    "lease_age_s": 0.42
+  },
+  "capabilities": {
+    "mapping": true,
+    "arm": true,
+    "posture": true,
+    "vendor_estop": true,
+    "sensors": true,
+    "reconnect": true
+  },
+  "version": "1.4.0",
+  "nav": {
+    "active": false,
+    "state": "idle",
+    "goal": null,
+    "path": [],
+    "distance_m": null,
+    "message": "姿态切换，导航取消",
+    "progress": 0.0,
+    "planned_at": 0.0
+  },
+  "limits": {
+    "max_forward_m_s": 1.0,
+    "max_reverse_m_s": 1.0,
+    "max_yaw_rad_s": 1.0,
+    "max_accel_m_s2": 0.8,
+    "max_yaw_accel_rad_s2": 3.0,
+    "teleop_linear_m_s": 0.5,
+    "teleop_angular_rad_s": 0.5
+  },
+  "nav_config": {
+    "enabled": true,
+    "max_speed_m_s": 0.5,
+    "max_yaw_rad_s": 0.5,
+    "tolerance_m": 0.15,
+    "yaw_tolerance_deg": 15.0,
+    "lookahead_m": 0.45,
+    "inflate_m": 0.3,
+    "allow_unknown": false
+  },
+  "safety_config": {
+    "command_timeout_s": 0.35,
+    "state_timeout_s": 0.8,
+    "ready_basic": 6,
+    "joystick_threshold": 0.03,
+    "takeover_hold_s": 0.5,
+    "estop_reset_hold_s": 1.2,
+    "low_battery_percent": 20.0,
+    "nav_operator_timeout_s": 1.5,
+    "require_operator": true,
+    "vendor_estop_on_estop": true
+  },
+  "counters": {
+    "frames": 2590,
+    "frame_hz": 9.1,
+    "control_hz": 25.0,
+    "broadcast_hz": 17.6,
+    "odometer_m": 0.0,
+    "trail_points": 0,
+    "scan_points": 0,
+    "clients": 1
+  },
+  "recording": {
+    "active": false,
+    "path": "",
+    "rows": 0,
+    "events": 0,
+    "elapsed_s": 0.0
+  },
+  "simulation": false,
+  "events": [
+    {
+      "seq": 466,
+      "ts": 1794749153.5145502,
+      "time": "21:25:53.514",
+      "level": "warn",
+      "code": "stop",
+      "message": "急停恢复前停车，取消旧任务"
+    }
+  ]
+}

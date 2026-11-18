@@ -1,0 +1,34 @@
+{
+  "schema": "lite2-mapping-consistency-implementation-v1",
+  "date": "2026-11-15",
+  "production_launch_modified": false,
+  "real_robot_validated": false,
+  "accuracy_claim": false,
+  "completed_software": {
+    "vendor_angle_inspector": "lite2_sim/hardware/inspect_keyframe_angle_semantics.py",
+    "bag_manifest": "research/mapping_replay/bag_manifest.json",
+    "keyframe_angle_report": "docs/acceptance/keyframe_angle_semantics_20261115.json",
+    "replay_profiles": ["baseline", "turns", "ground"],
+    "compare_tool": "host_ui/tools/compare_mapping_replay.py",
+    "ground_filter": "lite2_sim/hardware/ground_relative_filter.py",
+    "obstacle_node": "lite2_sim/hardware/obstacle_cloud_node.py",
+    "keyframe_rebuild": "lite2_sim/hardware/keyframe_occupancy_rebuild.py",
+    "rebuild_publisher": "lite2_sim/hardware/keyframe_rebuild_publisher.py",
+    "map_identity": "host_ui/app/map_identity.py",
+    "fastlio_gate": "host_ui/tools/fastlio_input_gate.py"
+  },
+  "evidence": {
+    "backend_angle_kind": "full_angle_axis",
+    "frontend_angle_kind": "missing_on_vendor_tree",
+    "turns_safe_to_interpret_as_upstream": false,
+    "bags_present": false,
+    "promote_turns_to_production": false,
+    "fastlio_comparison_authorized": false
+  },
+  "next_operator_actions": [
+    "Locate vendor scan_matching_odometry_nodelet.cpp on the robot or offline copy and re-run inspect_keyframe_angle_semantics.py --root",
+    "Record the five bags listed in research/mapping_replay/bag_manifest.json",
+    "Replay baseline vs turns on an isolated ROS master and feed metrics into compare_mapping_replay.py",
+    "Only after promotion recommends it, edit production keyframe thresholds"
+  ]
+}

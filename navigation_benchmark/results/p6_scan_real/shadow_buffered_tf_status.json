@@ -1,0 +1,4 @@
+{
+  "stdout": "data: \"{\\\"motion_output_enabled\\\": false, \\\"geometry_calibrated\\\": false, \\\"path_messages\\\"\\\n  : 0, \\\"reason\\\": \\\"processing_deadline_exceeded\\\", \\\"points\\\": 24372, \\\"input_count\\\"\\\n  : 131, \\\"transformed_count\\\": 8, \\\"tf_rejection_count\\\": 0, \\\"age_s\\\": 0.401929985,\\\n  \\ \\\"support_valid\\\": false, \\\"target_frame\\\": \\\"odom\\\"}\"\n---\n",
+  "stderr": ""
+}

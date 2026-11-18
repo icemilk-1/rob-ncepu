@@ -1,0 +1,254 @@
+{
+  "scope": "offline_voxel_logodds_model_only",
+  "hardware_validated": false,
+  "baseline": {
+    "clear_after_free_observations": 9,
+    "history": [
+      {
+        "free_observations": 1,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 2,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 3,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 4,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 5,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 6,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 7,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 8,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 9,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 10,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 11,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 12,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 13,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 14,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 15,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 16,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 17,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 18,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 19,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 20,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      }
+    ]
+  },
+  "candidate": {
+    "clear_after_free_observations": 3,
+    "history": [
+      {
+        "free_observations": 1,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 2,
+        "person_occupied": true,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 3,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 4,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 5,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 6,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 7,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 8,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 9,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 10,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 11,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 12,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 13,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 14,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 15,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 16,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 17,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 18,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 19,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      },
+      {
+        "free_observations": 20,
+        "person_occupied": false,
+        "wall_occupied": true,
+        "hidden_occupied": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "idle": {
+    "clouds": 151,
+    "exact_stamp_tf_matches": 151,
+    "tf_arrival_after_cloud_s": {
+      "median": 0.1002146000000721,
+      "p95": 0.1490673614998741,
+      "max": 0.16746345600040513
+    },
+    "clouds_with_matched_tf_within_50ms": 0,
+    "clouds_with_matched_tf_within_250ms": 151,
+    "latest_tf_lag_at_cloud_receive_p95_s": 0.20237491130828858
+  },
+  "shadow": {
+    "clouds": 150,
+    "exact_stamp_tf_matches": 149,
+    "tf_arrival_after_cloud_s": {
+      "median": 0.11957218699990335,
+      "p95": 0.21687996839955304,
+      "max": 0.263133065999682
+    },
+    "clouds_with_matched_tf_within_50ms": 0,
+    "clouds_with_matched_tf_within_250ms": 146,
+    "latest_tf_lag_at_cloud_receive_p95_s": 0.2999378204345703
+  },
+  "build": {
+    "clouds": 149,
+    "exact_stamp_tf_matches": 148,
+    "tf_arrival_after_cloud_s": {
+      "median": 0.13646045899986348,
+      "p95": 0.20646695554942202,
+      "max": 0.2373163359998216
+    },
+    "clouds_with_matched_tf_within_50ms": 0,
+    "clouds_with_matched_tf_within_250ms": 148,
+    "latest_tf_lag_at_cloud_receive_p95_s": 0.29994351863861085
+  }
+}

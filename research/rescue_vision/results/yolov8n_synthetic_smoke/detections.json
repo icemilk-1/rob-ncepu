@@ -1,0 +1,27 @@
+{
+  "schema": "lite2-soccer-detection-demo-v1",
+  "weights": "yolov8n.pt",
+  "class_policy": "COCO sports ball; not soccer-specific",
+  "input": "research\\rescue_vision\\fixtures\\synthetic_soccer_ball.png",
+  "frames": 1,
+  "frames_with_detections": 0,
+  "mean_inference_ms": 5758.090899999843,
+  "accuracy_metrics": null,
+  "metrics_reason": "No independent labeled soccer validation set supplied.",
+  "results": [
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 0.0,
+      "source_camera": "offline_camera",
+      "frame_id": "synthetic_soccer_ball.png",
+      "image_valid": true,
+      "depth_valid": false,
+      "localization_valid": false,
+      "detections": [],
+      "inference_ms": 5758.090899999843,
+      "source": "offline_image_or_video",
+      "source_path": "research\\rescue_vision\\fixtures\\synthetic_soccer_ball.png",
+      "target_events": []
+    }
+  ]
+}

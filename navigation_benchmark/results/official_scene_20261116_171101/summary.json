@@ -1,0 +1,35 @@
+{
+  "scene": "official_course",
+  "course": false,
+  "goal_xy_m": [
+    1.5,
+    1.0
+  ],
+  "controllers": {
+    "local_sampling": {
+      "runs": 3,
+      "completed_evaluations": 3,
+      "successes": 3,
+      "success_rate": 1.0,
+      "collision_rate": 0.0,
+      "collision_evaluated_runs": 3,
+      "missing_or_failed_runs": [],
+      "failed_evaluations": [],
+      "mean_wall_time_s": 8.830218966665901,
+      "physical_validation": false
+    },
+    "pure_pursuit": {
+      "runs": 3,
+      "completed_evaluations": 3,
+      "successes": 3,
+      "success_rate": 1.0,
+      "collision_rate": 0.0,
+      "collision_evaluated_runs": 3,
+      "missing_or_failed_runs": [],
+      "failed_evaluations": [],
+      "mean_wall_time_s": 10.527330333335462,
+      "physical_validation": false
+    }
+  },
+  "scope": "Point-goal velocity-level simulation; short route smoke benchmark"
+}

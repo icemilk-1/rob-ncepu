@@ -1,0 +1,42 @@
+/camera/aligned_depth_to_color/camera_info
+/camera/aligned_depth_to_color/image_raw
+/camera/color/camera_info
+/camera/depth/camera_info
+/camera/depth/color/points
+/camera/depth/image_rect_raw
+/camera/extrinsics/depth_to_color
+Type: sensor_msgs/Image
+
+Publishers: 
+ * /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+
+Subscribers: 
+ * /p6_onboard_ros_ingress (http://127.0.0.1:40263/)
+
+
+Type: sensor_msgs/Image
+
+Publishers: 
+ * /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+
+Subscribers: None
+
+
+Type: sensor_msgs/CameraInfo
+
+Publishers: 
+ * /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+
+Subscribers: None
+
+
+Type: sensor_msgs/CameraInfo
+
+Publishers: 
+ * /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+
+Subscribers: None
+
+
+{"correction_valid": true, "last_localization": {"age_s": 0.10305958054141229, "cloud_stamp_s": 1517158387.955292, "exact_tf": true, "frame": "map", "graph_active": true, "graph_activity_age_s": 0.001832165999985591, "map_correction_accepted_at_receipt": true, "map_correction_age_s": 48.20559509692703, "map_correction_reason": "original_graph_correction_and_mapper_active", "map_correction_source_stamp_s": 1517158339.85275, "map_correction_valid": true, "map_pose_quat_xyzw": [-0.00011508529860293493, -0.00020537749514915046, -5.84515328228008e-05, 1.0], "map_pose_xyz_m": [-0.0031758565455675208, -0.0012748816516250365, 0.0012725711567327532], "odom_child_frame": "base_link", "odom_frame": "odom", "odom_pose_quat_xyzw": [-0.00011508529860293493, -0.0002053774951491505, -5.84515328228008e-05, 1.0], "odom_pose_xyz_m": [-0.0031758565455675125, -0.0012748816516250372, 0.001272571156732738], "odom_stamp_s": 1517158387.955292, "pose_monotonic_s": 3296.6104733774587, "reason": "matched_at_cloud_stamp", "received_monotonic_s": 3296.713532958, "source": "exact_cloud_stamp_tf", "source_stamp_s": 1517158387.955292, "valid": true, "x": -0.0031758565455675208, "y": -0.0012748816516250365, "yaw_deg": -0.006695343981656614}, "map_correction_reason": "original_graph_correction_and_mapper_active", "sensors": null}
+

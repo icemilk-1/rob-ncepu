@@ -1,0 +1,38 @@
+  PID  PPID STAT     ELAPSED COMMAND
+ 9808  9528 Sl         00:12 /usr/bin/python /opt/ros/melodic/bin/roslaunch /home/ysc/airace_deployment_20261114/hardware/navigation_mapping.launch start_lidar_driver:=false
+/Dispatch
+/airace_vendor_bridge
+/base_laser_tf_broadcaster
+/bridge_server_7372_1517155120910
+/camera/realsense2_camera
+/camera/realsense2_camera_manager
+/cloud_node
+/hdl_graph_slam_nodelet
+/map2odom_publisher
+/octomap_server
+/p6_onboard_ros_ingress
+/people_tracking_7373_1517155137064
+/prefiltering_nodelet
+/rosout
+/rslidar_node
+/scan_matching_odometry_nodelet
+/velodyne_nodelet_manager
+Type: sensor_msgs/PointCloud2
+
+Publishers: 
+ * /cloud_node (http://ysc-desktop:39321/)
+
+Subscribers: 
+ * /p6_onboard_ros_ingress (http://127.0.0.1:38443/)
+ * /velodyne_nodelet_manager (http://127.0.0.1:36307/)
+
+
+Type: geometry_msgs/Twist
+
+Publishers: None
+
+Subscribers: 
+ * /airace_vendor_bridge (http://192.168.1.103:46271/)
+
+
+

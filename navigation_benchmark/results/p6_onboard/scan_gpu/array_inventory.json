@@ -1,0 +1,33 @@
+{
+  "gpu_input.npz": {
+    "sha256": "0a553090619e3bbe47a6272e56ef79867cb0987200c1d53adcfb852846c60ffd",
+    "arrays": {
+      "xyz": {
+        "shape": [
+          27459,
+          3
+        ],
+        "dtype": "float32"
+      }
+    }
+  },
+  "gpu_output.npz": {
+    "sha256": "3910b6e5130156374e32e89be36bc403cff063fb3b282b5248a28738a19cece0",
+    "arrays": {
+      "lower": {
+        "shape": [
+          3
+        ],
+        "dtype": "int64"
+      },
+      "state": {
+        "shape": [
+          200,
+          116,
+          42
+        ],
+        "dtype": "uint8"
+      }
+    }
+  }
+}

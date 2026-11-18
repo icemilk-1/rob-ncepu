@@ -1,0 +1,4 @@
+{
+  "stdout": "data: \"{\\\"transform_and_decode_ms\\\": 167.42491722106934, \\\"motion_output_enabled\\\": false,\\\n  \\ \\\"geometry_calibrated\\\": false, \\\"path_messages\\\": 0, \\\"reason\\\": \\\"sensor_input_transformed\\\"\\\n  , \\\"points\\\": 24353, \\\"input_count\\\": 56, \\\"transformed_count\\\": 11, \\\"path_reason\\\"\\\n  : \\\"support_elevations_unverified\\\", \\\"tf_rejection_count\\\": 0, \\\"age_s\\\": 0.218619113,\\\n  \\ \\\"support_valid\\\": false, \\\"target_frame\\\": \\\"odom\\\"}\"\n---\n\n",
+  "stderr": ""
+}

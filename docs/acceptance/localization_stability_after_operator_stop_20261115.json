@@ -1,0 +1,1738 @@
+{
+  "summary": {
+    "samples": 25,
+    "localization_invalid": 0,
+    "reasons": {
+      "matched": 25
+    },
+    "heartbeat_first": 7231,
+    "heartbeat_last": 7328
+  },
+  "samples": [
+    {
+      "server_time": 1794747540.83,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158448.685611,
+        "reason": "matched",
+        "yaw_deg": -6.445567787610401,
+        "age_s": 0.10045289993286133,
+        "transform_age_s": 0.04964303970336914,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19070896916675412,
+        "x": 0.19096178445950798,
+        "transform_stamp_s": 1517158448.73526
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.8774728775024414,
+        "received_age_s": 0.0,
+        "source_stamp": 1517158447.885751,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.037,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7231,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.164,
+        "active": true,
+        "last_heartbeat": 3355.773534578
+      }
+    },
+    {
+      "server_time": 1794747541.65,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158449.485374,
+        "reason": "matched",
+        "yaw_deg": -6.524518979907023,
+        "age_s": 0.13582498741197924,
+        "transform_age_s": 0.036489009857177734,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19156239974006495,
+        "x": 0.18807471021153693,
+        "transform_stamp_s": 1517158449.536705
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.0763239860534668,
+        "received_age_s": 0.25,
+        "source_stamp": 1517158448.485656,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06999999999962164,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7235,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.148,
+        "active": true,
+        "last_heartbeat": 3356.580208471
+      }
+    },
+    {
+      "server_time": 1794747542.469,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158450.185492,
+        "reason": "matched",
+        "yaw_deg": -6.457723665949257,
+        "age_s": 0.2551398963933025,
+        "transform_age_s": 0.031269073486328125,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.18990389362403526,
+        "x": 0.1891954584298942,
+        "transform_stamp_s": 1517158450.236353
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.408345901489156,
+        "received_age_s": 0.5619999999998981,
+        "source_stamp": 1517158448.985528,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13299999999951978,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7239,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.104,
+        "active": true,
+        "last_heartbeat": 3357.381852308
+      }
+    },
+    {
+      "server_time": 1794747543.274,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158450.985296,
+        "reason": "matched",
+        "yaw_deg": -6.457301887350913,
+        "age_s": 0.25424800491418864,
+        "transform_age_s": 0.044178009033203125,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19488456531747284,
+        "x": 0.19538449813805703,
+        "transform_stamp_s": 1517158451.035337
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.0865941047668457,
+        "received_age_s": 0.25,
+        "source_stamp": 1517158450.085574,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13699999999962165,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7243,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.177,
+        "active": true,
+        "last_heartbeat": 3358.196158904
+      }
+    },
+    {
+      "server_time": 1794747544.079,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158451.785274,
+        "reason": "matched",
+        "yaw_deg": -6.431466445688094,
+        "age_s": 0.23970900154199626,
+        "transform_age_s": 0.03288602828979492,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19277816104920664,
+        "x": 0.19191889377970142,
+        "transform_stamp_s": 1517158451.835216
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.824795856475248,
+        "received_age_s": 0.014999999999417923,
+        "source_stamp": 1517158451.185868,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11699999999941792,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7247,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.151,
+        "active": true,
+        "last_heartbeat": 3359.002787772
+      }
+    },
+    {
+      "server_time": 1794747544.904,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158452.68533,
+        "reason": "matched",
+        "yaw_deg": -6.437601050376051,
+        "age_s": 0.1932231044775108,
+        "transform_age_s": 0.030443906784057617,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19138897422216816,
+        "x": 0.18683108965927225,
+        "transform_stamp_s": 1517158452.736679
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.1230010662075074,
+        "received_age_s": 0.26599999999962165,
+        "source_stamp": 1517158451.686303,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1409999999992433,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7251,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.192,
+        "active": true,
+        "last_heartbeat": 3359.80562037
+      }
+    },
+    {
+      "server_time": 1794747545.721,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158453.585795,
+        "reason": "matched",
+        "yaw_deg": -6.414716084882032,
+        "age_s": 0.10008713340721442,
+        "transform_age_s": 0.03018498420715332,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.1942529229467866,
+        "x": 0.18822360665134835,
+        "transform_stamp_s": 1517158453.635335
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.8351529655446939,
+        "received_age_s": 0.030999999999039574,
+        "source_stamp": 1517158452.788812,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.02999999999962165,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7255,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.179,
+        "active": true,
+        "last_heartbeat": 3360.607221709
+      }
+    },
+    {
+      "server_time": 1794747546.525,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158454.28527,
+        "reason": "matched",
+        "yaw_deg": -6.381864550280807,
+        "age_s": 0.19201091194190667,
+        "transform_age_s": 0.030727863311767578,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19299516099694625,
+        "x": 0.18370115193385972,
+        "transform_stamp_s": 1517158454.335272
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.1600608501430543,
+        "received_age_s": 0.26599999999962165,
+        "source_stamp": 1517158453.285386,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.15500000000085856,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7260,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.006,
+        "active": true,
+        "last_heartbeat": 3361.611522536
+      }
+    },
+    {
+      "server_time": 1794747547.34,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158455.085276,
+        "reason": "matched",
+        "yaw_deg": -6.475371124982818,
+        "age_s": 0.24360520553636889,
+        "transform_age_s": 0.020619869232177734,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19363706848895093,
+        "x": 0.19449332196679037,
+        "transform_stamp_s": 1517158455.135317
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.4009029502867634,
+        "received_age_s": 0.5619999999998981,
+        "source_stamp": 1517158453.885385,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.09299999999903957,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7263,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.197,
+        "active": true,
+        "last_heartbeat": 3362.213237887
+      }
+    },
+    {
+      "server_time": 1794747548.158,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158455.985216,
+        "reason": "matched",
+        "yaw_deg": -6.473145594411676,
+        "age_s": 0.13300317001267103,
+        "transform_age_s": 0.04979109764099121,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.1945972570482838,
+        "x": 0.1978669870495415,
+        "transform_stamp_s": 1517158456.035259
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.0850600185385701,
+        "received_age_s": 0.21899999999914144,
+        "source_stamp": 1517158454.986308,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.1579999999992433,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7268,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.038,
+        "active": true,
+        "last_heartbeat": 3363.216569829
+      }
+    },
+    {
+      "server_time": 1794747548.962,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158456.78514,
+        "reason": "matched",
+        "yaw_deg": -6.468777825753815,
+        "age_s": 0.10387287712183024,
+        "transform_age_s": 0.020570039749145508,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19322109842633045,
+        "x": 0.19101483361510535,
+        "transform_stamp_s": 1517158456.835373
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.276665037155908,
+        "received_age_s": 0.4680000000007567,
+        "source_stamp": 1517158455.585484,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.07700000000085856,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7272,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.024,
+        "active": true,
+        "last_heartbeat": 3364.019188022
+      }
+    },
+    {
+      "server_time": 1794747549.79,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158457.585177,
+        "reason": "matched",
+        "yaw_deg": -6.482830485824803,
+        "age_s": 0.14818910408030206,
+        "transform_age_s": 0.032740116119384766,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19202549263235885,
+        "x": 0.1958243928932402,
+        "transform_stamp_s": 1517158457.635366
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.1021130123135663,
+        "received_age_s": 0.2039999999997235,
+        "source_stamp": 1517158456.585062,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13499999999962164,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7276,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.066,
+        "active": true,
+        "last_heartbeat": 3364.822304689
+      }
+    },
+    {
+      "server_time": 1794747550.595,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158458.285164,
+        "reason": "matched",
+        "yaw_deg": -6.482402614220082,
+        "age_s": 0.29490079307470296,
+        "transform_age_s": 0.024811983108520508,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19557322434605523,
+        "x": 0.1930798733924799,
+        "transform_stamp_s": 1517158458.335355
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.329054832458496,
+        "received_age_s": 0.5,
+        "source_stamp": 1517158457.185197,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.08499999999962166,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7280,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.062,
+        "active": true,
+        "last_heartbeat": 3365.623780235
+      }
+    },
+    {
+      "server_time": 1794747551.399,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158459.08492,
+        "reason": "matched",
+        "yaw_deg": -6.500678727229076,
+        "age_s": 0.2802319889069622,
+        "transform_age_s": 0.04016900062561035,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19317027199943326,
+        "x": 0.19772741407986383,
+        "transform_stamp_s": 1517158459.135342
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.0221468391428061,
+        "received_age_s": 0.21900000000096043,
+        "source_stamp": 1517158458.285164,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.056000000000858564,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7284,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.045,
+        "active": true,
+        "last_heartbeat": 3366.426346522
+      }
+    },
+    {
+      "server_time": 1794747552.203,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158459.985249,
+        "reason": "matched",
+        "yaw_deg": -6.504648343779328,
+        "age_s": 0.17159396934584947,
+        "transform_age_s": 0.02770400047302246,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19315348713046612,
+        "x": 0.19571713074237615,
+        "transform_stamp_s": 1517158460.035222
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.3464939594268799,
+        "received_age_s": 0.5,
+        "source_stamp": 1517158458.78495,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.11300000000027649,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7288,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.039,
+        "active": true,
+        "last_heartbeat": 3367.227970102
+      }
+    },
+    {
+      "server_time": 1794747553.009,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158460.884938,
+        "reason": "matched",
+        "yaw_deg": -6.439052401821017,
+        "age_s": 0.10526098251466465,
+        "transform_age_s": 0.0389409065246582,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19217531150777403,
+        "x": 0.19290855880339833,
+        "transform_stamp_s": 1517158460.9353
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.0061558303841593,
+        "received_age_s": 0.15600000000085856,
+        "source_stamp": 1517158459.8849,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.030000000001236912,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7292,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.07,
+        "active": true,
+        "last_heartbeat": 3368.029351501
+      }
+    },
+    {
+      "server_time": 1794747553.825,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158461.486276,
+        "reason": "matched",
+        "yaw_deg": -6.466242113828741,
+        "age_s": 0.30115610885695787,
+        "transform_age_s": 0.03280901908874512,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.1935542585610761,
+        "x": 0.1993137295544158,
+        "transform_stamp_s": 1517158461.53534
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.3728179931640625,
+        "received_age_s": 0.5,
+        "source_stamp": 1517158460.386388,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13900000000085855,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7296,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.065,
+        "active": true,
+        "last_heartbeat": 3368.831789466
+      }
+    },
+    {
+      "server_time": 1794747554.63,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158462.38609,
+        "reason": "matched",
+        "yaw_deg": -6.431288080996886,
+        "age_s": 0.19160893821754144,
+        "transform_age_s": 0.029740095138549805,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19330526042801344,
+        "x": 0.19084828610276128,
+        "transform_stamp_s": 1517158462.435957
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.069261074066162,
+        "received_age_s": 0.25,
+        "source_stamp": 1517158461.486276,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.03900000000123691,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7300,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.096,
+        "active": true,
+        "last_heartbeat": 3369.63433249
+      }
+    },
+    {
+      "server_time": 1794747555.435,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158463.287728,
+        "reason": "matched",
+        "yaw_deg": -6.454622672270651,
+        "age_s": 0.09133587455835368,
+        "transform_age_s": 0.00896596908569336,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19443954357556037,
+        "x": 0.19430964022820563,
+        "transform_stamp_s": 1517158463.337579
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.390077898025993,
+        "received_age_s": 0.5470000000004802,
+        "source_stamp": 1517158461.986221,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06400000000085856,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7304,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.086,
+        "active": true,
+        "last_heartbeat": 3370.437175839
+      }
+    },
+    {
+      "server_time": 1794747556.238,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158464.086107,
+        "reason": "matched",
+        "yaw_deg": -6.4714881677024225,
+        "age_s": 0.10127800178452162,
+        "transform_age_s": 0.016980886459350586,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.1924618044202286,
+        "x": 0.1935983475691473,
+        "transform_stamp_s": 1517158464.137432
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.0794569435111043,
+        "received_age_s": 0.21899999999914144,
+        "source_stamp": 1517158463.086802,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.0959999999992433,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7308,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.075,
+        "active": true,
+        "last_heartbeat": 3371.240125271
+      }
+    },
+    {
+      "server_time": 1794747557.043,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158464.886782,
+        "reason": "matched",
+        "yaw_deg": -6.507075562568045,
+        "age_s": 0.10633417701683356,
+        "transform_age_s": 0.03314781188964844,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19323654600309745,
+        "x": 0.19045930239216363,
+        "transform_stamp_s": 1517158464.941667
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.2566290264130657,
+        "received_age_s": 0.43800000000010186,
+        "source_stamp": 1517158463.686054,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.06799999999962164,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7312,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.061,
+        "active": true,
+        "last_heartbeat": 3372.044893205
+      }
+    },
+    {
+      "server_time": 1794747557.846,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158465.687309,
+        "reason": "matched",
+        "yaw_deg": -6.464444203323166,
+        "age_s": 0.11573396301173489,
+        "transform_age_s": 0.03455781936645508,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.19474669098516756,
+        "x": 0.18923516949062236,
+        "transform_stamp_s": 1517158465.736457
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.091198137282845,
+        "received_age_s": 0.2029999999995198,
+        "source_stamp": 1517158464.685957,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.14499999999962165,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7316,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.096,
+        "active": true,
+        "last_heartbeat": 3372.846839511
+      }
+    },
+    {
+      "server_time": 1794747558.652,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158466.388284,
+        "reason": "matched",
+        "yaw_deg": -6.47014393348424,
+        "age_s": 0.231902938843632,
+        "transform_age_s": 0.027389049530029297,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.1953495776895972,
+        "x": 0.18812034484268378,
+        "transform_stamp_s": 1517158466.435554
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.257066047668559,
+        "received_age_s": 0.43800000000010186,
+        "source_stamp": 1517158465.285979,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.03999999999962165,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7320,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.085,
+        "active": true,
+        "last_heartbeat": 3373.656176692
+      }
+    },
+    {
+      "server_time": 1794747559.476,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158467.285983,
+        "reason": "matched",
+        "yaw_deg": -6.458856987546584,
+        "age_s": 0.1551038856505329,
+        "transform_age_s": 0.042550086975097656,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.1925351851915037,
+        "x": 0.19161196058773314,
+        "transform_stamp_s": 1517158467.335512
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.105226892470455,
+        "received_age_s": 0.21899999999914144,
+        "source_stamp": 1517158466.287323,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.13699999999903956,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7324,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.071,
+        "active": true,
+        "last_heartbeat": 3374.460302308
+      }
+    },
+    {
+      "server_time": 1794747560.281,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517158468.085804,
+        "reason": "matched",
+        "yaw_deg": -6.454846273874602,
+        "age_s": 0.17613806152257894,
+        "transform_age_s": 0.028038978576660156,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.1939651114771489,
+        "x": 0.1876883884812853,
+        "transform_stamp_s": 1517158468.138849
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.318542924880603,
+        "received_age_s": 0.5159999999996217,
+        "source_stamp": 1517158466.885788,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "exploration": {
+        "state": "cancelled",
+        "message": "操作者立即停车，探索已取消",
+        "since": 7669.484,
+        "frontiers": 29,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": []
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": 0.12100000000048021,
+        "pending": null,
+        "last_error": ""
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "rows": 290,
+        "events": 183,
+        "elapsed_s": 0.0
+      },
+      "nav": {
+        "active": false,
+        "state": "cancelled",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "地图定位失效，探索已取消",
+        "progress": 0.0,
+        "planned_at": 7297.906
+      },
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 7328,
+        "generation": 11,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.101,
+        "active": true,
+        "last_heartbeat": 3375.262500076
+      }
+    }
+  ]
+}

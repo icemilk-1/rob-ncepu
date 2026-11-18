@@ -1,0 +1,27 @@
+  PID STAT ELAPSED COMMAND
+15805 Sl       270 /usr/bin/python -u lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-nav-real.sock --report /home/ysc/airace_p6_nav_real_20261118/evidence/ingress.json
+15806 Sl       270 /home/ysc/airace_p6_onboard/venv/bin/python -u -m lite2_sim.onboard.runtime_node --socket /tmp/airace-p6-nav-real.sock --config /home/ysc/airace_p6_onboard/data/config.json --ledger /home/ysc/airace_p6_nav_real_20261118/tasks.json
+{"matched_clouds": 2392, "sdk_publishers": 0, "active_task": null, "last_localization": {"map_correction_valid": false, "odom_pose_quat_xyzw": [-8.45713511807844e-05, 0.00020211013907101005, -0.00016954664897639304, 1.0], "frame": "map", "odom_stamp_s": 1517156621.82431, "yaw_deg": -0.019430573984566588, "age_s": 0.11854604681093406, "odom_child_frame": "base_link", "source": "exact_cloud_stamp_tf", "valid": true, "exact_tf": true, "map_pose_quat_xyzw": [-8.45713511807844e-05, 0.00020211013907101005, -0.00016954664897639304, 1.0], "odom_frame": "odom", "pose_monotonic_s": 1530.479494111189, "source_stamp_s": 1517156621.82431, "reason": "matched_at_cloud_stamp", "cloud_stamp_s": 1517156621.82431, "map_pose_xyz_m": [0.002394621493294835, -0.005552178248763084, 0.0007511179428547621], "received_monotonic_s": 1530.598040158, "odom_pose_xyz_m": [0.002394621493294835, -0.005552178248763084, 0.0007511179428547621], "y": -0.005552178248763084, "x": 0.002394621493294835, "map_correction_reason": "original_graph_correction_missing"}, "received_clouds": 2658, "map_correction_reason": "original_graph_correction_missing"}
+{"mode": "host"}Type: geometry_msgs/Twist
+
+Publishers: None
+
+Subscribers: 
+ * /airace_vendor_bridge (http://192.168.1.103:46271/)
+
+
+Type: std_msgs/String
+
+Publishers: 
+ * /p6_onboard_ros_ingress (http://127.0.0.1:38443/)
+
+Subscribers: None
+
+
+seq: 0
+stamp: 
+  secs: 1517156637
+  nsecs: 223956000
+frame_id: "/rslidar_points"
+---
+

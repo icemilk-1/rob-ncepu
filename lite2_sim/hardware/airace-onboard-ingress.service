@@ -1,0 +1,18 @@
+[Unit]
+Description=Lite2 onboard ROS1 sensor ingress and shadow candidate diagnostics
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ysc/airace_p6_onboard/source
+ExecStart=/bin/bash /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/run_onboard_ros_ingress.sh
+Environment=ROS_MASTER_URI=http://127.0.0.1:11311
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=2
+KillSignal=SIGINT
+TimeoutStopSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

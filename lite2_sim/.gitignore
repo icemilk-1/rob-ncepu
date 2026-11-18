@@ -1,0 +1,22 @@
+.venv/
+.venv-mujoco/
+.venv-rl/
+__pycache__/
+runs/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+worlds/.*.wbproj
+
+# Local process output and temporary installation files
+*.err
+*.pid
+/tmp_debug*
+/pip-build-tracker-*/
+/pip-ephem-wheel-cache-*/
+/pip-install-*/
+/pip-unpack-*/
+/pip-metadata-*/
+/SB3-*/

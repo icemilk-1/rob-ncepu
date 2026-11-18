@@ -1,0 +1,109 @@
+{
+  "schema": "lite2-mapping-bag-manifest-v1",
+  "scope": "recording_checklist_only",
+  "real_robot_validated": false,
+  "bags_present": false,
+  "isolation": {
+    "use_separate_ros_master": true,
+    "never_replay_alongside_live_robot": true,
+    "never_replay_topics": [
+      "/odom",
+      "/projected_map",
+      "/map",
+      "/filtered_points"
+    ],
+    "play": "rosbag play --clock <bag>"
+  },
+  "required_topics": [
+    "/rslidar_points",
+    "/tf",
+    "/tf_static"
+  ],
+  "recommended_topics": [
+    "/imu/data",
+    "/imu",
+    "/livox/imu",
+    "/filtered_points",
+    "/hdl_graph_slam/odom",
+    "/scan_matching_odometry/transform",
+    "/airace/state"
+  ],
+  "record_command_template": "rosbag record -O mapping_<scenario>.bag /rslidar_points /tf /tf_static /imu/data /imu /livox/imu /filtered_points /hdl_graph_slam/odom /scan_matching_odometry/transform /airace/state",
+  "scenarios": [
+    {
+      "id": "stationary_stand_60s",
+      "title": "静止站立 60 s",
+      "duration_s": 60,
+      "motion": "none",
+      "metrics": [
+        "odom_xy_range_m",
+        "map_xy_range_m",
+        "yaw_range_deg"
+      ],
+      "pass_targets": {
+        "xy_range_m": 0.05,
+        "yaw_range_deg": 2.0
+      }
+    },
+    {
+      "id": "measured_line",
+      "title": "量测直线往返",
+      "duration_s": null,
+      "motion": "measured_translation",
+      "metrics": [
+        "distance_error_m",
+        "distance_error_ratio"
+      ],
+      "pass_targets": {
+        "distance_error_m_or_5pct": true
+      }
+    },
+    {
+      "id": "yaw_90_left_right",
+      "title": "左右各转 90°",
+      "duration_s": null,
+      "motion": "in_place_yaw",
+      "metrics": [
+        "yaw_direction_ok",
+        "endpoint_error_m",
+        "wall_ghost_m"
+      ],
+      "pass_targets": {
+        "wall_ghost_m": 0.15
+      }
+    },
+    {
+      "id": "rectangle_loop",
+      "title": "矩形闭环回起点",
+      "duration_s": null,
+      "motion": "rectangle_loop",
+      "metrics": [
+        "endpoint_error_m",
+        "wall_ghost_m",
+        "loop_events"
+      ],
+      "pass_targets": {
+        "wall_ghost_m": 0.15
+      }
+    },
+    {
+      "id": "low_obstacles",
+      "title": "低矮障碍 5/10 cm 与桌腿",
+      "duration_s": null,
+      "motion": "slow_pass",
+      "metrics": [
+        "false_floor_hits",
+        "missed_low_obstacles",
+        "body_ghost_hits"
+      ],
+      "pass_targets": {
+        "observed_with_sensor_evidence": true
+      }
+    }
+  ],
+  "notes": [
+    "Bag must contain raw /rslidar_points; do not rely on /filtered_points alone.",
+    "Replay baseline.launch and turns.launch separately after clearing maps/processes.",
+    "Production navigation_mapping.launch stays unchanged until turns A/B evidence."
+  ]
+}

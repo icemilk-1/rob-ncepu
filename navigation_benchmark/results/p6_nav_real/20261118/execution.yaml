@@ -1,0 +1,18 @@
+data: "{\"received_monotonic\": 1339.902143899, \"requested\": [0.0, 0.0, 0.0], \"limits\"\
+  : {\"max_forward_m_s\": 1.0, \"max_reverse_m_s\": 1.0, \"max_yaw_rad_s\": 1.0},\
+  \ \"sent\": [0.0, 0.0], \"reason\": \"disarmed\", \"state\": {\"received\": 1339.888192152,\
+  \ \"basic\": 1, \"gait\": 0, \"motion\": 0, \"error_state\": 0, \"battery_level_raw\"\
+  : 86.0, \"rpy_deg\": [0.15434600412845612, -1.291445016860962, 140.1396484375],\
+  \ \"angular\": [0.0002961474529001862, 0.0038831480778753757, -0.001135162077844143],\
+  \ \"position\": [0.0, 0.0, 0.0], \"velocity_world\": [0.0, 0.0, 0.0], \"velocity_body\"\
+  : [0.0, 0.0, 0.0], \"joystick\": [0.0, 0.0, 0.0], \"goal_velocity\": [0.0, 0.0,\
+  \ 0.0], \"command_received\": 1339.887665389, \"automatic_ack_monotonic\": 0.0},\
+  \ \"depth_age_s\": 63.695, \"depth_fresh\": false, \"control_session\": {\"active\"\
+  : true, \"heartbeat_sent\": 6454, \"started_at\": 45.871442351, \"last_heartbeat\"\
+  : 1339.779444159, \"paused_reason\": \"\", \"generation\": 6, \"heartbeat_age_s\"\
+  : 0.123}, \"source_port\": 43893, \"control\": {\"armed\": false, \"mode_confirmed\"\
+  : false, \"depth_time\": 1276.206687949, \"automatic_ack\": 0.0, \"requested_at\"\
+  : 0.0, \"stream_attached\": false, \"stream_received\": 1276.208664982}, \"packets_hex\"\
+  : [\"4001000008000000010000000000000000000000\", \"4501000008000000010000000000000000000000\"\
+  , \"4101000008000000010000000000000000000000\"]}"
+---

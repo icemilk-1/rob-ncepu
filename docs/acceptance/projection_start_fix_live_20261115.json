@@ -1,0 +1,147 @@
+{
+  "odom_stamp": 1517158342.35625,
+  "pose": [
+    0.004676965065300465,
+    -0.027620496228337288,
+    0.14963386229893344
+  ],
+  "pointcloud_min_z": 0.15,
+  "occupancy_min_z": 0.0,
+  "map_stamp": 1517158341.355129,
+  "diagnosis": {
+    "schema": "lite2-navigation-map-diagnostic-v1",
+    "map": {
+      "name": "map",
+      "width": 214,
+      "height": 213,
+      "resolution": 0.05000000074505806,
+      "origin": {
+        "x": -3.2499999046325683,
+        "y": -8.349999809265137,
+        "yaw_deg": 0.0
+      },
+      "row_order": "bottom",
+      "cells": 45582,
+      "cell_counts": {
+        "free": 16857,
+        "occupied": 2265,
+        "unknown": 26460
+      },
+      "grid_data_sha256": "bd34259cba2587518df35dddb83253632acbf0767df717f4df4896074179cbd7"
+    },
+    "pose": {
+      "x": 0.004676965065300465,
+      "y": -0.027620496228337288,
+      "yaw_deg": 0.14963386229893344,
+      "frame": "map",
+      "source": "caller_supplied",
+      "observation_stamp": null
+    },
+    "planning": {
+      "inflate_m": 0.3,
+      "allow_unknown": false,
+      "diagonal_corner_cutting": false,
+      "self_clearing": false
+    },
+    "start": {
+      "cell": [
+        65,
+        166
+      ],
+      "in_bounds": true,
+      "raw_value": 0,
+      "blocked": false,
+      "reason": "start_traversable",
+      "map_edge_distance_m": 2.3276208456605674,
+      "inflation_source_count": 0,
+      "inflation_sources_preview": []
+    },
+    "nearest": {
+      "occupied": {
+        "cell": [
+          64,
+          158
+        ],
+        "value": 100,
+        "kind": "occupied",
+        "world_center_m": [
+          -0.02499985657632342,
+          -0.4249996911734346
+        ],
+        "center_distance_m": 0.3984858069216047,
+        "cell_edge_distance_m": 0.3724085622105073,
+        "bearing_map_deg": -94.27099871021395,
+        "bearing_body_deg": -94.42063257251287
+      },
+      "unknown": {
+        "cell": [
+          61,
+          180
+        ],
+        "value": -1,
+        "kind": "unknown",
+        "world_center_m": [
+          -0.1749998588114976,
+          0.6750003252178427
+        ],
+        "center_distance_m": 0.7252308458471404,
+        "cell_edge_distance_m": 0.6950502837075175,
+        "bearing_map_deg": 104.34448053396471,
+        "bearing_body_deg": 104.1948466716658
+      }
+    },
+    "connectivity": {
+      "reachable_known_free_cells": 1577,
+      "reachable_known_free_area_m2": 3.942500117495657,
+      "traversable_known_free_cells": 1811,
+      "unreachable_traversable_cells": 234,
+      "raw_known_free_component_cells": 16495
+    },
+    "limitations": [
+      "Saved-map diagnosis only; source timestamps, TF history, point heights and obstacle provenance are unavailable.",
+      "Distances refer to grid cells and robot centre, not a measured robot footprint or live obstacle clearance.",
+      "A traversable start does not establish localization quality or permission to move."
+    ]
+  },
+  "stationary_plans": [
+    {
+      "distance_m": 0.4,
+      "goal": [
+        0.40467560097143485,
+        -0.02657585598799148
+      ],
+      "result": {
+        "ok": true,
+        "reason": "\u8def\u5f84\u89c4\u5212\u6210\u529f",
+        "expanded": 9,
+        "points": 2
+      }
+    },
+    {
+      "distance_m": 0.6,
+      "goal": [
+        0.604674918924502,
+        -0.026053535867818577
+      ],
+      "result": {
+        "ok": false,
+        "reason": "\u76ee\u6807\u70b9\u4f4d\u4e8e\u969c\u788d\u3001\u672a\u77e5\u533a\u57df\u6216\u81a8\u80c0\u8303\u56f4\u5185",
+        "expanded": 0,
+        "points": 0
+      }
+    },
+    {
+      "distance_m": 1.0,
+      "goal": [
+        1.0046735548306365,
+        -0.02500889562747277
+      ],
+      "result": {
+        "ok": false,
+        "reason": "\u76ee\u6807\u70b9\u4f4d\u4e8e\u969c\u788d\u3001\u672a\u77e5\u533a\u57df\u6216\u81a8\u80c0\u8303\u56f4\u5185",
+        "expanded": 0,
+        "points": 0
+      }
+    }
+  ]
+}

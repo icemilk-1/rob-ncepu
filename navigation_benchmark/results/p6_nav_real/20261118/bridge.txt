@@ -1,0 +1,324 @@
+83:    def velocity(msg):
+98:        sender.sendto(struct.pack("<3i", code, 0, 0), ("192.168.1.120", 43893))
+160:    def acquire_service(_request):
+202:    def claim_service(_request):
+298:    def estop_service(_request):
+379:            sender.sendto(packet, ("192.168.1.120", 43893))
+391:    def watchdog():
+#!/bin/bash
+# This launcher never starts/restarts the motion firmware or requests posture.
+set -e
+source /opt/ros/melodic/setup.bash
+set -u
+deployment_root="${AIRACE_DEPLOYMENT_ROOT:-/home/ysc/airace_deployment_20261114}"
+export ROS_MASTER_URI="${ROS_MASTER_URI:-http://localhost:11311}"
+export ROS_IP="${ROS_IP:-192.168.1.103}"
+cd "$deployment_root/hardware"
+exec python3 -u lite2_live.py bridge
+--------------------------------------------------------------------------------
+Node [/Dispatch]
+Publications: 
+ * /move_base/cancel [actionlib_msgs/GoalID]
+ * /move_base/goal [move_base_msgs/MoveBaseActionGoal]
+ * /rosout [rosgraph_msgs/Log]
+ * /target_switch [std_msgs/Int32]
+
+Subscriptions: 
+ * /cruise [unknown type]
+ * /move_base/feedback [unknown type]
+ * /move_base/result [unknown type]
+ * /move_base/status [unknown type]
+
+Services: 
+ * /Dispatch/get_loggers
+ * /Dispatch/set_logger_level
+
+
+contacting node http://ysc-desktop:32789/ ...
+Pid: 8612
+Connections:
+ * topic: /rosout
+    * to: /rosout
+    * direction: outbound (36841 - 127.0.0.1:43820) [21]
+    * transport: TCPROS
+ * topic: /target_switch
+    * to: /people_tracking_7373_1517155137064
+    * direction: outbound (36841 - 127.0.0.1:43818) [9]
+    * transport: TCPROS
+
+--------------------------------------------------------------------------------
+Node [/velodyne_nodelet_manager]
+Publications: 
+ * /aligned_points [sensor_msgs/PointCloud2]
+ * /colored_points [sensor_msgs/PointCloud2]
+ * /filtered_points [sensor_msgs/PointCloud2]
+ * /hdl_graph_slam/map_points [sensor_msgs/PointCloud2]
+ * /hdl_graph_slam/markers [visualization_msgs/MarkerArray]
+ * /hdl_graph_slam/odom2pub [geometry_msgs/TransformStamped]
+ * /hdl_graph_slam/read_until [std_msgs/Header]
+ * /odom [nav_msgs/Odometry]
+ * /rosout [rosgraph_msgs/Log]
+ * /scan_matching_odometry/read_until [std_msgs/Header]
+ * /scan_matching_odometry/status [hdl_graph_slam/ScanMatchingStatus]
+ * /scan_matching_odometry/transform [geometry_msgs/TransformStamped]
+ * /tf [tf2_msgs/TFMessage]
+ * /velodyne_nodelet_manager/bond [bond/Status]
+
+Subscriptions: 
+ * /filtered_points [sensor_msgs/PointCloud2]
+ * /floor_detection/floor_coeffs [unknown type]
+ * /gpsimu_driver/imu_data [unknown type]
+ * /odom [nav_msgs/Odometry]
+ * /rslidar_points [sensor_msgs/PointCloud2]
+ * /tf [tf2_msgs/TFMessage]
+ * /tf_static [tf2_msgs/TFMessage]
+ * /velodyne_nodelet_manager/bond [bond/Status]
+
+Services: 
+ * /hdl_graph_slam/dump
+ * /hdl_graph_slam/save_map
+ * /velodyne_nodelet_manager/get_loggers
+ * /velodyne_nodelet_manager/list
+ * /velodyne_nodelet_manager/load_nodelet
+ * /velodyne_nodelet_manager/set_logger_level
+ * /velodyne_nodelet_manager/unload_nodelet
+
+
+contacting node http://127.0.0.1:38643/ ...
+Pid: 14940
+Connections:
+ * topic: /rosout
+    * to: /rosout
+    * direction: outbound (39495 - 127.0.0.1:39222) [15]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /velodyne_nodelet_manager
+    * direction: outbound
+    * transport: INTRAPROCESS
+ * topic: /tf
+    * to: /octomap_server
+    * direction: outbound (39495 - 127.0.0.1:39292) [14]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /p6_onboard_ros_ingress
+    * direction: outbound (39495 - 127.0.0.1:39814) [30]
+    * transport: TCPROS
+ * topic: /odom
+    * to: /velodyne_nodelet_manager
+    * direction: outbound
+    * transport: INTRAPROCESS
+ * topic: /odom
+    * to: /p6_onboard_ros_ingress
+    * direction: outbound (39495 - 127.0.0.1:39842) [32]
+    * transport: TCPROS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /velodyne_nodelet_manager
+    * direction: outbound
+    * transport: INTRAPROCESS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /scan_matching_odometry_nodelet
+    * direction: outbound (39495 - 127.0.0.1:39308) [10]
+    * transport: TCPROS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /prefiltering_nodelet
+    * direction: outbound (39495 - 127.0.0.1:39316) [19]
+    * transport: TCPROS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /hdl_graph_slam_nodelet
+    * direction: outbound (39495 - 127.0.0.1:39344) [28]
+    * transport: TCPROS
+ * topic: /filtered_points
+    * to: /velodyne_nodelet_manager
+    * direction: outbound
+    * transport: INTRAPROCESS
+ * topic: /filtered_points
+    * to: /octomap_server
+    * direction: outbound (39495 - 127.0.0.1:39310) [16]
+    * transport: TCPROS
+ * topic: /hdl_graph_slam/odom2pub
+    * to: /map2odom_publisher
+    * direction: outbound (39495 - 127.0.0.1:39324) [21]
+    * transport: TCPROS
+ * topic: /hdl_graph_slam/odom2pub
+    * to: /p6_onboard_ros_ingress
+    * direction: outbound (39495 - 127.0.0.1:39838) [31]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /velodyne_nodelet_manager (http://127.0.0.1:38643/)
+    * direction: inbound
+    * transport: INTRAPROCESS
+ * topic: /tf
+    * to: /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+    * direction: inbound (52732 - ysc-desktop:53345) [23]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /map2odom_publisher (http://127.0.0.1:39773/)
+    * direction: inbound (60190 - 127.0.0.1:44999) [24]
+    * transport: TCPROS
+ * topic: /tf_static
+    * to: /camera/realsense2_camera_manager (http://ysc-desktop:42889/)
+    * direction: inbound (52736 - ysc-desktop:53345) [12]
+    * transport: TCPROS
+ * topic: /tf_static
+    * to: /base_laser_tf_broadcaster (http://127.0.0.1:37665/)
+    * direction: inbound (43946 - 127.0.0.1:47943) [26]
+    * transport: TCPROS
+ * topic: /filtered_points
+    * to: /velodyne_nodelet_manager (http://127.0.0.1:38643/)
+    * direction: inbound
+    * transport: INTRAPROCESS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /velodyne_nodelet_manager (http://127.0.0.1:38643/)
+    * direction: inbound
+    * transport: INTRAPROCESS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /scan_matching_odometry_nodelet (http://127.0.0.1:43491/)
+    * direction: inbound (44644 - 127.0.0.1:46323) [25]
+    * transport: TCPROS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /prefiltering_nodelet (http://127.0.0.1:43653/)
+    * direction: inbound (42078 - 127.0.0.1:45243) [20]
+    * transport: TCPROS
+ * topic: /velodyne_nodelet_manager/bond
+    * to: /hdl_graph_slam_nodelet (http://127.0.0.1:45533/)
+    * direction: inbound (54602 - 127.0.0.1:34103) [13]
+    * transport: TCPROS
+ * topic: /rslidar_points
+    * to: /cloud_node (http://ysc-desktop:39321/)
+    * direction: inbound (39352 - ysc-desktop:43795) [11]
+    * transport: TCPROS
+ * topic: /odom
+    * to: /velodyne_nodelet_manager (http://127.0.0.1:38643/)
+    * direction: inbound
+    * transport: INTRAPROCESS
+
+--------------------------------------------------------------------------------
+Node [/airace_vendor_bridge]
+Publications: 
+ * /airace/execution [std_msgs/String]
+ * /airace/raw_packet [std_msgs/String]
+ * /airace/state [std_msgs/String]
+ * /rosout [rosgraph_msgs/Log]
+
+Subscriptions: 
+ * /airace/cmd_vel [unknown type]
+ * /airace/depth_received [unknown type]
+
+Services: 
+ * /airace/acquire
+ * /airace/claim
+ * /airace/detach
+ * /airace/disarm
+ * /airace/estop
+ * /airace/lie
+ * /airace/prepare
+ * /airace/release
+ * /airace/stand
+ * /airace_vendor_bridge/get_loggers
+ * /airace_vendor_bridge/set_logger_level
+
+
+contacting node http://192.168.1.103:46271/ ...
+Pid: 5617
+Connections:
+ * topic: /rosout
+    * to: /rosout
+    * direction: outbound (35705 - 192.168.1.103:41818) [10]
+    * transport: TCPROS
+ * topic: /airace/state
+    * to: /p6_onboard_ros_ingress
+    * direction: outbound (35705 - 192.168.1.103:42884) [23]
+    * transport: TCPROS
+ * topic: /airace/execution
+    * to: /p6_onboard_ros_ingress
+    * direction: outbound (35705 - 192.168.1.103:42912) [24]
+    * transport: TCPROS
+
+/home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/cfg/OctomapServer.cfg
+/home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/include/octomap_server/OctomapServer.h
+/home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/include/octomap_server/TrackingOctomapServer.h
+/home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/include/octomap_server/OctomapServerMultilayer.h
+/home/ysc/jueying_mapping_localization_ws/devel/lib/libhdl_graph_slam_nodelet.so
+/home/ysc/jueying_mapping_localization_ws/devel/lib/python2.7/dist-packages/octomap_server/cfg/OctomapServerConfig.py
+/home/ysc/jueying_mapping_localization_ws/devel/include/octomap_server/OctomapServerConfig.h
+/home/ysc/jueying_mapping_localization_ws/devel/share/octomap_server/docs/OctomapServerConfig.wikidoc
+/home/ysc/jueying_mapping_localization_ws/devel/share/octomap_server/docs/OctomapServerConfig.dox
+/home/ysc/jueying_mapping_localization_ws/devel/share/octomap_server/docs/OctomapServerConfig-usage.dox
+/home/ysc/jueying_mapping_localization_ws/build/hdl_graph_slam/CMakeFiles/hdl_graph_slam_nodelet.dir
+/home/ysc/jueying_mapping_localization_ws/build/hdl_graph_slam/CMakeFiles/hdl_graph_slam_nodelet.dir/apps/hdl_graph_slam_nodelet.cpp.o
+/home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server/CMakeFiles/octomap_server.dir/src/OctomapServerMultilayer.cpp.o
+/home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server/CMakeFiles/octomap_server.dir/src/OctomapServer.cpp.o
+/home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server/CMakeFiles/octomap_server.dir/src/TrackingOctomapServer.cpp.o
+ * /hdl_graph_slam_nodelet/reg_resolution: 1
+ * /hdl_graph_slam_nodelet/reg_transformation_epsilon: 0.1
+ * /hdl_graph_slam_nodelet/reg_use_reciprocal_correspondences: False
+ * /hdl_graph_slam_nodelet/registration_method: FAST_VGICP
+ * /hdl_graph_slam_nodelet/use_const_inf_matrix: False
+ * /hdl_graph_slam_nodelet/var_gain_a: 20.0
+ * /host_ui/map_topic: /projected_map
+ * /octomap_server/frame_id: map
+ * /octomap_server/incremental_2D_projection: True
+ * /octomap_server/latch: True
+ * /octomap_server/occupancy_max_z: 1.5
+ * /octomap_server/occupancy_min_z: 0.0
+ * /octomap_server/pointcloud_max_z: 1.5
+ * /octomap_server/pointcloud_min_z: 0.15
+ * /octomap_server/resolution: 0.05
+ * /octomap_server/sensor_model/max_range: 12.0
+ * /octomap_server/sensor_model_hit: 0.7
+ * /octomap_server/sensor_model_max: 0.85
+ * /octomap_server/sensor_model_min: 0.12
+ * /octomap_server/sensor_model_miss: 0.2
+ * /prefiltering_nodelet/base_link_frame: base_link
+ * /prefiltering_nodelet/distance_far_thresh: 100.0
+ * /prefiltering_nodelet/distance_near_thresh: 0.4
+ * /prefiltering_nodelet/downsample_method: VOXELGRID
+ * /prefiltering_nodelet/downsample_resolutthe rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'
+[33m[ WARN] [1517156332.998393038]: Nothing to publish, octree is empty[0m
+[0m[ INFO] [1517156331.035661813]: Initializing nodelet with 6 worker threads.[0m
+downsample: NONE
+registration: FAST_VGICP
+downsample: VOXELGRID 0.1
+outlier_removal: RADIUS 0.5 - 2
+construct solver: lm_var_cholmod
+# Using CHOLMOD poseDim -1 landMarkDim -1 blockordering 1
+done
+registration: FAST_VGICP
+{
+  "schema": "lite2-onboard-tasks-v1",
+  "tasks": {
+    "p6-nav-real-shadow-b688e63ef50c438cbe131dfff91df269": {
+      "task_id": "p6-nav-real-shadow-b688e63ef50c438cbe131dfff91df269",
+      "kind": "GOTO",
+      "request": {
+        "received_monotonic_s": 1424.564331589,
+        "task_id": "p6-nav-real-shadow-b688e63ef50c438cbe131dfff91df269",
+        "command": "GOTO",
+        "y": -0.0014750196451037837,
+        "x": 0.4993444117374377,
+        "command_id": "42cd18ceb9064c579ff96d331cf94986"
+      },
+      "state": "rejected",
+      "result": "localization_invalid",
+      "created_wall_s": 1517156515.932395,
+      "updated_wall_s": 1517156515.9323957
+    }
+  },
+  "commands": {
+    "42cd18ceb9064c579ff96d331cf94986": {
+      "digest": "f330cb5e32bb9f0b6f7d47dd18162f4d9678619a28307284e41defb5e4629ea3",
+      "task_id": "p6-nav-real-shadow-b688e63ef50c438cbe131dfff91df269",
+      "pending": false,
+      "received_wall_s": 1517156515.9131215,
+      "response": {
+        "ok": false,
+        "message": "localization_invalid",
+        "state": "rejected",
+        "task_id": "p6-nav-real-shadow-b688e63ef50c438cbe131dfff91df269",
+        "command_id": "42cd18ceb9064c579ff96d331cf94986"
+      }
+    }
+  },
+  "targets": {},
+  "active_task_id": null
+}

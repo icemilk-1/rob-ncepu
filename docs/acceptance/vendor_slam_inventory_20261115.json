@@ -1,0 +1,250 @@
+{
+  "content_semantics_checked": false,
+  "evidence_scope": "file_inventory_only",
+  "files": {
+    "global_planner_config": {
+      "exists": true,
+      "path": "/home/ysc/jueying_mapping_localization_ws/src/navigation/nav/config/global_planner_params.yaml",
+      "sha256": "3084d8a7290cb8d50fbef5647daa42aa372734b3f07d660fb0ce0fcf2cbde28d",
+      "size_bytes": 1896,
+      "status": "present"
+    },
+    "localization_launch": {
+      "exists": true,
+      "path": "/home/ysc/jueying_mapping_localization_ws/src/hdl_localization/launch/local_rslidar_imu.launch",
+      "sha256": "55f898d484ca581bd6fca922ba8e601501391e989cf50f334763c854558d4b31",
+      "size_bytes": 4232,
+      "status": "present"
+    },
+    "mapping_script": {
+      "exists": true,
+      "path": "/home/ysc/mapping_nav_sh/mapping_rslidar.sh",
+      "sha256": "799982de796a5872bb78ab34606ce4534b94437e5d2b09eccfa652015588beee",
+      "size_bytes": 380,
+      "status": "present"
+    },
+    "teb_config": {
+      "exists": false,
+      "path": "/home/ysc/jueying_mapping_localization_ws/src/navigation/nav/config/teb_local_planner_params.yaml",
+      "sha256": null,
+      "size_bytes": null,
+      "status": "missing"
+    }
+  },
+  "maps": {
+    "complete_sets": 1,
+    "directory": "/home/ysc/map",
+    "directory_exists": true,
+    "required_extensions": [
+      ".pcd",
+      ".pgm",
+      ".yaml"
+    ],
+    "sets": [
+      {
+        "complete_nonempty_set": true,
+        "files": {
+          ".pcd": {
+            "exists": true,
+            "path": "/home/ysc/map/jueying.pcd",
+            "sha256": "5594d128e3fb73dcee8035576f29c197d7bd00f31e3e16bec560fdf56c14ebb4",
+            "size_bytes": 619040,
+            "status": "present"
+          },
+          ".pgm": {
+            "exists": true,
+            "path": "/home/ysc/map/jueying.pgm",
+            "sha256": "f90ce87aa4c439715648352eacc11c902d72c1f2908b1ce736030a855b469731",
+            "size_bytes": 53182,
+            "status": "present"
+          },
+          ".yaml": {
+            "exists": true,
+            "path": "/home/ysc/map/jueying.yaml",
+            "sha256": "b734e8d1ca22d65d0ccbe3d50bf8b3d2516ff8678f549e561e232dfb33751464",
+            "size_bytes": 147,
+            "status": "present"
+          }
+        },
+        "invalid_extensions": [],
+        "missing_extensions": [],
+        "name": "jueying"
+      }
+    ]
+  },
+  "missing_file_entries": [
+    "teb_config"
+  ],
+  "missing_file_paths": [
+    "/home/ysc/jueying_mapping_localization_ws/src/navigation/nav/config/teb_local_planner_params.yaml"
+  ],
+  "package_presence_inferred_from_files": false,
+  "read_only": true,
+  "real_robot_validated": false,
+  "root": "/home/ysc",
+  "root_exists": true,
+  "ros": {
+    "checks": {
+      "nodes": {
+        "command": [
+          "rosnode",
+          "list"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/Dispatch",
+          "/bridge_server_7253_1517155113644",
+          "/people_tracking_7254_1517155127393",
+          "/rosout"
+        ]
+      },
+      "package:hdl_graph_slam": {
+        "command": [
+          "rospack",
+          "find",
+          "hdl_graph_slam"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam"
+        ]
+      },
+      "package:hdl_localization": {
+        "command": [
+          "rospack",
+          "find",
+          "hdl_localization"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/home/ysc/jueying_mapping_localization_ws/src/hdl_localization"
+        ]
+      },
+      "package:map_server": {
+        "command": [
+          "rospack",
+          "find",
+          "map_server"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/home/ysc/jueying_mapping_localization_ws/src/octomap/cloud_to_map/map_server"
+        ]
+      },
+      "package:move_base": {
+        "command": [
+          "rospack",
+          "find",
+          "move_base"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/home/ysc/jueying_mapping_localization_ws/src/navigation/move_base"
+        ]
+      },
+      "package:nav": {
+        "command": [
+          "rospack",
+          "find",
+          "nav"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/home/ysc/jueying_mapping_localization_ws/src/navigation/nav"
+        ]
+      },
+      "package:navigation": {
+        "command": [
+          "rospack",
+          "find",
+          "navigation"
+        ],
+        "output_truncated": false,
+        "returncode": 1,
+        "status": "command_failed",
+        "stderr_present": true,
+        "values": []
+      },
+      "package:rslidar_pointcloud": {
+        "command": [
+          "rospack",
+          "find",
+          "rslidar_pointcloud"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/home/ysc/jueying_mapping_localization_ws/src/ros_rslidar-master/rslidar_pointcloud"
+        ]
+      },
+      "package:teb_local_planner": {
+        "command": [
+          "rospack",
+          "find",
+          "teb_local_planner"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/opt/ros/melodic/share/teb_local_planner"
+        ]
+      },
+      "topics": {
+        "command": [
+          "rostopic",
+          "list"
+        ],
+        "output_truncated": false,
+        "returncode": 0,
+        "status": "ok",
+        "stderr_present": false,
+        "values": [
+          "/box",
+          "/cmd_vel",
+          "/cruise",
+          "/move_base/TebLocalPlannerROS/global_plan",
+          "/move_base/cancel",
+          "/move_base/feedback",
+          "/move_base/goal",
+          "/move_base/result",
+          "/move_base/status",
+          "/points_2d",
+          "/pose_2d",
+          "/projected_map",
+          "/rosout",
+          "/rosout_agg",
+          "/sound",
+          "/take_photo",
+          "/target",
+          "/target_switch"
+        ]
+      }
+    },
+    "requested": true
+  },
+  "schema": "lite2-vendor-slam-inspection-v1",
+  "collected_at_utc": "2026-11-15T06:24:29.174311+00:00",
+  "source_transport": "one-shot SSH, in-memory script, no ROS or motion startup"
+}

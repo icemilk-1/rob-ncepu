@@ -1,0 +1,11 @@
+{
+  "source": "synthetic deterministic ray replay",
+  "hardware_validated": false,
+  "free_evidence_threshold": 3,
+  "person_cell_before": 100,
+  "person_cell_after": 0,
+  "wall_cell_after": 100,
+  "unknown_cells_promoted": 0,
+  "person_clear_after_free_rays": 3,
+  "fixed_wall_retained": true
+}

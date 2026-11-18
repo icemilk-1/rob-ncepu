@@ -1,0 +1,9 @@
+image: map.pgm
+resolution: 0.05000000074505806
+origin: [-6.349999809265137, -9.750000381469727, 0.0]
+origin_yaw_unit: radians
+name: "map"
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196
+mode: raw

@@ -1,0 +1,14 @@
+{
+  "gpu_profile.json": {
+    "bytes": 265,
+    "robot_mtime_s": 1517159515
+  },
+  "gpu_input.npz": {
+    "bytes": 260221,
+    "robot_mtime_s": 1517159503
+  },
+  "gpu_output.npz": {
+    "bytes": 37775,
+    "robot_mtime_s": 1517159515
+  }
+}

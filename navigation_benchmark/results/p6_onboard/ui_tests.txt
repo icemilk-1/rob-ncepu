@@ -1,0 +1,8 @@
+.........................                                                [100%]
+============================== warnings summary ===============================
+host_ui/tests/test_onboard_terminal.py::test_launcher_reuses_existing_onboard_forward_without_reading_credentials
+  F:\Anaconda3\Lib\site-packages\paramiko\transport.py:219: CryptographyDeprecationWarning: Blowfish has been deprecated and will be removed in a future release
+    "class": algorithms.Blowfish,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+25 passed, 1 warning in 1.85s

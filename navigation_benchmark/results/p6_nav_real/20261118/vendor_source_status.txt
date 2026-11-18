@@ -1,0 +1,181 @@
+########################
+## message generation ##
+########################
+add_message_files(FILES
+  FloorCoeffs.msg
+  ScanMatchingStatus.msg
+)
+
+add_service_files(FILES
+  SaveMap.srv
+  DumpGraph.srv
+)
+
+generate_messages(DEPENDENCIES std_msgs geometry_msgs)
+
+###################################
+## catkin specific configuration ##
+###################################
+catkin_package(
+  INCLUDE_DIRS include
+  LIBRARIES hdl_graph_slam_nodelet
+#  CATKIN_DEPENDS pcl_ros roscpp sensor_msgs
+#  DEPENDS system_lib
+)
+
+###########
+## Build ##
+###########
+include_directories(include)
+include_directories(
+  ${PCL_INCLUDE_DIRS}
+  ${catkin_INCLUDE_DIRS}
+)
+
+# nodelets
+add_library(prefiltering_nodelet apps/prefiltering_nodelet.cpp)
+target_link_libraries(prefiltering_nodelet
+  ${catkin_LIBRARIES}
+  ${PCL_LIBRARIES}
+)
+
+
+add_library(floor_detection_nodelet apps/floor_detection_nodelet.cpp)
+target_link_libraries(floor_detection_nodelet
+  ${catkin_LIBRARIES}
+  ${PCL_LIBRARIES}
+)
+add_dependencies(floor_detection_nodelet ${PROJECT_NAME}_gencpp)
+
+
+add_library(scan_matching_odometry_nodelet
+  apps/scan_matching_odometry_nodelet.cpp
+  src/hdl_graph_slam/registrations.cpp
+)
+target_link_libraries(scan_matching_odometry_nodelet
+  ${catkin_LIBRARIES}
+  ${PCL_LIBRARIES}
+)
+
+
+add_library(hdl_graph_slam_nodelet
+  apps/hdl_graph_slam_nodelet.cpp
+  src/hdl_graph_slam/graph_slam.cpp
+  src/hdl_graph_slam/keyframe.cpp
+  src/hdl_graph_slam/map_cloud_generator.cpp
+  src/hdl_graph_slam/registrations.cpp
+  src/hdl_graph_slam/information_matrix_calculator.cpp
+  src/g2o/robust_kernel_io.cpp
+)
+target_link_libraries(hdl_graph_slam_nodelet
+  ${catkin_LIBRARIES}
+  ${PCL_LIBRARIES}
+  ${G2O_TYPES_DATA}
+  ${G2O_CORE_LIBRARY}
+  ${G2O_STUFF_LIBRARY}
+  ${G2O_SOLVER_PCG}
+  ${G2O_SOLVER_CSPARSE}   # be aware of that CSPARSE is released under LGPL
+  ${G2O_SOLVER_CHOLMOD}   # be aware of that cholmod is released under GPL
+  ${G2O_TYPES_SLAM3D}
+  ${G2O_TYPES_SLAM3D_ADDONS}
+)
+add_dependencies(hdl_graph_slam_nodelet ${PROJECT_NAME}_gencpp)
+
+catkin_install_python(
+  PROGRAMS
+    src/${PROJECT_NAME}/bag_player.py
+    src/${PROJECT_NAME}/ford2bag.py
+    src/${PROJECT_NAME}/map2odom_publisher.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/__init__.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/ford2bag.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/bag_player.py
+  �ļ���/home/ysc/jueying_mapping_localization_ws/devel/lib/libhdl_graph_slam_nodelet.so
+  ��С��1749160   	�飺3424       IO �飺4096   ��ͨ�ļ�
+�豸��b381h/45953d	Inode��1185333     Ӳ���ӣ�1
+Ȩ�ޣ�(0755/-rwxr-xr-x)  Uid��( 1000/     ysc)   Gid��( 1000/     ysc)
+������ʣ�2026-01-19 16:26:33.096563249 +0800
+������ģ�2021-03-25 10:30:53.000000000 +0800
+����Ķ���2018-01-29 00:23:18.964969313 +0800
+����ʱ�䣺-
+  �ļ���/home/ysc/jueying_mapping_localization_ws/build/hdl_graph_slam/CMakeFiles/hdl_graph_slam_nodelet.dir/apps/hdl_graph_slam_nodelet.cpp.o
+  ��С��1678736   	�飺3280       IO �飺4096   ��ͨ�ļ�
+�豸��b381h/45953d	Inode��5838399     Ӳ���ӣ�1
+Ȩ�ޣ�(0644/-rw-r--r--)  Uid��( 1000/     ysc)   Gid��( 1000/     ysc)
+������ʣ�2018-01-29 00:08:24.000000000 +0800
+������ģ�2021-03-25 10:30:19.000000000 +0800
+����Ķ���2018-01-29 00:23:18.728964396 +0800
+����ʱ�䣺-
+ M .clang-format
+ M .gitignore
+ M .travis.yml
+ M CMakeLists.txt
+ M LICENSE
+ M README.md
+ D apps/floor_detection_nodelet.cpp
+ D apps/hdl_graph_slam_nodelet.cpp
+ D apps/prefiltering_nodelet.cpp
+ D apps/scan_matching_odometry_nodelet.cpp
+ M cmake/FindG2O.cmake
+ M docker/howtouse.md
+ M docker/kinetic/Dockerfile
+ M docker/kinetic_llvm/Dockerfile
+ M docker/melodic/Dockerfile
+ M docker/melodic_llvm/Dockerfile
+ M docker/noetic/Dockerfile
+ M docker/noetic_llvm/Dockerfile
+ M imgs/birds.png
+ M imgs/ford1.png
+ M imgs/ford2.png
+ M imgs/ford3.png
+ M imgs/hdl_400_graph.png
+ M imgs/hdl_400_points.png
+ M imgs/hdl_graph_slam.png
+ M imgs/nodelets.png
+ M imgs/nodelets.vsdx
+ M imgs/packages.png
+ M imgs/top.png
+ M include/g2o/edge_plane_identity.hpp
+ M include/g2o/edge_plane_parallel.hpp
+ M include/g2o/edge_plane_prior.hpp
+ M include/g2o/edge_se3_plane.hpp
+ M include/g2o/edge_se3_priorquat.hpp
+ M include/g2o/edge_se3_priorvec.hpp
+ M include/g2o/edge_se3_priorxy.hpp
+ M include/g2o/edge_se3_priorxyz.hpp
+ M include/g2o/robust_kernel_io.hpp
+ M include/hdl_graph_slam/graph_slam.hpp
+ M include/hdl_graph_slam/information_matrix_calculator.hpp
+ M include/hdl_graph_slam/keyframe.hpp
+ M include/hdl_graph_slam/keyframe_updater.hpp
+ M include/hdl_graph_slam/loop_detector.hpp
+ M include/hdl_graph_slam/map_cloud_generator.hpp
+ M include/hdl_graph_slam/nmea_sentence_parser.hpp
+ M include/hdl_graph_slam/registrations.hpp
+ M include/hdl_graph_slam/ros_time_hash.hpp
+ M include/hdl_graph_slam/ros_utils.hpp
+ M launch/hdl_graph_slam.launch
+ M launch/hdl_graph_slam_400.launch
+ M launch/hdl_graph_slam_501.launch
+ M launch/hdl_graph_slam_imu.launch
+ M launch/hdl_graph_slam_kitti.launch
+ M launch/msf_config.yaml
+ M msg/FloorCoeffs.msg
+ M msg/ScanMatchingStatus.msg
+ M nodelet_plugins.xml
+ M package.xml
+ M rviz/hdl_graph_slam.rviz
+ D src/g2o/robust_kernel_io.cpp
+ M src/hdl_graph_slam/__init__.py
+ D src/hdl_graph_slam/graph_slam.cpp
+ D src/hdl_graph_slam/information_matrix_calculator.cpp
+ D src/hdl_graph_slam/keyframe.cpp
+ D src/hdl_graph_slam/map_cloud_generator.cpp
+ D src/hdl_graph_slam/registrations.cpp
+ M srv/DumpGraph.srv
+ M srv/SaveMap.srv
+?? launch/mapping_rslidar_indoor.launch
+fee5b2b Merge pull request #185 from ksuszka/master
+

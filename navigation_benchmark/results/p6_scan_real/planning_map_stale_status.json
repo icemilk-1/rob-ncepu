@@ -1,0 +1,1394 @@
+[
+  {
+    "server_time": 1794923159.679,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.941215991973877,
+      "received_age_s": 1.125,
+      "source_stamp": 1517159332.073505,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization": {
+      "map_to_odom_lookup_stamp_s": 1517159334.969134,
+      "odom_pose_quat_xyzw": [
+        -0.013664530590176582,
+        0.07432238012552261,
+        0.9477933049201965,
+        0.30980220437049866
+      ],
+      "frame": "map",
+      "odom_stamp_s": 1517159334.969134,
+      "yaw_deg": 143.03624188933503,
+      "age_s": 0.23107402610821737,
+      "odom_child_frame": "base_link",
+      "map_to_odom_xyz_m": [
+        0.003037134651094675,
+        0.11116321384906769,
+        -0.0735330656170845
+      ],
+      "transform_age_s": 0.01088714599609375,
+      "source": "hdl_graph_slam",
+      "valid": true,
+      "map_pose_quat_xyzw": [
+        -0.0016421554176618454,
+        0.04264111744952557,
+        0.9473690585428001,
+        0.3172872339420099
+      ],
+      "transform_stamp_s": 1517159335.110014,
+      "odom_frame": "odom",
+      "odom_twist": {
+        "angular_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "linear_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "reason": "matched",
+      "map_to_odom_quat_xyzw": [
+        0.033822592347860336,
+        0.0010176992509514093,
+        -0.0076863146387040615,
+        0.999397873878479
+      ],
+      "transform_age_raw_s": 0.01088714599609375,
+      "map_pose_xyz_m": [
+        -1.4232775640573168,
+        1.2498577248319467,
+        0.03864018372914198
+      ],
+      "odom_pose_xyz_m": [
+        -1.443845510482788,
+        1.1215251684188843,
+        0.03275798261165619
+      ],
+      "y": 1.2498577248319467,
+      "x": -1.4232775640573168,
+      "received": 4168.562,
+      "received_monotonic_s": 4168.562
+    },
+    "operator": {
+      "id": 1,
+      "since": 3811.203,
+      "clients": 1,
+      "lease_age_s": 0.66
+    },
+    "nav": {
+      "active": false,
+      "state": "cancelled",
+      "goal": null,
+      "path": [],
+      "distance_m": null,
+      "message": "实时地图过期，探索已取消",
+      "progress": 0.0,
+      "planned_at": 4124.875,
+      "tracking": {
+        "timestamp_monotonic_s": 4127.218,
+        "phase": "following",
+        "goal_distance_m": 2.482166248405394,
+        "lookahead_distance_m": 0.45,
+        "lookahead_target_map_m": [
+          -1.9584561663107998,
+          1.3708364494698773
+        ],
+        "velocity_feedback_m_s": -0.00941310666810318,
+        "cross_track_error_signed_m": 0.11378345051598282,
+        "path_tangent_heading_rad": 3.1388470536430435,
+        "remaining_path_projection_m": 0.0,
+        "remaining_path_segment_index": 0,
+        "desired_heading_rad": 2.8911858562157193,
+        "desired_heading_deg": 165.652747349078,
+        "heading_error_rad": 0.6126825663234752,
+        "heading_error_deg": 35.10412523157927,
+        "controller_raw_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "controller_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "collision_preview_limited": false
+      }
+    },
+    "exploration": {
+      "state": "cancelled",
+      "message": "实时地图过期，探索已取消",
+      "since": 4127.265,
+      "frontiers": 302,
+      "goals_visited": 0,
+      "blacklisted": 0,
+      "consecutive_failures": 0,
+      "last_goal": [
+        -3.975,
+        0.975
+      ],
+      "shared_core": {
+        "status": "holding",
+        "reason": "hysteresis_hold",
+        "goal": [
+          4.475002076849343,
+          -1.8250000659376382
+        ],
+        "path": [
+          [
+            -0.1346638798713684,
+            0.1541886031627655
+          ],
+          [
+            1.8749989870935693,
+            0.17500025443732703
+          ],
+          [
+            3.8749990168958917,
+            -1.2249997664242986
+          ],
+          [
+            4.475002076849343,
+            -1.8250000659376382
+          ]
+        ],
+        "score": -1.2954474235982918,
+        "candidates": [
+          {
+            "goal": [
+              4.674999028816821,
+              -2.0749997790902857
+            ],
+            "score": -0.6325936193633503,
+            "path_length_m": 5.76126992307041,
+            "risk": 0.48,
+            "gain": 189,
+            "frontier_cells": 185,
+            "anchor_cell": [
+              738,
+              34
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.2979184990916405,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 18,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              649,
+              42
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.8381000125670931,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 10,
+            "frontier_cells": 13,
+            "anchor_cell": [
+              640,
+              43
+            ]
+          },
+          {
+            "goal": [
+              -4.275001104548572,
+              1.4750002738088366
+            ],
+            "score": 1.4603784574009526,
+            "path_length_m": 4.688477700948784,
+            "risk": 0.48,
+            "gain": 55,
+            "frontier_cells": 52,
+            "anchor_cell": [
+              563,
+              103
+            ]
+          },
+          {
+            "goal": [
+              -0.7250010516494498,
+              -1.0249997634440664
+            ],
+            "score": 1.7099495188433766,
+            "path_length_m": 1.6899495188433766,
+            "risk": 0.52,
+            "gain": 1,
+            "frontier_cells": 8,
+            "anchor_cell": [
+              642,
+              67
+            ]
+          },
+          {
+            "goal": [
+              -2.2750010747462497,
+              3.2250002998858687
+            ],
+            "score": 2.500559217821062,
+            "path_length_m": 3.940559217821062,
+            "risk": 0.56,
+            "gain": 16,
+            "frontier_cells": 14,
+            "anchor_cell": [
+              612,
+              151
+            ]
+          },
+          {
+            "goal": [
+              -8.075001161172985,
+              2.725000292435288
+            ],
+            "score": 4.561815817356832,
+            "path_length_m": 9.006244718254884,
+            "risk": 0.48,
+            "gain": 97,
+            "frontier_cells": 94,
+            "anchor_cell": [
+              485,
+              128
+            ]
+          },
+          {
+            "goal": [
+              -5.4250011216849074,
+              2.0250002820044752
+            ],
+            "score": 4.854244373216185,
+            "path_length_m": 6.066295180785062,
+            "risk": 0.52,
+            "gain": 12,
+            "frontier_cells": 10,
+            "anchor_cell": [
+              536,
+              109
+            ]
+          },
+          {
+            "goal": [
+              6.424999054893853,
+              0.37500025741755927
+            ],
+            "score": 4.973393339541339,
+            "path_length_m": 6.632842811311676,
+            "risk": 0.52,
+            "gain": 19,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              780,
+              97
+            ]
+          },
+          {
+            "goal": [
+              -5.925001129135488,
+              2.1250002834945914
+            ],
+            "score": 5.191224871986469,
+            "path_length_m": 6.607716545090177,
+            "risk": 0.52,
+            "gain": 15,
+            "frontier_cells": 12,
+            "anchor_cell": [
+              528,
+              116
+            ]
+          },
+          {
+            "goal": [
+              -9.425001181289552,
+              5.425000332668423
+            ],
+            "score": 8.619098051829791,
+            "path_length_m": 11.533200018079476,
+            "risk": 0.44,
+            "gain": 45,
+            "frontier_cells": 43,
+            "anchor_cell": [
+              466,
+              198
+            ]
+          },
+          {
+            "goal": [
+              -11.52500121258199,
+              3.8750003095716234
+            ],
+            "score": 9.05369142995037,
+            "path_length_m": 12.932590373491042,
+            "risk": 0.48,
+            "gain": 76,
+            "frontier_cells": 74,
+            "anchor_cell": [
+              417,
+              151
+            ]
+          }
+        ],
+        "failures": 1,
+        "suppressed": 1,
+        "map_identity": "674c46972fcda4149a07f434b3f8d3bbebc7f33b43402a9760541d691089258f",
+        "core_version": "unified_frontier_v1",
+        "raw_frontiers": 140
+      },
+      "frontiers_preview": [],
+      "algorithm": "sim_ported"
+    }
+  },
+  {
+    "server_time": 1794923160.188,
+    "map_health": {
+      "valid": true,
+      "age_s": 3.4572159919734986,
+      "received_age_s": 1.6409999999996217,
+      "source_stamp": 1517159332.073505,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization": {
+      "map_to_odom_lookup_stamp_s": 1517159335.268766,
+      "odom_pose_quat_xyzw": [
+        -0.01358099840581417,
+        0.07511928677558899,
+        0.947752058506012,
+        0.3097398579120636
+      ],
+      "frame": "map",
+      "odom_stamp_s": 1517159335.268766,
+      "yaw_deg": 143.04508513480522,
+      "age_s": 0.42593101310740167,
+      "odom_child_frame": "base_link",
+      "map_to_odom_xyz_m": [
+        0.003037134651094675,
+        0.11116321384906769,
+        -0.0735330656170845
+      ],
+      "transform_age_s": 0.09714102745056152,
+      "source": "hdl_graph_slam",
+      "valid": true,
+      "map_pose_quat_xyzw": [
+        -0.0015546989502523423,
+        0.04343823381733879,
+        0.9473551846167781,
+        0.3172209717047685
+      ],
+      "transform_stamp_s": 1517159335.408422,
+      "odom_frame": "odom",
+      "odom_twist": {
+        "angular_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "linear_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "reason": "matched",
+      "map_to_odom_quat_xyzw": [
+        0.033822592347860336,
+        0.0010176992509514093,
+        -0.0076863146387040615,
+        0.999397873878479
+      ],
+      "transform_age_raw_s": 0.09714102745056152,
+      "map_pose_xyz_m": [
+        -1.4251665845394421,
+        1.2495609855259684,
+        0.03853397662268415
+      ],
+      "odom_pose_xyz_m": [
+        -1.4457294940948486,
+        1.1211928129196167,
+        0.032669223845005035
+      ],
+      "y": 1.2495609855259684,
+      "x": -1.4251665845394421,
+      "received": 4168.968,
+      "received_monotonic_s": 4168.968
+    },
+    "operator": {
+      "id": 1,
+      "since": 3811.203,
+      "clients": 1,
+      "lease_age_s": 0.17
+    },
+    "nav": {
+      "active": false,
+      "state": "cancelled",
+      "goal": null,
+      "path": [],
+      "distance_m": null,
+      "message": "实时地图过期，探索已取消",
+      "progress": 0.0,
+      "planned_at": 4124.875,
+      "tracking": {
+        "timestamp_monotonic_s": 4127.218,
+        "phase": "following",
+        "goal_distance_m": 2.482166248405394,
+        "lookahead_distance_m": 0.45,
+        "lookahead_target_map_m": [
+          -1.9584561663107998,
+          1.3708364494698773
+        ],
+        "velocity_feedback_m_s": -0.00941310666810318,
+        "cross_track_error_signed_m": 0.11378345051598282,
+        "path_tangent_heading_rad": 3.1388470536430435,
+        "remaining_path_projection_m": 0.0,
+        "remaining_path_segment_index": 0,
+        "desired_heading_rad": 2.8911858562157193,
+        "desired_heading_deg": 165.652747349078,
+        "heading_error_rad": 0.6126825663234752,
+        "heading_error_deg": 35.10412523157927,
+        "controller_raw_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "controller_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "collision_preview_limited": false
+      }
+    },
+    "exploration": {
+      "state": "cancelled",
+      "message": "实时地图过期，探索已取消",
+      "since": 4127.265,
+      "frontiers": 302,
+      "goals_visited": 0,
+      "blacklisted": 0,
+      "consecutive_failures": 0,
+      "last_goal": [
+        -3.975,
+        0.975
+      ],
+      "shared_core": {
+        "status": "holding",
+        "reason": "hysteresis_hold",
+        "goal": [
+          4.475002076849343,
+          -1.8250000659376382
+        ],
+        "path": [
+          [
+            -0.1346638798713684,
+            0.1541886031627655
+          ],
+          [
+            1.8749989870935693,
+            0.17500025443732703
+          ],
+          [
+            3.8749990168958917,
+            -1.2249997664242986
+          ],
+          [
+            4.475002076849343,
+            -1.8250000659376382
+          ]
+        ],
+        "score": -1.2954474235982918,
+        "candidates": [
+          {
+            "goal": [
+              4.674999028816821,
+              -2.0749997790902857
+            ],
+            "score": -0.6325936193633503,
+            "path_length_m": 5.76126992307041,
+            "risk": 0.48,
+            "gain": 189,
+            "frontier_cells": 185,
+            "anchor_cell": [
+              738,
+              34
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.2979184990916405,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 18,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              649,
+              42
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.8381000125670931,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 10,
+            "frontier_cells": 13,
+            "anchor_cell": [
+              640,
+              43
+            ]
+          },
+          {
+            "goal": [
+              -4.275001104548572,
+              1.4750002738088366
+            ],
+            "score": 1.4603784574009526,
+            "path_length_m": 4.688477700948784,
+            "risk": 0.48,
+            "gain": 55,
+            "frontier_cells": 52,
+            "anchor_cell": [
+              563,
+              103
+            ]
+          },
+          {
+            "goal": [
+              -0.7250010516494498,
+              -1.0249997634440664
+            ],
+            "score": 1.7099495188433766,
+            "path_length_m": 1.6899495188433766,
+            "risk": 0.52,
+            "gain": 1,
+            "frontier_cells": 8,
+            "anchor_cell": [
+              642,
+              67
+            ]
+          },
+          {
+            "goal": [
+              -2.2750010747462497,
+              3.2250002998858687
+            ],
+            "score": 2.500559217821062,
+            "path_length_m": 3.940559217821062,
+            "risk": 0.56,
+            "gain": 16,
+            "frontier_cells": 14,
+            "anchor_cell": [
+              612,
+              151
+            ]
+          },
+          {
+            "goal": [
+              -8.075001161172985,
+              2.725000292435288
+            ],
+            "score": 4.561815817356832,
+            "path_length_m": 9.006244718254884,
+            "risk": 0.48,
+            "gain": 97,
+            "frontier_cells": 94,
+            "anchor_cell": [
+              485,
+              128
+            ]
+          },
+          {
+            "goal": [
+              -5.4250011216849074,
+              2.0250002820044752
+            ],
+            "score": 4.854244373216185,
+            "path_length_m": 6.066295180785062,
+            "risk": 0.52,
+            "gain": 12,
+            "frontier_cells": 10,
+            "anchor_cell": [
+              536,
+              109
+            ]
+          },
+          {
+            "goal": [
+              6.424999054893853,
+              0.37500025741755927
+            ],
+            "score": 4.973393339541339,
+            "path_length_m": 6.632842811311676,
+            "risk": 0.52,
+            "gain": 19,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              780,
+              97
+            ]
+          },
+          {
+            "goal": [
+              -5.925001129135488,
+              2.1250002834945914
+            ],
+            "score": 5.191224871986469,
+            "path_length_m": 6.607716545090177,
+            "risk": 0.52,
+            "gain": 15,
+            "frontier_cells": 12,
+            "anchor_cell": [
+              528,
+              116
+            ]
+          },
+          {
+            "goal": [
+              -9.425001181289552,
+              5.425000332668423
+            ],
+            "score": 8.619098051829791,
+            "path_length_m": 11.533200018079476,
+            "risk": 0.44,
+            "gain": 45,
+            "frontier_cells": 43,
+            "anchor_cell": [
+              466,
+              198
+            ]
+          },
+          {
+            "goal": [
+              -11.52500121258199,
+              3.8750003095716234
+            ],
+            "score": 9.05369142995037,
+            "path_length_m": 12.932590373491042,
+            "risk": 0.48,
+            "gain": 76,
+            "frontier_cells": 74,
+            "anchor_cell": [
+              417,
+              151
+            ]
+          }
+        ],
+        "failures": 1,
+        "suppressed": 1,
+        "map_identity": "674c46972fcda4149a07f434b3f8d3bbebc7f33b43402a9760541d691089258f",
+        "core_version": "unified_frontier_v1",
+        "raw_frontiers": 140
+      },
+      "frontiers_preview": [],
+      "algorithm": "sim_ported"
+    }
+  },
+  {
+    "server_time": 1794923160.694,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.1960049686431375,
+      "received_age_s": 0.40599999999994907,
+      "source_stamp": 1517159333.868617,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization": {
+      "map_to_odom_lookup_stamp_s": 1517159335.7679,
+      "odom_pose_quat_xyzw": [
+        -0.01352347806096077,
+        0.07538110017776489,
+        0.9477150440216064,
+        0.3097918629646301
+      ],
+      "frame": "map",
+      "odom_stamp_s": 1517159335.7679,
+      "yaw_deg": 143.03926023191562,
+      "age_s": 0.4165199813842264,
+      "odom_child_frame": "base_link",
+      "map_to_odom_xyz_m": [
+        0.003037134651094675,
+        0.11116321384906769,
+        -0.0735330656170845
+      ],
+      "transform_age_s": 0.014101982116699219,
+      "source": "hdl_graph_slam",
+      "valid": true,
+      "map_pose_quat_xyzw": [
+        -0.0014934795836354098,
+        0.043700752306677665,
+        0.9473265893621249,
+        0.31727044900428214
+      ],
+      "transform_stamp_s": 1517159336.013123,
+      "odom_frame": "odom",
+      "odom_twist": {
+        "angular_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "linear_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "reason": "matched",
+      "map_to_odom_quat_xyzw": [
+        0.033822592347860336,
+        0.0010176992509514093,
+        -0.0076863146387040615,
+        0.999397873878479
+      ],
+      "transform_age_raw_s": 0.014101982116699219,
+      "map_pose_xyz_m": [
+        -1.4240237395647042,
+        1.2492433877530704,
+        0.038789448055490436
+      ],
+      "odom_pose_xyz_m": [
+        -1.4445825815200806,
+        1.120910882949829,
+        0.03294731676578522
+      ],
+      "y": 1.2492433877530704,
+      "x": -1.4240237395647042,
+      "received": 4169.5,
+      "received_monotonic_s": 4169.5
+    },
+    "operator": {
+      "id": 1,
+      "since": 3811.203,
+      "clients": 1,
+      "lease_age_s": 0.67
+    },
+    "nav": {
+      "active": false,
+      "state": "cancelled",
+      "goal": null,
+      "path": [],
+      "distance_m": null,
+      "message": "实时地图过期，探索已取消",
+      "progress": 0.0,
+      "planned_at": 4124.875,
+      "tracking": {
+        "timestamp_monotonic_s": 4127.218,
+        "phase": "following",
+        "goal_distance_m": 2.482166248405394,
+        "lookahead_distance_m": 0.45,
+        "lookahead_target_map_m": [
+          -1.9584561663107998,
+          1.3708364494698773
+        ],
+        "velocity_feedback_m_s": -0.00941310666810318,
+        "cross_track_error_signed_m": 0.11378345051598282,
+        "path_tangent_heading_rad": 3.1388470536430435,
+        "remaining_path_projection_m": 0.0,
+        "remaining_path_segment_index": 0,
+        "desired_heading_rad": 2.8911858562157193,
+        "desired_heading_deg": 165.652747349078,
+        "heading_error_rad": 0.6126825663234752,
+        "heading_error_deg": 35.10412523157927,
+        "controller_raw_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "controller_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "collision_preview_limited": false
+      }
+    },
+    "exploration": {
+      "state": "cancelled",
+      "message": "实时地图过期，探索已取消",
+      "since": 4127.265,
+      "frontiers": 302,
+      "goals_visited": 0,
+      "blacklisted": 0,
+      "consecutive_failures": 0,
+      "last_goal": [
+        -3.975,
+        0.975
+      ],
+      "shared_core": {
+        "status": "holding",
+        "reason": "hysteresis_hold",
+        "goal": [
+          4.475002076849343,
+          -1.8250000659376382
+        ],
+        "path": [
+          [
+            -0.1346638798713684,
+            0.1541886031627655
+          ],
+          [
+            1.8749989870935693,
+            0.17500025443732703
+          ],
+          [
+            3.8749990168958917,
+            -1.2249997664242986
+          ],
+          [
+            4.475002076849343,
+            -1.8250000659376382
+          ]
+        ],
+        "score": -1.2954474235982918,
+        "candidates": [
+          {
+            "goal": [
+              4.674999028816821,
+              -2.0749997790902857
+            ],
+            "score": -0.6325936193633503,
+            "path_length_m": 5.76126992307041,
+            "risk": 0.48,
+            "gain": 189,
+            "frontier_cells": 185,
+            "anchor_cell": [
+              738,
+              34
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.2979184990916405,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 18,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              649,
+              42
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.8381000125670931,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 10,
+            "frontier_cells": 13,
+            "anchor_cell": [
+              640,
+              43
+            ]
+          },
+          {
+            "goal": [
+              -4.275001104548572,
+              1.4750002738088366
+            ],
+            "score": 1.4603784574009526,
+            "path_length_m": 4.688477700948784,
+            "risk": 0.48,
+            "gain": 55,
+            "frontier_cells": 52,
+            "anchor_cell": [
+              563,
+              103
+            ]
+          },
+          {
+            "goal": [
+              -0.7250010516494498,
+              -1.0249997634440664
+            ],
+            "score": 1.7099495188433766,
+            "path_length_m": 1.6899495188433766,
+            "risk": 0.52,
+            "gain": 1,
+            "frontier_cells": 8,
+            "anchor_cell": [
+              642,
+              67
+            ]
+          },
+          {
+            "goal": [
+              -2.2750010747462497,
+              3.2250002998858687
+            ],
+            "score": 2.500559217821062,
+            "path_length_m": 3.940559217821062,
+            "risk": 0.56,
+            "gain": 16,
+            "frontier_cells": 14,
+            "anchor_cell": [
+              612,
+              151
+            ]
+          },
+          {
+            "goal": [
+              -8.075001161172985,
+              2.725000292435288
+            ],
+            "score": 4.561815817356832,
+            "path_length_m": 9.006244718254884,
+            "risk": 0.48,
+            "gain": 97,
+            "frontier_cells": 94,
+            "anchor_cell": [
+              485,
+              128
+            ]
+          },
+          {
+            "goal": [
+              -5.4250011216849074,
+              2.0250002820044752
+            ],
+            "score": 4.854244373216185,
+            "path_length_m": 6.066295180785062,
+            "risk": 0.52,
+            "gain": 12,
+            "frontier_cells": 10,
+            "anchor_cell": [
+              536,
+              109
+            ]
+          },
+          {
+            "goal": [
+              6.424999054893853,
+              0.37500025741755927
+            ],
+            "score": 4.973393339541339,
+            "path_length_m": 6.632842811311676,
+            "risk": 0.52,
+            "gain": 19,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              780,
+              97
+            ]
+          },
+          {
+            "goal": [
+              -5.925001129135488,
+              2.1250002834945914
+            ],
+            "score": 5.191224871986469,
+            "path_length_m": 6.607716545090177,
+            "risk": 0.52,
+            "gain": 15,
+            "frontier_cells": 12,
+            "anchor_cell": [
+              528,
+              116
+            ]
+          },
+          {
+            "goal": [
+              -9.425001181289552,
+              5.425000332668423
+            ],
+            "score": 8.619098051829791,
+            "path_length_m": 11.533200018079476,
+            "risk": 0.44,
+            "gain": 45,
+            "frontier_cells": 43,
+            "anchor_cell": [
+              466,
+              198
+            ]
+          },
+          {
+            "goal": [
+              -11.52500121258199,
+              3.8750003095716234
+            ],
+            "score": 9.05369142995037,
+            "path_length_m": 12.932590373491042,
+            "risk": 0.48,
+            "gain": 76,
+            "frontier_cells": 74,
+            "anchor_cell": [
+              417,
+              151
+            ]
+          }
+        ],
+        "failures": 1,
+        "suppressed": 1,
+        "map_identity": "674c46972fcda4149a07f434b3f8d3bbebc7f33b43402a9760541d691089258f",
+        "core_version": "unified_frontier_v1",
+        "raw_frontiers": 140
+      },
+      "frontiers_preview": [],
+      "algorithm": "sim_ported"
+    }
+  },
+  {
+    "server_time": 1794923161.201,
+    "map_health": {
+      "valid": true,
+      "age_s": 2.711004968643465,
+      "received_age_s": 0.9210000000002765,
+      "source_stamp": 1517159333.868617,
+      "timeout_s": 8.0,
+      "reason": ""
+    },
+    "localization": {
+      "map_to_odom_lookup_stamp_s": 1517159336.367362,
+      "odom_pose_quat_xyzw": [
+        -0.013596633449196815,
+        0.07442812621593475,
+        0.9477844834327698,
+        0.30980682373046875
+      ],
+      "frame": "map",
+      "odom_stamp_s": 1517159336.367362,
+      "yaw_deg": 143.03587959326555,
+      "age_s": 0.34378794097938226,
+      "odom_child_frame": "base_link",
+      "map_to_odom_xyz_m": [
+        0.003037134651094675,
+        0.11116321384906769,
+        -0.0735330656170845
+      ],
+      "transform_age_s": 0.09075307846069336,
+      "source": "hdl_graph_slam",
+      "valid": true,
+      "map_pose_quat_xyzw": [
+        -0.0015733391004934885,
+        0.042746581055358106,
+        0.9473637143692061,
+        0.31728937864077683
+      ],
+      "transform_stamp_s": 1517159336.507607,
+      "odom_frame": "odom",
+      "odom_twist": {
+        "angular_rad_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "linear_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "reason": "matched",
+      "map_to_odom_quat_xyzw": [
+        0.033822592347860336,
+        0.0010176992509514093,
+        -0.0076863146387040615,
+        0.999397873878479
+      ],
+      "transform_age_raw_s": 0.09075307846069336,
+      "map_pose_xyz_m": [
+        -1.4249504018287367,
+        1.2502070806732823,
+        0.038317416866941775
+      ],
+      "odom_pose_xyz_m": [
+        -1.445522665977478,
+        1.1218260526657104,
+        0.032409798353910446
+      ],
+      "y": 1.2502070806732823,
+      "x": -1.4249504018287367,
+      "received": 4170.062,
+      "received_monotonic_s": 4170.062
+    },
+    "operator": {
+      "id": 1,
+      "since": 3811.203,
+      "clients": 1,
+      "lease_age_s": 0.19
+    },
+    "nav": {
+      "active": false,
+      "state": "cancelled",
+      "goal": null,
+      "path": [],
+      "distance_m": null,
+      "message": "实时地图过期，探索已取消",
+      "progress": 0.0,
+      "planned_at": 4124.875,
+      "tracking": {
+        "timestamp_monotonic_s": 4127.218,
+        "phase": "following",
+        "goal_distance_m": 2.482166248405394,
+        "lookahead_distance_m": 0.45,
+        "lookahead_target_map_m": [
+          -1.9584561663107998,
+          1.3708364494698773
+        ],
+        "velocity_feedback_m_s": -0.00941310666810318,
+        "cross_track_error_signed_m": 0.11378345051598282,
+        "path_tangent_heading_rad": 3.1388470536430435,
+        "remaining_path_projection_m": 0.0,
+        "remaining_path_segment_index": 0,
+        "desired_heading_rad": 2.8911858562157193,
+        "desired_heading_deg": 165.652747349078,
+        "heading_error_rad": 0.6126825663234752,
+        "heading_error_deg": 35.10412523157927,
+        "controller_raw_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "controller_command": [
+          0.4090541577870488,
+          0.5
+        ],
+        "collision_preview_limited": false
+      }
+    },
+    "exploration": {
+      "state": "cancelled",
+      "message": "实时地图过期，探索已取消",
+      "since": 4127.265,
+      "frontiers": 302,
+      "goals_visited": 0,
+      "blacklisted": 0,
+      "consecutive_failures": 0,
+      "last_goal": [
+        -3.975,
+        0.975
+      ],
+      "shared_core": {
+        "status": "holding",
+        "reason": "hysteresis_hold",
+        "goal": [
+          4.475002076849343,
+          -1.8250000659376382
+        ],
+        "path": [
+          [
+            -0.1346638798713684,
+            0.1541886031627655
+          ],
+          [
+            1.8749989870935693,
+            0.17500025443732703
+          ],
+          [
+            3.8749990168958917,
+            -1.2249997664242986
+          ],
+          [
+            4.475002076849343,
+            -1.8250000659376382
+          ]
+        ],
+        "score": -1.2954474235982918,
+        "candidates": [
+          {
+            "goal": [
+              4.674999028816821,
+              -2.0749997790902857
+            ],
+            "score": -0.6325936193633503,
+            "path_length_m": 5.76126992307041,
+            "risk": 0.48,
+            "gain": 189,
+            "frontier_cells": 185,
+            "anchor_cell": [
+              738,
+              34
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.2979184990916405,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 18,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              649,
+              42
+            ]
+          },
+          {
+            "goal": [
+              -0.825001053139566,
+              -1.2249997664242986
+            ],
+            "score": 0.8381000125670931,
+            "path_length_m": 1.8192388426512829,
+            "risk": 0.6,
+            "gain": 10,
+            "frontier_cells": 13,
+            "anchor_cell": [
+              640,
+              43
+            ]
+          },
+          {
+            "goal": [
+              -4.275001104548572,
+              1.4750002738088366
+            ],
+            "score": 1.4603784574009526,
+            "path_length_m": 4.688477700948784,
+            "risk": 0.48,
+            "gain": 55,
+            "frontier_cells": 52,
+            "anchor_cell": [
+              563,
+              103
+            ]
+          },
+          {
+            "goal": [
+              -0.7250010516494498,
+              -1.0249997634440664
+            ],
+            "score": 1.7099495188433766,
+            "path_length_m": 1.6899495188433766,
+            "risk": 0.52,
+            "gain": 1,
+            "frontier_cells": 8,
+            "anchor_cell": [
+              642,
+              67
+            ]
+          },
+          {
+            "goal": [
+              -2.2750010747462497,
+              3.2250002998858687
+            ],
+            "score": 2.500559217821062,
+            "path_length_m": 3.940559217821062,
+            "risk": 0.56,
+            "gain": 16,
+            "frontier_cells": 14,
+            "anchor_cell": [
+              612,
+              151
+            ]
+          },
+          {
+            "goal": [
+              -8.075001161172985,
+              2.725000292435288
+            ],
+            "score": 4.561815817356832,
+            "path_length_m": 9.006244718254884,
+            "risk": 0.48,
+            "gain": 97,
+            "frontier_cells": 94,
+            "anchor_cell": [
+              485,
+              128
+            ]
+          },
+          {
+            "goal": [
+              -5.4250011216849074,
+              2.0250002820044752
+            ],
+            "score": 4.854244373216185,
+            "path_length_m": 6.066295180785062,
+            "risk": 0.52,
+            "gain": 12,
+            "frontier_cells": 10,
+            "anchor_cell": [
+              536,
+              109
+            ]
+          },
+          {
+            "goal": [
+              6.424999054893853,
+              0.37500025741755927
+            ],
+            "score": 4.973393339541339,
+            "path_length_m": 6.632842811311676,
+            "risk": 0.52,
+            "gain": 19,
+            "frontier_cells": 17,
+            "anchor_cell": [
+              780,
+              97
+            ]
+          },
+          {
+            "goal": [
+              -5.925001129135488,
+              2.1250002834945914
+            ],
+            "score": 5.191224871986469,
+            "path_length_m": 6.607716545090177,
+            "risk": 0.52,
+            "gain": 15,
+            "frontier_cells": 12,
+            "anchor_cell": [
+              528,
+              116
+            ]
+          },
+          {
+            "goal": [
+              -9.425001181289552,
+              5.425000332668423
+            ],
+            "score": 8.619098051829791,
+            "path_length_m": 11.533200018079476,
+            "risk": 0.44,
+            "gain": 45,
+            "frontier_cells": 43,
+            "anchor_cell": [
+              466,
+              198
+            ]
+          },
+          {
+            "goal": [
+              -11.52500121258199,
+              3.8750003095716234
+            ],
+            "score": 9.05369142995037,
+            "path_length_m": 12.932590373491042,
+            "risk": 0.48,
+            "gain": 76,
+            "frontier_cells": 74,
+            "anchor_cell": [
+              417,
+              151
+            ]
+          }
+        ],
+        "failures": 1,
+        "suppressed": 1,
+        "map_identity": "674c46972fcda4149a07f434b3f8d3bbebc7f33b43402a9760541d691089258f",
+        "core_version": "unified_frontier_v1",
+        "raw_frontiers": 140
+      },
+      "frontiers_preview": [],
+      "algorithm": "sim_ported"
+    }
+  }
+]

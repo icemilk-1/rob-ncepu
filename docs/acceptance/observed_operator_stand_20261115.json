@@ -1,0 +1,32 @@
+{
+  "observation_only": true,
+  "motion_service_restarted_by_codex_this_attempt": false,
+  "samples": [
+    {
+      "server_time": 1794741490.318,
+      "basic": 6,
+      "connected": true,
+      "armed": false,
+      "posture": {
+        "state": "ok",
+        "action": "stand",
+        "message": "standing confirmed (basic=6), heartbeat continues",
+        "since": 2154.625,
+        "age_s": 9.4
+      },
+      "heartbeat": {
+        "started_at": 1954.406389474,
+        "heartbeat_sent": 2683,
+        "generation": 7,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.149,
+        "active": true,
+        "last_heartbeat": 2492.119374224
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

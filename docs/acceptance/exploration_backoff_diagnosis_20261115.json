@@ -1,0 +1,78 @@
+[
+  {
+    "backoff_m": 0.6,
+    "goal": null,
+    "stats": {
+      "frontiers": 27,
+      "raw_frontiers": 84,
+      "blacklisted": 0,
+      "visited": 0,
+      "decision_reason": "no_candidates",
+      "last_goal": null,
+      "last_score": null
+    }
+  },
+  {
+    "backoff_m": 1,
+    "goal": null,
+    "stats": {
+      "frontiers": 27,
+      "raw_frontiers": 84,
+      "blacklisted": 0,
+      "visited": 0,
+      "decision_reason": "no_candidates",
+      "last_goal": null,
+      "last_score": null
+    }
+  },
+  {
+    "backoff_m": 1.5,
+    "goal": [
+      2.5740712463096918,
+      -2.7269448905327316
+    ],
+    "stats": {
+      "frontiers": 27,
+      "raw_frontiers": 84,
+      "blacklisted": 0,
+      "visited": 0,
+      "decision_reason": "goal_selected",
+      "last_goal": [
+        2.5740712463096918,
+        -2.7269448905327316
+      ],
+      "last_score": 0.6019508167678014
+    },
+    "plan": {
+      "ok": true,
+      "reason": "\u8def\u5f84\u89c4\u5212\u6210\u529f",
+      "expanded": 519,
+      "points": 7
+    }
+  },
+  {
+    "backoff_m": 2,
+    "goal": [
+      2.5740712463096918,
+      -2.7269448905327316
+    ],
+    "stats": {
+      "frontiers": 27,
+      "raw_frontiers": 84,
+      "blacklisted": 0,
+      "visited": 0,
+      "decision_reason": "goal_selected",
+      "last_goal": [
+        2.5740712463096918,
+        -2.7269448905327316
+      ],
+      "last_score": 0.6019508167678014
+    },
+    "plan": {
+      "ok": true,
+      "reason": "\u8def\u5f84\u89c4\u5212\u6210\u529f",
+      "expanded": 519,
+      "points": 7
+    }
+  }
+]

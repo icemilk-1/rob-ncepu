@@ -1,0 +1,86 @@
+{
+  "version": "1.4.1",
+  "build_identity": "1316e18d0c9992d94b09eb17699ddbce",
+  "uptime_s": 4981.4,
+  "link": {
+    "kind": "ssh_ros",
+    "connected": true,
+    "detail": "机载 ROS 实时状态",
+    "reconnect": {
+      "enabled": true,
+      "attempts": 2,
+      "next_retry_in_s": null
+    }
+  },
+  "health": {
+    "execution_reason": "disarmed",
+    "armed": false,
+    "mode_confirmed": false,
+    "depth_age_s": 0.07100000000010187,
+    "bridge_depth_age_s": 0.07100000000010187,
+    "camera_depth_age_s": 0.09900000000010187,
+    "depth_fresh": true,
+    "control_session": {
+      "started_at": 43.458056157,
+      "heartbeat_sent": 25746,
+      "generation": 7,
+      "paused_reason": "",
+      "heartbeat_age_s": 0.07,
+      "active": true,
+      "last_heartbeat": 5212.111735929
+    },
+    "error_state": 0,
+    "battery_percent": 33.0,
+    "low_battery": false,
+    "temperature_c": 54.4,
+    "temperature_source": "/temperature",
+    "joint_temperature_c": null,
+    "reconnect_attempts": 2,
+    "bridge_ok": true,
+    "versions": {
+      "host_ui": "1.4.1",
+      "robot": "melodic@ysc-desktop"
+    },
+    "system": {
+      "python": "2.7.17",
+      "rosdistro": "melodic",
+      "hostname": "ysc-desktop",
+      "ros_version": "1.14.6\n"
+    }
+  },
+  "battery": {
+    "percent": 33.0,
+    "low": false,
+    "charging": null
+  },
+  "execution": {
+    "armed": false,
+    "mode_confirmed": false,
+    "reason": "disarmed",
+    "depth_age_s": 0.07100000000010187,
+    "pending": null,
+    "last_error": ""
+  },
+  "operator": {
+    "id": 1,
+    "since": 3811.203,
+    "clients": 1,
+    "lease_age_s": 38.05
+  },
+  "capabilities": {
+    "mapping": true,
+    "arm": true,
+    "posture": true,
+    "vendor_estop": true,
+    "sensors": true,
+    "reconnect": true
+  },
+  "recording": {
+    "active": true,
+    "path": "F:\\airace\\navigation_benchmark\\results\\p5_nav_deploy\\20261116_222717\\hardware_sessions\\auto_20261117_203909_dee442",
+    "rows": 40704,
+    "navigation_rows": 612,
+    "events": 172,
+    "elapsed_s": 4981.2
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "lite2-mapping-live-test-log-v1",
+  "opened_at": "2026-11-15T22:09:00+08:00",
+  "updated_at": "2026-11-15T22:28:30+08:00",
+  "operator": "user",
+  "recorder": "assistant",
+  "production_launch_modified": true,
+  "accuracy_claim": false,
+  "host_ui_session": null,
+  "onboard_rosbag": null,
+  "recording_active": false,
+  "post_restart_check_20261115_2228": {
+    "operator_said": "restarted",
+    "host_ui_uptime_s": 2706.8,
+    "mapping_state": "idle",
+    "map_health_valid": false,
+    "localization_age_s": 137.9,
+    "basic": 1,
+    "battery_percent": 98.0,
+    "verdict": "fix not measurable yet: mapping not running and map stream stale; need start mapping + reconnect host UI stream + stand"
+  },
+  "fix_map_latency_20261115": {
+    "problem": "host map_health.age_s ~1.7–2.7s while localization age ~0.2s; explore plan→blocked in 1–6s",
+    "evidence": {
+      "projected_map_source_stamp_interval_s": 1.5,
+      "map_size": [963, 478],
+      "incremental_2D_projection_was": false
+    },
+    "changes": [
+      {
+        "file": "lite2_sim/hardware/navigation_mapping.launch",
+        "change": "incremental_2D_projection false → true",
+        "reason": "Full 2D reproject on large grid published /projected_map at ~0.67 Hz; incremental keeps octree ray miss updates and restores publish rate"
+      },
+      {
+        "file": "host_ui/app/transports/ssh_ros_stream.py",
+        "change": "map_received only copies grid+metadata; zlib/base64/stdout emit on coalescing daemon worker (keep latest, drop stale)",
+        "reason": "Sync compress+emit in ROS callback blocked subsequent map inserts over SSH"
+      }
+    ],
+    "activation": {
+      "mapping": "Restart onboard mapping (navigation_mapping.launch / airace mapping process) so octomap_server reloads incremental_2D_projection=true",
+      "host_ui_stream": "Reconnect host UI SSH ROS stream so the onboard process reloads ssh_ros_stream.py"
+    },
+    "expected_refresh": "Target host map age closer to scan rate (sub-second to ~0.3–0.5 s typical if scans allow); not yet re-measured on robot — pending live retest",
+    "accuracy_claim": false
+  },
+  "live_snapshot_20261115_2216": {
+    "basic": 1,
+    "battery_percent": 32.0,
+    "pose": [0.4255, -0.1239, 5.2485],
+    "map": {"width": 963, "height": 478},
+    "exploration": {
+      "state": "cancelled",
+      "frontiers": 48,
+      "goals_visited": 0,
+      "blacklisted": 2,
+      "consecutive_failures": 2,
+      "last_goal": [2.325, -0.975]
+    },
+    "nav_message_observed": "姿态切换，导航取消"
+  },
+  "incidents": [
+    {
+      "time": "22:11:25.717",
+      "code": "no_candidates",
+      "summary": "50 frontiers, no safe observation goals"
+    },
+    {
+      "time_range": "22:15:24–22:15:36",
+      "code": "explore_plan_then_blocked_loop",
+      "sequence": [
+        {"t": "22:15:24.012", "event": "start exploration"},
+        {"t": "22:15:25.889", "event": "goal (0.65, 0.01) planned", "path_points": 2},
+        {"t": "22:15:31.854", "event": "blocked + blacklist", "dt_s": 6.0},
+        {"t": "22:15:33.673", "event": "goal (2.33, -0.97) planned", "path_points": 10},
+        {"t": "22:15:35.337", "event": "blocked + blacklist", "dt_s": 1.7},
+        {"t": "22:15:36.260", "event": "no_candidates"}
+      ],
+      "interpretation": "Planner finds short-lived goals; live /projected_map refreshes invalidate path LOS or start cell under 0.30 m inflate; replan fails → blocked → blacklist → no_candidates. First goal almost on robot suggests near-body map hole/frontier.",
+      "map_loaded_spam": "octomap refresh ~1 Hz was flooding INFO; host_ui now only announces size/origin/identity changes (requires UI restart to take effect)"
+    }
+  ],
+  "scenarios": [
+    {"id": "stationary_stand_60s", "status": "pending"},
+    {"id": "measured_line", "status": "pending"},
+    {"id": "yaw_90_left_right", "status": "pending"},
+    {"id": "rectangle_loop", "status": "pending"},
+    {"id": "low_obstacles", "status": "pending"}
+  ],
+  "notes": [
+    "Recording still OFF at last snapshot.",
+    "basic=1 (lie) after the 22:15 attempt; stand before retry.",
+    "Do not claim mapping accuracy improvement from this latency fix; only refresh-rate intent.",
+    "After deploy: restart mapping + reconnect host SSH stream, then re-check /projected_map stamp interval and map_health.age_s."
+  ]
+}

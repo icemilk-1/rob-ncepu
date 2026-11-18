@@ -1,0 +1,758 @@
+{
+  "onsite_confirmation": "User confirmed lying stable, official App exited, supervised.",
+  "action": "restart only jy_exe.service while perception heartbeat remains active",
+  "samples": [
+    {
+      "server_time": 1794720804.07,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.0,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1358,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.049,
+        "active": true,
+        "last_heartbeat": 357.855590464
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720804.378,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.093,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1359,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.138,
+        "active": true,
+        "last_heartbeat": 358.056102897
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720804.682,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.078,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1361,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.022,
+        "active": true,
+        "last_heartbeat": 358.459934958
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720804.994,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.078,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1362,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.154,
+        "active": true,
+        "last_heartbeat": 358.66029926
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720805.299,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.031,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1364,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.083,
+        "active": true,
+        "last_heartbeat": 359.061140635
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720805.603,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.0,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1365,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.172,
+        "active": true,
+        "last_heartbeat": 359.261581611
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720805.93,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.109,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1367,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.108,
+        "active": true,
+        "last_heartbeat": 359.662284294
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720806.245,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.063,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1368,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.196,
+        "active": true,
+        "last_heartbeat": 359.863478246
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720806.548,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.047,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1370,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.127,
+        "active": true,
+        "last_heartbeat": 360.264940241
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720806.888,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.062,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1372,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.055,
+        "active": true,
+        "last_heartbeat": 360.665730767
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720807.193,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.11,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1373,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.145,
+        "active": true,
+        "last_heartbeat": 360.866177663
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720807.496,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.032,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1375,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.036,
+        "active": true,
+        "last_heartbeat": 361.266909723
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720807.817,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.094,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1376,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.168,
+        "active": true,
+        "last_heartbeat": 361.46729905
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720808.121,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.032,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1378,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.057,
+        "active": true,
+        "last_heartbeat": 361.86808948
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720808.437,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.031,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1379,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.195,
+        "active": true,
+        "last_heartbeat": 362.068495575
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720808.74,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.016,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1381,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.082,
+        "active": true,
+        "last_heartbeat": 362.471353407
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720809.045,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.0,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1383,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.009,
+        "active": true,
+        "last_heartbeat": 362.872457955
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720809.352,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.094,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1384,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.096,
+        "active": true,
+        "last_heartbeat": 363.07295266
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720809.669,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.094,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1385,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.189,
+        "active": true,
+        "last_heartbeat": 363.273550855
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720809.984,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.047,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1387,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.115,
+        "active": true,
+        "last_heartbeat": 363.678958149
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720810.287,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.032,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1389,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.008,
+        "active": true,
+        "last_heartbeat": 364.079772419
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720810.591,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.062,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1390,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.145,
+        "active": true,
+        "last_heartbeat": 364.280552858
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720810.896,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.063,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1392,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.033,
+        "active": true,
+        "last_heartbeat": 364.681305111
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720811.199,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.047,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1393,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.12,
+        "active": true,
+        "last_heartbeat": 364.881642564
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720811.531,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.031,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1395,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.048,
+        "active": true,
+        "last_heartbeat": 365.28262135
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720813.079,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.0,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1403,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.018,
+        "active": true,
+        "last_heartbeat": 366.886304167
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720813.387,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.093,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1404,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.111,
+        "active": true,
+        "last_heartbeat": 367.088263799
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720813.702,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.078,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1406,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.038,
+        "active": true,
+        "last_heartbeat": 367.489482941
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720814.025,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.094,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1407,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.129,
+        "active": true,
+        "last_heartbeat": 367.689973006
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720814.33,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.093,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1409,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.058,
+        "active": true,
+        "last_heartbeat": 368.091781793
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720814.634,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.031,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1410,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.145,
+        "active": true,
+        "last_heartbeat": 368.29228885
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720814.939,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.031,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1412,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.08,
+        "active": true,
+        "last_heartbeat": 368.693247283
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "server_time": 1794720815.387,
+      "connected": true,
+      "stale": false,
+      "frame_age_s": 0.047,
+      "basic": 9,
+      "armed": false,
+      "pending": null,
+      "heartbeat": {
+        "started_at": 85.468591451,
+        "heartbeat_sent": 1414,
+        "generation": 3,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.14,
+        "active": true,
+        "last_heartbeat": 369.094153363
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "returncode": 0,
+  "service": "sudo: no tty present and no askpass program specified\nMainPID=1003\nActiveState=active\nActiveEnterTimestamp=�� 2026-11-15 13:23:43 CST\n",
+  "error": "",
+  "final": {
+    "server_time": 1794720815.692,
+    "connected": true,
+    "stale": false,
+    "frame_age_s": 0.0,
+    "basic": 9,
+    "armed": false,
+    "pending": null,
+    "heartbeat": {
+      "started_at": 85.468591451,
+      "heartbeat_sent": 1416,
+      "generation": 3,
+      "paused_reason": "",
+      "heartbeat_age_s": 0.027,
+      "active": true,
+      "last_heartbeat": 369.494999186
+    },
+    "sent": [
+      0.0,
+      0.0
+    ]
+  },
+  "ok": false
+}

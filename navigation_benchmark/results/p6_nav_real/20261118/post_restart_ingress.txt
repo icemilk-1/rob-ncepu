@@ -1,0 +1,3 @@
+{"clouds": 15467, "correction_age": 34.20342694360761, "correction_reason": "original_graph_correction_stale", "correction_valid": false, "exact_tf": true, "last_source": 1517157868.74533, "localization_age": 0.14554548551677726, "localization_source": "exact_cloud_stamp_tf", "localization_stamp": 1517157902.746805, "matched_clouds": 12829, "tf_rejections": 1140}
+2018-01-29 00:45:03.229877753 +0800 234680
+

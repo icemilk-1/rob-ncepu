@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "profile": "unified_frontier_v1",
+  "status": "software_candidate_not_hardware_accepted",
+  "core": {
+    "min_frontier_cells": 8,
+    "min_goal_distance_m": 0.8,
+    "max_goal_distance_m": 15.0,
+    "gain_weight": 0.5,
+    "risk_weight": 1.0,
+    "inflate_m": 0.45,
+    "max_backoff_m": 0.5,
+    "blacklist_radius_m": 0.3,
+    "blacklist_ttl_s": 30.0,
+    "goal_hold_s": 2.0,
+    "switch_improvement": 0.25,
+    "max_consecutive_failures": 3,
+    "recovery_cooldown_s": 5.0,
+    "arrival_tolerance_m": 0.3
+  },
+  "host_enable": {"explore": {"shared_core_enabled": true}},
+  "mujoco_enable": {"mujoco_navigation": {"shared_exploration_core_enabled": true}},
+  "rollback": {
+    "host": {"explore": {"shared_core_enabled": false}},
+    "mujoco": {"mujoco_navigation": {"shared_exploration_core_enabled": false}}
+  },
+  "safety": "Host takes inflation and arrival tolerance from its existing nav configuration. MuJoCo retains native hard/terrain constraints. No map clearing, radius reduction, goal snapping, autonomous rotation or reverse recovery in the shared branch."
+}

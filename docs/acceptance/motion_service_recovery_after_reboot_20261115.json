@@ -1,0 +1,198 @@
+{
+  "authorization": "prior onsite recovery and short test approved",
+  "before_service": "MainPID=994\nActiveState=active\n",
+  "after_service": "MainPID=1152\nActiveState=active\n",
+  "restart_exit": 0,
+  "samples": [
+    {
+      "time": 1794746545.509,
+      "connected": true,
+      "basic": 9,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2280,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.029,
+        "active": true,
+        "last_heartbeat": 2360.610405727
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746547.345,
+      "connected": true,
+      "basic": 9,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2289,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.031,
+        "active": true,
+        "last_heartbeat": 2362.416749342
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746547.549,
+      "connected": true,
+      "basic": 9,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2290,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.076,
+        "active": true,
+        "last_heartbeat": 2362.617198734
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746547.803,
+      "connected": true,
+      "basic": 1,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2291,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.121,
+        "active": true,
+        "last_heartbeat": 2362.818830615
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746548.076,
+      "connected": true,
+      "basic": 1,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2293,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.008,
+        "active": true,
+        "last_heartbeat": 2363.21966927
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746548.331,
+      "connected": true,
+      "basic": 1,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2294,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.056,
+        "active": true,
+        "last_heartbeat": 2363.420104485
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746548.587,
+      "connected": true,
+      "basic": 1,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2295,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.101,
+        "active": true,
+        "last_heartbeat": 2363.620472691
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746548.84,
+      "connected": true,
+      "basic": 1,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2296,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.147,
+        "active": true,
+        "last_heartbeat": 2363.820827393
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746549.093,
+      "connected": true,
+      "basic": 1,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2298,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.033,
+        "active": true,
+        "last_heartbeat": 2364.222082185
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1794746549.349,
+      "connected": true,
+      "basic": 1,
+      "armed": false,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2299,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.043,
+        "active": true,
+        "last_heartbeat": 2364.42269702
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

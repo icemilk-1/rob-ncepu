@@ -1,0 +1,78 @@
+/Dispatch/get_loggers
+/Dispatch/set_logger_level
+/airace/acquire
+/airace/claim
+/airace/detach
+/airace/disarm
+/airace/estop
+/airace/lie
+/airace/prepare
+/airace/release
+/airace/stand
+/airace_host_ui_9892_1517155358866/get_loggers
+/airace_host_ui_9892_1517155358866/set_logger_level
+/airace_vendor_bridge/get_loggers
+/airace_vendor_bridge/set_logger_level
+/base_laser_tf_broadcaster/get_loggers
+/base_laser_tf_broadcaster/set_logger_level
+/bridge_server_7428_1517155119717/get_loggers
+/bridge_server_7428_1517155119717/set_logger_level
+/camera/motion_module/set_parameters
+/camera/pointcloud/set_parameters
+/camera/realsense2_camera/get_loggers
+/camera/realsense2_camera/set_logger_level
+/camera/realsense2_camera_manager/get_loggers
+/camera/realsense2_camera_manager/list
+/camera/realsense2_camera_manager/load_nodelet
+/camera/realsense2_camera_manager/set_logger_level
+/camera/realsense2_camera_manager/unload_nodelet
+/camera/rgb_camera/auto_exposure_roi/set_parameters
+/camera/rgb_camera/set_parameters
+/camera/stereo_module/auto_exposure_roi/set_parameters
+/camera/stereo_module/set_parameters
+/cloud_node/get_loggers
+/cloud_node/set_logger_level
+/cloud_node/set_parameters
+/hdl_graph_slam/dump
+/hdl_graph_slam/save_map
+/hdl_graph_slam_nodelet/get_loggers
+/hdl_graph_slam_nodelet/set_logger_level
+/map2odom_publisher/get_loggers
+/map2odom_publisher/set_logger_level
+/octomap_binary
+/octomap_full
+/octomap_server/clear_bbx
+/octomap_server/get_loggers
+/octomap_server/reset
+/octomap_server/set_logger_level
+/octomap_server/set_parameters
+/p6_onboard_ros_ingress/get_loggers
+/p6_onboard_ros_ingress/set_logger_level
+/people_tracking_7429_1517155135140/get_loggers
+/people_tracking_7429_1517155135140/set_logger_level
+/prefiltering_nodelet/get_loggers
+/prefiltering_nodelet/set_logger_level
+/rosout/get_loggers
+/rosout/set_logger_level
+/rslidar_node/get_loggers
+/rslidar_node/set_logger_level
+/rslidar_node/set_parameters
+/scan_matching_odometry_nodelet/get_loggers
+/scan_matching_odometry_nodelet/set_logger_level
+/velodyne_nodelet_manager/get_loggers
+/velodyne_nodelet_manager/list
+/velodyne_nodelet_manager/load_nodelet
+/velodyne_nodelet_manager/set_logger_level
+/velodyne_nodelet_manager/unload_nodelet
+总用量 184
+-rw-rw-r-- 1 ysc ysc    555 1月  29 01:43 ingress.log
+-rw-rw-r-- 1 ysc ysc 178910 1月  29 01:44 ingress_status.json
+-rw-rw-r-- 1 ysc ysc    197 1月  29 01:43 runtime.log
+INFO:     Started server process [5108]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8720 (Press CTRL+C to quit)
+ 2238 Sl   python          /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingres
+ 5108 Sl   python          ../venv/bin/python -m lite2_sim.onboard --config ../data/config.json --port 8720 --ledger ../data/tasks.json
+ 5816 Ss   bash            bash -lc source /opt/ros/melodic/setup.bash; rosservice list; ls -l /home/ysc/airace_p6_onboard/evidence; tail -8 /home/ysc
+ 6107 S    grep            grep -E (lite2_sim.onboard|onboard_ros_ingress)

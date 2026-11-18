@@ -1,0 +1,4 @@
+{
+  "stdout": "1.6.0\nTrue\n  PID STAT     ELAPSED\n12850 Ts         11:51\n15833 TN         03:22\n",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nImportError: No module named pycuda.driver\n"
+}

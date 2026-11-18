@@ -1,0 +1,1466 @@
+{
+  "ros_now_s": 1517158766.973873, 
+  "statistics": {
+    "/camera/depth/camera_info": {
+      "count": 152, 
+      "first_receive_s": 1517158767.165614, 
+      "last_receive_s": 1517158772.203445, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "type": "sensor_msgs/CameraInfo", 
+      "frequency_hz": 29.973216243390087, 
+      "bytes": 56544, 
+      "last_sample": {
+        "seq": 102095, 
+        "receive_wall_s": 1517158772.203445, 
+        "width": 424, 
+        "K": [
+          212.6343231201172, 
+          0.0, 
+          212.18038940429688, 
+          0.0, 
+          212.6343231201172, 
+          119.00389099121094, 
+          0.0, 
+          0.0, 
+          1.0
+        ], 
+        "receive_monotonic_s": null, 
+        "bytes": 372, 
+        "receive_ros_s": 1517158772.203455, 
+        "height": 240, 
+        "topic": "/camera/depth/camera_info", 
+        "frame_id": "camera_depth_optical_frame", 
+        "distortion_model": "plumb_bob", 
+        "stamp_s": 1517158772.188427, 
+        "D": [
+          0.0, 
+          0.0, 
+          0.0, 
+          0.0, 
+          0.0
+        ]
+      }
+    }, 
+    "/camera/aligned_depth_to_color/image_raw": {
+      "count": 150, 
+      "first_receive_s": 1517158767.244042, 
+      "last_receive_s": 1517158772.207261, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "type": "sensor_msgs/Image", 
+      "frequency_hz": 30.020838295163866, 
+      "bytes": 30538200, 
+      "last_sample": {
+        "seq": 101414, 
+        "receive_wall_s": 1517158772.207261, 
+        "width": 424, 
+        "receive_monotonic_s": null, 
+        "bytes": 203588, 
+        "receive_ros_s": 1517158772.207279, 
+        "height": 240, 
+        "topic": "/camera/aligned_depth_to_color/image_raw", 
+        "frame_id": "camera_color_optical_frame", 
+        "step": 848, 
+        "stamp_s": 1517158772.188427, 
+        "encoding": "16UC1", 
+        "is_bigendian": 0
+      }
+    }, 
+    "/camera/color/image_raw": {
+      "count": 154, 
+      "first_receive_s": 1517158767.12742, 
+      "last_receive_s": 1517158772.200953, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "type": "sensor_msgs/Image", 
+      "frequency_hz": 30.156500065319733, 
+      "bytes": 47023438, 
+      "last_sample": {
+        "seq": 101833, 
+        "receive_wall_s": 1517158772.200953, 
+        "width": 424, 
+        "receive_monotonic_s": null, 
+        "bytes": 305347, 
+        "receive_ros_s": 1517158772.200972, 
+        "height": 240, 
+        "topic": "/camera/color/image_raw", 
+        "frame_id": "camera_color_optical_frame", 
+        "step": 1272, 
+        "stamp_s": 1517158772.188427, 
+        "encoding": "rgb8", 
+        "is_bigendian": 0
+      }
+    }, 
+    "/camera/aligned_depth_to_color/camera_info": {
+      "count": 149, 
+      "first_receive_s": 1517158767.244869, 
+      "last_receive_s": 1517158772.177271, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "type": "sensor_msgs/CameraInfo", 
+      "frequency_hz": 30.00566521846754, 
+      "bytes": 55428, 
+      "last_sample": {
+        "seq": 101413, 
+        "receive_wall_s": 1517158772.177271, 
+        "width": 424, 
+        "K": [
+          302.8455505371094, 
+          0.0, 
+          209.4810333251953, 
+          0.0, 
+          302.4715270996094, 
+          126.35244750976562, 
+          0.0, 
+          0.0, 
+          1.0
+        ], 
+        "receive_monotonic_s": null, 
+        "bytes": 372, 
+        "receive_ros_s": 1517158772.177291, 
+        "height": 240, 
+        "topic": "/camera/aligned_depth_to_color/camera_info", 
+        "frame_id": "camera_color_optical_frame", 
+        "distortion_model": "plumb_bob", 
+        "stamp_s": 1517158772.155187, 
+        "D": [
+          0.0, 
+          0.0, 
+          0.0, 
+          0.0, 
+          0.0
+        ]
+      }
+    }, 
+    "/airace/execution": {
+      "count": 118, 
+      "first_receive_s": 1517158767.288312, 
+      "last_receive_s": 1517158772.176223, 
+      "publishers": [
+        "/airace_vendor_bridge"
+      ], 
+      "type": "std_msgs/String", 
+      "frequency_hz": 23.936605648837872, 
+      "bytes": 153545, 
+      "last_sample": {
+        "receive_wall_s": 1517158772.176223, 
+        "receive_monotonic_s": null, 
+        "bytes": 1302, 
+        "receive_ros_s": 1517158772.176246, 
+        "topic": "/airace/execution", 
+        "data": {
+          "control": {
+            "stream_attached": true, 
+            "requested_at": 0.0, 
+            "automatic_ack": 0.0, 
+            "depth_time": 3679.74556636, 
+            "stream_received": 3679.846323596, 
+            "mode_confirmed": false, 
+            "armed": false
+          }, 
+          "requested": [
+            0.0, 
+            0.0, 
+            3679.846323596
+          ], 
+          "depth_fresh": true, 
+          "limits": {
+            "max_forward_m_s": 1.0, 
+            "max_reverse_m_s": 1.0, 
+            "max_yaw_rad_s": 1.0
+          }, 
+          "received_monotonic": 3679.886575154, 
+          "state": {
+            "received": 3679.876725189, 
+            "command_received": 3679.875034146, 
+            "angular": [
+              -0.0012646655086427927, 
+              0.0021640686318278313, 
+              0.0012113108532503247
+            ], 
+            "goal_velocity": [
+              0.0, 
+              0.0, 
+              0.0
+            ], 
+            "automatic_ack_monotonic": 0.0, 
+            "velocity_body": [
+              0.0, 
+              0.0, 
+              0.0
+            ], 
+            "gait": 0, 
+            "motion": 0, 
+            "velocity_world": [
+              0.0, 
+              0.0, 
+              0.0
+            ], 
+            "basic": 1, 
+            "position": [
+              0.0, 
+              0.0, 
+              0.0
+            ], 
+            "joystick": [
+              0.0, 
+              0.0, 
+              0.0
+            ], 
+            "rpy_deg": [
+              0.020812999457120895, 
+              -1.6145910024642944, 
+              5.560850143432617
+            ], 
+            "battery_level_raw": 58.0, 
+            "error_state": 0
+          }, 
+          "reason": "disarmed", 
+          "source_port": 43893, 
+          "control_session": {
+            "started_at": 43.458056157, 
+            "heartbeat_sent": 18124, 
+            "generation": 3, 
+            "paused_reason": "", 
+            "heartbeat_age_s": 0.124, 
+            "active": true, 
+            "last_heartbeat": 3679.762758079
+          }, 
+          "packets_hex": [
+            "4001000008000000010000000000000000000000", 
+            "4501000008000000010000000000000000000000", 
+            "4101000008000000010000000000000000000000"
+          ], 
+          "sent": [
+            0.0, 
+            0.0
+          ], 
+          "depth_age_s": 0.141
+        }
+      }
+    }, 
+    "/airace/state": {
+      "count": 249, 
+      "first_receive_s": 1517158767.25416, 
+      "last_receive_s": 1517158772.181718, 
+      "publishers": [
+        "/airace_vendor_bridge"
+      ], 
+      "type": "std_msgs/String", 
+      "frequency_hz": 50.32918755213757, 
+      "bytes": 124203, 
+      "last_sample": {
+        "receive_wall_s": 1517158772.181718, 
+        "receive_monotonic_s": null, 
+        "bytes": 500, 
+        "receive_ros_s": 1517158772.18174, 
+        "topic": "/airace/state", 
+        "data": {
+          "received": 3679.89720872, 
+          "command_received": 3679.895503116, 
+          "angular": [
+            5.7299159379908815e-05, 
+            0.001836505252867937, 
+            -0.0015914435498416424
+          ], 
+          "goal_velocity": [
+            0.0, 
+            0.0, 
+            0.0
+          ], 
+          "automatic_ack_monotonic": 0.0, 
+          "velocity_body": [
+            0.0, 
+            0.0, 
+            0.0
+          ], 
+          "gait": 0, 
+          "motion": 0, 
+          "velocity_world": [
+            0.0, 
+            0.0, 
+            0.0
+          ], 
+          "basic": 1, 
+          "position": [
+            0.0, 
+            0.0, 
+            0.0
+          ], 
+          "joystick": [
+            0.0, 
+            0.0, 
+            0.0
+          ], 
+          "rpy_deg": [
+            0.019500000402331352, 
+            -1.6136529445648193, 
+            5.5609869956970215
+          ], 
+          "battery_level_raw": 58.0, 
+          "error_state": 0
+        }
+      }
+    }, 
+    "/tf": {
+      "count": 0, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "frequency_hz": null, 
+      "bytes": 0, 
+      "type": "tf2_msgs/TFMessage"
+    }, 
+    "/cmd_vel": {
+      "count": 0, 
+      "publishers": [
+        "/people_tracking_7429_1517155135140"
+      ], 
+      "frequency_hz": null, 
+      "bytes": 0, 
+      "type": "geometry_msgs/Twist"
+    }, 
+    "/tf_static": {
+      "count": 1, 
+      "first_receive_s": 1517158767.193748, 
+      "last_receive_s": 1517158767.193748, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "type": "tf2_msgs/TFMessage", 
+      "frequency_hz": null, 
+      "bytes": 593, 
+      "last_sample": {
+        "receive_wall_s": 1517158767.193748, 
+        "receive_monotonic_s": null, 
+        "bytes": 593, 
+        "receive_ros_s": 1517158767.193764, 
+        "topic": "/tf_static", 
+        "transforms": [
+          {
+            "quat": [
+              0.0, 
+              0.0, 
+              0.0, 
+              1.0
+            ], 
+            "xyz": [
+              0.0, 
+              -0.0, 
+              -0.0
+            ], 
+            "stamp_s": 1517155366.552759, 
+            "parent": "camera_link", 
+            "child": "camera_depth_frame"
+          }, 
+          {
+            "quat": [
+              -0.5, 
+              0.4999999999999999, 
+              -0.5, 
+              0.5000000000000001
+            ], 
+            "xyz": [
+              0.0, 
+              -0.0, 
+              -0.0
+            ], 
+            "stamp_s": 1517155366.552759, 
+            "parent": "camera_depth_frame", 
+            "child": "camera_depth_optical_frame"
+          }, 
+          {
+            "quat": [
+              0.006546256598085165, 
+              0.0007658901158720255, 
+              0.0027317346539348364, 
+              0.9999745488166809
+            ], 
+            "xyz": [
+              -9.7603966423776e-05, 
+              0.014851742424070835, 
+              0.00011718737368937582
+            ], 
+            "stamp_s": 1517155366.5539541, 
+            "parent": "camera_link", 
+            "child": "camera_color_frame"
+          }, 
+          {
+            "quat": [
+              -0.5, 
+              0.4999999999999999, 
+              -0.5, 
+              0.5000000000000001
+            ], 
+            "xyz": [
+              0.0, 
+              -0.0, 
+              -0.0
+            ], 
+            "stamp_s": 1517155366.5539541, 
+            "parent": "camera_aligned_depth_to_color_frame", 
+            "child": "camera_color_optical_frame"
+          }, 
+          {
+            "quat": [
+              0.006546256598085165, 
+              0.0007658901158720255, 
+              0.0027317346539348364, 
+              0.9999745488166809
+            ], 
+            "xyz": [
+              -9.7603966423776e-05, 
+              0.014851742424070835, 
+              0.00011718737368937582
+            ], 
+            "stamp_s": 1517155366.5539541, 
+            "parent": "camera_link", 
+            "child": "camera_aligned_depth_to_color_frame"
+          }
+        ]
+      }
+    }, 
+    "/airace/cmd_vel": {
+      "count": 197, 
+      "first_receive_s": 1517158767.290811, 
+      "last_receive_s": 1517158772.174204, 
+      "publishers": [
+        "/airace_host_ui_9892_1517155358866"
+      ], 
+      "type": "geometry_msgs/Twist", 
+      "frequency_hz": 40.1360279673779, 
+      "bytes": 9456, 
+      "last_sample": {
+        "receive_wall_s": 1517158772.174204, 
+        "receive_monotonic_s": null, 
+        "bytes": 48, 
+        "receive_ros_s": 1517158772.174225, 
+        "topic": "/airace/cmd_vel", 
+        "command": [
+          0.0, 
+          0.0, 
+          0.0
+        ]
+      }
+    }, 
+    "/camera/color/camera_info": {
+      "count": 154, 
+      "first_receive_s": 1517158767.101797, 
+      "last_receive_s": 1517158772.20293, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "type": "sensor_msgs/CameraInfo", 
+      "frequency_hz": 29.993337540408817, 
+      "bytes": 57288, 
+      "last_sample": {
+        "seq": 101833, 
+        "receive_wall_s": 1517158772.20293, 
+        "width": 424, 
+        "K": [
+          302.8455505371094, 
+          0.0, 
+          209.4810333251953, 
+          0.0, 
+          302.4715270996094, 
+          126.35244750976562, 
+          0.0, 
+          0.0, 
+          1.0
+        ], 
+        "receive_monotonic_s": null, 
+        "bytes": 372, 
+        "receive_ros_s": 1517158772.202963, 
+        "height": 240, 
+        "topic": "/camera/color/camera_info", 
+        "frame_id": "camera_color_optical_frame", 
+        "distortion_model": "plumb_bob", 
+        "stamp_s": 1517158772.188427, 
+        "D": [
+          0.0, 
+          0.0, 
+          0.0, 
+          0.0, 
+          0.0
+        ]
+      }
+    }, 
+    "/camera/depth/image_rect_raw": {
+      "count": 151, 
+      "first_receive_s": 1517158767.238973, 
+      "last_receive_s": 1517158772.24026, 
+      "publishers": [
+        "/camera/realsense2_camera_manager"
+      ], 
+      "type": "sensor_msgs/Image", 
+      "frequency_hz": 29.992280086140394, 
+      "bytes": 30741788, 
+      "last_sample": {
+        "seq": 102096, 
+        "receive_wall_s": 1517158772.24026, 
+        "width": 424, 
+        "receive_monotonic_s": null, 
+        "bytes": 203588, 
+        "receive_ros_s": 1517158772.240281, 
+        "height": 240, 
+        "topic": "/camera/depth/image_rect_raw", 
+        "frame_id": "camera_depth_optical_frame", 
+        "step": 848, 
+        "stamp_s": 1517158772.225766, 
+        "encoding": "16UC1", 
+        "is_bigendian": 0
+      }
+    }, 
+    "/rslidar_points": {
+      "count": 50, 
+      "first_receive_s": 1517158767.278661, 
+      "last_receive_s": 1517158772.166958, 
+      "publishers": [
+        "/cloud_node"
+      ], 
+      "type": "sensor_msgs/PointCloud2", 
+      "frequency_hz": 10.023940686935436, 
+      "bytes": 46085650, 
+      "last_sample": {
+        "seq": 34084, 
+        "receive_wall_s": 1517158772.166958, 
+        "width": 1800, 
+        "fields": [
+          "x", 
+          "y", 
+          "z", 
+          "intensity"
+        ], 
+        "receive_monotonic_s": null, 
+        "bytes": 921713, 
+        "receive_ros_s": 1517158772.166986, 
+        "height": 16, 
+        "topic": "/rslidar_points", 
+        "frame_id": "rslidar", 
+        "stamp_s": 1517158772.158451
+      }
+    }
+  }, 
+  "capture_profile": "lean_raw_sensors", 
+  "selected_topics": [
+    "/airace/cmd_vel", 
+    "/airace/execution", 
+    "/airace/state", 
+    "/camera/aligned_depth_to_color/camera_info", 
+    "/camera/aligned_depth_to_color/image_raw", 
+    "/camera/color/camera_info", 
+    "/camera/color/image_raw", 
+    "/camera/depth/camera_info", 
+    "/camera/depth/image_rect_raw", 
+    "/cmd_vel", 
+    "/rslidar_points", 
+    "/tf", 
+    "/tf_static"
+  ], 
+  "topic_types": {
+    "/rslidar_packets": "rslidar_msgs/rslidarScan", 
+    "/cloud_node/parameter_updates": "dynamic_reconfigure/Config", 
+    "/camera/rgb_camera/auto_exposure_roi/parameter_updates": "dynamic_reconfigure/Config", 
+    "/move_base/feedback": "move_base_msgs/MoveBaseActionFeedback", 
+    "/camera/rgb_camera/parameter_updates": "dynamic_reconfigure/Config", 
+    "/airace/state": "std_msgs/String", 
+    "/rosout_agg": "rosgraph_msgs/Log", 
+    "/camera/stereo_module/parameter_updates": "dynamic_reconfigure/Config", 
+    "/odom": "nav_msgs/Odometry", 
+    "/target": "geometry_msgs/Point", 
+    "/box": "std_msgs/Int32MultiArray", 
+    "/airace/cmd_vel": "geometry_msgs/Twist", 
+    "/cloud_node/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/camera/depth/camera_info": "sensor_msgs/CameraInfo", 
+    "/move_base/status": "actionlib_msgs/GoalStatusArray", 
+    "/camera/aligned_depth_to_color/image_raw": "sensor_msgs/Image", 
+    "/move_base/result": "move_base_msgs/MoveBaseActionResult", 
+    "/camera/motion_module/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/airace/execution": "std_msgs/String", 
+    "/camera/pointcloud/parameter_updates": "dynamic_reconfigure/Config", 
+    "/tf_static": "tf2_msgs/TFMessage", 
+    "/temperature": "std_msgs/Float32", 
+    "/projected_map": "nav_msgs/OccupancyGrid", 
+    "/cruise": "std_msgs/String", 
+    "/airace/raw_packet": "std_msgs/String", 
+    "/rslidar_node/parameter_updates": "dynamic_reconfigure/Config", 
+    "/camera/depth/image_rect_raw": "sensor_msgs/Image", 
+    "/pose_2d": "geometry_msgs/Pose2D", 
+    "/camera/realsense2_camera_manager/bond": "bond/Status", 
+    "/rslidar_node/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/camera/stereo_module/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/camera/aligned_depth_to_color/camera_info": "sensor_msgs/CameraInfo", 
+    "/camera/depth/color/points": "sensor_msgs/PointCloud2", 
+    "/camera/pointcloud/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/rosout": "rosgraph_msgs/Log", 
+    "/target_switch": "std_msgs/Int32", 
+    "/camera/rgb_camera/auto_exposure_roi/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/move_base/cancel": "actionlib_msgs/GoalID", 
+    "/move_base/goal": "move_base_msgs/MoveBaseActionGoal", 
+    "/camera/extrinsics/depth_to_color": "realsense2_camera/Extrinsics", 
+    "/tf": "tf2_msgs/TFMessage", 
+    "/diagnostics": "diagnostic_msgs/DiagnosticArray", 
+    "/points_2d": "std_msgs/Float32MultiArray", 
+    "/camera/motion_module/parameter_updates": "dynamic_reconfigure/Config", 
+    "/camera/stereo_module/auto_exposure_roi/parameter_updates": "dynamic_reconfigure/Config", 
+    "/airace/depth_received": "std_msgs/Float64", 
+    "/rslidar_packets_difop": "rslidar_msgs/rslidarPacket", 
+    "/camera/color/image_raw": "sensor_msgs/Image", 
+    "/camera/rgb_camera/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/cmd_vel": "geometry_msgs/Twist", 
+    "/move_base/TebLocalPlannerROS/global_plan": "nav_msgs/Path", 
+    "/sound": "std_msgs/Int32", 
+    "/camera/stereo_module/auto_exposure_roi/parameter_descriptions": "dynamic_reconfigure/ConfigDescription", 
+    "/take_photo": "std_msgs/Int32", 
+    "/camera/color/camera_info": "sensor_msgs/CameraInfo", 
+    "/rslidar_points": "sensor_msgs/PointCloud2"
+  }, 
+  "use_sim_time": false, 
+  "params": {
+    "roslaunch": {
+      "uris": {
+        "host_ysc_desktop__33435": "http://ysc-desktop:33435/", 
+        "host_ysc_desktop__45007": "http://ysc-desktop:45007/", 
+        "host_ysc_desktop__33249": "http://ysc-desktop:33249/"
+      }
+    }, 
+    "launchfilename": "1::/home/ysc/peopleTracking-deeprobotics/app.launch, 2::/home/ysc/ultrasound_ws/run.launch, 3::/home/ysc/microphone-deeprobotics/sound.launch, 4::/home/ysc/height_map_ws/parking.launch, 5::/home/ysc/realsense-driver-jetson/src/realsense-ros/realsense2_camera/launch/rs_camera_424_240.launch, 6::/home/ysc/height_map_ws/safety_control_assist.launch, 7::/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/mapping_rslidar_indoor.launch, 8::/home/ysc/jueying_mapping_localization_ws/src/hdl_localization/launch/local_rslidar_imu.launch, 9::/home/ysc/jueying_mapping_localization_ws/src/message_transformer_cpp_localization/launch/tf_to_pose2d.launch, 10::/home/ysc/jueying_mapping_localization_ws/src/message_transformer_cpp_localization/launch/pointcloud_to_2d.launch, 11::/home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/launch/octomap.launch", 
+    "rosversion": "1.14.6\n", 
+    "run_id": "1d04b68c-0444-11e8-b4c2-48b02d67567b", 
+    "rslidar_node": {
+      "cut_angle": 0, 
+      "device_ip": "192.168.1.201", 
+      "msop_port": 6699, 
+      "time_offset": 0.0, 
+      "model": "RS16", 
+      "difop_port": 7788
+    }, 
+    "cloud_node": {
+      "resolution_type": "0.5cm", 
+      "channel_path": "/home/ysc/jueying_mapping_localization_ws/src/ros_rslidar-master/rslidar_pointcloud/data/rs_lidar_16//ChannelNum.csv", 
+      "max_distance": 200, 
+      "curves_path": "/home/ysc/jueying_mapping_localization_ws/src/ros_rslidar-master/rslidar_pointcloud/data/rs_lidar_16//curves.csv", 
+      "model": "RS16", 
+      "angle_path": "/home/ysc/jueying_mapping_localization_ws/src/ros_rslidar-master/rslidar_pointcloud/data/rs_lidar_16//angle.csv", 
+      "time_offset": 0.0, 
+      "min_distance": 0.4, 
+      "intensity_mode": 1
+    }, 
+    "camera": {
+      "realsense2_camera": {
+        "fisheye2_frame_id": "camera_fisheye2_frame", 
+        "filters": "", 
+        "infra1_frame_id": "camera_infra1_frame", 
+        "serial_no": "", 
+        "accel_frame_id": "camera_accel_frame", 
+        "depth_fps": 30, 
+        "odom_frame_id": "camera_odom_frame", 
+        "calib_odom_file": "", 
+        "enable_sync": true, 
+        "aligned_depth_to_fisheye2_frame_id": "camera_aligned_depth_to_fisheye2_frame", 
+        "pose_optical_frame_id": "camera_pose_optical_frame", 
+        "device_type": "", 
+        "pointcloud_texture_stream": "RS2_STREAM_COLOR", 
+        "fisheye_optical_frame_id": "camera_fisheye_optical_frame", 
+        "gyro_optical_frame_id": "camera_gyro_optical_frame", 
+        "color_height": 240, 
+        "aligned_depth_to_infra1_frame_id": "camera_aligned_depth_to_infra1_frame", 
+        "clip_distance": -2.0, 
+        "usb_port_id": "", 
+        "json_file_path": "", 
+        "enable_fisheye1": true, 
+        "enable_fisheye2": true, 
+        "infra_fps": 30, 
+        "aligned_depth_to_fisheye_frame_id": "camera_aligned_depth_to_fisheye_frame", 
+        "enable_depth": true, 
+        "imu_optical_frame_id": "camera_imu_optical_frame", 
+        "enable_infra1": false, 
+        "infra2_optical_frame_id": "camera_infra2_optical_frame", 
+        "enable_infra2": false, 
+        "topic_odom_in": "odom_in", 
+        "color_fps": 30, 
+        "aligned_depth_to_infra2_frame_id": "camera_aligned_depth_to_infra2_frame", 
+        "unite_imu_method": "", 
+        "enable_accel": false, 
+        "fisheye_height": 240, 
+        "pointcloud_texture_index": 0, 
+        "accel_fps": 250, 
+        "fisheye_fps": 30, 
+        "aligned_depth_to_color_frame_id": "camera_aligned_depth_to_color_frame", 
+        "enable_fisheye": false, 
+        "infra_height": 240, 
+        "allow_no_texture_points": false, 
+        "color_width": 424, 
+        "gyro_frame_id": "camera_gyro_frame", 
+        "fisheye2_optical_frame_id": "camera_fisheye2_optical_frame", 
+        "depth_frame_id": "camera_depth_frame", 
+        "rosbag_filename": "", 
+        "gyro_fps": 400, 
+        "enable_color": true, 
+        "initial_reset": false, 
+        "depth_height": 240, 
+        "fisheye1_optical_frame_id": "camera_fisheye1_optical_frame", 
+        "fisheye_frame_id": "camera_fisheye_frame", 
+        "tf_publish_rate": 0.0, 
+        "infra2_frame_id": "camera_infra2_frame", 
+        "linear_accel_cov": 0.01, 
+        "publish_tf": true, 
+        "fisheye_width": 424, 
+        "accel_optical_frame_id": "camera_accel_optical_frame", 
+        "base_frame_id": "camera_link", 
+        "pose_frame_id": "camera_pose_frame", 
+        "infra_width": 424, 
+        "aligned_depth_to_fisheye1_frame_id": "camera_aligned_depth_to_fisheye1_frame", 
+        "depth_optical_frame_id": "camera_depth_optical_frame", 
+        "color_frame_id": "camera_color_frame", 
+        "enable_pointcloud": true, 
+        "fisheye1_frame_id": "camera_fisheye1_frame", 
+        "depth_width": 424, 
+        "enable_gyro": false, 
+        "infra1_optical_frame_id": "camera_infra1_optical_frame", 
+        "color_optical_frame_id": "camera_color_optical_frame", 
+        "align_depth": true, 
+        "publish_odom_tf": true
+      }
+    }, 
+    "rosdistro": "melodic\n"
+  }, 
+  "start_wall_s": 1517158766.973858, 
+  "system_state": [
+    [
+      [
+        "/rslidar_packets", 
+        [
+          "/rslidar_node"
+        ]
+      ], 
+      [
+        "/camera/rgb_camera/parameter_descriptions", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/rgb_camera/auto_exposure_roi/parameter_updates", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/rgb_camera/parameter_updates", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/airace/state", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/rosout_agg", 
+        [
+          "/rosout"
+        ]
+      ], 
+      [
+        "/camera/stereo_module/parameter_updates", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/stereo_module/auto_exposure_roi/parameter_descriptions", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/box", 
+        [
+          "/people_tracking_7429_1517155135140"
+        ]
+      ], 
+      [
+        "/airace/cmd_vel", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/cloud_node/parameter_descriptions", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/camera/depth/camera_info", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/aligned_depth_to_color/image_raw", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/motion_module/parameter_descriptions", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/airace/execution", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/camera/pointcloud/parameter_updates", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/tf_static", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/temperature", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/camera/depth/color/points", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/diagnostics", 
+        [
+          "/rslidar_node", 
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/airace/raw_packet", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/camera/stereo_module/auto_exposure_roi/parameter_updates", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/depth/image_rect_raw", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/cmd_vel", 
+        [
+          "/people_tracking_7429_1517155135140"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera_manager/bond", 
+        [
+          "/camera/realsense2_camera_manager", 
+          "/camera/realsense2_camera"
+        ]
+      ], 
+      [
+        "/camera/pointcloud/parameter_descriptions", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/color/camera_info", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/aligned_depth_to_color/camera_info", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/rslidar_node/parameter_descriptions", 
+        [
+          "/rslidar_node"
+        ]
+      ], 
+      [
+        "/rosout", 
+        [
+          "/bridge_server_7428_1517155119717", 
+          "/airace_vendor_bridge", 
+          "/people_tracking_7429_1517155135140", 
+          "/Dispatch", 
+          "/airace_host_ui_9892_1517155358866", 
+          "/camera/realsense2_camera", 
+          "/camera/realsense2_camera_manager", 
+          "/cloud_node", 
+          "/rslidar_node", 
+          "/p5_passive_capture_14075_1517158766634"
+        ]
+      ], 
+      [
+        "/target_switch", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/camera/rgb_camera/auto_exposure_roi/parameter_descriptions", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/move_base/goal", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/camera/extrinsics/depth_to_color", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/tf", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/motion_module/parameter_updates", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/rslidar_node/parameter_updates", 
+        [
+          "/rslidar_node"
+        ]
+      ], 
+      [
+        "/airace/depth_received", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/rslidar_packets_difop", 
+        [
+          "/rslidar_node"
+        ]
+      ], 
+      [
+        "/camera/color/image_raw", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/cloud_node/parameter_updates", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/sound", 
+        [
+          "/bridge_server_7428_1517155119717"
+        ]
+      ], 
+      [
+        "/move_base/cancel", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/camera/stereo_module/parameter_descriptions", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/rslidar_points", 
+        [
+          "/cloud_node"
+        ]
+      ]
+    ], 
+    [
+      [
+        "/rslidar_packets", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/move_base/feedback", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/airace/state", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/tf", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/odom", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/target", 
+        [
+          "/people_tracking_7429_1517155135140"
+        ]
+      ], 
+      [
+        "/box", 
+        [
+          "/bridge_server_7428_1517155119717"
+        ]
+      ], 
+      [
+        "/airace/cmd_vel", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/move_base/status", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/camera/aligned_depth_to_color/image_raw", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/airace/execution", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/tf_static", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/temperature", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/camera/color/image_raw", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/cruise", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/airace/raw_packet", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/camera/depth/image_rect_raw", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/pose_2d", 
+        [
+          "/bridge_server_7428_1517155119717"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera_manager/bond", 
+        [
+          "/camera/realsense2_camera_manager", 
+          "/camera/realsense2_camera"
+        ]
+      ], 
+      [
+        "/projected_map", 
+        [
+          "/bridge_server_7428_1517155119717", 
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/rosout", 
+        [
+          "/rosout"
+        ]
+      ], 
+      [
+        "/target_switch", 
+        [
+          "/people_tracking_7429_1517155135140"
+        ]
+      ], 
+      [
+        "/airace/depth_received", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/rslidar_packets_difop", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/move_base/TebLocalPlannerROS/global_plan", 
+        [
+          "/bridge_server_7428_1517155119717"
+        ]
+      ], 
+      [
+        "/rslidar_points", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/move_base/result", 
+        [
+          "/bridge_server_7428_1517155119717", 
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/take_photo", 
+        [
+          "/people_tracking_7429_1517155135140"
+        ]
+      ], 
+      [
+        "/points_2d", 
+        [
+          "/bridge_server_7428_1517155119717"
+        ]
+      ]
+    ], 
+    [
+      [
+        "/airace_host_ui_9892_1517155358866/get_loggers", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ], 
+      [
+        "/cloud_node/get_loggers", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/camera/stereo_module/auto_exposure_roi/set_parameters", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/airace_vendor_bridge/get_loggers", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/cloud_node/set_logger_level", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera_manager/unload_nodelet", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/airace/lie", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/rslidar_node/get_loggers", 
+        [
+          "/rslidar_node"
+        ]
+      ], 
+      [
+        "/airace/acquire", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/airace/disarm", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/Dispatch/get_loggers", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/airace/estop", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/p5_passive_capture_14075_1517158766634/get_loggers", 
+        [
+          "/p5_passive_capture_14075_1517158766634"
+        ]
+      ], 
+      [
+        "/bridge_server_7428_1517155119717/get_loggers", 
+        [
+          "/bridge_server_7428_1517155119717"
+        ]
+      ], 
+      [
+        "/airace_vendor_bridge/set_logger_level", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/airace/stand", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/airace/release", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/bridge_server_7428_1517155119717/set_logger_level", 
+        [
+          "/bridge_server_7428_1517155119717"
+        ]
+      ], 
+      [
+        "/camera/stereo_module/set_parameters", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/rosout/set_logger_level", 
+        [
+          "/rosout"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera/get_loggers", 
+        [
+          "/camera/realsense2_camera"
+        ]
+      ], 
+      [
+        "/rslidar_node/set_parameters", 
+        [
+          "/rslidar_node"
+        ]
+      ], 
+      [
+        "/people_tracking_7429_1517155135140/get_loggers", 
+        [
+          "/people_tracking_7429_1517155135140"
+        ]
+      ], 
+      [
+        "/camera/motion_module/set_parameters", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/rgb_camera/auto_exposure_roi/set_parameters", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/airace/detach", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera_manager/set_logger_level", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/pointcloud/set_parameters", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/rgb_camera/set_parameters", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/cloud_node/set_parameters", 
+        [
+          "/cloud_node"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera_manager/load_nodelet", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/airace/prepare", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera/set_logger_level", 
+        [
+          "/camera/realsense2_camera"
+        ]
+      ], 
+      [
+        "/p5_passive_capture_14075_1517158766634/set_logger_level", 
+        [
+          "/p5_passive_capture_14075_1517158766634"
+        ]
+      ], 
+      [
+        "/airace/claim", 
+        [
+          "/airace_vendor_bridge"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera_manager/list", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/camera/realsense2_camera_manager/get_loggers", 
+        [
+          "/camera/realsense2_camera_manager"
+        ]
+      ], 
+      [
+        "/Dispatch/set_logger_level", 
+        [
+          "/Dispatch"
+        ]
+      ], 
+      [
+        "/rosout/get_loggers", 
+        [
+          "/rosout"
+        ]
+      ], 
+      [
+        "/people_tracking_7429_1517155135140/set_logger_level", 
+        [
+          "/people_tracking_7429_1517155135140"
+        ]
+      ], 
+      [
+        "/rslidar_node/set_logger_level", 
+        [
+          "/rslidar_node"
+        ]
+      ], 
+      [
+        "/airace_host_ui_9892_1517155358866/set_logger_level", 
+        [
+          "/airace_host_ui_9892_1517155358866"
+        ]
+      ]
+    ]
+  ], 
+  "nodes": [
+    "/Dispatch", 
+    "/airace_host_ui_9892_1517155358866", 
+    "/airace_vendor_bridge", 
+    "/bridge_server_7428_1517155119717", 
+    "/camera/realsense2_camera", 
+    "/camera/realsense2_camera_manager", 
+    "/cloud_node", 
+    "/p5_passive_capture_14075_1517158766634", 
+    "/people_tracking_7429_1517155135140", 
+    "/rosout", 
+    "/rslidar_node"
+  ], 
+  "end_wall_s": 1517158772.268725
+}

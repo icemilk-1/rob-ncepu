@@ -1,0 +1,102 @@
+{
+  "use_sim_time": false,
+  "streams": {
+    "/rslidar_points": {
+      "n": 201,
+      "age_median_s": 0.017498016357421875,
+      "age_p95_s": 0.03327226638793945,
+      "age_max_s": 0.05784773826599121,
+      "stamp_period_median_s": 0.10000693798065186,
+      "receive_span_s": 19.998911323000357
+    },
+    "/tf_static camera_link->camera_depth_frame": {
+      "n": 1,
+      "age_median_s": 4228.818383932114,
+      "age_p95_s": 4228.818383932114,
+      "age_max_s": 4228.818383932114,
+      "stamp_period_median_s": null,
+      "receive_span_s": 0.0
+    },
+    "/tf_static camera_depth_frame->camera_depth_optical_frame": {
+      "n": 1,
+      "age_median_s": 4228.818383932114,
+      "age_p95_s": 4228.818383932114,
+      "age_max_s": 4228.818383932114,
+      "stamp_period_median_s": null,
+      "receive_span_s": 0.0
+    },
+    "/tf_static camera_link->camera_color_frame": {
+      "n": 1,
+      "age_median_s": 4228.817188739777,
+      "age_p95_s": 4228.817188739777,
+      "age_max_s": 4228.817188739777,
+      "stamp_period_median_s": null,
+      "receive_span_s": 0.0
+    },
+    "/tf_static camera_aligned_depth_to_color_frame->camera_color_optical_frame": {
+      "n": 1,
+      "age_median_s": 4228.817188739777,
+      "age_p95_s": 4228.817188739777,
+      "age_max_s": 4228.817188739777,
+      "stamp_period_median_s": null,
+      "receive_span_s": 0.0
+    },
+    "/tf_static camera_link->camera_aligned_depth_to_color_frame": {
+      "n": 1,
+      "age_median_s": 4228.817188739777,
+      "age_p95_s": 4228.817188739777,
+      "age_max_s": 4228.817188739777,
+      "stamp_period_median_s": null,
+      "receive_span_s": 0.0
+    },
+    "/tf_static base_link->rslidar": {
+      "n": 1,
+      "age_median_s": 599.362048625946,
+      "age_p95_s": 599.362048625946,
+      "age_max_s": 599.362048625946,
+      "stamp_period_median_s": null,
+      "receive_span_s": 0.0
+    },
+    "/tf map->odom": {
+      "n": 200,
+      "age_median_s": 0.002764105796813965,
+      "age_p95_s": 0.012157166004180906,
+      "age_max_s": 0.02310013771057129,
+      "stamp_period_median_s": 0.09999608993530273,
+      "receive_span_s": 19.89747880899995
+    },
+    "/odom": {
+      "n": 200,
+      "age_median_s": 0.11253476142883301,
+      "age_p95_s": 0.16149628162384033,
+      "age_max_s": 0.22115731239318848,
+      "stamp_period_median_s": 0.10000896453857422,
+      "receive_span_s": 19.859165019000102
+    },
+    "/tf odom->base_link": {
+      "n": 200,
+      "age_median_s": 0.11315250396728516,
+      "age_p95_s": 0.16346647739410397,
+      "age_max_s": 0.20916461944580078,
+      "stamp_period_median_s": 0.10000896453857422,
+      "receive_span_s": 19.84819483800038
+    },
+    "/tf odom->keyframe": {
+      "n": 196,
+      "age_median_s": 0.11009001731872559,
+      "age_p95_s": 0.15826690196990967,
+      "age_max_s": 0.1990489959716797,
+      "stamp_period_median_s": 0.10000896453857422,
+      "receive_span_s": 19.47772721599995
+    },
+    "/projected_map": {
+      "n": 15,
+      "age_median_s": 1.4983315467834473,
+      "age_p95_s": 2.0808403968811024,
+      "age_max_s": 2.8257129192352295,
+      "stamp_period_median_s": 1.4000680446624756,
+      "receive_span_s": 18.71300690099997,
+      "unique_contents": 15
+    }
+  }
+}

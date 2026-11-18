@@ -1,0 +1,16 @@
+{
+  "reason": "Modules requiring custom scenes (sensor_lab/ruins_reference/scan_race) or RL gymnasium, not migrated in official-only workspace. Full suite runs in old workspace F:\\airace. Module-level skip; scene-independent core tests retained.",
+  "excluded_modules": [
+    "test_course_navigation",
+    "test_curriculum",
+    "test_exploration",
+    "test_local_policy",
+    "test_mujoco_baseline",
+    "test_multimodal_observation",
+    "test_navigation_session",
+    "test_p3_1_diagnostics",
+    "test_randomization_wiring",
+    "test_unified_frontier_session"
+  ],
+  "excluded": []
+}

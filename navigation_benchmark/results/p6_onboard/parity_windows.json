@@ -1,0 +1,285 @@
+{
+  "schema": "lite2-p6-synthetic-parity-v1",
+  "synthetic": true,
+  "algorithm_parameters": {
+    "nav": {
+      "enabled": true,
+      "max_speed_m_s": 0.5,
+      "max_yaw_rad_s": 0.5,
+      "tolerance_m": 0.3,
+      "yaw_tolerance_deg": 15.0,
+      "lookahead_m": 0.45,
+      "adaptive_lookahead_enabled": false,
+      "adaptive_lookahead_min_m": 0.2,
+      "adaptive_lookahead_time_s": 0.8,
+      "collision_horizon_s": 2.0,
+      "inflate_m": 0.45,
+      "allow_unknown": false,
+      "shared_exploration_core_enabled": false,
+      "exploration_controller": "sim_ported"
+    },
+    "explore": {
+      "exploration_controller": "sim_ported",
+      "shared_core_enabled": false,
+      "risk_weight": 1.0,
+      "goal_hold_s": 2.0,
+      "switch_improvement": 0.25,
+      "enabled": true,
+      "min_frontier_cells": 8,
+      "min_goal_distance_m": 0.8,
+      "max_goal_distance_m": 15.0,
+      "gain_weight": 0.5,
+      "blacklist_radius_m": 0.3,
+      "max_backoff_m": 1.5,
+      "max_consecutive_failures": 3,
+      "blacklist_ttl_s": 30.0,
+      "observation_wait_s": 3.0,
+      "observation_timeout_s": 15.0,
+      "start_clearance_retry_s": 1.0,
+      "start_clearance_max_attempts": 5,
+      "inflate_m": 0.45,
+      "arrival_tolerance_m": 0.3
+    },
+    "limits": {
+      "max_forward_m_s": 1.0,
+      "max_reverse_m_s": 1.0,
+      "max_yaw_rad_s": 1.0,
+      "max_accel_m_s2": 0.8,
+      "max_yaw_accel_rad_s2": 3.0,
+      "teleop_linear_m_s": 0.78,
+      "teleop_angular_rad_s": 0.4
+    }
+  },
+  "cases": [
+    {
+      "name": "open",
+      "input_grid_sha256": "24ddaa4710480313757f965c38d60208a334556cb244f830d5006a893edd8da7",
+      "pose": [
+        -2.45,
+        0.05,
+        0.0
+      ],
+      "requested_goal": [
+        2.55,
+        0.05
+      ],
+      "planning_ok": true,
+      "planning_message": "已规划 3 个路径点",
+      "path": [
+        [
+          -2.45,
+          0.05
+        ],
+        [
+          1.55,
+          0.05
+        ],
+        [
+          2.55,
+          0.05
+        ]
+      ],
+      "commands": [
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ]
+      ],
+      "exploration_goal": null,
+      "exploration_stats": {
+        "frontiers": 0,
+        "raw_frontiers": 0,
+        "blacklisted": 0,
+        "visited": 0,
+        "decision_reason": "no_frontiers",
+        "last_goal": null,
+        "last_score": null,
+        "controller": "sim_ported",
+        "planning_status": "insufficient_observations"
+      }
+    },
+    {
+      "name": "detour",
+      "input_grid_sha256": "4c8550d9172d9e5aaa6e5acc0a4b1f24214ebcc6b392acbf870aaf7a2cc930af",
+      "pose": [
+        -2.45,
+        0.05,
+        0.0
+      ],
+      "requested_goal": [
+        2.55,
+        0.05
+      ],
+      "planning_ok": true,
+      "planning_message": "已规划 4 个路径点",
+      "path": [
+        [
+          -2.45,
+          0.05
+        ],
+        [
+          -0.15,
+          -1.75
+        ],
+        [
+          0.35,
+          -1.75
+        ],
+        [
+          2.55,
+          0.05
+        ]
+      ],
+      "commands": [
+        [
+          0.393752501,
+          -0.5
+        ],
+        [
+          0.393752501,
+          -0.5
+        ],
+        [
+          0.393752501,
+          -0.5
+        ]
+      ],
+      "exploration_goal": [
+        2.75,
+        -1.75
+      ],
+      "exploration_stats": {
+        "frontiers": 120,
+        "raw_frontiers": 120,
+        "blacklisted": 0,
+        "visited": 0,
+        "decision_reason": "goal_selected",
+        "last_goal": [
+          2.75,
+          -1.75
+        ],
+        "last_score": 5.945584412,
+        "controller": "sim_ported",
+        "planning_status": "exploring"
+      }
+    },
+    {
+      "name": "unknown_barrier",
+      "input_grid_sha256": "52cb51c6f96abdb03b4a7899219e9931d7dc3787f88a7f029ba0e48fc9545fe0",
+      "pose": [
+        -2.45,
+        0.05,
+        0.0
+      ],
+      "requested_goal": [
+        2.55,
+        0.05
+      ],
+      "planning_ok": false,
+      "planning_message": "sim_ported:map_disconnected",
+      "path": [],
+      "commands": [],
+      "exploration_goal": [
+        -0.75,
+        0.05
+      ],
+      "exploration_stats": {
+        "frontiers": 120,
+        "raw_frontiers": 120,
+        "blacklisted": 0,
+        "visited": 0,
+        "decision_reason": "goal_selected",
+        "last_goal": [
+          -0.75,
+          0.05
+        ],
+        "last_score": 1.7,
+        "controller": "sim_ported",
+        "planning_status": "exploring"
+      }
+    },
+    {
+      "name": "rotated_origin",
+      "input_grid_sha256": "b5d3d628fe5345c8bebadf3479b8e7891045aa027cbaad2a9cfdf818155fa729",
+      "pose": [
+        -4.361209676,
+        0.402135737,
+        33.0
+      ],
+      "requested_goal": [
+        -0.167856837,
+        3.125330912
+      ],
+      "planning_ok": true,
+      "planning_message": "已规划 3 个路径点",
+      "path": [
+        [
+          -4.361,
+          0.402
+        ],
+        [
+          -1.007,
+          2.581
+        ],
+        [
+          -0.168,
+          3.125
+        ]
+      ],
+      "commands": [
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ]
+      ],
+      "exploration_goal": [
+        -0.000122723,
+        3.234258719
+      ],
+      "exploration_stats": {
+        "frontiers": 120,
+        "raw_frontiers": 120,
+        "blacklisted": 0,
+        "visited": 0,
+        "decision_reason": "goal_selected",
+        "last_goal": [
+          -0.000122723,
+          3.234258719
+        ],
+        "last_score": 5.2,
+        "controller": "sim_ported",
+        "planning_status": "exploring"
+      }
+    }
+  ],
+  "decision_fingerprint": "80c3c7bb388e48dd733b27d586ce2af84bd00d6881e693f268584edfe8465410",
+  "environment": {
+    "python": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64"
+  },
+  "source_sha256": {
+    "host_ui/app/nav.py": "b7cae4ee2fdd77506aa1906208049c91f5ae733aa13fcba63bbce1067ea0187d",
+    "host_ui/app/explore.py": "12f419ad32fb3ce95069bb921910ba5beb564f693fd80f51c6a2b41ab2306dba",
+    "lite2_sim/controllers/sensor_capture/navigation_core/pure_pursuit.py": "5692235d26cdc73e62eeeae7743504d0603d8fa3f920f83e632b0ad5231f099a",
+    "lite2_sim/controllers/sensor_capture/navigation_core/planner.py": "16f2cbcefd198bdb36dc711d540936a186aecd542b8af27f6151ca0a968f67e2",
+    "lite2_sim/controllers/sensor_capture/navigation_core/sim_frontier_port.py": "86eba8709fb75bc2deebf81c4c67f4e372cca1873d9dc336c0fe75e1ca212f17"
+  },
+  "motion_output_enabled": false
+}

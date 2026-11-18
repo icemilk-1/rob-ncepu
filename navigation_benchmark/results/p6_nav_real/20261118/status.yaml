@@ -1,0 +1,40 @@
+data: "{\"map\": {\"origin\": {\"y\": -13.349999809265137, \"x\": -4.099999809265137, \"\
+  yaw_deg\": 0.0}, \"name\": \"map\", \"map_identity\": \"\", \"content_revision\"\
+  : 0, \"session_id\": 0, \"height\": 438, \"width\": 123, \"resolution\": 0.05000000074505806},\
+  \ \"tasks\": [], \"control_samples\": [{\"compute_s\": 0.0034064710000620835, \"\
+  monotonic_s\": 1336.293312237, \"input_fault\": \"operator_link_timeout\", \"interval_s\"\
+  : 0.06851960399990276}, {\"compute_s\": 0.011714515999983632, \"monotonic_s\": 1336.324950784,\
+  \ \"input_fault\": \"operator_link_timeout\", \"interval_s\": 0.03163854700005686},\
+  \ {\"compute_s\": 0.003958738000164885, \"monotonic_s\": 1336.37537625, \"input_fault\"\
+  : \"operator_link_timeout\", \"interval_s\": 0.05042546599997877}, {\"compute_s\"\
+  : 0.0040802769999572774, \"monotonic_s\": 1336.432377918, \"input_fault\": \"operator_link_timeout\"\
+  , \"interval_s\": 0.057001667999884376}, {\"compute_s\": 0.0042059760000938695,\
+  \ \"monotonic_s\": 1336.483658698, \"input_fault\": \"operator_link_timeout\", \"\
+  interval_s\": 0.05128078000007008}, {\"compute_s\": 0.004979814999842347, \"monotonic_s\"\
+  : 1336.526870478, \"input_fault\": \"operator_link_timeout\", \"interval_s\": 0.043211780000092403},\
+  \ {\"compute_s\": 0.0036518520000754506, \"monotonic_s\": 1336.575185853, \"input_fault\"\
+  : \"operator_link_timeout\", \"interval_s\": 0.048315374999901906}, {\"compute_s\"\
+  : 0.007382714000186752, \"monotonic_s\": 1336.628131756, \"input_fault\": \"operator_link_timeout\"\
+  , \"interval_s\": 0.05294590299990887}, {\"compute_s\": 0.0036162989999866113, \"\
+  monotonic_s\": 1336.677880664, \"input_fault\": \"operator_link_timeout\", \"interval_s\"\
+  : 0.04974890800008325}, {\"compute_s\": 0.005880091000108223, \"monotonic_s\": 1336.726005155,\
+  \ \"input_fault\": \"operator_link_timeout\", \"interval_s\": 0.048124490999953196}],\
+  \ \"rescue\": {\"retries\": 0, \"goal\": null, \"target_states\": [], \"reason\"\
+  : \"\", \"state\": \"idle\", \"targets\": []}, \"last_stop\": {}, \"rescue_target_records\"\
+  : [], \"motion_output_enabled\": false, \"victim_tracks\": [], \"pose\": null, \"\
+  active_task_id\": null, \"vision_worker\": {\"isolated_from_navigation_tick\": true,\
+  \ \"errors\": 0, \"dropped\": 0, \"pending\": 0}, \"last_reobserve\": null, \"nav\"\
+  : {\"tracking\": {}, \"goal\": null, \"distance_m\": null, \"planned_at\": 0.0,\
+  \ \"state\": \"idle\", \"progress\": 0.0, \"active\": false, \"path\": [], \"message\"\
+  : \"\"}, \"location\": \"onboard\", \"stage_observer\": {\"stage_id\": \"S0\", \"\
+  motion_gate_validated\": false, \"stage_passed\": false, \"state\": \"ready\", \"\
+  path_version\": null, \"source\": \"navigation_core.race_stages.RaceStageManager\"\
+  , \"attempts\": 0, \"observer_only\": true, \"completion_evidence\": \"pending_field_evaluator\"\
+  }, \"shadow\": true, \"last_task_response\": null, \"candidate\": {\"created_monotonic_s\"\
+  : 1336.728791101, \"safety_core_suggestion\": [0.0, 0.0], \"task_id\": null, \"\
+  sequence\": 1474, \"motion_output_enabled\": false, \"zero_reason\": \"localization_invalid\"\
+  , \"valid_until_monotonic_s\": 1336.9287911010001, \"safety_core_zero_reason\":\
+  \ \"mode_not_ready\", \"authority\": \"shadow_no_sdk\", \"linear_m_s\": 0.0, \"\
+  raw_navigation_suggestion\": null, \"angular_rad_s\": 0.0, \"shadow\": true, \"\
+  task_state\": null}}"
+---

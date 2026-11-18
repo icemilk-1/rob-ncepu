@@ -1,0 +1,45 @@
+{
+  "bridge_pid": 5656,
+  "samples": [
+    {
+      "depth_stamp": 1517157401.4144146,
+      "height": 240,
+      "width": 424,
+      "depth_age": 0.16213345527648926,
+      "basic": 9,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2021,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.069,
+        "active": true,
+        "last_heartbeat": 2308.641884611
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "depth_stamp": 1517157401.9527326,
+      "height": 240,
+      "width": 424,
+      "depth_age": 0.07388043403625488,
+      "basic": 9,
+      "heartbeat": {
+        "started_at": 1903.656380217,
+        "heartbeat_sent": 2023,
+        "generation": 6,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.123,
+        "active": true,
+        "last_heartbeat": 2309.042596799
+      },
+      "sent": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

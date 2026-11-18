@@ -1,0 +1,140 @@
+#!/usr/bin/python
+# SPDX-License-Identifier: BSD-2-Clause
+import tf
+import rospy
+from geometry_msgs.msg import *
+
+
+class Map2OdomPublisher:
+	def __init__(self):
+		self.broadcaster = tf.TransformBroadcaster()
+		self.subscriber = rospy.Subscriber('/hdl_graph_slam/odom2pub', TransformStamped, self.callback)
+
+	def callback(self, odom_msg):
+		self.odom_msg = odom_msg
+
+	def spin(self):
+		if not hasattr(self, 'odom_msg'):
+			self.broadcaster.sendTransform((0, 0, 0), (0, 0, 0, 1), rospy.Time.now(), 'odom', 'map')
+			return
+
+		pose = self.odom_msg.transform
+		pos = (pose.translation.x, pose.translation.y, pose.translation.z)
+		quat = (pose.rotation.x, pose.rotation.y, pose.rotation.z, pose.rotation.w)
+
+		map_frame_id = self.odom_msg.header.frame_id
+		odom_frame_id = self.odom_msg.child_frame_id
+
+		self.broadcaster.sendTransform(pos, quat, rospy.Time.now(), odom_frame_id, map_frame_id)
+
+
+def main():
+	rospy.init_node('map2odom_publisher')
+	node = Map2OdomPublisher()
+
+	rate = rospy.Rate(10.0)
+	while not rospy.is_shutdown():
+		node.spin()
+		rate.sleep()
+
+if __name__ == '__main__':
+	main()
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/__init__.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/ford2bag.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/bag_player.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/packed-refs
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/index
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/HEAD
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/pre-receive.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/pre-push.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/update.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/pre-rebase.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/prepare-commit-msg.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/commit-msg.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/applypatch-msg.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/pre-applypatch.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/pre-commit.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/post-update.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/hooks/fsmonitor-watchman.sample
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/description
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/info/exclude
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/config
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.git/logs/HEAD
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/mapping_rslidar_indoor.launch
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/msf_config.yaml
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/hdl_graph_slam.launch
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/hdl_graph_slam_400.launch
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/hdl_graph_slam_imu.launch
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/hdl_graph_slam_501.launch
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/launch/hdl_graph_slam_kitti.launch
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.travis.yml
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/rviz/hdl_graph_slam.rviz
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/ford1.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/hdl_graph_slam.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/ford3.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/birds.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/top.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/hdl_400_graph.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/packages.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/ford2.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/nodelets.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/hdl_400_points.png
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/imgs/nodelets.vsdx
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.clang-format
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/setup.py
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/msg/ScanMatchingStatus.msg
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/msg/FloorCoeffs.msg
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/README.md
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/srv/SaveMap.srv
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/srv/DumpGraph.srv
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/LICENSE
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/CMakeLists.txt
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/cmake/FindG2O.cmake
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/package.xml
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/.gitignore
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/nodelet_plugins.xml
+/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py:11:		self.subscriber = rospy.Subscriber('/hdl_graph_slam/odom2pub', TransformStamped, self.callback)
+  PID  PPID COMMAND
+ 7372     1 python3 -u main.py
+ 7373     1 python3 -u run_tracker.py
+  PID COMMAND
+ 5617 python3 -u lite2_live.py bridge
+-rw-rw-r-- 1 ysc ysc   528 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/airace-vendor-bridge.service
+-rw-rw-r-- 1 ysc ysc  2337 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/bridge_runtime.py
+-rw-rw-r-- 1 ysc ysc  2053 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/execution_guard.py
+-rw-rw-r-- 1 ysc ysc  2053 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/execution_guard.py.backup_20261115_190907
+-rw-rw-r-- 1 ysc ysc  1533 1��  29 00:02 /home/ysc/airace_deployment_20261114/hardware/execution_guard.py.bak_heartbeat_20261114_214509
+-rw-rw-r-- 1 ysc ysc  1533 1��  29 00:03 /home/ysc/airace_deployment_20261114/hardware/execution_guard.py.bak_limits_20261114_222625
+-rw-rw-r-- 1 ysc ysc  2054 1��  29 00:01 /home/ysc/airace_deployment_20261114/hardware/execution_guard.py.bak_limits_20261114_223757
+-rw-rw-r-- 1 ysc ysc  2054 1��  29 00:14 /home/ysc/airace_deployment_20261114/hardware/execution_guard.py.bak_limits_20261114_225141
+-rw-rw-r-- 1 ysc ysc  1410 1��  29 00:14 /home/ysc/airace_deployment_20261114/hardware/execution_guard.py.bak_posture_20261114_211159
+-rw-rw-r-- 1 ysc ysc 40155 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py
+-rw-rw-r-- 1 ysc ysc 36579 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.backup_20261115_190907
+-rw-rw-r-- 1 ysc ysc 24293 1��  29 00:19 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.bak_20261114_standfix
+-rw-rw-r-- 1 ysc ysc 32356 1��  29 00:19 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.bak_control_20261114_1938
+-rw-rw-r-- 1 ysc ysc 33618 1��  29 00:02 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.bak_heartbeat_20261114_214509
+-rw-rw-r-- 1 ysc ysc 36331 1��  29 00:03 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.bak_limits_20261114_222625
+-rw-rw-r-- 1 ysc ysc 36348 1��  29 00:01 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.bak_limits_20261114_223757
+-rw-rw-r-- 1 ysc ysc 36579 1��  29 00:14 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.bak_limits_20261114_225141
+-rw-rw-r-- 1 ysc ysc 32625 1��  29 00:14 /home/ysc/airace_deployment_20261114/hardware/lite2_live.py.bak_posture_20261114_211159
+-rw-rw-r-- 1 ysc ysc 14055 1��  29 00:19 /home/ysc/airace_deployment_20261114/hardware/navigation_mapping.launch
+-rw-rw-r-- 1 ysc ysc   708 1��  29 00:17 /home/ysc/airace_deployment_20261114/hardware/navigation_mapping.launch.bak_20261114_205057
+-rw-rw-r-- 1 ysc ysc 11680 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/navigation_mapping.launch.before_projection_fix_20261115
+-rw-rw-r-- 1 ysc ysc  1055 1��  29 00:04 /home/ysc/airace_deployment_20261114/hardware/profile.example.json
+-rw-rw-r-- 1 ysc ysc  3747 1��  29 00:04 /home/ysc/airace_deployment_20261114/hardware/README.md
+-rw-rw-r-- 1 ysc ysc  3589 1��  29 00:19 /home/ysc/airace_deployment_20261114/hardware/replay_lite2_trial.py
+-rw-rw-r-- 1 ysc ysc   397 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/run_bridge_service.sh
+-rw-rw-r-- 1 ysc ysc  4992 1��  29 00:17 /home/ysc/airace_deployment_20261114/hardware/run_lite2_trial.py
+-rw-rw-r-- 1 ysc ysc  1817 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/vendor_protocol.py
+-rw-rw-r-- 1 ysc ysc  1817 1��  29  2018 /home/ysc/airace_deployment_20261114/hardware/vendor_protocol.py.backup_20261115_190907
+-rw-rw-r-- 1 ysc ysc  1817 1��  29 00:02 /home/ysc/airace_deployment_20261114/hardware/vendor_protocol.py.bak_heartbeat_20261114_214509
+-rw-rw-r-- 1 ysc ysc  1817 1��  29 00:14 /home/ysc/airace_deployment_20261114/hardware/vendor_protocol.py.bak_posture_20261114_211159
+
+/home/ysc/airace_deployment_20261114/hardware/__pycache__:
+������ 36
+-rw-rw-r-- 1 ysc ysc  2491 1��  29  2018 bridge_runtime.cpython-36.pyc
+-rw-rw-r-- 1 ysc ysc  2305 1��  29  2018 execution_guard.cpython-36.pyc
+-rw-rw-r-- 1 ysc ysc 20522 1��  29 00:19 lite2_live.cpython-36.pyc
+-rw-rw-r-- 1 ysc ysc  2525 1��  29  2018 vendor_protocol.cpython-36.pyc
+{"mode": "host"}

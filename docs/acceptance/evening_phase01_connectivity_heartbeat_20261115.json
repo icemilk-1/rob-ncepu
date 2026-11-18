@@ -1,0 +1,90 @@
+{
+  "title": "晚间阶段0连通 + 阶段1心跳前移",
+  "time_local": "2026-11-15 19:15:00",
+  "ok": false,
+  "blocking": "HOST_UI_SSH_PASSWORD unset; cannot SSH .103/.120 or switch unique ssh_ros control",
+  "phase0": {
+    "ping_103": {"ok": true, "rtt_ms": 8},
+    "ping_120": {"ok": true, "rtt_ms": 2},
+    "tcp22_103": true,
+    "tcp22_120": true,
+    "ssh_auth_103": false,
+    "ssh_auth_120": false,
+    "host_ui": {
+      "pid": 11204,
+      "cmdline": "python -u host_ui/run.py --host 127.0.0.1 --port 8710 --no-connect --no-open",
+      "link_kind": "offline",
+      "connected": false,
+      "armed": null,
+      "sent_zero": true,
+      "unique_control_stream": "none_live; offline UI only; no second motion stream started",
+      "decision": "keep offline until SSH password provided; do not open ssh_ros without auth"
+    },
+    "version_lock": "docs/acceptance/p0_version_lock_20261115_evening.json",
+    "acceptance": {
+      "status_fresh": false,
+      "disarmed": "unknown_offline",
+      "zero_speed": "ui_idle_only",
+      "heartbeat_continuous": "not_observable_without_bridge_link"
+    },
+    "pass": false
+  },
+  "phase1": {
+    "code_change": {
+      "file": "lite2_sim/hardware/lite2_live.py",
+      "summary": "daemon_standby + heartbeat_thread.start before rospy.init_node; ros_ready/bridge_stop gate",
+      "offline_tests": "69 passed (bridge_session/runtime/deployment_sources/hardware_execution)"
+    },
+    "docs_updated": [
+      "lite2_sim/hardware/persistent_bridge.md"
+    ],
+    "tests_updated": [
+      "host_ui/tests/test_bridge_session.py",
+      "host_ui/tests/test_bridge_runtime.py",
+      "host_ui/tests/test_deployment_sources.py"
+    ],
+    "deployed_onboard": false,
+    "live_verify_detach_keepalive": "blocked_no_ssh",
+    "pass_code": true,
+    "pass_live": false
+  },
+  "phase2_prep": {
+    "ready_to_start_live_diag": false,
+    "extrinsic_locked_in_launch": {
+      "base_link_to_rslidar": [0.243, 0.0, 0.058, 0, 0, 0],
+      "note": "snapshot value; physical measure still required"
+    },
+    "cropbox_self_filter": {
+      "node": "self_filter_crop_box",
+      "input": "/rslidar_points",
+      "output": "/rslidar_points_self_filtered",
+      "box_rslidar": {
+        "x": [-0.75, 0.15],
+        "y": [-0.35, 0.35],
+        "z": [-1.5, 0.25],
+        "negative": true
+      },
+      "consumers": "Prefiltering/ScanMatching/HdlGraphSlam/octomap via points_topic"
+    },
+    "ab_compare_entry": {
+      "raw": "/rslidar_points",
+      "filtered": "/rslidar_points_self_filtered",
+      "do_not": [
+        "clear planner obstacles to force pass",
+        "set allow_unknown true",
+        "widen CropBox without measured cable/body evidence"
+      ],
+      "priority_hypothesis": "rear cable in raw cloud; confirm with synchronized A/B before blaming localization"
+    },
+    "pass": "prep_documented_only"
+  },
+  "next_user_actions": [
+    "设置 $env:HOST_UI_SSH_PASSWORD（或桌面版记住密码），不要写入仓库",
+    "确认现场平稳趴下、未使能、App 退出、有人监护后，由主代理将 host_ui 切到唯一 ssh_ros",
+    "按 persistent_bridge.md 部署本批 lite2_live.py 等到机载并切换 systemd 桥（勿模糊杀进程、勿无确认重启运动固件）",
+    "验收：状态新鲜、armed=false、sent=[0,0]、heartbeat_sent 连续增长；关网页/断 SSH 后心跳仍在、重连不继承使能/速度/旧任务",
+    "再进入阶段2：同步对比 /rslidar_points vs /rslidar_points_self_filtered，优先查线缆"
+  ],
+  "may_continue_phase2_live": false,
+  "may_continue_phase3": false
+}

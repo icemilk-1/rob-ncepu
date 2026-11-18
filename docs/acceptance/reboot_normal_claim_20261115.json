@@ -1,0 +1,61 @@
+{
+  "action": "explicit legacy claim after reboot fresh basic1, authorized estop reset",
+  "exit_code": 0,
+  "responses": [
+    {
+      "claim_success": true,
+      "message": "Host standby claimed; motion remains disarmed"
+    },
+    {
+      "basic": 1,
+      "armed": false,
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "session": {
+        "active": true,
+        "heartbeat_sent": 1,
+        "started_at": 1903.656380217,
+        "last_heartbeat": 1903.656381273,
+        "paused_reason": "",
+        "generation": 3,
+        "heartbeat_age_s": 0.049
+      }
+    },
+    {
+      "basic": 1,
+      "armed": false,
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "session": {
+        "active": true,
+        "heartbeat_sent": 3,
+        "started_at": 1903.656380217,
+        "last_heartbeat": 1903.976883982,
+        "paused_reason": "",
+        "generation": 3,
+        "heartbeat_age_s": 0.099
+      }
+    },
+    {
+      "basic": 1,
+      "armed": false,
+      "sent": [
+        0.0,
+        0.0
+      ],
+      "session": {
+        "active": true,
+        "heartbeat_sent": 5,
+        "started_at": 1903.656380217,
+        "last_heartbeat": 1904.378490813,
+        "paused_reason": "",
+        "generation": 3,
+        "heartbeat_age_s": 0.028
+      }
+    }
+  ]
+}

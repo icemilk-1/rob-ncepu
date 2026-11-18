@@ -1,0 +1,43 @@
+{"output": "/home/ysc/airace_p6_nav_real_20261118/evidence/timing.json", "attempts": 1817, "rows": 2713, "matched": 449}
+Type: geometry_msgs/Twist
+
+Publishers: None
+
+Subscribers: 
+ * /airace_vendor_bridge (http://192.168.1.103:46271/)
+
+
+Type: std_msgs/String
+
+Publishers: 
+ * /p6_onboard_ros_ingress (http://127.0.0.1:38443/)
+
+Subscribers: None
+
+
+                      Local time: һ 2018-01-29 00:20:35 CST
+                  Universal time: �� 2018-01-28 16:20:35 UTC
+                        RTC time: �� 2000-01-01 01:22:35
+                       Time zone: Asia/Shanghai (CST, +0800)
+       System clock synchronized: no
+systemd-timesyncd.service active: no
+                 RTC in local TZ: no
+ * /octomap_server/sensor_model_max: 0.85
+ * /octomap_server/sensor_model_min: 0.12
+ * /octomap_server/sensor_model_miss: 0.2
+ * /prefiltering_nodelet/base_link_frame: base_link
+ * /prefiltering_nodelet/distance_far_thresh: 100.0
+ * /prefiltering_nodelet/distance_near_thresh: 0.4
+ * /prefiltering_nodelet/downsample_method: VOXELGRID
+ * /prefiltering_nodelet/downsample_resolutthe rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'
+[33m[ WARN] [1517156332.998393038]: Nothing to publish, octree is empty[0m
+[0m[ INFO] [1517156331.035661813]: Initializing nodelet with 6 worker threads.[0m
+downsample: NONE
+registration: FAST_VGICP
+downsample: VOXELGRID 0.1
+outlier_removal: RADIUS 0.5 - 2
+construct solver: lm_var_cholmod
+# Using CHOLMOD poseDim -1 landMarkDim -1 blockordering 1
+done
+registration: FAST_VGICP
+

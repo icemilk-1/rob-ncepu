@@ -1,0 +1,99 @@
+{
+  "mapping": {
+    "state": "running",
+    "message": "实时雷达建图",
+    "map_saved": null
+  },
+  "map_health": {
+    "valid": true,
+    "age_s": 1.4024820976264891,
+    "received_age_s": 0.4680000000007567,
+    "source_stamp": 1517156952.517067,
+    "timeout_s": 8.0,
+    "reason": ""
+  },
+  "localization": {
+    "frame": "map",
+    "odom_stamp_s": 1517156953.81484,
+    "reason": "matched",
+    "yaw_deg": 40.93401899383444,
+    "age_s": 0.17993385124282213,
+    "transform_age_s": 0.016389131546020508,
+    "source": "hdl_graph_slam",
+    "valid": true,
+    "y": 0.21539310658088695,
+    "x": 1.103505723818195,
+    "transform_stamp_s": 1517156953.884183
+  },
+  "execution": {
+    "armed": false,
+    "mode_confirmed": false,
+    "reason": "disarmed",
+    "depth_age_s": 0.1130000000007567,
+    "pending": null,
+    "last_error": ""
+  },
+  "health": {
+    "execution_reason": "disarmed",
+    "armed": false,
+    "mode_confirmed": false,
+    "depth_age_s": 0.1130000000007567,
+    "bridge_depth_age_s": 0.1130000000007567,
+    "camera_depth_age_s": 0.1030000000007567,
+    "depth_fresh": true,
+    "control_session": {
+      "started_at": 87.778165188,
+      "heartbeat_sent": 8829,
+      "generation": 19,
+      "paused_reason": "",
+      "heartbeat_age_s": 0.141,
+      "active": true,
+      "last_heartbeat": 1861.544966507
+    },
+    "error_state": 0,
+    "battery_percent": 57.0,
+    "low_battery": false,
+    "temperature_c": 58.9,
+    "temperature_source": "/temperature",
+    "joint_temperature_c": null,
+    "reconnect_attempts": 0,
+    "bridge_ok": true,
+    "versions": {
+      "host_ui": "1.4.0",
+      "robot": "melodic@ysc-desktop"
+    },
+    "system": {
+      "python": "2.7.17",
+      "rosdistro": "melodic",
+      "hostname": "ysc-desktop",
+      "ros_version": "1.14.6\n"
+    }
+  },
+  "safety": {
+    "estop": false,
+    "estop_reason": "",
+    "estop_engages": 0,
+    "output": {
+      "linear": 0.0,
+      "angular": 0.0,
+      "source": "idle",
+      "zero_reason": "mode_not_ready",
+      "flags": {
+        "basic": 1,
+        "ready_basic": 6
+      }
+    },
+    "teleop": {
+      "linear": 0.0,
+      "angular": 0.0,
+      "deadman": false,
+      "age_s": 62.15600000000086
+    },
+    "nav_active": false,
+    "counters": {
+      "ticks": 14305,
+      "zero_outputs": 4887,
+      "clamped": 0
+    }
+  }
+}

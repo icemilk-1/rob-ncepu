@@ -1,0 +1,1392 @@
+{
+  "summary": {
+    "samples": 30,
+    "disconnected": 0,
+    "depth_invalid": 0,
+    "localization_invalid": 0,
+    "max_state_age_s": 0.531,
+    "max_bridge_depth_age_s": 0.24899999999951977
+  },
+  "samples": [
+    {
+      "time": 1794750315.945,
+      "connected": true,
+      "state_age_s": 0.141,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.05,
+      "camera_depth_age_s": 0.016,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156444.905642,
+        "reason": "matched",
+        "yaw_deg": 18.078752150754916,
+        "age_s": 0.1694949359898601,
+        "transform_age_s": 0.0436248779296875,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.027868217916402926,
+        "x": 0.8091146877845645,
+        "transform_stamp_s": 1517156444.983499
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.3136961460113525,
+        "received_age_s": 0.875,
+        "source_stamp": 1517156442.70661,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6298,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.057,
+        "active": true,
+        "last_heartbeat": 1352.801182165
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.05,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750316.588,
+      "connected": true,
+      "state_age_s": 0.25,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.09599999999951979,
+      "camera_depth_age_s": 0.08399999999951979,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156445.105585,
+        "reason": "matched",
+        "yaw_deg": 18.072454765786595,
+        "age_s": 0.3562009334564209,
+        "transform_age_s": 0.027168989181518555,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.028447744564328303,
+        "x": 0.80911987338866,
+        "transform_stamp_s": 1517156445.183431
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.9536961460107705,
+        "received_age_s": 1.514999999999418,
+        "source_stamp": 1517156442.70661,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6299,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.081,
+        "active": true,
+        "last_heartbeat": 1353.001777928
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.09599999999951979,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750317.169,
+      "connected": true,
+      "state_age_s": 0.062,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.041000000000858565,
+      "camera_depth_age_s": 0.03600000000085856,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156446.205527,
+        "reason": "matched",
+        "yaw_deg": 18.064734039761568,
+        "age_s": 0.13474689102258708,
+        "transform_age_s": 0.02475595474243164,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.02897553438058864,
+        "x": 0.8106700113853336,
+        "transform_stamp_s": 1517156446.283492
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.7723039894117392,
+        "received_age_s": 0.3280000000013388,
+        "source_stamp": 1517156443.906191,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6304,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.054,
+        "active": true,
+        "last_heartbeat": 1354.006447434
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.041000000000858565,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750318.045,
+      "connected": true,
+      "state_age_s": 0.531,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.239,
+      "camera_depth_age_s": 0.138,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156446.405715,
+        "reason": "matched",
+        "yaw_deg": 18.071140217060652,
+        "age_s": 0.8101211242683348,
+        "transform_age_s": 0.011366128921508789,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.03002887511363994,
+        "x": 0.8105630210479617,
+        "transform_stamp_s": 1517156446.485384
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.6677608814243285,
+        "received_age_s": 0.23400000000037835,
+        "source_stamp": 1517156445.105585,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6305,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.19,
+        "active": true,
+        "last_heartbeat": 1354.206824857
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.239,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750318.617,
+      "connected": true,
+      "state_age_s": 0.109,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.115,
+      "camera_depth_age_s": 0.031,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156447.605727,
+        "reason": "matched",
+        "yaw_deg": 18.10683328368548,
+        "age_s": 0.16582294654836005,
+        "transform_age_s": 0.025161027908325195,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.02994257876387607,
+        "x": 0.8104976347526431,
+        "transform_stamp_s": 1517156447.683243
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.2457608814238483,
+        "received_age_s": 0.8119999999998981,
+        "source_stamp": 1517156445.105585,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6311,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.078,
+        "active": true,
+        "last_heartbeat": 1355.410746642
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.115,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750319.133,
+      "connected": true,
+      "state_age_s": 0.125,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.07399999999903957,
+      "camera_depth_age_s": 0.05299999999903957,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156448.105626,
+        "reason": "matched",
+        "yaw_deg": 18.103747968462844,
+        "age_s": 0.17587487983655592,
+        "transform_age_s": 0.01848602294921875,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.029945674480114093,
+        "x": 0.8107576302131534,
+        "transform_stamp_s": 1517156448.18411
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.8550928325657878,
+        "received_age_s": 0.4220000000004802,
+        "source_stamp": 1517156446.30554,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6314,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.036,
+        "active": true,
+        "last_heartbeat": 1356.012787408
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.07399999999903957,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750319.638,
+      "connected": true,
+      "state_age_s": 0.078,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.15699999999903957,
+      "camera_depth_age_s": 0.05799999999903957,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156448.50545,
+        "reason": "matched",
+        "yaw_deg": 18.092706510233867,
+        "age_s": 0.2691159935002361,
+        "transform_age_s": 0.017889022827148438,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.030143496708188167,
+        "x": 0.8123941353401065,
+        "transform_stamp_s": 1517156448.583261
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.355092832565788,
+        "received_age_s": 0.9220000000004802,
+        "source_stamp": 1517156446.30554,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6316,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.095,
+        "active": true,
+        "last_heartbeat": 1356.413589038
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.15699999999903957,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750320.142,
+      "connected": true,
+      "state_age_s": 0.109,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.12899999999962164,
+      "camera_depth_age_s": 0.03399999999962165,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156449.105675,
+        "reason": "matched",
+        "yaw_deg": 18.073344300804237,
+        "age_s": 0.20299104118385003,
+        "transform_age_s": 0.014909982681274414,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.028643581212673297,
+        "x": 0.8125095299323917,
+        "transform_stamp_s": 1517156449.183252
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.7168788585659058,
+        "received_age_s": 0.26599999999962165,
+        "source_stamp": 1517156447.505671,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6319,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.033,
+        "active": true,
+        "last_heartbeat": 1357.017199085
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.12899999999962164,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750320.646,
+      "connected": true,
+      "state_age_s": 0.0,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.128,
+      "camera_depth_age_s": 0.026,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156449.605355,
+        "reason": "matched",
+        "yaw_deg": 18.103210780424256,
+        "age_s": 0.17111795234632154,
+        "transform_age_s": 0.013501882553100586,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.028977726713929286,
+        "x": 0.8111917904456973,
+        "transform_stamp_s": 1517156449.683365
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.216878858565906,
+        "received_age_s": 0.7659999999996217,
+        "source_stamp": 1517156447.505671,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6321,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.126,
+        "active": true,
+        "last_heartbeat": 1357.419154851
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.128,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750321.149,
+      "connected": true,
+      "state_age_s": 0.016,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.09799999999962165,
+      "camera_depth_age_s": 0.01999999999962165,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156450.205734,
+        "reason": "matched",
+        "yaw_deg": 18.10051444089837,
+        "age_s": 0.10645290946922614,
+        "transform_age_s": 0.0013899803161621094,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.029615263582382312,
+        "x": 0.810591869696033,
+        "transform_stamp_s": 1517156450.289217
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.5195309104910848,
+        "received_age_s": 0.09399999999914144,
+        "source_stamp": 1517156448.705496,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6324,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.033,
+        "active": true,
+        "last_heartbeat": 1358.020228333
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.09799999999962165,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750321.675,
+      "connected": true,
+      "state_age_s": 0.062,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.016000000001236914,
+      "camera_depth_age_s": 0.034000000001236916,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156450.605506,
+        "reason": "matched",
+        "yaw_deg": 18.0934159461152,
+        "age_s": 0.19397796630983066,
+        "transform_age_s": 0.10022997856140137,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.029310195834550967,
+        "x": 0.8105480006774783,
+        "transform_stamp_s": 1517156450.683328
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.0345309104923217,
+        "received_age_s": 0.6090000000003783,
+        "source_stamp": 1517156448.705496,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6326,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.13,
+        "active": true,
+        "last_heartbeat": 1358.422239876
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.016000000001236914,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750322.178,
+      "connected": true,
+      "state_age_s": 0.109,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.08799999999962164,
+      "camera_depth_age_s": 0.01999999999962165,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156451.205338,
+        "reason": "matched",
+        "yaw_deg": 17.669253201564047,
+        "age_s": 0.13434907531700446,
+        "transform_age_s": 0.03554701805114746,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.041924282104883304,
+        "x": 0.780969672544849,
+        "transform_stamp_s": 1517156451.283793
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.5505309104919434,
+        "received_age_s": 1.125,
+        "source_stamp": 1517156448.705496,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6329,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.069,
+        "active": true,
+        "last_heartbeat": 1359.023586292
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.08799999999962164,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750322.682,
+      "connected": true,
+      "state_age_s": 0.016,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.01699999999962165,
+      "camera_depth_age_s": 0.02099999999962165,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156451.706923,
+        "reason": "matched",
+        "yaw_deg": 31.16446768442264,
+        "age_s": 0.11240502929649665,
+        "transform_age_s": 0.013226985931396484,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.07960004651657115,
+        "x": 0.9710817864974857,
+        "transform_stamp_s": 1517156451.785337
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.8623528804782836,
+        "received_age_s": 0.35900000000037835,
+        "source_stamp": 1517156449.905378,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6331,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.163,
+        "active": true,
+        "last_heartbeat": 1359.424536341
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.01699999999962165,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750323.186,
+      "connected": true,
+      "state_age_s": 0.063,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.004,
+      "camera_depth_age_s": 0.018,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156452.106742,
+        "reason": "matched",
+        "yaw_deg": 38.17516978652281,
+        "age_s": 0.21517804908762628,
+        "transform_age_s": 0.07036519050598145,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.2031958802949525,
+        "x": 1.1444809368690372,
+        "transform_stamp_s": 1517156452.183822
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.3623528804782836,
+        "received_age_s": 0.8590000000003783,
+        "source_stamp": 1517156449.905378,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6334,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.05,
+        "active": true,
+        "last_heartbeat": 1360.033027609
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.004,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750323.696,
+      "connected": true,
+      "state_age_s": 0.079,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.1119999999992433,
+      "camera_depth_age_s": 0.0929999999992433,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156452.606769,
+        "reason": "matched",
+        "yaw_deg": 38.183385898101236,
+        "age_s": 0.2079779453270021,
+        "transform_age_s": 0.09454202651977539,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.24483364367595684,
+        "x": 1.1500440767845035,
+        "transform_stamp_s": 1517156452.683415
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.548985893248755,
+        "received_age_s": 0.0319999999992433,
+        "source_stamp": 1517156451.205338,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6336,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.073,
+        "active": true,
+        "last_heartbeat": 1360.433893336
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.1119999999992433,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750324.204,
+      "connected": true,
+      "state_age_s": 0.016,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.08699999999962164,
+      "camera_depth_age_s": 0.03099999999962165,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156453.20623,
+        "reason": "matched",
+        "yaw_deg": 38.453966669747516,
+        "age_s": 0.12725302314720466,
+        "transform_age_s": 0.032659053802490234,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.2521342589866258,
+        "x": 1.145342104776752,
+        "transform_stamp_s": 1517156453.283604
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.048985893248755,
+        "received_age_s": 0.5319999999992433,
+        "source_stamp": 1517156451.205338,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6339,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.069,
+        "active": true,
+        "last_heartbeat": 1361.035763475
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.08699999999962164,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750324.707,
+      "connected": true,
+      "state_age_s": 0.016,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.07399999999962165,
+      "camera_depth_age_s": 0.02299999999962165,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156453.609254,
+        "reason": "matched",
+        "yaw_deg": 38.501279319150655,
+        "age_s": 0.2324091053014854,
+        "transform_age_s": 0.04667496681213379,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.21424150014034282,
+        "x": 1.101354592188251,
+        "transform_stamp_s": 1517156453.683792
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.548985893248755,
+        "received_age_s": 1.0319999999992433,
+        "source_stamp": 1517156451.205338,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6341,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.165,
+        "active": true,
+        "last_heartbeat": 1361.436625234
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.07399999999962165,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750325.214,
+      "connected": true,
+      "state_age_s": 0.094,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.12999999999866124,
+      "camera_depth_age_s": 0.05399999999866122,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156454.206903,
+        "reason": "matched",
+        "yaw_deg": 38.395415625900405,
+        "age_s": 0.1469240875230753,
+        "transform_age_s": 0.021425962448120117,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20913314366451274,
+        "x": 1.0946036509117008,
+        "transform_stamp_s": 1517156454.284421
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.768031188963505,
+        "received_age_s": 0.2969999999986612,
+        "source_stamp": 1517156452.505272,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6344,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.074,
+        "active": true,
+        "last_heartbeat": 1362.040640153
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.12999999999866124,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750325.719,
+      "connected": true,
+      "state_age_s": 0.015,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.09499999999941793,
+      "camera_depth_age_s": 0.023999999999417924,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156454.706983,
+        "reason": "matched",
+        "yaw_deg": 38.39081178840126,
+        "age_s": 0.14334191322268452,
+        "transform_age_s": 0.05087399482727051,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.2068267717372514,
+        "x": 1.0925166538795352,
+        "transform_stamp_s": 1517156454.783403
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.268031188963505,
+        "received_age_s": 0.7969999999986612,
+        "source_stamp": 1517156452.505272,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6346,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.191,
+        "active": true,
+        "last_heartbeat": 1362.441822303
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.09499999999941793,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750326.239,
+      "connected": true,
+      "state_age_s": 0.031,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.10300000000085856,
+      "camera_depth_age_s": 0.05100000000085857,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156455.106713,
+        "reason": "matched",
+        "yaw_deg": 38.39141320225598,
+        "age_s": 0.2453300266279257,
+        "transform_age_s": 0.08711791038513184,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20691526973358165,
+        "x": 1.0922785929283023,
+        "transform_stamp_s": 1517156455.183355
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.4980079116830893,
+        "received_age_s": 0.09400000000096043,
+        "source_stamp": 1517156453.805274,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6349,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.087,
+        "active": true,
+        "last_heartbeat": 1363.044087586
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.10300000000085856,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750326.744,
+      "connected": true,
+      "state_age_s": 0.015,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.04599999999941792,
+      "camera_depth_age_s": 0.016999999999417925,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156455.70647,
+        "reason": "matched",
+        "yaw_deg": 38.38706529061151,
+        "age_s": 0.19893387222327874,
+        "transform_age_s": 0.010263204574584961,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20645856404415142,
+        "x": 1.0922808579048038,
+        "transform_stamp_s": 1517156455.78521
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.0130079116825073,
+        "received_age_s": 0.6090000000003783,
+        "source_stamp": 1517156453.805274,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6352,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.024,
+        "active": true,
+        "last_heartbeat": 1363.647006931
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.04599999999941792,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750327.25,
+      "connected": true,
+      "state_age_s": 0.0,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.068,
+      "camera_depth_age_s": 0.027,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156456.309028,
+        "reason": "matched",
+        "yaw_deg": 38.382748542494454,
+        "age_s": 0.0993800163269043,
+        "transform_age_s": 0.0228879451751709,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20649957203975688,
+        "x": 1.0930001667579532,
+        "transform_stamp_s": 1517156456.383371
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.5130079116825073,
+        "received_age_s": 1.1090000000003783,
+        "source_stamp": 1517156453.805274,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6354,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.125,
+        "active": true,
+        "last_heartbeat": 1364.048194169
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.068,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750327.754,
+      "connected": true,
+      "state_age_s": 0.031,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.16300000000085857,
+      "camera_depth_age_s": 0.04600000000085856,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156456.607059,
+        "reason": "matched",
+        "yaw_deg": 38.38697686234051,
+        "age_s": 0.287351062774178,
+        "transform_age_s": 0.002401113510131836,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.2060592427264787,
+        "x": 1.0916684797843814,
+        "transform_stamp_s": 1517156456.687301
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.8277130451206176,
+        "received_age_s": 0.35900000000037835,
+        "source_stamp": 1517156455.006451,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6356,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.18,
+        "active": true,
+        "last_heartbeat": 1364.448938165
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.16300000000085857,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750328.259,
+      "connected": true,
+      "state_age_s": 0.078,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.07799999999903957,
+      "camera_depth_age_s": 0.04499999999903957,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156457.206336,
+        "reason": "matched",
+        "yaw_deg": 38.3839419867618,
+        "age_s": 0.213623046875,
+        "transform_age_s": 0.010523080825805664,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20679008507839214,
+        "x": 1.0937064817985416,
+        "transform_stamp_s": 1517156457.283315
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.3437130451202393,
+        "received_age_s": 0.875,
+        "source_stamp": 1517156455.006451,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6359,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.076,
+        "active": true,
+        "last_heartbeat": 1365.060650877
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.07799999999903957,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750328.766,
+      "connected": true,
+      "state_age_s": 0.125,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.12299999999903957,
+      "camera_depth_age_s": 0.08999999999903957,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156457.707189,
+        "reason": "matched",
+        "yaw_deg": 38.38653470241189,
+        "age_s": 0.2143080234527588,
+        "transform_age_s": 0.012038946151733398,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20744181716552745,
+        "x": 1.0940062931617618,
+        "transform_stamp_s": 1517156457.78344
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.5457820568080933,
+        "received_age_s": 0.01599999999962165,
+        "source_stamp": 1517156456.309028,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6361,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.171,
+        "active": true,
+        "last_heartbeat": 1365.461804962
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.12299999999903957,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750329.437,
+      "connected": true,
+      "state_age_s": 0.156,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.04,
+      "camera_depth_age_s": 0.009,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156458.206319,
+        "reason": "matched",
+        "yaw_deg": 38.386760861052565,
+        "age_s": 0.18886293792820652,
+        "transform_age_s": 0.013683795928955078,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20738803887477886,
+        "x": 1.0931385687431217,
+        "transform_stamp_s": 1517156458.28572
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.2177820568085735,
+        "received_age_s": 0.6880000000001019,
+        "source_stamp": 1517156456.309028,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6364,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.025,
+        "active": true,
+        "last_heartbeat": 1366.066975042
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.04,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750330.026,
+      "connected": true,
+      "state_age_s": 0.11,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.19999999999876308,
+      "camera_depth_age_s": 0.13799999999876308,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156459.00701,
+        "reason": "matched",
+        "yaw_deg": 38.39085850617534,
+        "age_s": 0.15508202362070733,
+        "transform_age_s": 0.013789892196655273,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20852764988056194,
+        "x": 1.0938723019203067,
+        "transform_stamp_s": 1517156459.084005
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.811782056807715,
+        "received_age_s": 1.2819999999992433,
+        "source_stamp": 1517156456.309028,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6367,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.175,
+        "active": true,
+        "last_heartbeat": 1366.672115424
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.19999999999876308,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750330.531,
+      "connected": true,
+      "state_age_s": 0.016,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.04899999999962165,
+      "camera_depth_age_s": 0.03499999999962165,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156459.407038,
+        "reason": "matched",
+        "yaw_deg": 38.38705797389807,
+        "age_s": 0.25050806999206543,
+        "transform_age_s": 0.04639601707458496,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.2088229759942628,
+        "x": 1.0947447947105289,
+        "transform_stamp_s": 1517156459.48455
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.9699341239920614,
+        "received_age_s": 0.46899999999914144,
+        "source_stamp": 1517156457.606443,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6370,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.162,
+        "active": true,
+        "last_heartbeat": 1367.274200447
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.04899999999962165,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750331.189,
+      "connected": true,
+      "state_age_s": 0.531,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.24899999999951977,
+      "camera_depth_age_s": 0.2199999999995198,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156459.712058,
+        "reason": "matched",
+        "yaw_deg": 38.38344180498833,
+        "age_s": 0.5107309818267822,
+        "transform_age_s": 0.06198906898498535,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20748608851543437,
+        "x": 1.0935885838111759,
+        "transform_stamp_s": 1517156459.783666
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 2.62593412399292,
+        "received_age_s": 1.125,
+        "source_stamp": 1517156457.606443,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6371,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.185,
+        "active": true,
+        "last_heartbeat": 1367.474565902
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.24899999999951977,
+        "pending": null,
+        "last_error": ""
+      }
+    },
+    {
+      "time": 1794750331.861,
+      "connected": true,
+      "state_age_s": 0.0,
+      "depth_fresh": true,
+      "bridge_depth_age_s": 0.088,
+      "camera_depth_age_s": 0.012,
+      "localization": {
+        "frame": "map",
+        "odom_stamp_s": 1517156460.80662,
+        "reason": "matched",
+        "yaw_deg": 38.374789387559034,
+        "age_s": 0.20945106506405864,
+        "transform_age_s": 0.02063298225402832,
+        "source": "hdl_graph_slam",
+        "valid": true,
+        "y": 0.20836998069396984,
+        "x": 1.0941356352409244,
+        "transform_stamp_s": 1517156460.883571
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.8102010307320597,
+        "received_age_s": 0.40600000000085856,
+        "source_stamp": 1517156458.906683,
+        "timeout_s": 8.0,
+        "reason": ""
+      },
+      "heartbeat": {
+        "started_at": 87.778165188,
+        "heartbeat_sent": 6377,
+        "generation": 18,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.1,
+        "active": true,
+        "last_heartbeat": 1368.688486007
+      },
+      "execution": {
+        "armed": true,
+        "mode_confirmed": true,
+        "reason": "enabled",
+        "depth_age_s": 0.088,
+        "pending": null,
+        "last_error": ""
+      }
+    }
+  ]
+}

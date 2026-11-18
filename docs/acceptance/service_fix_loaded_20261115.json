@@ -1,0 +1,55 @@
+{
+  "old_pid": 25392,
+  "new_pid": 2000,
+  "started_wall": 1794749365.8409784,
+  "motion_requested": false,
+  "before": {
+    "basic": 9,
+    "execution": {
+      "armed": false,
+      "mode_confirmed": false,
+      "reason": "disarmed",
+      "depth_age_s": 0.10700000000123691,
+      "pending": null,
+      "last_error": "/airace/claim 服务调用失败: Legacy recovery requires fresh basic=1/6 and host/estop ownership (basic=9 owner=u'' state_age=0.003 exec_age=0.039)"
+    },
+    "heartbeat": {
+      "started_at": 87.778165188,
+      "heartbeat_sent": 1570,
+      "generation": 7,
+      "paused_reason": "",
+      "heartbeat_age_s": 0.127,
+      "active": true,
+      "last_heartbeat": 402.514742048
+    }
+  },
+  "after": {
+    "basic": 9,
+    "execution": {
+      "armed": false,
+      "mode_confirmed": false,
+      "reason": "disarmed",
+      "depth_age_s": 0.03799999999941792,
+      "pending": null,
+      "last_error": ""
+    },
+    "heartbeat": {
+      "started_at": 87.778165188,
+      "heartbeat_sent": 1757,
+      "generation": 9,
+      "paused_reason": "",
+      "heartbeat_age_s": 0.159,
+      "active": true,
+      "last_heartbeat": 440.0318541
+    },
+    "connected": true
+  },
+  "independent_heartbeat": {
+    "samples": 598,
+    "first": 1546,
+    "last": 1670,
+    "all_active": true,
+    "max_age_s": 0.2,
+    "all_sent_zero": true
+  }
+}

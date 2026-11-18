@@ -1,0 +1,6 @@
+{
+  "host_send_wall_s": 1794923532.0227299,
+  "stdout": "1517159709.641779882\n                      Local time: \u4e00 2018-01-29 01:15:10 CST\n                  Universal time: \u65e5 2018-01-28 17:15:10 UTC\n                        RTC time: \u516d 2000-01-01 02:17:08\n                       Time zone: Asia/Shanghai (CST, +0800)\n       System clock synchronized: no\nsystemd-timesyncd.service active: no\n                 RTC in local TZ: no\nReference ID    : 00000000 ()\nStratum         : 0\nRef time (UTC)  : Thu Jan 01 00:00:00 1970\nSystem time     : 0.000000058 seconds slow of NTP time\nLast offset     : +0.000000000 seconds\nRMS offset      : 0.000000000 seconds\nFrequency       : 20.833 ppm slow\nResidual freq   : +0.000 ppm\nSkew            : 0.000 ppm\nRoot delay      : 1.000000000 seconds\nRoot dispersion : 1.000000000 seconds\nUpdate interval : 0.0 seconds\nLeap status     : Not synchronised\n  PID STAT     ELAPSED\n19333 Ss         00:15\n",
+  "stderr": "grep: /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/apps/scan_matching_odometry_nodelet.cpp: \u6ca1\u6709\u90a3\u4e2a\u6587\u4ef6\u6216\u76ee\u5f55\n",
+  "host_receive_wall_s": 1794923534.6981745
+}
