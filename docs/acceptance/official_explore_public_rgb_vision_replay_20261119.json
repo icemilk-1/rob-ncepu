@@ -1,0 +1,710 @@
+{
+  "schema": "lite2-rescue-offline-v1",
+  "source": "public_rgb_with_synthetic_navigation_depth_tf",
+  "windows_ui_required": false,
+  "motion_output_enabled": false,
+  "detector_executed": true,
+  "weights": "research/rescue_vision/weights/yolov8n_hslvision.pt",
+  "rgb_frames": [
+    "research/rescue_vision/fixtures/hslvision_replay/cologne-2026-field-a_image_00003_000353.jpg",
+    "research/rescue_vision/fixtures/hslvision_replay/cologne-2026-field-a_image_00004_000724.jpg",
+    "research/rescue_vision/fixtures/hslvision_replay/cologne-2026-field-a_image_00045_000306.jpg"
+  ],
+  "detection_fixture": "model boxes + synthetic aligned depth + identity TF",
+  "checks": {
+    "base_route": true,
+    "s_curve_nonzero_suggestion": true,
+    "s_curve_arrived": true,
+    "newly_blocked_route_stops": true,
+    "dead_end_recovery": true,
+    "football_depth_localization": true,
+    "multi_frame_confirmation": true,
+    "duplicate_target_merge": true,
+    "result_recorded_and_search_resumed": true,
+    "navigation_continues_after_target": true,
+    "no_unapproved_vision_turn": true,
+    "missing_depth_unlocated": true,
+    "stale_tf_unlocated": true,
+    "task_end_condition": true,
+    "stale_sensor_pose_zero_suggestion": true
+  },
+  "planned_path_points": 6,
+  "path_length_m": 11.554,
+  "initial_command": [
+    0.1794178067320381,
+    -0.7
+  ],
+  "blocked_command": [
+    0.0,
+    0.0
+  ],
+  "confirmed_target": {
+    "type": "TargetReported",
+    "target_id": "target-001",
+    "timestamp_s": 3.2,
+    "source_camera": "camera_color_optical_frame",
+    "confidence": 0.9158687591552734,
+    "confirming_frames": 3,
+    "localization_status": "LOCATED",
+    "xyz_map": [
+      -1.5508253784179689,
+      0.513801513671875,
+      2.0
+    ],
+    "map_frame": "map",
+    "location_timestamp_s": 3.2,
+    "location_camera": "camera_color_optical_frame",
+    "first_seen_s": 3.0,
+    "last_seen_s": 3.2,
+    "camera_xyz_m": [
+      -1.5508253784179689,
+      0.513801513671875,
+      2.0
+    ],
+    "depth_m": 2.0,
+    "uncertainty_m": null,
+    "image_reference": null,
+    "image_timestamp_s": null,
+    "image_camera": null,
+    "temporary_track_id": "ball-track-0001",
+    "reason": "",
+    "status": "REPORTED"
+  },
+  "navigation_before_report": [
+    0.0,
+    0.7
+  ],
+  "navigation_after_report": [
+    0.0,
+    0.7
+  ],
+  "s_curve_replay": {
+    "steps": 592,
+    "step_s": 0.1,
+    "distance_m": 11.402224950743436,
+    "final_pose": [
+      4.415614346636472,
+      0.04885487559826638,
+      -30.068594901350696
+    ],
+    "model": "kinematic_point"
+  },
+  "after_report_replay": {
+    "steps": 227,
+    "step_s": 0.1,
+    "distance_m": 4.0492713480117475,
+    "final_pose": [
+      -3.523705163118919,
+      3.905179345008412,
+      75.96375689161435
+    ],
+    "model": "kinematic_point"
+  },
+  "dead_end_replay": {
+    "unreachable_goal": [
+      1.0,
+      1.0
+    ],
+    "planner_reason": "shared_core:unreachable",
+    "alternate_goal": [
+      -3.5,
+      4.0
+    ]
+  },
+  "target_events": [
+    {
+      "type": "TargetCandidate",
+      "target_id": "target-001",
+      "timestamp_s": 3.0,
+      "source_camera": "camera_color_optical_frame",
+      "confidence": 0.7952687740325928
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.0,
+      "source_camera": "camera_color_optical_frame",
+      "xyz_map": [
+        -1.6103340454101562,
+        0.43729638671875,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        -1.6103340454101562,
+        0.43729638671875,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    },
+    {
+      "type": "VerificationRequested",
+      "target_id": "target-001",
+      "localization_valid": true,
+      "timestamp_s": 3.1,
+      "source_camera": "camera_color_optical_frame",
+      "confidence": 0.8529314398765564
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.1,
+      "source_camera": "camera_color_optical_frame",
+      "xyz_map": [
+        -1.6121962890625,
+        0.43841162109375,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        -1.6121962890625,
+        0.43841162109375,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    },
+    {
+      "type": "VerificationCompleted",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "camera_color_optical_frame",
+      "confirmed": true
+    },
+    {
+      "type": "TargetConfirmed",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "camera_color_optical_frame",
+      "confidence": 0.9158687591552734,
+      "confirming_frames": 3
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "camera_color_optical_frame",
+      "xyz_map": [
+        -1.5508253784179689,
+        0.513801513671875,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        -1.5508253784179689,
+        0.513801513671875,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    },
+    {
+      "type": "TargetReported",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "camera_color_optical_frame",
+      "localization_status": "LOCATED",
+      "xyz_map": [
+        -1.5508253784179689,
+        0.513801513671875,
+        2.0
+      ],
+      "map_frame": "map",
+      "location_timestamp_s": 3.2,
+      "location_camera": "camera_color_optical_frame",
+      "first_seen_s": 3.0,
+      "last_seen_s": 3.2,
+      "confidence": 0.9158687591552734,
+      "camera_xyz_m": [
+        -1.5508253784179689,
+        0.513801513671875,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "uncertainty_m": null,
+      "image_reference": null,
+      "image_timestamp_s": null,
+      "image_camera": null,
+      "temporary_track_id": "ball-track-0001",
+      "reason": ""
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.3,
+      "source_camera": "replay_second_view",
+      "xyz_map": [
+        -1.5508253784179689,
+        0.513801513671875,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        -1.5508253784179689,
+        0.513801513671875,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    }
+  ],
+  "detection_frames": [
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 3.0,
+      "source_camera": "camera_color_optical_frame",
+      "frame_id": "cologne-2026-field-a_image_00003_000353.jpg",
+      "image_valid": true,
+      "depth_valid": true,
+      "localization_valid": true,
+      "detections": [
+        {
+          "label": "sports_ball",
+          "confidence": 0.7952687740325928,
+          "bbox_xyxy": [
+            222.11509704589844,
+            640.5050048828125,
+            252.71788024902344,
+            666.1431884765625
+          ],
+          "pixel": [
+            237.41648864746094,
+            653.3240966796875
+          ],
+          "track_id": "ball-track-0001",
+          "model_class_id": 0,
+          "detector": "ultralytics",
+          "depth_m": 2.0,
+          "camera_xyz_m": [
+            -1.6103340454101562,
+            0.43729638671875,
+            2.0
+          ],
+          "xyz_map": [
+            -1.6103340454101562,
+            0.43729638671875,
+            2.0
+          ],
+          "map_frame": "map",
+          "localization_status": "located",
+          "localization_uncertainty_m": null,
+          "uncertainty_status": "not_calibrated",
+          "point_semantics": "visible_surface_projection_not_ball_center"
+        }
+      ],
+      "other_detections": [
+        {
+          "label": "t_intersection",
+          "confidence": 0.8666975498199463,
+          "bbox_xyxy": [
+            753.6480712890625,
+            806.59765625,
+            832.5089111328125,
+            871.263916015625
+          ],
+          "model_class_id": 5
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.8475683927536011,
+          "bbox_xyxy": [
+            537.4541015625,
+            716.02099609375,
+            585.7789306640625,
+            756.5516357421875
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.8284408450126648,
+          "bbox_xyxy": [
+            606.0148315429688,
+            626.2125854492188,
+            646.4786987304688,
+            648.9951782226562
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "t_intersection",
+          "confidence": 0.7976068258285522,
+          "bbox_xyxy": [
+            725.8006591796875,
+            722.7374267578125,
+            777.9920654296875,
+            761.548583984375
+          ],
+          "model_class_id": 5
+        },
+        {
+          "label": "goalpost",
+          "confidence": 0.7023554444313049,
+          "bbox_xyxy": [
+            703.8402099609375,
+            446.54095458984375,
+            726.7696533203125,
+            644.3348999023438
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "penalty_mark",
+          "confidence": 0.6334567666053772,
+          "bbox_xyxy": [
+            440.33575439453125,
+            660.3665771484375,
+            480.31365966796875,
+            678.35791015625
+          ],
+          "model_class_id": 4
+        },
+        {
+          "label": "goalpost",
+          "confidence": 0.5169018507003784,
+          "bbox_xyxy": [
+            725.536865234375,
+            362.1923828125,
+            766.3916015625,
+            720.558837890625
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.3821932375431061,
+          "bbox_xyxy": [
+            454.35400390625,
+            617.0802001953125,
+            488.3470458984375,
+            636.7130126953125
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.263346403837204,
+          "bbox_xyxy": [
+            680.5850830078125,
+            609.154296875,
+            705.5594482421875,
+            624.59814453125
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "t_intersection",
+          "confidence": 0.2598150074481964,
+          "bbox_xyxy": [
+            694.679931640625,
+            627.5340576171875,
+            722.345458984375,
+            644.8680419921875
+          ],
+          "model_class_id": 5
+        }
+      ],
+      "inference_ms": 1327.8994000002058,
+      "map_frame": "map",
+      "depth_stamp_s": 3.0,
+      "tf_stamp_s": 3.0,
+      "reason": ""
+    },
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 3.1,
+      "source_camera": "camera_color_optical_frame",
+      "frame_id": "cologne-2026-field-a_image_00004_000724.jpg",
+      "image_valid": true,
+      "depth_valid": true,
+      "localization_valid": true,
+      "detections": [
+        {
+          "label": "sports_ball",
+          "confidence": 0.8529314398765564,
+          "bbox_xyxy": [
+            221.5897216796875,
+            640.5348510742188,
+            252.3121337890625,
+            666.6709594726562
+          ],
+          "pixel": [
+            236.950927734375,
+            653.6029052734375
+          ],
+          "track_id": "ball-track-0001",
+          "model_class_id": 0,
+          "detector": "ultralytics",
+          "depth_m": 2.0,
+          "camera_xyz_m": [
+            -1.6121962890625,
+            0.43841162109375,
+            2.0
+          ],
+          "xyz_map": [
+            -1.6121962890625,
+            0.43841162109375,
+            2.0
+          ],
+          "map_frame": "map",
+          "localization_status": "located",
+          "localization_uncertainty_m": null,
+          "uncertainty_status": "not_calibrated",
+          "point_semantics": "visible_surface_projection_not_ball_center"
+        }
+      ],
+      "other_detections": [
+        {
+          "label": "t_intersection",
+          "confidence": 0.8854348659515381,
+          "bbox_xyxy": [
+            752.6995849609375,
+            805.8863525390625,
+            831.9346923828125,
+            871.087158203125
+          ],
+          "model_class_id": 5
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.8826300501823425,
+          "bbox_xyxy": [
+            537.1624755859375,
+            715.919921875,
+            586.986572265625,
+            757.431884765625
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.8281912803649902,
+          "bbox_xyxy": [
+            605.3350830078125,
+            625.7806396484375,
+            647.5721435546875,
+            649.7601318359375
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "t_intersection",
+          "confidence": 0.8078177571296692,
+          "bbox_xyxy": [
+            725.4412841796875,
+            722.8812255859375,
+            777.614990234375,
+            761.7305908203125
+          ],
+          "model_class_id": 5
+        },
+        {
+          "label": "goalpost",
+          "confidence": 0.7217710018157959,
+          "bbox_xyxy": [
+            704.6083984375,
+            452.1546630859375,
+            726.272216796875,
+            641.589111328125
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "goalpost",
+          "confidence": 0.6479457020759583,
+          "bbox_xyxy": [
+            726.5035400390625,
+            364.13275146484375,
+            762.7384033203125,
+            718.1056518554688
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.5939149260520935,
+          "bbox_xyxy": [
+            449.88299560546875,
+            617.9351806640625,
+            485.485107421875,
+            638.3616943359375
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "penalty_mark",
+          "confidence": 0.5265510678291321,
+          "bbox_xyxy": [
+            441.187744140625,
+            661.3380126953125,
+            477.004638671875,
+            677.5718994140625
+          ],
+          "model_class_id": 4
+        }
+      ],
+      "inference_ms": 20.327700000052573,
+      "map_frame": "map",
+      "depth_stamp_s": 3.1,
+      "tf_stamp_s": 3.1,
+      "reason": ""
+    },
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 3.2,
+      "source_camera": "camera_color_optical_frame",
+      "frame_id": "cologne-2026-field-a_image_00045_000306.jpg",
+      "image_valid": true,
+      "depth_valid": true,
+      "localization_valid": true,
+      "detections": [
+        {
+          "label": "sports_ball",
+          "confidence": 0.9158687591552734,
+          "bbox_xyxy": [
+            234.08428955078125,
+            656.4035034179688,
+            270.5030212402344,
+            688.4972534179688
+          ],
+          "pixel": [
+            252.2936553955078,
+            672.4503784179688
+          ],
+          "track_id": "ball-track-0001",
+          "model_class_id": 0,
+          "detector": "ultralytics",
+          "depth_m": 2.0,
+          "camera_xyz_m": [
+            -1.5508253784179689,
+            0.513801513671875,
+            2.0
+          ],
+          "xyz_map": [
+            -1.5508253784179689,
+            0.513801513671875,
+            2.0
+          ],
+          "map_frame": "map",
+          "localization_status": "located",
+          "localization_uncertainty_m": null,
+          "uncertainty_status": "not_calibrated",
+          "point_semantics": "visible_surface_projection_not_ball_center"
+        }
+      ],
+      "other_detections": [
+        {
+          "label": "goalpost",
+          "confidence": 0.9209681749343872,
+          "bbox_xyxy": [
+            822.512939453125,
+            266.2645568847656,
+            907.052978515625,
+            778.5328369140625
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.8855143189430237,
+          "bbox_xyxy": [
+            554.41064453125,
+            784.8590087890625,
+            623.91796875,
+            862.9263916015625
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "goalpost",
+          "confidence": 0.8379508852958679,
+          "bbox_xyxy": [
+            793.438720703125,
+            414.67333984375,
+            827.56787109375,
+            654.33740234375
+          ],
+          "model_class_id": 1
+        },
+        {
+          "label": "penalty_mark",
+          "confidence": 0.8059014678001404,
+          "bbox_xyxy": [
+            471.50286865234375,
+            682.1820068359375,
+            515.7617797851562,
+            699.7413330078125
+          ],
+          "model_class_id": 4
+        },
+        {
+          "label": "t_intersection",
+          "confidence": 0.7889211177825928,
+          "bbox_xyxy": [
+            837.69580078125,
+            802.7728271484375,
+            932.12890625,
+            878.8895263671875
+          ],
+          "model_class_id": 5
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.7828001976013184,
+          "bbox_xyxy": [
+            680.593017578125,
+            626.80419921875,
+            728.673828125,
+            659.304443359375
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.5243081450462341,
+          "bbox_xyxy": [
+            502.9737548828125,
+            624.8915405273438,
+            533.9869384765625,
+            643.6847534179688
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "l_intersection",
+          "confidence": 0.32172298431396484,
+          "bbox_xyxy": [
+            773.3056640625,
+            604.9747924804688,
+            801.299072265625,
+            622.0557250976562
+          ],
+          "model_class_id": 3
+        },
+        {
+          "label": "t_intersection",
+          "confidence": 0.2914797067642212,
+          "bbox_xyxy": [
+            787.6491088867188,
+            632.9493408203125,
+            819.3889770507812,
+            653.0152587890625
+          ],
+          "model_class_id": 5
+        }
+      ],
+      "inference_ms": 14.269400000102905,
+      "map_frame": "map",
+      "depth_stamp_s": 3.2,
+      "tf_stamp_s": 3.2,
+      "reason": ""
+    }
+  ],
+  "rescue_final_state": "completed",
+  "claims": "software replay only; no real-image detection accuracy or robot acceptance"
+}

@@ -1,0 +1,394 @@
+{
+  "schema": "lite2-rescue-offline-v1",
+  "source": "synthetic_inputs_only",
+  "windows_ui_required": false,
+  "motion_output_enabled": false,
+  "detector_executed": false,
+  "weights": null,
+  "rgb_frames": [],
+  "detection_fixture": "synthetic boxes + synthetic aligned depth + identity TF",
+  "checks": {
+    "base_route": true,
+    "s_curve_nonzero_suggestion": true,
+    "s_curve_arrived": true,
+    "newly_blocked_route_stops": true,
+    "dead_end_recovery": true,
+    "football_depth_localization": true,
+    "multi_frame_confirmation": true,
+    "duplicate_target_merge": true,
+    "result_recorded_and_search_resumed": true,
+    "navigation_continues_after_target": true,
+    "no_unapproved_vision_turn": true,
+    "missing_depth_unlocated": true,
+    "stale_tf_unlocated": true,
+    "task_end_condition": true,
+    "stale_sensor_pose_zero_suggestion": true
+  },
+  "planned_path_points": 6,
+  "path_length_m": 11.554,
+  "initial_command": [
+    0.1794178067320381,
+    -0.7
+  ],
+  "blocked_command": [
+    0.0,
+    0.0
+  ],
+  "confirmed_target": {
+    "type": "TargetReported",
+    "target_id": "target-001",
+    "timestamp_s": 3.2,
+    "source_camera": "d435_color_optical_frame",
+    "confidence": 0.91,
+    "confirming_frames": 3,
+    "localization_status": "LOCATED",
+    "xyz_map": [
+      0.0,
+      0.0,
+      2.0
+    ],
+    "map_frame": "map",
+    "location_timestamp_s": 3.2,
+    "location_camera": "d435_color_optical_frame",
+    "first_seen_s": 3.0,
+    "last_seen_s": 3.2,
+    "camera_xyz_m": [
+      0.0,
+      0.0,
+      2.0
+    ],
+    "depth_m": 2.0,
+    "uncertainty_m": null,
+    "image_reference": null,
+    "image_timestamp_s": null,
+    "image_camera": null,
+    "temporary_track_id": "synthetic-track-1",
+    "reason": "",
+    "status": "REPORTED"
+  },
+  "navigation_before_report": [
+    0.0,
+    0.7
+  ],
+  "navigation_after_report": [
+    0.0,
+    0.7
+  ],
+  "s_curve_replay": {
+    "steps": 592,
+    "step_s": 0.1,
+    "distance_m": 11.402224950743436,
+    "final_pose": [
+      4.415614346636472,
+      0.04885487559826638,
+      -30.068594901350696
+    ],
+    "model": "kinematic_point"
+  },
+  "after_report_replay": {
+    "steps": 227,
+    "step_s": 0.1,
+    "distance_m": 4.0492713480117475,
+    "final_pose": [
+      -3.523705163118919,
+      3.905179345008412,
+      75.96375689161435
+    ],
+    "model": "kinematic_point"
+  },
+  "dead_end_replay": {
+    "unreachable_goal": [
+      1.0,
+      1.0
+    ],
+    "planner_reason": "shared_core:unreachable",
+    "alternate_goal": [
+      -3.5,
+      4.0
+    ]
+  },
+  "target_events": [
+    {
+      "type": "TargetCandidate",
+      "target_id": "target-001",
+      "timestamp_s": 3.0,
+      "source_camera": "d435_color_optical_frame",
+      "confidence": 0.91
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.0,
+      "source_camera": "d435_color_optical_frame",
+      "xyz_map": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    },
+    {
+      "type": "VerificationRequested",
+      "target_id": "target-001",
+      "localization_valid": true,
+      "timestamp_s": 3.1,
+      "source_camera": "d435_color_optical_frame",
+      "confidence": 0.91
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.1,
+      "source_camera": "d435_color_optical_frame",
+      "xyz_map": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    },
+    {
+      "type": "VerificationCompleted",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "d435_color_optical_frame",
+      "confirmed": true
+    },
+    {
+      "type": "TargetConfirmed",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "d435_color_optical_frame",
+      "confidence": 0.91,
+      "confirming_frames": 3
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "d435_color_optical_frame",
+      "xyz_map": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    },
+    {
+      "type": "TargetReported",
+      "target_id": "target-001",
+      "timestamp_s": 3.2,
+      "source_camera": "d435_color_optical_frame",
+      "localization_status": "LOCATED",
+      "xyz_map": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "map_frame": "map",
+      "location_timestamp_s": 3.2,
+      "location_camera": "d435_color_optical_frame",
+      "first_seen_s": 3.0,
+      "last_seen_s": 3.2,
+      "confidence": 0.91,
+      "camera_xyz_m": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "uncertainty_m": null,
+      "image_reference": null,
+      "image_timestamp_s": null,
+      "image_camera": null,
+      "temporary_track_id": "synthetic-track-1",
+      "reason": ""
+    },
+    {
+      "type": "TargetLocated",
+      "target_id": "target-001",
+      "timestamp_s": 3.3,
+      "source_camera": "replay_second_view",
+      "xyz_map": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "depth_m": 2.0,
+      "camera_xyz_m": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "map_frame": "map",
+      "uncertainty_m": null,
+      "point_semantics": "visible_surface_projection_not_ball_center"
+    }
+  ],
+  "detection_frames": [
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 3.0,
+      "source_camera": "d435_color_optical_frame",
+      "frame_id": "color",
+      "image_valid": true,
+      "detections": [
+        {
+          "label": "sports_ball",
+          "confidence": 0.91,
+          "track_id": "synthetic-track-1",
+          "bbox_xyxy": [
+            310.0,
+            230.0,
+            330.0,
+            250.0
+          ],
+          "pixel": [
+            320.0,
+            240.0
+          ],
+          "depth_m": 2.0,
+          "camera_xyz_m": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "xyz_map": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "map_frame": "map",
+          "localization_status": "located",
+          "localization_uncertainty_m": null,
+          "uncertainty_status": "not_calibrated",
+          "point_semantics": "visible_surface_projection_not_ball_center"
+        }
+      ],
+      "depth_valid": true,
+      "localization_valid": true,
+      "map_frame": "map",
+      "depth_stamp_s": 3.0,
+      "tf_stamp_s": 3.0,
+      "reason": ""
+    },
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 3.1,
+      "source_camera": "d435_color_optical_frame",
+      "frame_id": "color",
+      "image_valid": true,
+      "detections": [
+        {
+          "label": "sports_ball",
+          "confidence": 0.91,
+          "track_id": "synthetic-track-1",
+          "bbox_xyxy": [
+            310.0,
+            230.0,
+            330.0,
+            250.0
+          ],
+          "pixel": [
+            320.0,
+            240.0
+          ],
+          "depth_m": 2.0,
+          "camera_xyz_m": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "xyz_map": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "map_frame": "map",
+          "localization_status": "located",
+          "localization_uncertainty_m": null,
+          "uncertainty_status": "not_calibrated",
+          "point_semantics": "visible_surface_projection_not_ball_center"
+        }
+      ],
+      "depth_valid": true,
+      "localization_valid": true,
+      "map_frame": "map",
+      "depth_stamp_s": 3.1,
+      "tf_stamp_s": 3.1,
+      "reason": ""
+    },
+    {
+      "schema": "lite2-target-detection-v1",
+      "timestamp_s": 3.2,
+      "source_camera": "d435_color_optical_frame",
+      "frame_id": "color",
+      "image_valid": true,
+      "detections": [
+        {
+          "label": "sports_ball",
+          "confidence": 0.91,
+          "track_id": "synthetic-track-1",
+          "bbox_xyxy": [
+            310.0,
+            230.0,
+            330.0,
+            250.0
+          ],
+          "pixel": [
+            320.0,
+            240.0
+          ],
+          "depth_m": 2.0,
+          "camera_xyz_m": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "xyz_map": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "map_frame": "map",
+          "localization_status": "located",
+          "localization_uncertainty_m": null,
+          "uncertainty_status": "not_calibrated",
+          "point_semantics": "visible_surface_projection_not_ball_center"
+        }
+      ],
+      "depth_valid": true,
+      "localization_valid": true,
+      "map_frame": "map",
+      "depth_stamp_s": 3.2,
+      "tf_stamp_s": 3.2,
+      "reason": ""
+    }
+  ],
+  "rescue_final_state": "completed",
+  "claims": "software replay only; no real-image detection accuracy or robot acceptance"
+}

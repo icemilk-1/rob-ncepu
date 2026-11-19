@@ -264,6 +264,38 @@ class NavigationSessionTests(unittest.TestCase):
         self.assertGreater(len(observation.metadata["obstacle_points_sensor_level_m"]), 0)
         self.assertEqual(len(observation.metadata["terrain_points_sensor_level_m"]), 0)
 
+    def test_steep_riser_inside_support_height_band_is_an_obstacle(self):
+        settings = configuration("official_course")["lidar"]
+        # A vertical face can return points just below the floor height. Height
+        # alone must not make those returns disappear as traversable ground.
+        z, y = np.meshgrid(np.linspace(0.0, 0.01, 6),
+                           np.linspace(-0.2, 0.2, 12), indexing="ij")
+        cloud = np.stack((np.full_like(z, 0.7), y, z), axis=-1)
+        observation = project_cloud(
+            {"xyz_m": cloud, "hit": np.ones(z.shape, bool), "valid": np.ones(z.shape, bool)},
+            settings, MotionObservation(0, 0, 0, ground_height_m=0.45), 0.33)
+        self.assertGreater(len(observation.metadata["obstacle_points_sensor_level_m"]), 0)
+        self.assertEqual(len(observation.metadata["terrain_points_sensor_level_m"]), 0)
+        grid = TerrainGrid((26, 22), 0.05, configuration("official_course")["navigation"])
+        grid.integrate_terrain(observation, (0, 0, 0), (0, 0))
+        cell = grid.world_to_cell(0.7, 0)
+        self.assertTrue(grid.terrain_hazard[cell[1], cell[0]])
+
+    def test_measured_over_limit_surface_slope_is_blocked(self):
+        config = configuration("official_course")
+        grid = TerrainGrid((26, 22), 0.05, config["navigation"])
+        grid.height_m[:] = np.arange(grid.width)[None, :] * grid.resolution * math.tan(math.radians(20))
+        grid.height_updated_s.fill(1.0)
+        observation = NavigationObservation(
+            1.0, "lidar", [], True, "test",
+            {"terrain_points_sensor_level_m": [], "terrain_normals_sensor_level": [],
+             "measured_support_height_m": 0.0, "surface_points_sensor_level_m": [],
+             "obstacle_points_sensor_level_m": [], "steep_riser_points_sensor_level_m": []})
+        grid.integrate_terrain(observation, (0, 0, 0), (0, 0))
+        col, row = grid.world_to_cell(1.0, 0.0)
+        self.assertGreater(grid.slope_deg[row, col], config["navigation"]["max_slope_deg"])
+        self.assertTrue(grid.terrain_hazard[row, col])
+
     def test_low_obstacle_is_inflated_and_not_cleared_as_a_step(self):
         config = configuration("ruins_reference")
         grid = TerrainGrid((4, 4), .05, config["navigation"])

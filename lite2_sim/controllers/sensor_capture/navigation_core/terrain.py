@@ -52,13 +52,22 @@ def project_cloud(raw, settings, motion, base_height_m):
     allowance = settings.get("max_step_m", 0.08) + distance_xy * math.tan(math.radians(settings.get("max_slope_deg", 15)))
     # A range-noise return on the floor must not read as a body-height obstacle.
     flat_tolerance = max(0.025, 2.0 * float(settings.get("noise_m", 0.0) or 0.0))
-    ground = hit & (normal_ground | (np.abs(z - motion.ground_height_m) < flat_tolerance))
+    near_support_height = np.abs(z - motion.ground_height_m) < flat_tolerance
+    # A steep surface can cross the support-height band (for example, a near-
+    # vertical lip whose returned point is a few millimetres below the floor).
+    # Height-only fallback used to label those returns as ground and clear them
+    # from the local costmap. Preserve the fallback only when the surface normal
+    # is unavailable; a measured steep normal is evidence of a riser/edge.
+    measured_steep = neighbors & (magnitude > 1e-8) & ~normal_ground
+    ground = hit & (normal_ground | (near_support_height & ~measured_steep))
     ground &= np.abs(z - motion.ground_height_m) <= allowance
     body_top = settings.get("body_clearance_height_m", 0.60)
     obstacle_height = flat_tolerance
     # Every observed riser remains an obstacle, including low stones and lips.
     # Smooth support surfaces still use the normal/height classification above.
-    obstacle = hit & ~ground & (z > motion.ground_height_m + obstacle_height) & (z < motion.ground_height_m + body_top)
+    elevated_obstacle = (z > motion.ground_height_m + obstacle_height) & (z < motion.ground_height_m + body_top)
+    steep_riser = measured_steep & (z >= motion.ground_height_m - settings.get("max_step_m", 0.08))
+    obstacle = hit & ~ground & (elevated_obstacle | steep_riser)
     points = []
     for beam in range(xyz.shape[1]):
         blocking = np.flatnonzero(obstacle[:, beam])
@@ -87,6 +96,7 @@ def project_cloud(raw, settings, motion, base_height_m):
                 "terrain_slopes_deg": slopes,
                 "terrain_normals_sensor_level": ground_normals,
                 "obstacle_points_sensor_level_m": np.column_stack((xyz[obstacle, :2], z[obstacle])),
+                "steep_riser_points_sensor_level_m": np.column_stack((xyz[steep_riser, :2], z[steep_riser])),
                 "sensor_height_m": float(mount[2] + base_height_m),
                 "measured_support_height_m": float(motion.ground_height_m),
                 "raw_frame_id": "front_lidar",
@@ -113,6 +123,7 @@ class TerrainGrid(OccupancyGrid):
         self.sensor_height_m = 0.0
         self.obstacle_top_m = np.full_like(self.log_odds, -np.inf)
         self.terrain_hazard = np.zeros_like(self.log_odds, dtype=bool)
+        self.steep_riser_s = np.full_like(self.log_odds, -np.inf)
         self.height_discontinuities = np.zeros_like(self.log_odds, dtype=bool)
         self.hit_scan = np.full_like(self.log_odds, -1000, dtype=np.int32)
         self.scan_index = 0
@@ -204,6 +215,14 @@ class TerrainGrid(OccupancyGrid):
         # below the body is distinct from a raised object in its footprint.
         support_height = float(observation.metadata.get("measured_support_height_m", 0.0))
         self.terrain_hazard &= self.height_m > support_height + self.settings.get("surface_height_tolerance_m", 0.02)
+        # Keep recently measured steep edges blocked even when their returns sit
+        # within the floor-height tolerance. A height-only support filter would
+        # discard these descending/flush edges, then continuous-surface clearing
+        # could erase their obstacle hits from the navigation costmap.
+        points, col, row = self._cells(observation.metadata.get("steep_riser_points_sensor_level_m", []), pose, extrinsic)
+        self.steep_riser_s[row, col] = self.clock_s
+        steep_fresh = self.clock_s - self.steep_riser_s <= float(self.settings.get("obstacle_memory_s", 5.0))
+        self.terrain_hazard |= steep_fresh
         # Slope is measured on the height field, not from point normals: at
         # grazing incidence the layer-to-layer difference is not a surface
         # tangent and a 12 degree ramp would otherwise read as too steep.
@@ -221,6 +240,8 @@ class TerrainGrid(OccupancyGrid):
                 np.divide(np.abs(self.height_m - adjacent), gap*span, out=ratio, where=edge)
                 np.maximum(slope_ratio, ratio, out=slope_ratio)
         self.slope_deg = np.where(np.isfinite(self.height_m), np.degrees(np.arctan(slope_ratio)), np.nan)
+        measured_steep_cells = fresh & (self.slope_deg > float(self.settings["max_slope_deg"]))
+        self.terrain_hazard |= measured_steep_cells
         points, col, row = self._cells(observation.metadata.get("surface_points_sensor_level_m", []), pose, extrinsic)
         self.surface_z[row, col] = points[:, 2]
         points, col, row = self._cells(observation.metadata.get("obstacle_points_sensor_level_m", []), pose, extrinsic)
@@ -286,6 +307,7 @@ class TerrainGrid(OccupancyGrid):
         # or rubble face stands above it.
         flat_enough = (obstacle_top - height) < self.settings.get("surface_obstacle_tolerance_m", 0.10)
         drivable = known & flat_enough
+        drivable &= self.slope_deg[r0:r1, c0:c1] <= float(self.settings["max_slope_deg"])
         drivable &= self.hazard_evidence[r0:r1, c0:c1] < self.settings["occupied_log_odds_threshold"]
         reachable = np.zeros_like(drivable)
         start = (centre[1] - r0, centre[0] - c0)

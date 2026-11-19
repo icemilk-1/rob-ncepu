@@ -1,0 +1,363 @@
+{
+  "kind": "official_course_explore_collision_diagnostic_metrics",
+  "workspace": "F:\\airace_clean",
+  "baseline_commit": "969a969f9ab700cf2c04765b7f08a7fae60d09a0",
+  "runs": {
+    "pre_collision": {
+      "run": "lite2_sim/runs/mujoco_20261118_223452_be1143",
+      "result": "collision",
+      "passed": false,
+      "elapsed_simulation_s": 56.4,
+      "distance_travelled_m": 7.916000000000103,
+      "collision_stop_events": 1,
+      "map_completeness_ratio": 0.07559877622377623,
+      "known_free_cells": 16790,
+      "frontiers_visited": 4,
+      "final_truth_xy_m": [
+        1.7968270419285608,
+        8.20789237035565
+      ],
+      "minimum_clearance_m": 0.044128961069900656,
+      "clearance_samples": 564,
+      "clearance_complete": true,
+      "collision_events": [
+        {
+          "timestamp_s": 55.35,
+          "proposed_pose": [
+            1.804323513019695,
+            8.208122416394064,
+            0.02917761676223707
+          ],
+          "retained_pose": [
+            1.7968270419285608,
+            8.20789237035565,
+            0.03217761676223718
+          ],
+          "ground_height_m": 0.44999998851640555,
+          "reason": "unsupported_step_or_slope",
+          "geometry": null
+        }
+      ],
+      "arena_bbox_xy_m": [
+        0,
+        0,
+        12,
+        10
+      ],
+      "arena_coverage": {
+        "known_free_cells": 16705,
+        "occupied_cells": 321,
+        "unknown_cells": 30974,
+        "total_cells": 48000,
+        "ratio": 0.34802083333333333,
+        "definition": "free map cells inside official MJB arena XY bounding rectangle [0,12]x[0,10] m"
+      }
+    },
+    "navigate_baseline": {
+      "run": "lite2_sim/runs/mujoco_20261118_223444_fdc51e",
+      "result": "goal_reached",
+      "passed": true,
+      "elapsed_simulation_s": 6.05,
+      "distance_travelled_m": 0.4065000000000003,
+      "collision_stop_events": 0,
+      "map_completeness_ratio": null,
+      "known_free_cells": null,
+      "frontiers_visited": null,
+      "final_truth_xy_m": [
+        1.406067050729071,
+        1.0185166579972398
+      ],
+      "minimum_clearance_m": 0.09999999999999996,
+      "clearance_samples": 121,
+      "clearance_complete": true,
+      "collision_events": []
+    },
+    "post_1": {
+      "run": "lite2_sim/runs/mujoco_20261119_101158_337733",
+      "result": "map_complete",
+      "passed": true,
+      "elapsed_simulation_s": 50.4,
+      "distance_travelled_m": 3.6211249999999753,
+      "collision_stop_events": 0,
+      "map_completeness_ratio": 0.035874125874125876,
+      "known_free_cells": 7917,
+      "frontiers_visited": 1,
+      "final_truth_xy_m": [
+        1.420570443012945,
+        2.0120144059147904
+      ],
+      "minimum_clearance_m": 0.09999999999999991,
+      "clearance_samples": 504,
+      "clearance_complete": true,
+      "collision_events": [],
+      "checks": {
+        "obstacles_avoided": true,
+        "collision_free": true,
+        "stopped_for_one_second": true,
+        "finite_state": true,
+        "map_complete": true
+      },
+      "replans": 96,
+      "arena_bbox_xy_m": [
+        0,
+        0,
+        12,
+        10
+      ],
+      "arena_coverage": {
+        "known_free_cells": 7781,
+        "occupied_cells": 143,
+        "unknown_cells": 40076,
+        "total_cells": 48000,
+        "ratio": 0.16210416666666666,
+        "definition": "free map cells inside official MJB arena XY bounding rectangle [0,12]x[0,10] m"
+      }
+    },
+    "post_2": {
+      "run": "lite2_sim/runs/mujoco_20261119_101659_b1a407",
+      "result": "map_complete",
+      "passed": true,
+      "elapsed_simulation_s": 50.4,
+      "distance_travelled_m": 3.6211249999999753,
+      "collision_stop_events": 0,
+      "map_completeness_ratio": 0.035874125874125876,
+      "known_free_cells": 7917,
+      "frontiers_visited": 1,
+      "final_truth_xy_m": [
+        1.420570443012945,
+        2.0120144059147904
+      ],
+      "minimum_clearance_m": 0.09999999999999991,
+      "clearance_samples": 504,
+      "clearance_complete": true,
+      "collision_events": [],
+      "arena_bbox_xy_m": [
+        0,
+        0,
+        12,
+        10
+      ],
+      "arena_coverage": {
+        "known_free_cells": 7781,
+        "occupied_cells": 143,
+        "unknown_cells": 40076,
+        "total_cells": 48000,
+        "ratio": 0.16210416666666666,
+        "definition": "free map cells inside official MJB arena XY bounding rectangle [0,12]x[0,10] m"
+      }
+    },
+    "post_3": {
+      "run": "lite2_sim/runs/mujoco_20261119_101814_7778e3",
+      "result": "map_complete",
+      "passed": true,
+      "elapsed_simulation_s": 50.4,
+      "distance_travelled_m": 3.6211249999999753,
+      "collision_stop_events": 0,
+      "map_completeness_ratio": 0.035874125874125876,
+      "known_free_cells": 7917,
+      "frontiers_visited": 1,
+      "final_truth_xy_m": [
+        1.420570443012945,
+        2.0120144059147904
+      ],
+      "minimum_clearance_m": 0.09999999999999991,
+      "clearance_samples": 504,
+      "clearance_complete": true,
+      "collision_events": [],
+      "arena_bbox_xy_m": [
+        0,
+        0,
+        12,
+        10
+      ],
+      "arena_coverage": {
+        "known_free_cells": 7781,
+        "occupied_cells": 143,
+        "unknown_cells": 40076,
+        "total_cells": 48000,
+        "ratio": 0.16210416666666666,
+        "definition": "free map cells inside official MJB arena XY bounding rectangle [0,12]x[0,10] m"
+      }
+    },
+    "post_4": {
+      "run": "lite2_sim/runs/mujoco_20261119_101925_63a7a0",
+      "result": "map_complete",
+      "passed": true,
+      "elapsed_simulation_s": 50.4,
+      "distance_travelled_m": 3.6211249999999753,
+      "collision_stop_events": 0,
+      "map_completeness_ratio": 0.035874125874125876,
+      "known_free_cells": 7917,
+      "frontiers_visited": 1,
+      "final_truth_xy_m": [
+        1.420570443012945,
+        2.0120144059147904
+      ],
+      "minimum_clearance_m": 0.09999999999999991,
+      "clearance_samples": 504,
+      "clearance_complete": true,
+      "collision_events": [],
+      "arena_bbox_xy_m": [
+        0,
+        0,
+        12,
+        10
+      ],
+      "arena_coverage": {
+        "known_free_cells": 7781,
+        "occupied_cells": 143,
+        "unknown_cells": 40076,
+        "total_cells": 48000,
+        "ratio": 0.16210416666666666,
+        "definition": "free map cells inside official MJB arena XY bounding rectangle [0,12]x[0,10] m"
+      }
+    },
+    "post_5": {
+      "run": "lite2_sim/runs/mujoco_20261119_102035_4c6546",
+      "result": "map_complete",
+      "passed": true,
+      "elapsed_simulation_s": 50.4,
+      "distance_travelled_m": 3.6211249999999753,
+      "collision_stop_events": 0,
+      "map_completeness_ratio": 0.035874125874125876,
+      "known_free_cells": 7917,
+      "frontiers_visited": 1,
+      "final_truth_xy_m": [
+        1.420570443012945,
+        2.0120144059147904
+      ],
+      "minimum_clearance_m": 0.09999999999999991,
+      "clearance_samples": 504,
+      "clearance_complete": true,
+      "collision_events": [],
+      "arena_bbox_xy_m": [
+        0,
+        0,
+        12,
+        10
+      ],
+      "arena_coverage": {
+        "known_free_cells": 7781,
+        "occupied_cells": 143,
+        "unknown_cells": 40076,
+        "total_cells": 48000,
+        "ratio": 0.16210416666666666,
+        "definition": "free map cells inside official MJB arena XY bounding rectangle [0,12]x[0,10] m"
+      }
+    },
+    "post_navigate_recheck": {
+      "run": "lite2_sim/runs/mujoco_20261119_102323_fa295a",
+      "result": "goal_reached",
+      "passed": true,
+      "elapsed_simulation_s": 6.05,
+      "goal_error_m": 0.08844836960886494,
+      "distance_travelled_m": 0.4065,
+      "collision_stop_events": 0,
+      "minimum_clearance_m": 0.1,
+      "clearance_complete": true
+    }
+  },
+  "collision_evidence": {
+    "event": {
+      "timestamp_s": 55.35,
+      "proposed_pose": [
+        1.804323513019695,
+        8.208122416394064,
+        0.02917761676223707
+      ],
+      "retained_pose": [
+        1.7968270419285608,
+        8.20789237035565,
+        0.03217761676223718
+      ],
+      "ground_height_m": 0.44999998851640555,
+      "reason": "unsupported_step_or_slope",
+      "geometry": null
+    },
+    "active_frontier_target_xy_m": [
+      2.525,
+      7.525
+    ],
+    "local_rollout_at_t55_s": {
+      "candidate_count": 25,
+      "valid_count": 1,
+      "rejected": {
+        "terrain": 0,
+        "support": 0,
+        "map_edge": 0,
+        "occupied": 0,
+        "unknown": 0,
+        "turn_unknown": 0,
+        "rotation_clearance": 0
+      },
+      "best": [
+        -0.8197742839574694,
+        0.15,
+        0.0
+      ]
+    },
+    "pose_estimate_at_terminal": {
+      "truth_m_rad": [
+        1.7968270419285608,
+        8.20789237035565,
+        0.03217761676223718
+      ],
+      "map_estimate_m_rad": [
+        1.7944253115410786,
+        8.173396059981219,
+        0.03108107411866179
+      ],
+      "map_truth_position_error_m": 0.03457981692119298,
+      "map_truth_yaw_error_rad": 0.0010965426435753933
+    },
+    "measured_support_probe_at_candidate": {
+      "support_height_before_m": 0.44999998851640555,
+      "ray_surface_height_m": 0.4406418015604593,
+      "height_change_m": -0.00935818695594626,
+      "surface_normal_xyz": [
+        0.97406155,
+        -0.03689695,
+        0.22325481
+      ],
+      "normal_slope_deg": 77.1,
+      "configured_max_slope_deg": 15.0,
+      "maximum_step_m": 0.12,
+      "ray_surface_cell": {
+        "center_xy_m": [
+          1.825,
+          8.225
+        ],
+        "height_m": 0.4435585141181946,
+        "slope_deg": 0.4156096875667572,
+        "terrain_hazard": false
+      },
+      "adjacent_downhill_cell": {
+        "center_xy_m": [
+          1.875,
+          8.225
+        ],
+        "height_m": 0.34137827157974243,
+        "slope_deg": 34.545677185058594,
+        "terrain_hazard": false
+      }
+    },
+    "last_5s_motion": {
+      "trace_frames": 102,
+      "command_frames": 101,
+      "mean_linear_command_m_s": 0.14018432647974804,
+      "mean_executed_linear_m_s": 0.13840686274509803,
+      "mean_angular_command_rad_s": -0.2057044245713457,
+      "mean_executed_angular_rad_s": -0.20348754579709927,
+      "local_minimum_envelope_clearance_m": 0.09999998724441254,
+      "clearance_time_s": 52.95,
+      "clearance_geometry": "official_70"
+    }
+  },
+  "repair_validation": {
+    "official_exploration_runs": 5,
+    "collision_free_runs": 5,
+    "all_terminal_results": "map_complete (no reachable frontier)",
+    "full_arena_coverage_claimed": false,
+    "note": "The unchanged robot traveled 3.621 m, integrated 504 scans, and visited one frontier; map_complete here means no reachable frontier under the safety map. Coverage was 16.21% of the 12x10 m arena bounding box, so this is not whole-arena coverage."
+  }
+}
