@@ -1,0 +1,38 @@
+{
+  "build_identity": "b7bf95476c620f96cffec8171d539b9b",
+  "task_id": "m25-unreachable-0697b96306",
+  "command_id": "m25-unreachable-command-bb239db827",
+  "ack": {
+    "ok": false,
+    "message": "shared_core:unreachable",
+    "state": "failed",
+    "motion_output_enabled": false,
+    "shadow": true,
+    "task_id": "m25-unreachable-0697b96306",
+    "command_id": "m25-unreachable-command-bb239db827"
+  },
+  "task_state": "failed",
+  "path": [],
+  "path_frame": "map",
+  "candidate": {
+    "linear_m_s": 0.0,
+    "angular_rad_s": 0.0,
+    "safety_core_suggestion": [
+      0.0,
+      0.0
+    ],
+    "created_monotonic_s": 995.566607729,
+    "valid_until_monotonic_s": 995.766607729,
+    "sequence": 11796,
+    "shadow": true,
+    "motion_output_enabled": false,
+    "zero_reason": "no_input",
+    "authority": "shadow_no_sdk",
+    "task_id": null,
+    "task_state": null,
+    "safety_core_zero_reason": "no_input",
+    "raw_navigation_suggestion": null
+  },
+  "motion_output_enabled": false,
+  "map_identity": "m25-shadow-blocked"
+}

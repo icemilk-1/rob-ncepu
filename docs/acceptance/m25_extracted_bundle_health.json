@@ -1,0 +1,20 @@
+{
+  "bundle": "dist/onboard-shadow-m25-20261119/lite2_onboard_shadow_m25.zip",
+  "bundle_sha256": "2762f15b5a333044bbb5a469fc6a1f5dac66a1d8ea775e36ac534e5c208f9b47",
+  "extracted_under_clean": "tmp_test/m25_extracted_bundle_20261119",
+  "compileall": "passed",
+  "imports": "lite2_sim.onboard, host_ui.app.server, navigation_core passed",
+  "windows_http_health": {
+    "endpoint": "http://127.0.0.1:8720/api/health",
+    "status": 200,
+    "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+    "runtime_location": "onboard",
+    "motion_output_enabled": false
+  },
+  "shutdown": {
+    "runner_stopped": true,
+    "port_8720_listener_remaining": false,
+    "wsl_tmp_runtime_dir_remaining": false
+  },
+  "xavier_aarch64_validated": false
+}

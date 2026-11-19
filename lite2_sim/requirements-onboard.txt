@@ -1,4 +1,6 @@
-# Python 3.10+ controller runtime on Xavier; ROS Melodic ingress uses system Python 2.
+# Python 3.10+ onboard Runtime and existing FastAPI HTTP/WS gateway.
+# Keep this environment separate from ROS Melodic's Python 2 ingress process.
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1
+python-multipart>=0.0.9,<1
 numpy>=1.23,<2.0
-# Optional acceleration. SpatialGuard falls back to its Python implementation.
-# numba>=0.57,<0.60

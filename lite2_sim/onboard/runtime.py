@@ -12,7 +12,7 @@ from host_ui.app.config import Config
 from host_ui.app.node import HostNode
 
 from .missions import MissionLedger, TERMINAL_STATES
-from .transport import ShadowRosTransport
+from .transport import ShadowRosTransport, finite_payload
 from .recorder import AsyncRecorder
 from .rescue_observation import StationaryObservation
 from navigation_core.race_stages import RaceStageManager
@@ -44,6 +44,7 @@ class OnboardNode(HostNode):
         self.ledger = MissionLedger(target)
         self.socket_path = socket_path or config.get("onboard.socket_path", "/tmp/airace-p6-ingress.sock")
         self._latency = []
+        self._last_diagnostic_s = 0.0
         self.last_task_response = None
         self._stage_ids = config.get("onboard.stage_ids", ["S0"])
         if not isinstance(self._stage_ids, list) or not all(isinstance(value, str) and value for value in self._stage_ids):
@@ -374,6 +375,19 @@ class OnboardNode(HostNode):
                 interval_s=None if len(self._latency) == 0 else now - self._latency[-1]["monotonic_s"],
                 input_fault=fault))
             self._latency = self._latency[-1500:]
+            if isinstance(self.transport, ShadowRosTransport) and now - self._last_diagnostic_s >= .2:
+                self._last_diagnostic_s = now
+                grid = self.map
+                transport = self.transport
+                status = dict(self.task_snapshot(), nav=self.nav.snapshot().as_dict(),
+                              pose=self.map_pose(), map=grid.describe() if grid else None,
+                              candidate=dict(transport.candidate),
+                              last_task_response=self.last_task_response,
+                              control_samples=self._latency[-10:], motion_output_enabled=False)
+                transport.publish_diagnostic("navigation_status", finite_payload(status))
+                transport.publish_diagnostic("navigation_path", dict(
+                    frame_id=grid.name if grid is not None else "map",
+                    points=self.plan_preview()))
             return result
 
     def receive_detection(self, payload):
