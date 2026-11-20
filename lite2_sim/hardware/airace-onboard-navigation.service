@@ -5,8 +5,9 @@ Requires=airace-onboard-ingress.service
 
 [Service]
 Type=simple
-WorkingDirectory=/home/ysc/airace_p6_onboard/source
-ExecStart=/bin/bash /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/run_onboard_navigation.sh
+WorkingDirectory=@DEPLOY_ROOT@
+Environment=AIRACE_DEPLOY_ROOT=@DEPLOY_ROOT@
+ExecStart=/bin/bash @DEPLOY_ROOT@/lite2_sim/hardware/run_onboard_navigation.sh
 Environment=ROS_MASTER_URI=http://127.0.0.1:11311
 Environment=PYTHONUNBUFFERED=1
 Restart=on-failure

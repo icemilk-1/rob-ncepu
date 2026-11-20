@@ -34,7 +34,7 @@ roslaunch realsense2_camera rs_camera_424_240.launch serial_no:=215322072016
 
 > **历史状态（2026-11-14 17:20）：机器人网络再次不可达**
 > 1.3.0 已完成：机载桥接统一控制心跳、`/airace/stand|lie|estop` 服务、深度门禁同源时钟（py2.7 ctypes CLOCK_MONOTONIC）、诊断字段与 UI 分层。
-> 待网络恢复后执行：`tmp/ssh_push.py` 同步桥接（自动备份）→ 重启桥接 → 重启上位机 → `tmp/real_control_verify.py`（只验站立/趴下/使能/解除/停车，不行走）。
+> 待网络恢复后执行：备份并同步 `lite2_sim/hardware/` 下的桥接文件 → 重启桥接 → 重启上位机 → `host_ui/tools/verify_posture_cycle.py`（只验站立/趴下，不行走、不使能）。工作区没有 `tmp/ssh_push.py` 与 `tmp/real_control_verify.py`，它们是旧工作区脚本，未随迁。
 > 任何一步无响应/心跳异常/保护状态：立即停止，保存 `/tmp/airace_bridge.log`、`/api/status`、事件日志后再询问用户。
 
 > 机器人离线时以下为**回到现场后的逐项验收步骤**。每步记录输出，完成后把结果存到 `tmp/host_ui_real_*.json`。
@@ -51,7 +51,7 @@ roslaunch realsense2_camera rs_camera_424_240.launch serial_no:=215322072016
 ## 0. 准备
 
 ```powershell
-cd F:\airace
+cd F:\airace_clean
 $env:HOST_UI_SSH_PASSWORD = "<机载 ysc 用户密码>"   # 不写入仓库
 python host_ui/run.py --link ssh_ros --config host_ui/config.json --no-open
 ```
@@ -62,15 +62,16 @@ python host_ui/run.py --link ssh_ros --config host_ui/config.json --no-open
 python host_ui/tools/real_robot_acceptance.py --out tmp/host_ui_real_acceptance_readonly.json
 ```
 
-1.3.0 起再跑控制专项验收（站立/趴下/使能/解除/停车，不行走）：
+1.3.0 起再跑姿态专项验收（站立/趴下，不行走、不使能）：
 
 ```powershell
-python tmp/real_control_verify.py
+python host_ui/tools/verify_posture_cycle.py --out tmp/posture_cycle.json
 ```
 
-它检查：控制会话建立、站立后 3 s 内心跳 `heartbeat_sent` 持续增加且 `heartbeat_age_s<0.5`、
-`depth_fresh=true`、使能 `armed/mode_confirmed`、停车零速、解除、趴下；失败会保存
-`tmp/real_control_verify.json` 与最后状态。
+它通过 UI WebSocket 申请操控权并每 0.5 s 发送控制心跳，逐次请求站立/趴下并等待 `basic` 到达目标值。
+链路帧龄过期、姿态失败/取消或 `basic` 进入 8/9/11 保护状态时立即停止并保存报告。
+使能/解除/零速停车属于运动相关步骤，只能用下一条 `--allow-motion` 验收覆盖。
+旧工作区的 `tmp/real_control_verify.py` 未随迁，不再可用。
 
 体检通过后再做下面的运动验收（有人监护、物理急停在手）：
 

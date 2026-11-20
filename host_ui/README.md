@@ -22,10 +22,13 @@ Windows 桌面程序支持双击启动、独立窗口、后台服务管理与 SS
 ## 1. 快速开始（无需机器人）
 
 ```powershell
-cd F:\airace
+cd F:\airace_clean
 python -m pip install -r host_ui/requirements-host-ui.txt
-python host_ui/run.py --link mock --no-open
+python host_ui/run.py --link mock --config host_ui/config.json --no-open
 ```
+
+> 必须显式传 `--config`。不传时会读取桌面持久配置 `%LOCALAPPDATA%\Lite2HostUI\host_ui\config.json`，
+> 其中录制开关可能为开启且目录指向旧工作区 `F:\airace`（事故记录见 `docs/M0_GUI_REPORT.md:81`）。
 
 浏览器打开 <http://127.0.0.1:8710/>。
 
@@ -147,7 +150,13 @@ $env:HOST_UI_SSH_PASSWORD = "..."
 - 上位机不再从 Windows 直发模式指令；SSH 流只调用上述服务，避免多终端争抢。
 - 状态接口：`/api/status` 的 `link.control.control_session`：
   `{active, heartbeat_sent, heartbeat_age_s, started_at, paused_reason}`。
-- 部署/更新：`python tmp/ssh_push.py <本地文件> <机载路径>` 会先备份为 `*.bak_20261114_standfix`，再重启机载桥接（Python 3.6）。
+- 部署/更新：工作区内没有 `tmp/ssh_push.py`（旧工作区脚本，未随迁）。推送时先备份机载原文件，再传输并重启桥接（Python 3.6）：
+  ```powershell
+  scp lite2_sim/hardware/lite2_live.py ysc@192.168.1.103:/home/ysc/<部署根>/lite2_sim/hardware/lite2_live.py.new
+  ssh ysc@192.168.1.103 "cp /home/ysc/<部署根>/lite2_sim/hardware/lite2_live.py{,.bak_\$(date +%Y%m%d_%H%M%S)} && mv /home/ysc/<部署根>/lite2_sim/hardware/lite2_live.py.new /home/ysc/<部署根>/lite2_sim/hardware/lite2_live.py"
+  ssh ysc@192.168.1.103 "sudo systemctl restart airace-vendor-bridge"
+  ```
+  只推 `lite2_sim/hardware/` 下的文件；根目录旧副本已归档到 `legacy/root_duplicates_20261120/`，不要使用。
 
 **深度心跳时钟（同源要求）**
 
@@ -232,7 +241,7 @@ python host_ui/tools/real_robot_acceptance.py --allow-motion --confirm "现场�
 
 工具会依次检查：链路与帧增长 → 深度心跳 ≤0.5 s → basic 可读 → 站/趴 → 使能（armed+mode_confirmed）→ 低速位移 → 停车零速/停车距离 → 软件急停锁存 → 长按复位 → 解除；失败项会单独列出，记录 JSON 可直接归档进交付材料。
 
-UI 无头验收脚本参考 `tmp/ui_audit.py`、`tmp/ui_probe.py`、`tmp/integration_check.py`（Chrome CDP）。
+UI 无头验收脚本（`tmp/ui_audit.py` 等 Chrome CDP 工具）仅存在于旧工作区 `F:\airace`，未随迁；本工作区可用的验收工具是 `host_ui/tools/real_robot_acceptance.py` 与 `host_ui/tools/verify_posture_cycle.py`。
 
 ---
 

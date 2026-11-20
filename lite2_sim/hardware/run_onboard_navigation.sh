@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-source_root="${AIRACE_SOURCE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+source_root="${AIRACE_DEPLOY_ROOT:-${AIRACE_SOURCE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
 export PYTHONPATH="$source_root${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 exec /usr/bin/python3 -m lite2_sim.onboard.runtime_node \
