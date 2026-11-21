@@ -7,7 +7,7 @@
 # /home/ysc/... paths.
 #
 # It never starts a service. Review the rendered units, then follow
-# docs/部署与现场清单_20261120.md and start them one at a time.
+# docs/operations/deployment-checklist.md and start them one at a time.
 #
 # Usage (on the Xavier):
 #   sudo bash scripts/install_onboard_units.sh --deploy-root /home/ysc/airace_clean
@@ -76,7 +76,7 @@ fi
 
 cat <<EOF
 
-未启动任何服务。启动前按 docs/部署与现场清单_20261120.md 逐项确认：
+未启动任何服务。启动前按 docs/operations/deployment-checklist.md 逐项确认：
   1. 先只读核对 python 版本、ROS 环境、现有进程与 8720/11311 端口占用；
   2. 桥接与机载导航不要同时用 systemd 和 roslaunch 两种方式启动；
   3. 首次启动前确认机器人趴下、急停在手、现场有人监护。

@@ -106,4 +106,4 @@ python lite2_sim/tools/verify_rescue_replay.py --out research/rescue_vision/resu
 - Existing TF timing/map-correction freshness remains an S0 real-motion blocker. The onboard service remains shadow-only (`motion_output_enabled=false`); SDK authority was not changed.
 - Xavier CPU/GPU, memory, latency, queue-drop and combined SLAM/navigation load are unmeasured. PC CPU timing does not transfer to Xavier.
 
-See [ONBOARD_DEPLOYMENT_CHECKLIST.md](ONBOARD_DEPLOYMENT_CHECKLIST.md) and `docs/p6_onboard/TF_TIMING_REPORT.md`, `CONTROL_AUTHORITY_AUDIT.md`, and `S0_REAL_ACCEPTANCE.md` for the field gates and rollback procedure.
+See [ONBOARD_DEPLOYMENT_CHECKLIST.md](ONBOARD_DEPLOYMENT_CHECKLIST.md) and `docs/subsystems/onboard/TF_TIMING_REPORT.md`, `CONTROL_AUTHORITY_AUDIT.md`, and `S0_REAL_ACCEPTANCE.md` for the field gates and rollback procedure.

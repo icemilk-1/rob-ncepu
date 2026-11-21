@@ -106,7 +106,7 @@ def build(output_dir):
         "still contain site-specific `/home/ysc/airace_p6_onboard/source` paths and must be "
         "reviewed and edited for a deployment site. Do not start them as part of this build.\n\n"
         "For WSL development, run `bash lite2_sim/hardware/run_onboard_shadow_wsl.sh`. "
-        "For an onsite deployment, first follow `docs/M25_ONBOARD_INTEGRATION_REPORT.md` "
+        "For an onsite deployment, first follow `docs/subsystems/onboard/reports/M25_ONBOARD_INTEGRATION_REPORT.md` "
         "and its read-only checklist.\n",
         encoding="utf-8")
 

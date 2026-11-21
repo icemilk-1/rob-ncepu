@@ -1,6 +1,6 @@
 # Navigation Replay & Benchmark
 
-Final acceptance evidence: [ACCEPTANCE.md](ACCEPTANCE.md). Final baseline ledger: `results/unified_controller_course`; complete two-fault ledger: `results/unified_fault_matrix`. Both provide `runs.json`, `summary.json`, `metrics.csv`, and `report.md`. `results/matrix_audit.json` checks all 27 required cases.
+Final acceptance evidence: [ACCEPTANCE.md](../docs/subsystems/benchmark/ACCEPTANCE.md). Final baseline ledger: `results/unified_controller_course`; complete two-fault ledger: `results/unified_fault_matrix`. Both provide `runs.json`, `summary.json`, `metrics.csv`, and `report.md`. `results/matrix_audit.json` checks all 27 required cases.
 
 ## Real-data replay
 

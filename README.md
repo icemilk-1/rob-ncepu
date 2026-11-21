@@ -30,12 +30,12 @@ airace_clean/
 视觉离线端到端（conda yolo_env，CPU）：见 `docs/acceptance/迁移验证记录_20261118.md` §5。
 
 ## Xavier 真机部署（影子，无运动权限）
-现场入口：`docs/部署与现场清单_20261120.md`（权威文件位置、只读前置、执行顺序、回滚）。
+现场入口：`docs/operations/deployment-checklist.md`（权威文件位置、只读前置、执行顺序、回滚）。
 1. 将整个仓库放到 Xavier（Python 控制进程导入 host_ui 与共享核心）。
 2. `bash scripts/setup_catkin_ws.sh ~/catkin_ws` 创建符号链接，`catkin_make`。
 3. 外部依赖（机器人已装，不在仓库）：`hdl_graph_slam`、`rslidar_pointcloud`、厂商 SDK bridge、ROS Melodic 基础包。
 4. 机载 Python 3.10+ 装 `lite2_sim/requirements-onboard.txt`（NumPy<2.0，Xavier 兼容 wheel）。
-5. 按 `lite2_sim/ONBOARD_ROS1.md` 与 `docs/p6_onboard/` 启动 ingress 与影子导航；**先影子，后安全实机**。
+5. 按 `lite2_sim/ONBOARD_ROS1.md` 与 `docs/subsystems/onboard/` 启动 ingress 与影子导航；**先影子，后安全实机**。
 6. 视觉按 `research/rescue_vision/ONBOARD_DEPLOYMENT_CHECKLIST.md`（D435i 对齐/外参/图像时刻 TF/Xavier 时延）。
 
 ## 里程碑（Git tag）
@@ -48,7 +48,7 @@ airace_clean/
 - 未通过/待现场：自主探索（官方场地碰撞，旧工作区同样）、一切实机运动（S0 未通过）、P6-VISION 第 9 阶段真机、完整定位时效、独立 3-D 障碍门禁、SDK 控制权切换、SCAN 真机（暂停）。
 
 ## 安全边界
-机载控制器不发布 SDK 指令、不发布 `/airace/cmd_vel`；`/airace/onboard/candidate` 仅诊断建议。无运动权限切换实现。任何实机运动前须现场授权、空旷平地、物理急停与监护员，按 `docs/p6_onboard/S0_REAL_ACCEPTANCE.md` 门禁逐项通过。
+机载控制器不发布 SDK 指令、不发布 `/airace/cmd_vel`；`/airace/onboard/candidate` 仅诊断建议。无运动权限切换实现。任何实机运动前须现场授权、空旷平地、物理急停与监护员，按 `docs/subsystems/onboard/S0_REAL_ACCEPTANCE.md` 门禁逐项通过。
 
 ## 参考
 - 审计与迁移：`docs/audit/{代码审计报告,迁移清单,验收状态矩阵}_20261118.md`

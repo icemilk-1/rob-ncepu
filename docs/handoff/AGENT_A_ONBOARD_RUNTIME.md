@@ -1,7 +1,7 @@
 # Agent A — 机载唯一运行时与身份自证
 
 > 本文件是给一个**独立** Codex/Claude 智能体的完整任务书。它不依赖任何对话历史。
-> 配套阅读：`docs/HANDOFF_20261119.md`（背景与问题编号 S0-1 / S0-2 / S1-2 / S1-3）。
+> 配套阅读：`docs/subsystems/onboard/reports/HANDOFF_20261119.md`（背景与问题编号 S0-1 / S0-2 / S1-2 / S1-3）。
 
 ## 角色与目标
 
@@ -62,7 +62,7 @@ systemd 可靠启动、被 Windows 正确识别，同时**不产生任何真实�
    （不同端口/不同 ledger 也要被拒）、`/api/health` 身份字段齐全、`tick_alive`/`ingress_connected`
    能降级为 `false`、无 `/airace/cmd_vel` 发布路径。
 7. **文档**：新建 `docs/ONBOARD_API_CONTRACT.md`（内容见下方"契约要求"），
-   更新 `docs/p6_onboard/ONBOARD_ARCHITECTURE.md`，新建 `docs/p6_onboard/RUNTIME_ENV_FACTS.md`
+   更新 `docs/subsystems/onboard/ONBOARD_ARCHITECTURE.md`，新建 `docs/subsystems/onboard/RUNTIME_ENV_FACTS.md`
    记录 H1/H2/H3 的现场核实输出。
 
 ## 契约要求（`docs/ONBOARD_API_CONTRACT.md` 必须包含）
@@ -99,7 +99,7 @@ systemd 可靠启动、被 Windows 正确识别，同时**不产生任何真实�
 - `lite2_sim/scripts/run_onboard_navigation.py`
 - `lite2_sim/requirements-onboard.txt`
 - `lite2_sim/tests/test_onboard_*.py`
-- `docs/ONBOARD_API_CONTRACT.md`、`docs/p6_onboard/**`
+- `docs/ONBOARD_API_CONTRACT.md`、`docs/subsystems/onboard/**`
 
 **禁止修改（越界即视为任务失败）**
 - `host_ui/**`（全部，含 `server.py`/`node.py`/`desktop.py`）——由 Agent B 负责
@@ -149,7 +149,7 @@ rostopic info /airace/cmd_vel    # 本阶段不得出现 onboard 发布者
 1. 改动清单：文件 + 行为变化 + 为什么。
 2. 上述每条命令的**实际输出**（Windows 与机载；无法执行的明确标注"未执行，原因…"）。
 3. G1 门禁证据：单进程 / 单监听 / 单锁 / 第二实例失败 / 健康身份字段。
-4. H1/H2/H3 核实结果，写入 `docs/p6_onboard/RUNTIME_ENV_FACTS.md`。
+4. H1/H2/H3 核实结果，写入 `docs/subsystems/onboard/RUNTIME_ENV_FACTS.md`。
 5. **跨方需求**：需要 host_ui 侧配合的接口，列成清单交给 Agent B，不要自己动手。
 6. 回退步骤：如何一键恢复旧 systemd 单元与旧入口。
 

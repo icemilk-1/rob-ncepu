@@ -1,0 +1,137 @@
+# 部署与现场清单（2026-11-20）
+
+本清单是现场部署的唯一入口。它记录权威文件位置、证据等级、只读前置检查和执行顺序，
+并说明 2026-11-20 整理时移走/修正的内容。
+
+## 1. 权威文件位置
+
+| 用途 | 权威路径 | 说明 |
+| --- | --- | --- |
+| 厂商桥接、执行门禁、ROS 节点、启动脚本 | `lite2_sim/hardware/` | 唯一部署源；只从这里推送 |
+| systemd 单元 | `lite2_sim/hardware/airace-*.service` | 已改为 `@DEPLOY_ROOT@` / `@DEPLOY_USER@` 模板，用 `scripts/install_onboard_units.sh` 渲染 |
+| 上位机 | `host_ui/` | 启动必须显式 `--config host_ui/config.json` |
+| 首次低速运动候选包 | `dist/lite2-day-candidate-20261120/` | 冻结包，含现场操作单与记录模板 |
+| 机载影子候选包 | `dist/onboard-shadow-m25-20261119/` | 冻结包，仅 Shadow |
+| 旧的根目录副本 | `F:\airace_archive\20261121\legacy\root_duplicates_20261120\` | **不要使用**；已移出工作区归档并从 git 移除；其中 `lite2_live.py`、`bridge_runtime.py`、`airace-vendor-bridge.service` 是过期版本 |
+| `tmp/ssh_push.py`、`tmp/real_control_verify.py` 等 | 不存在于本工作区 | 旧工作区脚本，未随迁；替代工具见 §5 |
+
+> 仓库根原先的 `MANIFEST.sha256` 是 2026-11-20 10:46 的全仓库哈希快照，在当天后续改动后已过期，
+> 会让 `scripts/lite2_day_candidate_acceptance.py` 的清单校验失败；整理时已随旧副本移入
+> `F:\airace_archive\20261121\legacy\root_duplicates_20261120\`。需要完整性清单时重新生成。候选包内的
+> `MANIFEST.sha256` / `SHA256SUMS` / `MANIFEST.json` 未改动，仍然有效。
+
+## 2. 三条部署轨道与证据等级
+
+分级口径：VERIFIED（代码 + 可复现运行证据）／OFFLINE-ONLY（仅 Windows、WSL 或仿真）／
+UNVERIFIED（有代码无运行证据）／NEEDS-HW（只能上真机判定）／BLOCKED（有证据表明当前不可行）。
+
+| 轨道 | 内容 | 当前等级 | 依据 |
+| --- | --- | --- | --- |
+| A. 上位机低速控制 | Windows `ssh_ros` → 机载桥接 → 厂商 UDP | 回归 OFFLINE-ONLY；本工作区版本 **UNVERIFIED on hardware**；行走/停车/急停 **NEEDS-HW** | `docs/acceptance/lite2_day_candidate_20261120.md`；真机历史证据来自旧工作区 2026-11-14 |
+| B. 机载影子导航 M2.5 | `python -m lite2_sim.onboard`，无 SDK 输出 | WSL/Windows 联测 **VERIFIED**；Xavier/aarch64 **NEEDS-HW**；运动输出 **BLOCKED（按设计未实现）** | `docs/subsystems/onboard/reports/M25_ONBOARD_INTEGRATION_REPORT.md` |
+| C. ROS 建图/定位栈 | `navigation_mapping.launch` + hdl_graph_slam + ingress | **NEEDS-HW**；定位有效需收到新的原始图优化事件 | `lite2_sim/ONBOARD_ROS1.md` |
+
+三条轨道互不替代：B 通过不等于 A 通过，A 的点动通过也不等于 S0 运动验收。
+
+## 3. 只读前置（任何启动之前）
+
+Windows：
+
+```powershell
+cd F:\airace_clean
+python scripts/check_environment.py
+ping 192.168.1.103
+```
+
+Xavier（`ssh ysc@192.168.1.103`，只读）：
+
+```bash
+/usr/bin/python3 -V
+/usr/bin/python -V
+bash <部署根>/scripts/check_xavier_time.sh
+systemctl show airace-onboard-navigation.service airace-onboard-ingress.service \
+  -p LoadState -p ActiveState -p MainPID -p FragmentPath --no-pager
+ss -lntp 'sport = :8720'
+ps -eo pid,ppid,cgroup,args | grep -E '[l]ite2_sim.onboard|[o]nboard_ros_ingress|[l]ite2_live'
+```
+
+要确认的事实：
+
+- 三套解释器互不混用：桥接 Python 3.6、机载 runtime Python 3.10+、ROS ingress `/usr/bin/python`（Melodic Py2）。
+- 时钟已同步（机器人历史上是 2018 年）；未同步时录制时间轴不可用。
+- 同一 ledger 只有一个 owner；8720 监听 PID 的 cgroup 与预期启动方式一致。
+- 桥接和机载导航不要同时用 systemd 与 roslaunch 两种方式启动。
+
+## 4. 安装 systemd 单元（可选）
+
+单元是模板，不能直接 `cp` 到 `/etc/systemd/system`。在 Xavier 上：
+
+```bash
+cd ~/airace_clean
+sudo bash scripts/install_onboard_units.sh --deploy-root "$PWD" --user ysc
+```
+
+脚本只做渲染 + `daemon-reload`，**不启动任何服务**；`--enable` 也只设置开机自启。
+安装后先 `systemctl cat airace-vendor-bridge.service` 核对路径，再逐项启动：
+
+```bash
+sudo systemctl start airace-vendor-bridge.service
+rostopic echo -n 1 /airace/execution
+sudo systemctl start airace-onboard-ingress.service
+rostopic echo -n 1 /airace/onboard/ingress_status
+```
+
+机载导航也可以不用 systemd，按 `lite2_sim/ONBOARD_ROS1.md` 用 `roslaunch` 启动；两种方式二选一。
+
+## 5. 现场执行顺序（A 轨道优先）
+
+前提：与机器人同网段、急停在手、场地清空、App/遥控器不占控制终端。
+
+1. 启动上位机（显式配置，关闭录制）：
+
+```powershell
+$env:HOST_UI_SSH_PASSWORD = "<机载 ysc 密码>"
+cd F:\airace_clean
+python host_ui/run.py --link ssh_ros --config host_ui/config.json --no-open
+```
+
+2. 只读体检（不发运动指令）：
+
+```powershell
+python host_ui/tools/real_robot_acceptance.py --out docs/acceptance/host_ui_real_readonly_20261120.json
+```
+
+3. 姿态专项（站立/趴下，不行走、不使能）：
+
+```powershell
+python host_ui/tools/verify_posture_cycle.py --out docs/acceptance/posture_cycle_20261120.json
+```
+
+4. 有人监护的低速点动，按 `dist/lite2-day-candidate-20261120/现场操作单.md` 逐项记录：
+
+```powershell
+python host_ui/tools/real_robot_acceptance.py --allow-motion --confirm "现场有人监护" --speed 0.05
+```
+
+点动必须记录：控制器收到的目标速度、桥端实际 UDP 包、机器人是否平移、零速后残余位移，
+以及 `stop_feedback.status`（`zero_sent` / `vendor_zero_confirmed` / `feedback_insufficient`）。
+
+5. 只有点动通过后才做断开/取消测试，再谈 Xavier 规划 GOTO。
+
+## 6. 回滚
+
+- 先用现场负责人确认的方式停止服务，保留日志、ledger 快照和 `/tmp/airace_bridge.log`。
+- 恢复上一版 unit / 配置 / `lite2_sim/hardware/` 文件；核对文件哈希与端口占用。
+- 状态不清楚时保持停机，不靠猜测重启。
+
+## 7. 本轮整理做了什么
+
+- 根目录 29 个与 `lite2_sim/hardware/` 重复的文件曾移入 `legacy/root_duplicates_20261120/`；2026-11-21 结构整理时已归档到 `F:\airace_archive\20261121\legacy\root_duplicates_20261120\` 并从 git 移除。
+- `host_ui/README.md` 与 `docs/subsystems/host_ui/REAL_ROBOT_CHECKLIST.md` 中 `cd F:\airace` 改为 `F:\airace_clean`；
+  删除对不存在脚本的调用，替换为工作区现有工具。
+- 三个 systemd 单元改为模板；新增 `scripts/install_onboard_units.sh`。
+- `run_bridge_service.sh` 改为在脚本自身目录启动，不再依赖旧的部署根路径；
+  `run_onboard_ros_ingress.sh` 支持 `AIRACE_EVIDENCE_ROOT`，证据默认写回部署根 `evidence/`。
+
+本轮整理**不改变任何验收状态**：S0 实机运动、停车距离、进程兜底、定位时效、独立三维障碍门禁、
+SDK 控制权切换、P6-VISION 第 9 阶段仍为未通过或待现场。

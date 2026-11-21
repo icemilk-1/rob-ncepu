@@ -1,7 +1,7 @@
 # Agent B — Windows GUI 远程任务客户端与身份校验
 
 > 本文件是给一个**独立** Codex/Claude 智能体的完整任务书。它不依赖任何对话历史。
-> 配套阅读：`docs/HANDOFF_20261119.md`（背景与问题编号 S0-3 / S1-1 / S1-3）。
+> 配套阅读：`docs/subsystems/onboard/reports/HANDOFF_20261119.md`（背景与问题编号 S0-3 / S1-1 / S1-3）。
 
 ## 角色与目标
 
@@ -35,7 +35,7 @@
 - 录制陷阱：`run.py::default_config_path`（`run.py:33-39`）会优先读取
   `%LOCALAPPDATA%\Lite2HostUI\host_ui\config.json`。上一轮 M0 验收因未显式传 `--config`，
   在该持久配置驱动下把录制目录写进了 `F:\airace`，违反了"不修改旧基线"约束，且系统策略拒绝递归删除
-  （见 `docs/M0_GUI_REPORT.md:81-87`）。**你必须避免重演。**
+  （见 `docs/subsystems/host_ui/M0_GUI_REPORT.md:81-87`）。**你必须避免重演。**
 
 ## 你的职责（只做这些）
 
@@ -96,7 +96,7 @@
 - `host_ui/app/nav.py` 的规划逻辑、`PointNavigator`、`navigation_core/**`
 - `host_ui/web/map.js`（地图拾取与绘制保持不动）
 - 任何 `.spec` / EXE / 安装目录 / `build_desktop.ps1` / `install_desktop.ps1`
-- `docs/ONBOARD_API_CONTRACT.md`（只读消费）、`docs/p6_onboard/**`
+- `docs/ONBOARD_API_CONTRACT.md`（只读消费）、`docs/subsystems/onboard/**`
 - `F:\airace`（任何读写删除）
 
 ## 绝对安全约束
