@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Expose the clean-workspace ROS packages into a catkin workspace via symlinks.
 # The repository keeps lite2_sim/ and host_ui/ at its root so that root-relative
-# references (research/, resources/, ../host_ui/config.json) resolve unchanged.
+# references (research/, ../host_ui/config.json) resolve unchanged.
 # Run on the Xavier (Linux). Usage: scripts/setup_catkin_ws.sh [CATKIN_WS]
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

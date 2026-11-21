@@ -9,6 +9,7 @@ __pycache__/
 runs/
 sessions/
 onboard_data/
+evidence/
 *.log
 # Build artifacts
 build/
