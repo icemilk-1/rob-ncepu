@@ -641,7 +641,9 @@ def bridge(control_socket_path=None):
         ok = False
         message = ""
         try:
-            result = subprocess.run(command, capture_output=True, timeout=60)
+            # Python 3.6 on the perception host: capture_output/text are 3.7+.
+            result = subprocess.run(command, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, timeout=60)
             if result.returncode != 0:
                 detail = result.stderr.decode("utf-8", "replace").strip()[:200]
                 message = f"运动主机重启失败：{detail or result.returncode}"

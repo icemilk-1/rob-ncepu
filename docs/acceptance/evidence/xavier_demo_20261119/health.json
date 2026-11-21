@@ -1,0 +1,95 @@
+{
+  "version": "1.4.1",
+  "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+  "uptime_s": 370.6,
+  "link": {
+    "kind": "onboard",
+    "connected": true,
+    "detail": "机载 ROS 数据",
+    "reconnect": null
+  },
+  "health": {
+    "execution_reason": "disarmed",
+    "armed": false,
+    "mode_confirmed": false,
+    "depth_age_s": null,
+    "bridge_depth_age_s": null,
+    "camera_depth_age_s": null,
+    "depth_fresh": null,
+    "control_session": {
+      "started_at": 46.708565314,
+      "heartbeat_sent": 13854,
+      "generation": 2,
+      "paused_reason": "",
+      "heartbeat_age_s": 0.029,
+      "active": true,
+      "last_heartbeat": 2823.766630608
+    },
+    "error_state": 0,
+    "battery_percent": 70.0,
+    "low_battery": false,
+    "temperature_c": null,
+    "temperature_source": null,
+    "joint_temperature_c": null,
+    "reconnect_attempts": 0,
+    "bridge_ok": true,
+    "versions": {
+      "host_ui": "1.4.1",
+      "robot": null
+    },
+    "system": {}
+  },
+  "battery": {
+    "percent": 70.0,
+    "low": false,
+    "charging": null
+  },
+  "execution": {
+    "armed": false,
+    "mode_confirmed": false,
+    "reason": "disarmed",
+    "depth_age_s": null,
+    "pending": null,
+    "last_error": ""
+  },
+  "operator": {
+    "id": null,
+    "since": null,
+    "clients": 1,
+    "lease_age_s": 20.35
+  },
+  "capabilities": {
+    "arm": false,
+    "posture": false,
+    "vendor_estop": false,
+    "sensors": false,
+    "mapping": false,
+    "reconnect": true
+  },
+  "recording": {
+    "active": false,
+    "path": "",
+    "elapsed_s": 0.0,
+    "rows": 0,
+    "navigation_rows": 0,
+    "events": 0,
+    "async_writer": true,
+    "draining": false,
+    "queued": 0,
+    "queue_capacity": 256,
+    "dropped": {
+      "row": 0,
+      "navigation": 0,
+      "event": 0,
+      "map": 0
+    },
+    "write_errors": 0,
+    "last_error": "",
+    "recording_healthy": true,
+    "control_thread_filesystem_io": false
+  },
+  "runtime": {
+    "location": "onboard",
+    "motion_output_enabled": false
+  }
+}

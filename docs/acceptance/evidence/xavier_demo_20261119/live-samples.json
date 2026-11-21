@@ -1,0 +1,5504 @@
+[
+  {
+    "good": true,
+    "status": {
+      "server_time": 1517157591.699,
+      "uptime_s": 50.5,
+      "link": {
+        "kind": "onboard",
+        "label": "机载 ROS1 · 影子运行",
+        "connected": true,
+        "detail": "机载 ROS 数据",
+        "last_frame_age_s": 0.031,
+        "localization": {
+          "odom_frame": "odom",
+          "source_stamp_s": 1517157591.553415,
+          "map_correction_valid": true,
+          "pose_monotonic_s": 2503.6045135857603,
+          "odom_pose_quat_xyzw": [
+            0.0019101736834272742,
+            0.00023265981872100383,
+            -7.375718996627256e-05,
+            0.999998152256012
+          ],
+          "frame": "map",
+          "odom_stamp_s": 1517157591.553415,
+          "reason": "matched_at_cloud_stamp",
+          "cloud_stamp_s": 1517157591.553415,
+          "graph_activity_age_s": 0.0013036430000283872,
+          "yaw_deg": -0.008401009746709175,
+          "age_s": 0.14117135423975924,
+          "map_pose_xyz_m": [
+            0.00010174859926344619,
+            0.0012487424537538836,
+            0.006411049049344633
+          ],
+          "map_correction_accepted_at_receipt": true,
+          "received_monotonic_s": 2503.693297993,
+          "odom_child_frame": "base_link",
+          "odom_pose_xyz_m": [
+            0.00010174859926337376,
+            0.0012487424537539482,
+            0.006411049049347639
+          ],
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "graph_active": true,
+          "source": "exact_cloud_stamp_tf",
+          "valid": true,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "exact_tf": true,
+          "y": 0.0012487424537538836,
+          "x": 0.00010174859926344619,
+          "map_pose_quat_xyzw": [
+            0.0019101736834272742,
+            0.0002326598187210038,
+            -7.375718996627256e-05,
+            0.999998152256012
+          ],
+          "map_correction_age_s": 43.84298384033491
+        },
+        "map_health": {
+          "valid": true,
+          "age_s": 0.8407037144720562,
+          "source_stamp": 1517157590.853881,
+          "reason": ""
+        },
+        "sensors": {
+          "odometry": {
+            "received_monotonic_s": 2503.688775595,
+            "frame": "odom",
+            "source_stamp_s": 1517157591.553415,
+            "valid": true,
+            "current_age_s": 0.11512244997129528,
+            "age_s": 0.08425092697143555
+          },
+          "depth": {
+            "received_monotonic_s": 2503.711115292,
+            "frame": "camera_depth_optical_frame",
+            "source_stamp_s": 1517157591.6520345,
+            "valid": true,
+            "current_age_s": 0.016510265330907714,
+            "age_s": 0.04254808733094251
+          },
+          "received_monotonic_s": 2503.719647118,
+          "lidar": {
+            "received_monotonic_s": 2503.71332145,
+            "frame": "rslidar",
+            "source_stamp_s": 1517157591.653512,
+            "valid": true,
+            "current_age_s": 0.015035575531783252,
+            "age_s": 0.041073397531818046
+          }
+        },
+        "execution": {
+          "control": {
+            "mode_confirmed": false,
+            "armed": false,
+            "requested_at": 0.0,
+            "automatic_ack": 0.0,
+            "depth_time": 0.0
+          },
+          "requested": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "received_monotonic_s": 2503.716883124,
+          "depth_fresh": false,
+          "limits": {
+            "max_forward_m_s": 1.0,
+            "max_reverse_m_s": 1.0,
+            "max_yaw_rad_s": 1.0
+          },
+          "received_monotonic": 2503.715366932,
+          "state": {
+            "received": 2503.714742887,
+            "command_received": 2503.698249008,
+            "angular": [
+              -5.9620444517349824e-05,
+              -0.002387348562479019,
+              -0.00026146776508539915
+            ],
+            "goal_velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "automatic_ack_monotonic": 0.0,
+            "velocity_body": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gait": 0,
+            "motion": 0,
+            "velocity_world": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "basic": 1,
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "joystick": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy_deg": [
+              -0.5216370224952698,
+              -0.7464029788970947,
+              -0.04472300037741661
+            ],
+            "battery_level_raw": 74.0,
+            "error_state": 0
+          },
+          "reason": "disarmed",
+          "source_port": 43893,
+          "control_session": {
+            "started_at": 46.708565314,
+            "heartbeat_sent": 12260,
+            "generation": 2,
+            "paused_reason": "",
+            "heartbeat_age_s": 0.03,
+            "active": true,
+            "last_heartbeat": 2503.68529197
+          },
+          "packets_hex": [
+            "4001000008000000010000000000000000000000",
+            "4501000008000000010000000000000000000000",
+            "4101000008000000010000000000000000000000"
+          ],
+          "sent": [
+            0.0,
+            0.0
+          ],
+          "depth_age_s": null
+        },
+        "ingress": {
+          "tf_rejections": 208,
+          "map_correction_accepted_at_receipt": true,
+          "map_correction_valid": true,
+          "recent_timing_samples": [
+            {
+              "lidar_to_pose_s": 0.11423991514357112,
+              "source_stamp_s": 1517157590.15338,
+              "tf_lookup_s": 0.0014070689999243768
+            },
+            {
+              "lidar_to_pose_s": 0.09442877573883379,
+              "source_stamp_s": 1517157590.254265,
+              "tf_lookup_s": 0.0009052669997799967
+            },
+            {
+              "lidar_to_pose_s": 0.11036225594898497,
+              "source_stamp_s": 1517157590.355114,
+              "tf_lookup_s": 0.0011829040004158742
+            },
+            {
+              "lidar_to_pose_s": 0.09433286057219448,
+              "source_stamp_s": 1517157590.455893,
+              "tf_lookup_s": 0.0011261040003773815
+            },
+            {
+              "lidar_to_pose_s": 0.07789762472930306,
+              "source_stamp_s": 1517157590.55369,
+              "tf_lookup_s": 0.0017534130001877202
+            },
+            {
+              "lidar_to_pose_s": 0.1245765464559554,
+              "source_stamp_s": 1517157590.653641,
+              "tf_lookup_s": 0.0011960570000155712
+            },
+            {
+              "lidar_to_pose_s": 0.07905291875931653,
+              "source_stamp_s": 1517157590.753599,
+              "tf_lookup_s": 0.0017521969998597342
+            },
+            {
+              "lidar_to_pose_s": 0.09220662758298204,
+              "source_stamp_s": 1517157590.853881,
+              "tf_lookup_s": 0.0008556020002288278
+            },
+            {
+              "lidar_to_pose_s": 0.08352897564782324,
+              "source_stamp_s": 1517157590.954914,
+              "tf_lookup_s": 0.0008148970000547706
+            },
+            {
+              "lidar_to_pose_s": 0.09261810314001195,
+              "source_stamp_s": 1517157591.053718,
+              "tf_lookup_s": 0.0010445009997965826
+            }
+          ],
+          "last_localization": {
+            "odom_frame": "odom",
+            "source_stamp_s": 1517157591.053718,
+            "map_correction_valid": true,
+            "pose_monotonic_s": 2503.10481605486,
+            "odom_pose_quat_xyzw": [
+              0.0016483537619933486,
+              0.00025822207680903375,
+              3.572513742255978e-05,
+              0.9999986886978149
+            ],
+            "frame": "map",
+            "odom_stamp_s": 1517157591.053718,
+            "reason": "matched_at_cloud_stamp",
+            "cloud_stamp_s": 1517157591.053718,
+            "graph_activity_age_s": 0.023119456999666,
+            "yaw_deg": 0.004142568612208618,
+            "age_s": 0.09261810314001195,
+            "map_pose_xyz_m": [
+              -0.0010417236480861178,
+              0.0009051034576258907,
+              0.006561306305226658
+            ],
+            "map_correction_accepted_at_receipt": true,
+            "received_monotonic_s": 2503.197434158,
+            "odom_child_frame": "base_link",
+            "odom_pose_xyz_m": [
+              -0.0010417236480861902,
+              0.0009051034576259553,
+              0.006561306305229664
+            ],
+            "map_correction_reason": "original_graph_correction_and_mapper_active",
+            "graph_active": true,
+            "source": "exact_cloud_stamp_tf",
+            "valid": true,
+            "map_correction_source_stamp_s": 1517157547.851599,
+            "exact_tf": true,
+            "y": 0.0009051034576258907,
+            "x": -0.0010417236480861178,
+            "map_pose_quat_xyzw": [
+              0.0016483537619933486,
+              0.00025822207680903375,
+              3.572513742255978e-05,
+              0.9999986886978149
+            ],
+            "map_correction_age_s": 43.294733058334714
+          },
+          "map_errors": 0,
+          "timing_sample_count": 421,
+          "graph_activity_age_s": 0.023738445999697433,
+          "shadow": true,
+          "graph_active": true,
+          "sdk_publishers_created": 0,
+          "received_monotonic_s": 2503.197962041,
+          "clouds": 443,
+          "motion_output_enabled": false,
+          "candidate_rejections": 0,
+          "queue_replacements": {
+            "state": 498,
+            "execution": 1,
+            "sensors": 9
+          },
+          "map_replacements": 0,
+          "ipc_disconnects": 0,
+          "candidate_topic": "/airace/onboard/candidate",
+          "matched_clouds": 421,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "ipc_connections": 1,
+          "candidates": 1171,
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "map_correction_age_s": 43.295352047334745
+        },
+        "input_error": "",
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2503.737323678,
+          "valid_until_monotonic_s": 2503.9373236779998,
+          "sequence": 1248,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "motion_output_enabled": false,
+        "authority": "shadow_no_sdk",
+        "frames": 1789
+      },
+      "mapping": {
+        "map_saved": null
+      },
+      "localization": {
+        "odom_frame": "odom",
+        "source_stamp_s": 1517157591.553415,
+        "map_correction_valid": true,
+        "pose_monotonic_s": 2503.6045135857603,
+        "odom_pose_quat_xyzw": [
+          0.0019101736834272742,
+          0.00023265981872100383,
+          -7.375718996627256e-05,
+          0.999998152256012
+        ],
+        "frame": "map",
+        "odom_stamp_s": 1517157591.553415,
+        "reason": "matched_at_cloud_stamp",
+        "cloud_stamp_s": 1517157591.553415,
+        "graph_activity_age_s": 0.0013036430000283872,
+        "yaw_deg": -0.008401009746709175,
+        "age_s": 0.14117135423975924,
+        "map_pose_xyz_m": [
+          0.00010174859926344619,
+          0.0012487424537538836,
+          0.006411049049344633
+        ],
+        "map_correction_accepted_at_receipt": true,
+        "received_monotonic_s": 2503.693297993,
+        "odom_child_frame": "base_link",
+        "odom_pose_xyz_m": [
+          0.00010174859926337376,
+          0.0012487424537539482,
+          0.006411049049347639
+        ],
+        "map_correction_reason": "original_graph_correction_and_mapper_active",
+        "graph_active": true,
+        "source": "exact_cloud_stamp_tf",
+        "valid": true,
+        "map_correction_source_stamp_s": 1517157547.851599,
+        "exact_tf": true,
+        "y": 0.0012487424537538836,
+        "x": 0.00010174859926344619,
+        "map_pose_quat_xyzw": [
+          0.0019101736834272742,
+          0.0002326598187210038,
+          -7.375718996627256e-05,
+          0.999998152256012
+        ],
+        "map_correction_age_s": 43.84298384033491
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.8407037144720562,
+        "source_stamp": 1517157590.853881,
+        "reason": ""
+      },
+      "frame": {
+        "source": "onboard_ros",
+        "battery_level_raw": 74.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.522,
+          -0.746,
+          -0.045
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 74.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "pose": [
+        0.0001,
+        0.0012,
+        -0.0084
+      ],
+      "map_pose": {
+        "x": 0.0001,
+        "y": 0.0012,
+        "yaw_deg": -0.0084
+      },
+      "map": {
+        "loaded": true,
+        "describe": {
+          "name": "map",
+          "width": 348,
+          "height": 141,
+          "resolution": 0.05000000074505806,
+          "origin": {
+            "x": -8.950000190734864,
+            "y": -5.249999904632569,
+            "yaw_deg": 0.0
+          },
+          "session_id": 0,
+          "content_revision": 0,
+          "map_identity": ""
+        },
+        "align": {
+          "x": 0.0,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        }
+      },
+      "safety": {
+        "estop": false,
+        "estop_reason": "",
+        "estop_engages": 0,
+        "output": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "source": "idle",
+          "zero_reason": "mode_not_ready",
+          "flags": {
+            "basic": 1,
+            "ready_basic": 6
+          }
+        },
+        "teleop": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "deadman": false,
+          "age_s": null
+        },
+        "nav_active": false,
+        "counters": {
+          "ticks": 1248,
+          "zero_outputs": 1248,
+          "clamped": 0
+        }
+      },
+      "battery": {
+        "percent": 74.0,
+        "low": false,
+        "charging": null
+      },
+      "health": {
+        "execution_reason": "disarmed",
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_age_s": null,
+        "bridge_depth_age_s": null,
+        "camera_depth_age_s": null,
+        "depth_fresh": null,
+        "control_session": {
+          "started_at": 46.708565314,
+          "heartbeat_sent": 12260,
+          "generation": 2,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.03,
+          "active": true,
+          "last_heartbeat": 2503.68529197
+        },
+        "error_state": 0,
+        "battery_percent": 74.0,
+        "low_battery": false,
+        "temperature_c": null,
+        "temperature_source": null,
+        "joint_temperature_c": null,
+        "reconnect_attempts": 0,
+        "bridge_ok": true,
+        "versions": {
+          "host_ui": "1.4.1",
+          "robot": null
+        },
+        "system": {}
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": null,
+        "pending": null,
+        "last_error": ""
+      },
+      "posture": {
+        "state": "idle",
+        "action": null,
+        "message": "",
+        "since": 0.0
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 2453.269,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": [],
+        "algorithm": "unified_frontier_v1"
+      },
+      "navigation_shadow": {},
+      "operator": {
+        "id": null,
+        "since": null,
+        "clients": 0,
+        "lease_age_s": null
+      },
+      "capabilities": {
+        "arm": false,
+        "posture": false,
+        "vendor_estop": false,
+        "sensors": false,
+        "mapping": false,
+        "reconnect": true
+      },
+      "version": "1.4.1",
+      "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+      "nav": {
+        "active": false,
+        "state": "idle",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "",
+        "progress": 0.0,
+        "planned_at": 0.0,
+        "tracking": {}
+      },
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0,
+        "max_accel_m_s2": 0.8,
+        "max_yaw_accel_rad_s2": 3.0,
+        "teleop_linear_m_s": 0.5,
+        "teleop_angular_rad_s": 0.5
+      },
+      "nav_config": {
+        "enabled": true,
+        "max_speed_m_s": 0.5,
+        "max_yaw_rad_s": 0.5,
+        "tolerance_m": 0.3,
+        "yaw_tolerance_deg": 15.0,
+        "lookahead_m": 0.45,
+        "adaptive_lookahead_enabled": false,
+        "adaptive_lookahead_min_m": 0.2,
+        "adaptive_lookahead_time_s": 0.8,
+        "collision_horizon_s": 2.0,
+        "inflate_m": 0.45,
+        "allow_unknown": false
+      },
+      "safety_config": {
+        "command_timeout_s": 0.35,
+        "state_timeout_s": 1.5,
+        "ready_basic": 6,
+        "joystick_threshold": 0.03,
+        "takeover_hold_s": 0.5,
+        "estop_reset_hold_s": 1.2,
+        "low_battery_percent": 20.0,
+        "nav_operator_timeout_s": 2.5,
+        "require_operator": true
+      },
+      "counters": {
+        "frames": 1789,
+        "frame_hz": 33.4,
+        "control_hz": 25.0,
+        "broadcast_hz": 12.7,
+        "odometer_m": 0.0,
+        "trail_points": 1,
+        "scan_points": 0,
+        "clients": 0
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "elapsed_s": 0.0,
+        "rows": 0,
+        "navigation_rows": 0,
+        "events": 0,
+        "async_writer": true,
+        "draining": false,
+        "queued": 0,
+        "queue_capacity": 256,
+        "dropped": {
+          "row": 0,
+          "navigation": 0,
+          "event": 0,
+          "map": 0
+        },
+        "write_errors": 0,
+        "last_error": "",
+        "recording_healthy": true,
+        "control_thread_filesystem_io": false
+      },
+      "simulation": false,
+      "events": [
+        {
+          "seq": 6,
+          "ts": 1517157560.4779482,
+          "time": "00:39:20.477",
+          "level": "info",
+          "code": "map_loaded",
+          "message": "地图已加载：map 348x141 @0.05000000074505806m/格 id=- rev=0"
+        }
+      ],
+      "onboard": {
+        "active_task_id": null,
+        "tasks": [],
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false,
+        "last_stop": {},
+        "stage_observer": {
+          "source": "navigation_core.race_stages.RaceStageManager",
+          "stage_id": "S0",
+          "state": "ready",
+          "attempts": 0,
+          "path_version": null,
+          "observer_only": true,
+          "motion_gate_validated": false,
+          "stage_passed": false,
+          "completion_evidence": "pending_field_evaluator"
+        },
+        "last_reobserve": null,
+        "rescue": {
+          "state": "idle",
+          "reason": "",
+          "goal": null,
+          "retries": 0,
+          "targets": [],
+          "target_states": []
+        },
+        "victim_tracks": [],
+        "rescue_target_records": [],
+        "vision_worker": {
+          "pending": 0,
+          "dropped": 0,
+          "errors": 0,
+          "isolated_from_navigation_tick": true
+        },
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2503.737323678,
+          "valid_until_monotonic_s": 2503.9373236779998,
+          "sequence": 1248,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "control_samples": [
+          {
+            "monotonic_s": 2503.381985363,
+            "compute_s": 0.004279768999822409,
+            "interval_s": 0.0486859419997927,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.422917512,
+            "compute_s": 0.0052043000000594475,
+            "interval_s": 0.04093214900012754,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.457671644,
+            "compute_s": 0.0035822509998979513,
+            "interval_s": 0.03475413200021649,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.495101192,
+            "compute_s": 0.0036773880001419457,
+            "interval_s": 0.03742954800009102,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.536605224,
+            "compute_s": 0.0037260619997141475,
+            "interval_s": 0.0415040319999207,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.580923172,
+            "compute_s": 0.0035962670003755193,
+            "interval_s": 0.044317947999843454,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.61233573,
+            "compute_s": 0.005246477000127925,
+            "interval_s": 0.031412557999829005,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.651564419,
+            "compute_s": 0.004211896000015258,
+            "interval_s": 0.03922868900008325,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.692825375,
+            "compute_s": 0.003981042999839701,
+            "interval_s": 0.041260956000314764,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2503.735269203,
+            "compute_s": 0.003878736999922694,
+            "interval_s": 0.04244382799970481,
+            "input_fault": "operator_link_timeout"
+          }
+        ]
+      },
+      "onboard_tasks": {
+        "active_task_id": null,
+        "tasks": []
+      },
+      "runtime": {
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false
+      }
+    }
+  },
+  {
+    "good": true,
+    "status": {
+      "server_time": 1517157596.977,
+      "uptime_s": 55.8,
+      "link": {
+        "kind": "onboard",
+        "label": "机载 ROS1 · 影子运行",
+        "connected": true,
+        "detail": "机载 ROS 数据",
+        "last_frame_age_s": 0.025,
+        "localization": {
+          "odom_frame": "odom",
+          "source_stamp_s": 1517157596.85365,
+          "map_correction_valid": true,
+          "pose_monotonic_s": 2508.9047572976983,
+          "odom_pose_quat_xyzw": [
+            0.0018391532357782125,
+            0.0003767374437302351,
+            -1.957323183887638e-05,
+            0.9999982714653015
+          ],
+          "frame": "map",
+          "odom_stamp_s": 1517157596.85365,
+          "reason": "matched_at_cloud_stamp",
+          "cloud_stamp_s": 1517157596.85365,
+          "graph_activity_age_s": 0.02077972899996894,
+          "yaw_deg": -0.0021635257853737265,
+          "age_s": 0.11949901830166709,
+          "map_pose_xyz_m": [
+            0.00026651573716670067,
+            1.62544474732649e-05,
+            0.006283879745748613
+          ],
+          "map_correction_accepted_at_receipt": true,
+          "received_monotonic_s": 2509.009511977,
+          "odom_child_frame": "base_link",
+          "odom_pose_xyz_m": [
+            0.00026651573716662824,
+            1.6254447473329492e-05,
+            0.006283879745751619
+          ],
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "graph_active": true,
+          "source": "exact_cloud_stamp_tf",
+          "valid": true,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "exact_tf": true,
+          "y": 1.62544474732649e-05,
+          "x": 0.00026651573716670067,
+          "map_pose_quat_xyzw": [
+            0.0018391532357782125,
+            0.0003767374437302351,
+            -1.957323183887638e-05,
+            0.9999982714653015
+          ],
+          "map_correction_age_s": 49.121555216334855
+        },
+        "map_health": {
+          "valid": true,
+          "age_s": 0.8162312703993848,
+          "source_stamp": 1517157596.156927,
+          "reason": ""
+        },
+        "sensors": {
+          "odometry": {
+            "received_monotonic_s": 2508.987437405,
+            "frame": "odom",
+            "source_stamp_s": 1517157596.85365,
+            "valid": true,
+            "current_age_s": 0.10505984951214487,
+            "age_s": 0.08267688751220703
+          },
+          "depth": {
+            "received_monotonic_s": 2508.976435224,
+            "frame": "camera_depth_optical_frame",
+            "source_stamp_s": 1517157596.9196656,
+            "valid": true,
+            "current_age_s": 0.03906045885696585,
+            "age_s": 0.05349640785698284
+          },
+          "received_monotonic_s": 2509.009820367,
+          "lidar": {
+            "received_monotonic_s": 2508.929936207,
+            "frame": "rslidar",
+            "source_stamp_s": 1517157596.85365,
+            "valid": true,
+            "current_age_s": 0.1050630693016501,
+            "age_s": 0.11949901830166709
+          }
+        },
+        "execution": {
+          "control": {
+            "mode_confirmed": false,
+            "armed": false,
+            "requested_at": 0.0,
+            "automatic_ack": 0.0,
+            "depth_time": 0.0
+          },
+          "requested": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "received_monotonic_s": 2509.004829511,
+          "depth_fresh": false,
+          "limits": {
+            "max_forward_m_s": 1.0,
+            "max_reverse_m_s": 1.0,
+            "max_yaw_rad_s": 1.0
+          },
+          "received_monotonic": 2508.990542077,
+          "state": {
+            "received": 2508.986019039,
+            "command_received": 2508.973121042,
+            "angular": [
+              0.0008047189330682158,
+              0.0009871058864519,
+              0.0005561317084357142
+            ],
+            "goal_velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "automatic_ack_monotonic": 0.0,
+            "velocity_body": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gait": 0,
+            "motion": 0,
+            "velocity_world": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "basic": 1,
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "joystick": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy_deg": [
+              -0.5185160040855408,
+              -0.7517120242118835,
+              -0.03648599982261658
+            ],
+            "battery_level_raw": 74.0,
+            "error_state": 0
+          },
+          "reason": "disarmed",
+          "source_port": 43893,
+          "control_session": {
+            "started_at": 46.708565314,
+            "heartbeat_sent": 12286,
+            "generation": 2,
+            "paused_reason": "",
+            "heartbeat_age_s": 0.088,
+            "active": true,
+            "last_heartbeat": 2508.902750232
+          },
+          "packets_hex": [
+            "4001000008000000010000000000000000000000",
+            "4501000008000000010000000000000000000000",
+            "4101000008000000010000000000000000000000"
+          ],
+          "sent": [
+            0.0,
+            0.0
+          ],
+          "depth_age_s": null
+        },
+        "ingress": {
+          "tf_rejections": 208,
+          "map_correction_accepted_at_receipt": true,
+          "map_correction_valid": true,
+          "recent_timing_samples": [
+            {
+              "lidar_to_pose_s": 0.14337867343783728,
+              "source_stamp_s": 1517157595.153754,
+              "tf_lookup_s": 0.0011520240000209014
+            },
+            {
+              "lidar_to_pose_s": 0.10507140964136852,
+              "source_stamp_s": 1517157595.253176,
+              "tf_lookup_s": 0.0009451720002289221
+            },
+            {
+              "lidar_to_pose_s": 0.11751658867069636,
+              "source_stamp_s": 1517157595.354638,
+              "tf_lookup_s": 0.0012024889997519495
+            },
+            {
+              "lidar_to_pose_s": 0.0782654407435075,
+              "source_stamp_s": 1517157595.453407,
+              "tf_lookup_s": 0.0008714750001672655
+            },
+            {
+              "lidar_to_pose_s": 0.08684778580072816,
+              "source_stamp_s": 1517157595.553431,
+              "tf_lookup_s": 0.0009701640001367196
+            },
+            {
+              "lidar_to_pose_s": 0.09593661656117547,
+              "source_stamp_s": 1517157595.654026,
+              "tf_lookup_s": 0.0008500330000060785
+            },
+            {
+              "lidar_to_pose_s": 0.07743604789175151,
+              "source_stamp_s": 1517157595.753492,
+              "tf_lookup_s": 0.0009244349998880352
+            },
+            {
+              "lidar_to_pose_s": 0.08328491473366739,
+              "source_stamp_s": 1517157595.853705,
+              "tf_lookup_s": 0.001029045999985101
+            },
+            {
+              "lidar_to_pose_s": 0.1005903503087211,
+              "source_stamp_s": 1517157595.953279,
+              "tf_lookup_s": 0.0011667759999909322
+            },
+            {
+              "lidar_to_pose_s": 0.10538185985069504,
+              "source_stamp_s": 1517157596.054924,
+              "tf_lookup_s": 0.0009034429999701388
+            }
+          ],
+          "last_localization": {
+            "odom_frame": "odom",
+            "source_stamp_s": 1517157596.054924,
+            "map_correction_valid": true,
+            "pose_monotonic_s": 2508.1060259701494,
+            "odom_pose_quat_xyzw": [
+              0.001786522101610899,
+              0.000733907159883529,
+              5.951634011580609e-05,
+              0.9999982118606567
+            ],
+            "frame": "map",
+            "odom_stamp_s": 1517157596.054924,
+            "reason": "matched_at_cloud_stamp",
+            "cloud_stamp_s": 1517157596.054924,
+            "graph_activity_age_s": 0.023613644000306522,
+            "yaw_deg": 0.006970310164433259,
+            "age_s": 0.10538185985069504,
+            "map_pose_xyz_m": [
+              -0.0009198285988531282,
+              0.0007444492075591633,
+              0.006113983225074384
+            ],
+            "map_correction_accepted_at_receipt": true,
+            "received_monotonic_s": 2508.21140783,
+            "odom_child_frame": "base_link",
+            "odom_pose_xyz_m": [
+              -0.0009198285988532007,
+              0.0007444492075592279,
+              0.006113983225077391
+            ],
+            "map_correction_reason": "original_graph_correction_and_mapper_active",
+            "graph_active": true,
+            "source": "exact_cloud_stamp_tf",
+            "valid": true,
+            "map_correction_source_stamp_s": 1517157547.851599,
+            "exact_tf": true,
+            "y": 0.0007444492075591633,
+            "x": -0.0009198285988531282,
+            "map_pose_quat_xyzw": [
+              0.001786522101610899,
+              0.000733907159883529,
+              5.951634011580609e-05,
+              0.9999982118606567
+            ],
+            "map_correction_age_s": 48.30870673033496
+          },
+          "map_errors": 0,
+          "timing_sample_count": 471,
+          "graph_activity_age_s": 0.07921025800033021,
+          "shadow": true,
+          "graph_active": true,
+          "sdk_publishers_created": 0,
+          "received_monotonic_s": 2508.266907834,
+          "clouds": 494,
+          "motion_output_enabled": false,
+          "candidate_rejections": 0,
+          "queue_replacements": {
+            "state": 555,
+            "execution": 2,
+            "sensors": 9
+          },
+          "map_replacements": 0,
+          "ipc_disconnects": 0,
+          "candidate_topic": "/airace/onboard/candidate",
+          "matched_clouds": 471,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "ipc_connections": 1,
+          "candidates": 1296,
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "map_correction_age_s": 48.364303344334985
+        },
+        "input_error": "",
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2508.998879915,
+          "valid_until_monotonic_s": 2509.198879915,
+          "sequence": 1378,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "motion_output_enabled": false,
+        "authority": "shadow_no_sdk",
+        "frames": 1969
+      },
+      "mapping": {
+        "map_saved": null
+      },
+      "localization": {
+        "odom_frame": "odom",
+        "source_stamp_s": 1517157596.85365,
+        "map_correction_valid": true,
+        "pose_monotonic_s": 2508.9047572976983,
+        "odom_pose_quat_xyzw": [
+          0.0018391532357782125,
+          0.0003767374437302351,
+          -1.957323183887638e-05,
+          0.9999982714653015
+        ],
+        "frame": "map",
+        "odom_stamp_s": 1517157596.85365,
+        "reason": "matched_at_cloud_stamp",
+        "cloud_stamp_s": 1517157596.85365,
+        "graph_activity_age_s": 0.02077972899996894,
+        "yaw_deg": -0.0021635257853737265,
+        "age_s": 0.11949901830166709,
+        "map_pose_xyz_m": [
+          0.00026651573716670067,
+          1.62544474732649e-05,
+          0.006283879745748613
+        ],
+        "map_correction_accepted_at_receipt": true,
+        "received_monotonic_s": 2509.009511977,
+        "odom_child_frame": "base_link",
+        "odom_pose_xyz_m": [
+          0.00026651573716662824,
+          1.6254447473329492e-05,
+          0.006283879745751619
+        ],
+        "map_correction_reason": "original_graph_correction_and_mapper_active",
+        "graph_active": true,
+        "source": "exact_cloud_stamp_tf",
+        "valid": true,
+        "map_correction_source_stamp_s": 1517157547.851599,
+        "exact_tf": true,
+        "y": 1.62544474732649e-05,
+        "x": 0.00026651573716670067,
+        "map_pose_quat_xyzw": [
+          0.0018391532357782125,
+          0.0003767374437302351,
+          -1.957323183887638e-05,
+          0.9999982714653015
+        ],
+        "map_correction_age_s": 49.121555216334855
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.8162312703993848,
+        "source_stamp": 1517157596.156927,
+        "reason": ""
+      },
+      "frame": {
+        "source": "onboard_ros",
+        "battery_level_raw": 74.0,
+        "age_s": 0.025,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.519,
+          -0.751,
+          -0.036
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 74.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "pose": [
+        0.0003,
+        0.0,
+        -0.0022
+      ],
+      "map_pose": {
+        "x": 0.0003,
+        "y": 0.0,
+        "yaw_deg": -0.0022
+      },
+      "map": {
+        "loaded": true,
+        "describe": {
+          "name": "map",
+          "width": 348,
+          "height": 141,
+          "resolution": 0.05000000074505806,
+          "origin": {
+            "x": -8.950000190734864,
+            "y": -5.249999904632569,
+            "yaw_deg": 0.0
+          },
+          "session_id": 0,
+          "content_revision": 0,
+          "map_identity": ""
+        },
+        "align": {
+          "x": 0.0,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        }
+      },
+      "safety": {
+        "estop": false,
+        "estop_reason": "",
+        "estop_engages": 0,
+        "output": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "source": "idle",
+          "zero_reason": "mode_not_ready",
+          "flags": {
+            "basic": 1,
+            "ready_basic": 6
+          }
+        },
+        "teleop": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "deadman": false,
+          "age_s": null
+        },
+        "nav_active": false,
+        "counters": {
+          "ticks": 1378,
+          "zero_outputs": 1378,
+          "clamped": 0
+        }
+      },
+      "battery": {
+        "percent": 74.0,
+        "low": false,
+        "charging": null
+      },
+      "health": {
+        "execution_reason": "disarmed",
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_age_s": null,
+        "bridge_depth_age_s": null,
+        "camera_depth_age_s": null,
+        "depth_fresh": null,
+        "control_session": {
+          "started_at": 46.708565314,
+          "heartbeat_sent": 12286,
+          "generation": 2,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.088,
+          "active": true,
+          "last_heartbeat": 2508.902750232
+        },
+        "error_state": 0,
+        "battery_percent": 74.0,
+        "low_battery": false,
+        "temperature_c": null,
+        "temperature_source": null,
+        "joint_temperature_c": null,
+        "reconnect_attempts": 0,
+        "bridge_ok": true,
+        "versions": {
+          "host_ui": "1.4.1",
+          "robot": null
+        },
+        "system": {}
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": null,
+        "pending": null,
+        "last_error": ""
+      },
+      "posture": {
+        "state": "idle",
+        "action": null,
+        "message": "",
+        "since": 0.0
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 2453.269,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": [],
+        "algorithm": "unified_frontier_v1"
+      },
+      "navigation_shadow": {},
+      "operator": {
+        "id": null,
+        "since": null,
+        "clients": 0,
+        "lease_age_s": null
+      },
+      "capabilities": {
+        "arm": false,
+        "posture": false,
+        "vendor_estop": false,
+        "sensors": false,
+        "mapping": false,
+        "reconnect": true
+      },
+      "version": "1.4.1",
+      "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+      "nav": {
+        "active": false,
+        "state": "idle",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "",
+        "progress": 0.0,
+        "planned_at": 0.0,
+        "tracking": {}
+      },
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0,
+        "max_accel_m_s2": 0.8,
+        "max_yaw_accel_rad_s2": 3.0,
+        "teleop_linear_m_s": 0.5,
+        "teleop_angular_rad_s": 0.5
+      },
+      "nav_config": {
+        "enabled": true,
+        "max_speed_m_s": 0.5,
+        "max_yaw_rad_s": 0.5,
+        "tolerance_m": 0.3,
+        "yaw_tolerance_deg": 15.0,
+        "lookahead_m": 0.45,
+        "adaptive_lookahead_enabled": false,
+        "adaptive_lookahead_min_m": 0.2,
+        "adaptive_lookahead_time_s": 0.8,
+        "collision_horizon_s": 2.0,
+        "inflate_m": 0.45,
+        "allow_unknown": false
+      },
+      "safety_config": {
+        "command_timeout_s": 0.35,
+        "state_timeout_s": 1.5,
+        "ready_basic": 6,
+        "joystick_threshold": 0.03,
+        "takeover_hold_s": 0.5,
+        "estop_reset_hold_s": 1.2,
+        "low_battery_percent": 20.0,
+        "nav_operator_timeout_s": 2.5,
+        "require_operator": true
+      },
+      "counters": {
+        "frames": 1969,
+        "frame_hz": 32.2,
+        "control_hz": 24.9,
+        "broadcast_hz": 12.5,
+        "odometer_m": 0.0,
+        "trail_points": 1,
+        "scan_points": 0,
+        "clients": 0
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "elapsed_s": 0.0,
+        "rows": 0,
+        "navigation_rows": 0,
+        "events": 0,
+        "async_writer": true,
+        "draining": false,
+        "queued": 0,
+        "queue_capacity": 256,
+        "dropped": {
+          "row": 0,
+          "navigation": 0,
+          "event": 0,
+          "map": 0
+        },
+        "write_errors": 0,
+        "last_error": "",
+        "recording_healthy": true,
+        "control_thread_filesystem_io": false
+      },
+      "simulation": false,
+      "events": [
+        {
+          "seq": 6,
+          "ts": 1517157560.4779482,
+          "time": "00:39:20.477",
+          "level": "info",
+          "code": "map_loaded",
+          "message": "地图已加载：map 348x141 @0.05000000074505806m/格 id=- rev=0"
+        }
+      ],
+      "onboard": {
+        "active_task_id": null,
+        "tasks": [],
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false,
+        "last_stop": {},
+        "stage_observer": {
+          "source": "navigation_core.race_stages.RaceStageManager",
+          "stage_id": "S0",
+          "state": "ready",
+          "attempts": 0,
+          "path_version": null,
+          "observer_only": true,
+          "motion_gate_validated": false,
+          "stage_passed": false,
+          "completion_evidence": "pending_field_evaluator"
+        },
+        "last_reobserve": null,
+        "rescue": {
+          "state": "idle",
+          "reason": "",
+          "goal": null,
+          "retries": 0,
+          "targets": [],
+          "target_states": []
+        },
+        "victim_tracks": [],
+        "rescue_target_records": [],
+        "vision_worker": {
+          "pending": 0,
+          "dropped": 0,
+          "errors": 0,
+          "isolated_from_navigation_tick": true
+        },
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2508.998879915,
+          "valid_until_monotonic_s": 2509.198879915,
+          "sequence": 1378,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "control_samples": [
+          {
+            "monotonic_s": 2508.635730558,
+            "compute_s": 0.0035945390000051702,
+            "interval_s": 0.038892683000085526,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.677080251,
+            "compute_s": 0.0036675650003417104,
+            "interval_s": 0.04134969300002922,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.717084797,
+            "compute_s": 0.003936913999950775,
+            "interval_s": 0.04000454600009107,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.77254528,
+            "compute_s": 0.005835578000187525,
+            "interval_s": 0.05546048299993345,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.796869339,
+            "compute_s": 0.0034798159999809286,
+            "interval_s": 0.024324058999809495,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.846525125,
+            "compute_s": 0.0036899970000376925,
+            "interval_s": 0.04965578600013032,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.881093397,
+            "compute_s": 0.005877530999896408,
+            "interval_s": 0.034568271999887656,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.917997686,
+            "compute_s": 0.005751415999839082,
+            "interval_s": 0.036904289000176504,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.979789405,
+            "compute_s": 0.004268697000043176,
+            "interval_s": 0.061791718999756995,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2508.996378871,
+            "compute_s": 0.004750306999994791,
+            "interval_s": 0.016589466000368702,
+            "input_fault": "operator_link_timeout"
+          }
+        ]
+      },
+      "onboard_tasks": {
+        "active_task_id": null,
+        "tasks": []
+      },
+      "runtime": {
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false
+      }
+    }
+  },
+  {
+    "good": true,
+    "status": {
+      "server_time": 1517157602.095,
+      "uptime_s": 60.9,
+      "link": {
+        "kind": "onboard",
+        "label": "机载 ROS1 · 影子运行",
+        "connected": true,
+        "detail": "机载 ROS 数据",
+        "last_frame_age_s": 0.031,
+        "localization": {
+          "odom_frame": "odom",
+          "source_stamp_s": 1517157601.953163,
+          "map_correction_valid": true,
+          "pose_monotonic_s": 2514.004260321937,
+          "odom_pose_quat_xyzw": [
+            0.0016653963830322027,
+            0.0005994136445224285,
+            3.263834150857292e-05,
+            0.9999984502792358
+          ],
+          "frame": "map",
+          "odom_stamp_s": 1517157601.953163,
+          "reason": "matched_at_cloud_stamp",
+          "cloud_stamp_s": 1517157601.953163,
+          "graph_activity_age_s": 0.025285999000061565,
+          "yaw_deg": 0.003854467601217182,
+          "age_s": 0.13758379206274185,
+          "map_pose_xyz_m": [
+            -0.00042327624396413773,
+            0.000998322153463895,
+            0.006409929599609945
+          ],
+          "map_correction_accepted_at_receipt": true,
+          "received_monotonic_s": 2514.116259901,
+          "odom_child_frame": "base_link",
+          "odom_pose_xyz_m": [
+            -0.00042327624396421015,
+            0.0009983221534639597,
+            0.006409929599612951
+          ],
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "graph_active": true,
+          "source": "exact_cloud_stamp_tf",
+          "valid": true,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "exact_tf": true,
+          "y": 0.000998322153463895,
+          "x": -0.00042327624396413773,
+          "map_pose_quat_xyzw": [
+            0.0016653963830322027,
+            0.0005994136445224285,
+            3.263834150857292e-05,
+            0.9999984502792358
+          ],
+          "map_correction_age_s": 54.239143014334786
+        },
+        "map_health": {
+          "valid": true,
+          "age_s": 0.8372942756709563,
+          "source_stamp": 1517157601.253451,
+          "reason": ""
+        },
+        "sensors": {
+          "odometry": {
+            "received_monotonic_s": 2514.087922318,
+            "frame": "odom",
+            "source_stamp_s": 1517157601.953163,
+            "valid": true,
+            "current_age_s": 0.11297406662288267,
+            "age_s": 0.08424901962280273
+          },
+          "depth": {
+            "received_monotonic_s": 2514.111108721,
+            "frame": "camera_depth_optical_frame",
+            "source_stamp_s": 1517157602.0548718,
+            "valid": true,
+            "current_age_s": 0.010672749682271387,
+            "age_s": 0.03586949868213196
+          },
+          "received_monotonic_s": 2514.116647365,
+          "lidar": {
+            "received_monotonic_s": 2514.016911527,
+            "frame": "rslidar",
+            "source_stamp_s": 1517157601.953163,
+            "valid": true,
+            "current_age_s": 0.11238704306288128,
+            "age_s": 0.13758379206274185
+          }
+        },
+        "execution": {
+          "control": {
+            "mode_confirmed": false,
+            "armed": false,
+            "requested_at": 0.0,
+            "automatic_ack": 0.0,
+            "depth_time": 0.0
+          },
+          "requested": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "received_monotonic_s": 2514.078694094,
+          "depth_fresh": false,
+          "limits": {
+            "max_forward_m_s": 1.0,
+            "max_reverse_m_s": 1.0,
+            "max_yaw_rad_s": 1.0
+          },
+          "received_monotonic": 2514.072452748,
+          "state": {
+            "received": 2514.071925505,
+            "command_received": 2514.070045306,
+            "angular": [
+              -0.0010090272407978773,
+              -0.0006071302341297269,
+              -0.000928166089579463
+            ],
+            "goal_velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "automatic_ack_monotonic": 0.0,
+            "velocity_body": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gait": 0,
+            "motion": 0,
+            "velocity_world": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "basic": 1,
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "joystick": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy_deg": [
+              -0.5256649851799011,
+              -0.6933979988098145,
+              -0.047040000557899475
+            ],
+            "battery_level_raw": 74.0,
+            "error_state": 0
+          },
+          "reason": "disarmed",
+          "source_port": 43893,
+          "control_session": {
+            "started_at": 46.708565314,
+            "heartbeat_sent": 12311,
+            "generation": 2,
+            "paused_reason": "",
+            "heartbeat_age_s": 0.152,
+            "active": true,
+            "last_heartbeat": 2513.920869558
+          },
+          "packets_hex": [
+            "4001000008000000010000000000000000000000",
+            "4501000008000000010000000000000000000000",
+            "4101000008000000010000000000000000000000"
+          ],
+          "sent": [
+            0.0,
+            0.0
+          ],
+          "depth_age_s": null
+        },
+        "ingress": {
+          "tf_rejections": 208,
+          "map_correction_accepted_at_receipt": true,
+          "map_correction_valid": true,
+          "recent_timing_samples": [
+            {
+              "lidar_to_pose_s": 0.11740969097354537,
+              "source_stamp_s": 1517157600.254113,
+              "tf_lookup_s": 0.0013112910000927513
+            },
+            {
+              "lidar_to_pose_s": 0.11523082051280653,
+              "source_stamp_s": 1517157600.352991,
+              "tf_lookup_s": 0.0009426430001440167
+            },
+            {
+              "lidar_to_pose_s": 0.09668744139025875,
+              "source_stamp_s": 1517157600.453653,
+              "tf_lookup_s": 0.0010020360000453366
+            },
+            {
+              "lidar_to_pose_s": 0.1067819868026163,
+              "source_stamp_s": 1517157600.553028,
+              "tf_lookup_s": 0.0011576560000321479
+            },
+            {
+              "lidar_to_pose_s": 0.1014213007597391,
+              "source_stamp_s": 1517157600.653049,
+              "tf_lookup_s": 0.0009325309997620934
+            },
+            {
+              "lidar_to_pose_s": 0.0858172398966417,
+              "source_stamp_s": 1517157600.752951,
+              "tf_lookup_s": 0.0007842400000299676
+            },
+            {
+              "lidar_to_pose_s": 0.09432313836487083,
+              "source_stamp_s": 1517157600.854374,
+              "tf_lookup_s": 0.002047082999979466
+            },
+            {
+              "lidar_to_pose_s": 0.07478960355274467,
+              "source_stamp_s": 1517157600.953964,
+              "tf_lookup_s": 0.0008572339997954259
+            },
+            {
+              "lidar_to_pose_s": 0.08942284469731021,
+              "source_stamp_s": 1517157601.053042,
+              "tf_lookup_s": 0.0018867910002882127
+            },
+            {
+              "lidar_to_pose_s": 0.07081490535529156,
+              "source_stamp_s": 1517157601.152896,
+              "tf_lookup_s": 0.0008412340002905694
+            }
+          ],
+          "last_localization": {
+            "odom_frame": "odom",
+            "source_stamp_s": 1517157601.152896,
+            "map_correction_valid": true,
+            "pose_monotonic_s": 2513.204000489645,
+            "odom_pose_quat_xyzw": [
+              0.0017745583318173885,
+              0.0007041822536848485,
+              8.76312333275564e-05,
+              0.999998152256012
+            ],
+            "frame": "map",
+            "odom_stamp_s": 1517157601.152896,
+            "reason": "matched_at_cloud_stamp",
+            "cloud_stamp_s": 1517157601.152896,
+            "graph_activity_age_s": 0.0015638090003449179,
+            "yaw_deg": 0.01018498672134022,
+            "age_s": 0.07081490535529156,
+            "map_pose_xyz_m": [
+              7.456755702158228e-05,
+              0.0014194323448463628,
+              0.007138370070603464
+            ],
+            "map_correction_accepted_at_receipt": true,
+            "received_monotonic_s": 2513.274815395,
+            "odom_child_frame": "base_link",
+            "odom_pose_xyz_m": [
+              7.456755702150986e-05,
+              0.0014194323448464274,
+              0.00713837007060647
+            ],
+            "map_correction_reason": "original_graph_correction_and_mapper_active",
+            "graph_active": true,
+            "source": "exact_cloud_stamp_tf",
+            "valid": true,
+            "map_correction_source_stamp_s": 1517157547.851599,
+            "exact_tf": true,
+            "y": 0.0014194323448463628,
+            "x": 7.456755702158228e-05,
+            "map_pose_quat_xyzw": [
+              0.0017745583318173885,
+              0.0007041822536848485,
+              8.76312333275564e-05,
+              0.999998152256012
+            ],
+            "map_correction_age_s": 53.372114295334995
+          },
+          "map_errors": 0,
+          "timing_sample_count": 522,
+          "graph_activity_age_s": 0.05468018000010488,
+          "shadow": true,
+          "graph_active": true,
+          "sdk_publishers_created": 0,
+          "received_monotonic_s": 2513.327792147,
+          "clouds": 545,
+          "motion_output_enabled": false,
+          "candidate_rejections": 0,
+          "queue_replacements": {
+            "state": 625,
+            "execution": 2,
+            "sensors": 10
+          },
+          "map_replacements": 0,
+          "ipc_disconnects": 0,
+          "candidate_topic": "/airace/onboard/candidate",
+          "matched_clouds": 522,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "ipc_connections": 1,
+          "candidates": 1418,
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "map_correction_age_s": 53.425230666334755
+        },
+        "input_error": "",
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2514.132503727,
+          "valid_until_monotonic_s": 2514.3325037269997,
+          "sequence": 1502,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "motion_output_enabled": false,
+        "authority": "shadow_no_sdk",
+        "frames": 2151
+      },
+      "mapping": {
+        "map_saved": null
+      },
+      "localization": {
+        "odom_frame": "odom",
+        "source_stamp_s": 1517157601.953163,
+        "map_correction_valid": true,
+        "pose_monotonic_s": 2514.004260321937,
+        "odom_pose_quat_xyzw": [
+          0.0016653963830322027,
+          0.0005994136445224285,
+          3.263834150857292e-05,
+          0.9999984502792358
+        ],
+        "frame": "map",
+        "odom_stamp_s": 1517157601.953163,
+        "reason": "matched_at_cloud_stamp",
+        "cloud_stamp_s": 1517157601.953163,
+        "graph_activity_age_s": 0.025285999000061565,
+        "yaw_deg": 0.003854467601217182,
+        "age_s": 0.13758379206274185,
+        "map_pose_xyz_m": [
+          -0.00042327624396413773,
+          0.000998322153463895,
+          0.006409929599609945
+        ],
+        "map_correction_accepted_at_receipt": true,
+        "received_monotonic_s": 2514.116259901,
+        "odom_child_frame": "base_link",
+        "odom_pose_xyz_m": [
+          -0.00042327624396421015,
+          0.0009983221534639597,
+          0.006409929599612951
+        ],
+        "map_correction_reason": "original_graph_correction_and_mapper_active",
+        "graph_active": true,
+        "source": "exact_cloud_stamp_tf",
+        "valid": true,
+        "map_correction_source_stamp_s": 1517157547.851599,
+        "exact_tf": true,
+        "y": 0.000998322153463895,
+        "x": -0.00042327624396413773,
+        "map_pose_quat_xyzw": [
+          0.0016653963830322027,
+          0.0005994136445224285,
+          3.263834150857292e-05,
+          0.9999984502792358
+        ],
+        "map_correction_age_s": 54.239143014334786
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.8372942756709563,
+        "source_stamp": 1517157601.253451,
+        "reason": ""
+      },
+      "frame": {
+        "source": "onboard_ros",
+        "battery_level_raw": 74.0,
+        "age_s": 0.031,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.526,
+          -0.687,
+          -0.046
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 74.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "pose": [
+        -0.0004,
+        0.001,
+        0.0039
+      ],
+      "map_pose": {
+        "x": -0.0004,
+        "y": 0.001,
+        "yaw_deg": 0.0039
+      },
+      "map": {
+        "loaded": true,
+        "describe": {
+          "name": "map",
+          "width": 351,
+          "height": 141,
+          "resolution": 0.05000000074505806,
+          "origin": {
+            "x": -8.950000190734864,
+            "y": -5.249999904632569,
+            "yaw_deg": 0.0
+          },
+          "session_id": 0,
+          "content_revision": 0,
+          "map_identity": ""
+        },
+        "align": {
+          "x": 0.0,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        }
+      },
+      "safety": {
+        "estop": false,
+        "estop_reason": "",
+        "estop_engages": 0,
+        "output": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "source": "idle",
+          "zero_reason": "mode_not_ready",
+          "flags": {
+            "basic": 1,
+            "ready_basic": 6
+          }
+        },
+        "teleop": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "deadman": false,
+          "age_s": null
+        },
+        "nav_active": false,
+        "counters": {
+          "ticks": 1502,
+          "zero_outputs": 1502,
+          "clamped": 0
+        }
+      },
+      "battery": {
+        "percent": 74.0,
+        "low": false,
+        "charging": null
+      },
+      "health": {
+        "execution_reason": "disarmed",
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_age_s": null,
+        "bridge_depth_age_s": null,
+        "camera_depth_age_s": null,
+        "depth_fresh": null,
+        "control_session": {
+          "started_at": 46.708565314,
+          "heartbeat_sent": 12311,
+          "generation": 2,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.152,
+          "active": true,
+          "last_heartbeat": 2513.920869558
+        },
+        "error_state": 0,
+        "battery_percent": 74.0,
+        "low_battery": false,
+        "temperature_c": null,
+        "temperature_source": null,
+        "joint_temperature_c": null,
+        "reconnect_attempts": 0,
+        "bridge_ok": true,
+        "versions": {
+          "host_ui": "1.4.1",
+          "robot": null
+        },
+        "system": {}
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": null,
+        "pending": null,
+        "last_error": ""
+      },
+      "posture": {
+        "state": "idle",
+        "action": null,
+        "message": "",
+        "since": 0.0
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 2453.269,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": [],
+        "algorithm": "unified_frontier_v1"
+      },
+      "navigation_shadow": {},
+      "operator": {
+        "id": null,
+        "since": null,
+        "clients": 0,
+        "lease_age_s": null
+      },
+      "capabilities": {
+        "arm": false,
+        "posture": false,
+        "vendor_estop": false,
+        "sensors": false,
+        "mapping": false,
+        "reconnect": true
+      },
+      "version": "1.4.1",
+      "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+      "nav": {
+        "active": false,
+        "state": "idle",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "",
+        "progress": 0.0,
+        "planned_at": 0.0,
+        "tracking": {}
+      },
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0,
+        "max_accel_m_s2": 0.8,
+        "max_yaw_accel_rad_s2": 3.0,
+        "teleop_linear_m_s": 0.5,
+        "teleop_angular_rad_s": 0.5
+      },
+      "nav_config": {
+        "enabled": true,
+        "max_speed_m_s": 0.5,
+        "max_yaw_rad_s": 0.5,
+        "tolerance_m": 0.3,
+        "yaw_tolerance_deg": 15.0,
+        "lookahead_m": 0.45,
+        "adaptive_lookahead_enabled": false,
+        "adaptive_lookahead_min_m": 0.2,
+        "adaptive_lookahead_time_s": 0.8,
+        "collision_horizon_s": 2.0,
+        "inflate_m": 0.45,
+        "allow_unknown": false
+      },
+      "safety_config": {
+        "command_timeout_s": 0.35,
+        "state_timeout_s": 1.5,
+        "ready_basic": 6,
+        "joystick_threshold": 0.03,
+        "takeover_hold_s": 0.5,
+        "estop_reset_hold_s": 1.2,
+        "low_battery_percent": 20.0,
+        "nav_operator_timeout_s": 2.5,
+        "require_operator": true
+      },
+      "counters": {
+        "frames": 2151,
+        "frame_hz": 39.7,
+        "control_hz": 24.2,
+        "broadcast_hz": 12.3,
+        "odometer_m": 0.0,
+        "trail_points": 1,
+        "scan_points": 0,
+        "clients": 0
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "elapsed_s": 0.0,
+        "rows": 0,
+        "navigation_rows": 0,
+        "events": 0,
+        "async_writer": true,
+        "draining": false,
+        "queued": 0,
+        "queue_capacity": 256,
+        "dropped": {
+          "row": 0,
+          "navigation": 0,
+          "event": 0,
+          "map": 0
+        },
+        "write_errors": 0,
+        "last_error": "",
+        "recording_healthy": true,
+        "control_thread_filesystem_io": false
+      },
+      "simulation": false,
+      "events": [
+        {
+          "seq": 7,
+          "ts": 1517157600.5618987,
+          "time": "00:40:00.561",
+          "level": "info",
+          "code": "map_loaded",
+          "message": "地图已加载：map 351x141 @0.05000000074505806m/格 id=- rev=0"
+        }
+      ],
+      "onboard": {
+        "active_task_id": null,
+        "tasks": [],
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false,
+        "last_stop": {},
+        "stage_observer": {
+          "source": "navigation_core.race_stages.RaceStageManager",
+          "stage_id": "S0",
+          "state": "ready",
+          "attempts": 0,
+          "path_version": null,
+          "observer_only": true,
+          "motion_gate_validated": false,
+          "stage_passed": false,
+          "completion_evidence": "pending_field_evaluator"
+        },
+        "last_reobserve": null,
+        "rescue": {
+          "state": "idle",
+          "reason": "",
+          "goal": null,
+          "retries": 0,
+          "targets": [],
+          "target_states": []
+        },
+        "victim_tracks": [],
+        "rescue_target_records": [],
+        "vision_worker": {
+          "pending": 0,
+          "dropped": 0,
+          "errors": 0,
+          "isolated_from_navigation_tick": true
+        },
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2514.132503727,
+          "valid_until_monotonic_s": 2514.3325037269997,
+          "sequence": 1502,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "control_samples": [
+          {
+            "monotonic_s": 2513.764563102,
+            "compute_s": 0.00922921600022164,
+            "interval_s": 0.04031066400011696,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2513.807028275,
+            "compute_s": 0.00608658999999534,
+            "interval_s": 0.042465172999982315,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2513.844546272,
+            "compute_s": 0.0038862889996380545,
+            "interval_s": 0.037517997000122705,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2513.884248187,
+            "compute_s": 0.0035201059999963036,
+            "interval_s": 0.03970191500002329,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2513.923800979,
+            "compute_s": 0.003362021999691933,
+            "interval_s": 0.03955279199999495,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2513.969219493,
+            "compute_s": 0.006593578000320122,
+            "interval_s": 0.045418513999720744,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2514.004737737,
+            "compute_s": 0.0037870549999752257,
+            "interval_s": 0.03551824400028636,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2514.044838925,
+            "compute_s": 0.003908657000010862,
+            "interval_s": 0.040101187999880494,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2514.086371822,
+            "compute_s": 0.003528650000134803,
+            "interval_s": 0.04153289699979723,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2514.130050812,
+            "compute_s": 0.007665856000130589,
+            "interval_s": 0.043678989999989426,
+            "input_fault": "operator_link_timeout"
+          }
+        ]
+      },
+      "onboard_tasks": {
+        "active_task_id": null,
+        "tasks": []
+      },
+      "runtime": {
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false
+      }
+    }
+  },
+  {
+    "good": true,
+    "status": {
+      "server_time": 1517157607.181,
+      "uptime_s": 66.0,
+      "link": {
+        "kind": "onboard",
+        "label": "机载 ROS1 · 影子运行",
+        "connected": true,
+        "detail": "机载 ROS 数据",
+        "last_frame_age_s": 0.023,
+        "localization": {
+          "odom_frame": "odom",
+          "source_stamp_s": 1517157607.052662,
+          "map_correction_valid": true,
+          "pose_monotonic_s": 2519.1037592217913,
+          "odom_pose_quat_xyzw": [
+            0.0018773273332044482,
+            0.000592946948017925,
+            7.89415353210643e-05,
+            0.9999980926513672
+          ],
+          "frame": "map",
+          "odom_stamp_s": 1517157607.052662,
+          "reason": "matched_at_cloud_stamp",
+          "cloud_stamp_s": 1517157607.052662,
+          "graph_activity_age_s": 0.012322400999892125,
+          "yaw_deg": 0.009173580443554374,
+          "age_s": 0.1251249492088391,
+          "map_pose_xyz_m": [
+            -3.084559284609019e-05,
+            0.0009828231995924661,
+            0.007193697616454933
+          ],
+          "map_correction_accepted_at_receipt": true,
+          "received_monotonic_s": 2519.187149158,
+          "odom_child_frame": "base_link",
+          "odom_pose_xyz_m": [
+            -3.084559284616262e-05,
+            0.0009828231995925307,
+            0.007193697616457939
+          ],
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "graph_active": true,
+          "source": "exact_cloud_stamp_tf",
+          "valid": true,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "exact_tf": true,
+          "y": 0.0009828231995924661,
+          "x": -3.084559284609019e-05,
+          "map_pose_quat_xyzw": [
+            0.0018773273332044482,
+            0.000592946948017925,
+            7.89415353210643e-05,
+            0.9999980926513672
+          ],
+          "map_correction_age_s": 59.32618307133498
+        },
+        "map_health": {
+          "valid": true,
+          "age_s": 0.9250824916653073,
+          "source_stamp": 1517157606.252696,
+          "reason": ""
+        },
+        "sensors": {
+          "odometry": {
+            "received_monotonic_s": 2519.17380504,
+            "frame": "odom",
+            "source_stamp_s": 1517157607.052662,
+            "valid": true,
+            "current_age_s": 0.11100513907695131,
+            "age_s": 0.07003116607666016
+          },
+          "depth": {
+            "received_monotonic_s": 2519.211593155,
+            "frame": "camera_depth_optical_frame",
+            "source_stamp_s": 1517157607.1555445,
+            "valid": true,
+            "current_age_s": 0.00814234184099405,
+            "age_s": 0.02224749984088703
+          },
+          "received_monotonic_s": 2519.214779013,
+          "lidar": {
+            "received_monotonic_s": 2519.213802737,
+            "frame": "rslidar",
+            "source_stamp_s": 1517157607.152882,
+            "valid": true,
+            "current_age_s": 0.010798167784741963,
+            "age_s": 0.024903325784634944
+          }
+        },
+        "execution": {
+          "control": {
+            "mode_confirmed": false,
+            "armed": false,
+            "requested_at": 0.0,
+            "automatic_ack": 0.0,
+            "depth_time": 0.0
+          },
+          "requested": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "received_monotonic_s": 2519.197333178,
+          "depth_fresh": false,
+          "limits": {
+            "max_forward_m_s": 1.0,
+            "max_reverse_m_s": 1.0,
+            "max_yaw_rad_s": 1.0
+          },
+          "received_monotonic": 2519.195643191,
+          "state": {
+            "received": 2519.122882955,
+            "command_received": 2519.181433295,
+            "angular": [
+              -0.000511433812789619,
+              -0.005276322364807129,
+              -0.001891814754344523
+            ],
+            "goal_velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "automatic_ack_monotonic": 0.0,
+            "velocity_body": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gait": 0,
+            "motion": 0,
+            "velocity_world": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "basic": 1,
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "joystick": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy_deg": [
+              -0.5012630224227905,
+              -0.706430971622467,
+              -0.028531000018119812
+            ],
+            "battery_level_raw": 74.0,
+            "error_state": 0
+          },
+          "reason": "disarmed",
+          "source_port": 43893,
+          "control_session": {
+            "started_at": 46.708565314,
+            "heartbeat_sent": 12337,
+            "generation": 2,
+            "paused_reason": "",
+            "heartbeat_age_s": 0.062,
+            "active": true,
+            "last_heartbeat": 2519.133932049
+          },
+          "packets_hex": [
+            "4001000008000000010000000000000000000000",
+            "4501000008000000010000000000000000000000",
+            "4101000008000000010000000000000000000000"
+          ],
+          "sent": [
+            0.0,
+            0.0
+          ],
+          "depth_age_s": null
+        },
+        "ingress": {
+          "tf_rejections": 208,
+          "map_correction_accepted_at_receipt": true,
+          "map_correction_valid": true,
+          "recent_timing_samples": [
+            {
+              "lidar_to_pose_s": 0.0890919978050988,
+              "source_stamp_s": 1517157605.35296,
+              "tf_lookup_s": 0.0016208019997066003
+            },
+            {
+              "lidar_to_pose_s": 0.08083615533769262,
+              "source_stamp_s": 1517157605.453173,
+              "tf_lookup_s": 0.0011768569997911982
+            },
+            {
+              "lidar_to_pose_s": 0.09112131893289188,
+              "source_stamp_s": 1517157605.552695,
+              "tf_lookup_s": 0.0019743130001188547
+            },
+            {
+              "lidar_to_pose_s": 0.07275954610304325,
+              "source_stamp_s": 1517157605.653636,
+              "tf_lookup_s": 0.002564341999914177
+            },
+            {
+              "lidar_to_pose_s": 0.08853758475652285,
+              "source_stamp_s": 1517157605.752661,
+              "tf_lookup_s": 0.001022325000121782
+            },
+            {
+              "lidar_to_pose_s": 0.09347245770368318,
+              "source_stamp_s": 1517157605.852836,
+              "tf_lookup_s": 0.0010149969998565211
+            },
+            {
+              "lidar_to_pose_s": 0.10020391062334966,
+              "source_stamp_s": 1517157605.952773,
+              "tf_lookup_s": 0.0009674759999143134
+            },
+            {
+              "lidar_to_pose_s": 0.11320901196950217,
+              "source_stamp_s": 1517157606.053684,
+              "tf_lookup_s": 0.0018509500000618573
+            },
+            {
+              "lidar_to_pose_s": 0.0973975285664892,
+              "source_stamp_s": 1517157606.153283,
+              "tf_lookup_s": 0.001270490000024438
+            },
+            {
+              "lidar_to_pose_s": 0.08114304090304358,
+              "source_stamp_s": 1517157606.252696,
+              "tf_lookup_s": 0.0011050789998989785
+            }
+          ],
+          "last_localization": {
+            "odom_frame": "odom",
+            "source_stamp_s": 1517157606.252696,
+            "map_correction_valid": true,
+            "pose_monotonic_s": 2518.303795580097,
+            "odom_pose_quat_xyzw": [
+              0.0016578900394961238,
+              0.00016780811711214483,
+              -3.86478041036753e-06,
+              0.9999986290931702
+            ],
+            "frame": "map",
+            "odom_stamp_s": 1517157606.252696,
+            "reason": "matched_at_cloud_stamp",
+            "cloud_stamp_s": 1517157606.252696,
+            "graph_activity_age_s": 0.02210010799990414,
+            "yaw_deg": -0.0004109903937898983,
+            "age_s": 0.08114304090304358,
+            "map_pose_xyz_m": [
+              -0.0010142347309737673,
+              0.0005371073493733356,
+              0.005850553978231523
+            ],
+            "map_correction_accepted_at_receipt": true,
+            "received_monotonic_s": 2518.384938621,
+            "odom_child_frame": "base_link",
+            "odom_pose_xyz_m": [
+              -0.0010142347309738398,
+              0.0005371073493734002,
+              0.0058505539782345295
+            ],
+            "map_correction_reason": "original_graph_correction_and_mapper_active",
+            "graph_active": true,
+            "source": "exact_cloud_stamp_tf",
+            "valid": true,
+            "map_correction_source_stamp_s": 1517157547.851599,
+            "exact_tf": true,
+            "y": 0.0005371073493733356,
+            "x": -0.0010142347309737673,
+            "map_pose_quat_xyzw": [
+              0.0016578900394961238,
+              0.0001678081171121448,
+              -3.86478041036753e-06,
+              0.9999986290931702
+            ],
+            "map_correction_age_s": 58.48223752133481
+          },
+          "map_errors": 0,
+          "timing_sample_count": 573,
+          "graph_activity_age_s": 0.023987988000044425,
+          "shadow": true,
+          "graph_active": true,
+          "sdk_publishers_created": 0,
+          "received_monotonic_s": 2518.386697154,
+          "clouds": 595,
+          "motion_output_enabled": false,
+          "candidate_rejections": 0,
+          "queue_replacements": {
+            "state": 674,
+            "execution": 2,
+            "sensors": 10
+          },
+          "map_replacements": 0,
+          "ipc_disconnects": 0,
+          "candidate_topic": "/airace/onboard/candidate",
+          "matched_clouds": 573,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "ipc_connections": 1,
+          "candidates": 1545,
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "map_correction_age_s": 58.48412540133495
+        },
+        "input_error": "",
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2519.195171725,
+          "valid_until_monotonic_s": 2519.3951717249997,
+          "sequence": 1628,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "motion_output_enabled": false,
+        "authority": "shadow_no_sdk",
+        "frames": 2342
+      },
+      "mapping": {
+        "map_saved": null
+      },
+      "localization": {
+        "odom_frame": "odom",
+        "source_stamp_s": 1517157607.052662,
+        "map_correction_valid": true,
+        "pose_monotonic_s": 2519.1037592217913,
+        "odom_pose_quat_xyzw": [
+          0.0018773273332044482,
+          0.000592946948017925,
+          7.89415353210643e-05,
+          0.9999980926513672
+        ],
+        "frame": "map",
+        "odom_stamp_s": 1517157607.052662,
+        "reason": "matched_at_cloud_stamp",
+        "cloud_stamp_s": 1517157607.052662,
+        "graph_activity_age_s": 0.012322400999892125,
+        "yaw_deg": 0.009173580443554374,
+        "age_s": 0.1251249492088391,
+        "map_pose_xyz_m": [
+          -3.084559284609019e-05,
+          0.0009828231995924661,
+          0.007193697616454933
+        ],
+        "map_correction_accepted_at_receipt": true,
+        "received_monotonic_s": 2519.187149158,
+        "odom_child_frame": "base_link",
+        "odom_pose_xyz_m": [
+          -3.084559284616262e-05,
+          0.0009828231995925307,
+          0.007193697616457939
+        ],
+        "map_correction_reason": "original_graph_correction_and_mapper_active",
+        "graph_active": true,
+        "source": "exact_cloud_stamp_tf",
+        "valid": true,
+        "map_correction_source_stamp_s": 1517157547.851599,
+        "exact_tf": true,
+        "y": 0.0009828231995924661,
+        "x": -3.084559284609019e-05,
+        "map_pose_quat_xyzw": [
+          0.0018773273332044482,
+          0.000592946948017925,
+          7.89415353210643e-05,
+          0.9999980926513672
+        ],
+        "map_correction_age_s": 59.32618307133498
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.9250824916653073,
+        "source_stamp": 1517157606.252696,
+        "reason": ""
+      },
+      "frame": {
+        "source": "onboard_ros",
+        "battery_level_raw": 74.0,
+        "age_s": 0.023,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.501,
+          -0.712,
+          -0.029
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 74.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "pose": [
+        -0.0,
+        0.001,
+        0.0092
+      ],
+      "map_pose": {
+        "x": -0.0,
+        "y": 0.001,
+        "yaw_deg": 0.0092
+      },
+      "map": {
+        "loaded": true,
+        "describe": {
+          "name": "map",
+          "width": 351,
+          "height": 141,
+          "resolution": 0.05000000074505806,
+          "origin": {
+            "x": -8.950000190734864,
+            "y": -5.249999904632569,
+            "yaw_deg": 0.0
+          },
+          "session_id": 0,
+          "content_revision": 0,
+          "map_identity": ""
+        },
+        "align": {
+          "x": 0.0,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        }
+      },
+      "safety": {
+        "estop": false,
+        "estop_reason": "",
+        "estop_engages": 0,
+        "output": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "source": "idle",
+          "zero_reason": "mode_not_ready",
+          "flags": {
+            "basic": 1,
+            "ready_basic": 6
+          }
+        },
+        "teleop": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "deadman": false,
+          "age_s": null
+        },
+        "nav_active": false,
+        "counters": {
+          "ticks": 1628,
+          "zero_outputs": 1628,
+          "clamped": 0
+        }
+      },
+      "battery": {
+        "percent": 74.0,
+        "low": false,
+        "charging": null
+      },
+      "health": {
+        "execution_reason": "disarmed",
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_age_s": null,
+        "bridge_depth_age_s": null,
+        "camera_depth_age_s": null,
+        "depth_fresh": null,
+        "control_session": {
+          "started_at": 46.708565314,
+          "heartbeat_sent": 12337,
+          "generation": 2,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.062,
+          "active": true,
+          "last_heartbeat": 2519.133932049
+        },
+        "error_state": 0,
+        "battery_percent": 74.0,
+        "low_battery": false,
+        "temperature_c": null,
+        "temperature_source": null,
+        "joint_temperature_c": null,
+        "reconnect_attempts": 0,
+        "bridge_ok": true,
+        "versions": {
+          "host_ui": "1.4.1",
+          "robot": null
+        },
+        "system": {}
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": null,
+        "pending": null,
+        "last_error": ""
+      },
+      "posture": {
+        "state": "idle",
+        "action": null,
+        "message": "",
+        "since": 0.0
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 2453.269,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": [],
+        "algorithm": "unified_frontier_v1"
+      },
+      "navigation_shadow": {},
+      "operator": {
+        "id": null,
+        "since": null,
+        "clients": 0,
+        "lease_age_s": null
+      },
+      "capabilities": {
+        "arm": false,
+        "posture": false,
+        "vendor_estop": false,
+        "sensors": false,
+        "mapping": false,
+        "reconnect": true
+      },
+      "version": "1.4.1",
+      "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+      "nav": {
+        "active": false,
+        "state": "idle",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "",
+        "progress": 0.0,
+        "planned_at": 0.0,
+        "tracking": {}
+      },
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0,
+        "max_accel_m_s2": 0.8,
+        "max_yaw_accel_rad_s2": 3.0,
+        "teleop_linear_m_s": 0.5,
+        "teleop_angular_rad_s": 0.5
+      },
+      "nav_config": {
+        "enabled": true,
+        "max_speed_m_s": 0.5,
+        "max_yaw_rad_s": 0.5,
+        "tolerance_m": 0.3,
+        "yaw_tolerance_deg": 15.0,
+        "lookahead_m": 0.45,
+        "adaptive_lookahead_enabled": false,
+        "adaptive_lookahead_min_m": 0.2,
+        "adaptive_lookahead_time_s": 0.8,
+        "collision_horizon_s": 2.0,
+        "inflate_m": 0.45,
+        "allow_unknown": false
+      },
+      "safety_config": {
+        "command_timeout_s": 0.35,
+        "state_timeout_s": 1.5,
+        "ready_basic": 6,
+        "joystick_threshold": 0.03,
+        "takeover_hold_s": 0.5,
+        "estop_reset_hold_s": 1.2,
+        "low_battery_percent": 20.0,
+        "nav_operator_timeout_s": 2.5,
+        "require_operator": true
+      },
+      "counters": {
+        "frames": 2342,
+        "frame_hz": 35.7,
+        "control_hz": 24.7,
+        "broadcast_hz": 12.4,
+        "odometer_m": 0.0,
+        "trail_points": 1,
+        "scan_points": 0,
+        "clients": 0
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "elapsed_s": 0.0,
+        "rows": 0,
+        "navigation_rows": 0,
+        "events": 0,
+        "async_writer": true,
+        "draining": false,
+        "queued": 0,
+        "queue_capacity": 256,
+        "dropped": {
+          "row": 0,
+          "navigation": 0,
+          "event": 0,
+          "map": 0
+        },
+        "write_errors": 0,
+        "last_error": "",
+        "recording_healthy": true,
+        "control_thread_filesystem_io": false
+      },
+      "simulation": false,
+      "events": [
+        {
+          "seq": 7,
+          "ts": 1517157600.5618987,
+          "time": "00:40:00.561",
+          "level": "info",
+          "code": "map_loaded",
+          "message": "地图已加载：map 351x141 @0.05000000074505806m/格 id=- rev=0"
+        }
+      ],
+      "onboard": {
+        "active_task_id": null,
+        "tasks": [],
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false,
+        "last_stop": {},
+        "stage_observer": {
+          "source": "navigation_core.race_stages.RaceStageManager",
+          "stage_id": "S0",
+          "state": "ready",
+          "attempts": 0,
+          "path_version": null,
+          "observer_only": true,
+          "motion_gate_validated": false,
+          "stage_passed": false,
+          "completion_evidence": "pending_field_evaluator"
+        },
+        "last_reobserve": null,
+        "rescue": {
+          "state": "idle",
+          "reason": "",
+          "goal": null,
+          "retries": 0,
+          "targets": [],
+          "target_states": []
+        },
+        "victim_tracks": [],
+        "rescue_target_records": [],
+        "vision_worker": {
+          "pending": 0,
+          "dropped": 0,
+          "errors": 0,
+          "isolated_from_navigation_tick": true
+        },
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2519.195171725,
+          "valid_until_monotonic_s": 2519.3951717249997,
+          "sequence": 1628,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "control_samples": [
+          {
+            "monotonic_s": 2518.830355037,
+            "compute_s": 0.004408220000186702,
+            "interval_s": 0.03416464800011454,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2518.877269006,
+            "compute_s": 0.0102703580000707,
+            "interval_s": 0.04691396899988831,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2518.919019572,
+            "compute_s": 0.00735336899970207,
+            "interval_s": 0.041750565999791434,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2518.952197511,
+            "compute_s": 0.00574808800001847,
+            "interval_s": 0.03317793900032484,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2518.992448558,
+            "compute_s": 0.018026487000042835,
+            "interval_s": 0.040251046999856044,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2519.030631305,
+            "compute_s": 0.00383499200006554,
+            "interval_s": 0.03818274700006441,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2519.073893486,
+            "compute_s": 0.003915121999853,
+            "interval_s": 0.04326218100004553,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2519.11034871,
+            "compute_s": 0.003920082000149705,
+            "interval_s": 0.03645522399983747,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2519.161711796,
+            "compute_s": 0.0036349560000417114,
+            "interval_s": 0.05136308600003758,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2519.192644952,
+            "compute_s": 0.004294778000257793,
+            "interval_s": 0.030933156000173767,
+            "input_fault": "operator_link_timeout"
+          }
+        ]
+      },
+      "onboard_tasks": {
+        "active_task_id": null,
+        "tasks": []
+      },
+      "runtime": {
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false
+      }
+    }
+  },
+  {
+    "good": true,
+    "status": {
+      "server_time": 1517157612.313,
+      "uptime_s": 71.1,
+      "link": {
+        "kind": "onboard",
+        "label": "机载 ROS1 · 影子运行",
+        "connected": true,
+        "detail": "机载 ROS 数据",
+        "last_frame_age_s": 0.011,
+        "localization": {
+          "odom_frame": "odom",
+          "source_stamp_s": 1517157612.154839,
+          "map_correction_valid": true,
+          "pose_monotonic_s": 2524.2059394920116,
+          "odom_pose_quat_xyzw": [
+            0.0019392864778637886,
+            0.00045086495811119676,
+            -8.37503612274304e-05,
+            0.9999980330467224
+          ],
+          "frame": "map",
+          "odom_stamp_s": 1517157612.154839,
+          "reason": "matched_at_cloud_stamp",
+          "cloud_stamp_s": 1517157612.154839,
+          "graph_activity_age_s": 0.024280409999846597,
+          "yaw_deg": -0.009496875285363176,
+          "age_s": 0.15522855898825583,
+          "map_pose_xyz_m": [
+            -0.002247671596705841,
+            0.0014770097332074592,
+            0.0065325424075096585
+          ],
+          "map_correction_accepted_at_receipt": true,
+          "received_monotonic_s": 2524.301705245,
+          "odom_child_frame": "base_link",
+          "odom_pose_xyz_m": [
+            -0.0022476715967059135,
+            0.0014770097332075238,
+            0.006532542407512665
+          ],
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "graph_active": true,
+          "source": "exact_cloud_stamp_tf",
+          "valid": true,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "exact_tf": true,
+          "y": 0.0014770097332074592,
+          "x": -0.002247671596705841,
+          "map_pose_quat_xyzw": [
+            0.0019392864778637886,
+            0.00045086495811119676,
+            -8.37503612274304e-05,
+            0.9999980330467224
+          ],
+          "map_correction_age_s": 64.45846695133469
+        },
+        "map_health": {
+          "valid": true,
+          "age_s": 1.1567521218266847,
+          "source_stamp": 1517157611.153306,
+          "reason": ""
+        },
+        "sensors": {
+          "odometry": {
+            "received_monotonic_s": 2524.272086868,
+            "frame": "odom",
+            "source_stamp_s": 1517157612.154839,
+            "valid": true,
+            "current_age_s": 0.12245367456307577,
+            "age_s": 0.06614398956298828
+          },
+          "depth": {
+            "received_monotonic_s": 2524.31657653,
+            "frame": "camera_depth_optical_frame",
+            "source_stamp_s": 1517157612.256708,
+            "valid": true,
+            "current_age_s": 0.02057999843327707,
+            "age_s": 0.053351496433151624
+          },
+          "received_monotonic_s": 2524.328396553,
+          "lidar": {
+            "received_monotonic_s": 2524.316773206,
+            "frame": "rslidar",
+            "source_stamp_s": 1517157612.253906,
+            "valid": true,
+            "current_age_s": 0.023372376159386477,
+            "age_s": 0.05614387415926103
+          }
+        },
+        "execution": {
+          "control": {
+            "mode_confirmed": false,
+            "armed": false,
+            "requested_at": 0.0,
+            "automatic_ack": 0.0,
+            "depth_time": 0.0
+          },
+          "requested": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "received_monotonic_s": 2524.330266928,
+          "depth_fresh": false,
+          "limits": {
+            "max_forward_m_s": 1.0,
+            "max_reverse_m_s": 1.0,
+            "max_yaw_rad_s": 1.0
+          },
+          "received_monotonic": 2524.328206597,
+          "state": {
+            "received": 2524.284257009,
+            "command_received": 2524.31414512,
+            "angular": [
+              0.002184855518862605,
+              -0.003968861419707537,
+              0.0003693814796861261
+            ],
+            "goal_velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "automatic_ack_monotonic": 0.0,
+            "velocity_body": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gait": 0,
+            "motion": 0,
+            "velocity_world": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "basic": 1,
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "joystick": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy_deg": [
+              -0.533033013343811,
+              -0.668274998664856,
+              -0.042566001415252686
+            ],
+            "battery_level_raw": 74.0,
+            "error_state": 0
+          },
+          "reason": "disarmed",
+          "source_port": 43893,
+          "control_session": {
+            "started_at": 46.708565314,
+            "heartbeat_sent": 12362,
+            "generation": 2,
+            "paused_reason": "",
+            "heartbeat_age_s": 0.172,
+            "active": true,
+            "last_heartbeat": 2524.155935616
+          },
+          "packets_hex": [
+            "4001000008000000010000000000000000000000",
+            "4501000008000000010000000000000000000000",
+            "4101000008000000010000000000000000000000"
+          ],
+          "sent": [
+            0.0,
+            0.0
+          ],
+          "depth_age_s": null
+        },
+        "ingress": {
+          "tf_rejections": 208,
+          "map_correction_accepted_at_receipt": true,
+          "map_correction_valid": true,
+          "recent_timing_samples": [
+            {
+              "lidar_to_pose_s": 0.08535026151139391,
+              "source_stamp_s": 1517157610.452551,
+              "tf_lookup_s": 0.0014989429996603576
+            },
+            {
+              "lidar_to_pose_s": 0.09759415450935194,
+              "source_stamp_s": 1517157610.552473,
+              "tf_lookup_s": 0.0008576820000598673
+            },
+            {
+              "lidar_to_pose_s": 0.07736011559836697,
+              "source_stamp_s": 1517157610.652532,
+              "tf_lookup_s": 0.0008795389999249892
+            },
+            {
+              "lidar_to_pose_s": 0.08649597180146884,
+              "source_stamp_s": 1517157610.753526,
+              "tf_lookup_s": 0.0016885469999579072
+            },
+            {
+              "lidar_to_pose_s": 0.09557426869378105,
+              "source_stamp_s": 1517157610.852607,
+              "tf_lookup_s": 0.0008971709999059385
+            },
+            {
+              "lidar_to_pose_s": 0.10405390173718843,
+              "source_stamp_s": 1517157610.952358,
+              "tf_lookup_s": 0.0009124670000346669
+            },
+            {
+              "lidar_to_pose_s": 0.10975271887627969,
+              "source_stamp_s": 1517157611.052507,
+              "tf_lookup_s": 0.0009437310000066645
+            },
+            {
+              "lidar_to_pose_s": 0.09387575491018652,
+              "source_stamp_s": 1517157611.153306,
+              "tf_lookup_s": 0.0009643080002206261
+            },
+            {
+              "lidar_to_pose_s": 0.10891305199538692,
+              "source_stamp_s": 1517157611.253816,
+              "tf_lookup_s": 0.0011545520001163823
+            },
+            {
+              "lidar_to_pose_s": 0.08886456512891527,
+              "source_stamp_s": 1517157611.354479,
+              "tf_lookup_s": 0.0008742579998397559
+            }
+          ],
+          "last_localization": {
+            "odom_frame": "odom",
+            "source_stamp_s": 1517157611.354479,
+            "map_correction_valid": true,
+            "pose_monotonic_s": 2523.405582965871,
+            "odom_pose_quat_xyzw": [
+              0.0012104284251108766,
+              -4.1110150050371885e-05,
+              -4.6322606067406014e-05,
+              0.9999992847442627
+            ],
+            "frame": "map",
+            "odom_stamp_s": 1517157611.354479,
+            "reason": "matched_at_cloud_stamp",
+            "cloud_stamp_s": 1517157611.354479,
+            "graph_activity_age_s": 0.019334418999733316,
+            "yaw_deg": -0.005313877850304617,
+            "age_s": 0.08886456512891527,
+            "map_pose_xyz_m": [
+              0.0007845959044062325,
+              0.0008947264868765423,
+              0.005457420367744539
+            ],
+            "map_correction_accepted_at_receipt": true,
+            "received_monotonic_s": 2523.494447531,
+            "odom_child_frame": "base_link",
+            "odom_pose_xyz_m": [
+              0.0007845959044061601,
+              0.0008947264868766069,
+              0.005457420367747545
+            ],
+            "map_correction_reason": "original_graph_correction_and_mapper_active",
+            "graph_active": true,
+            "source": "exact_cloud_stamp_tf",
+            "valid": true,
+            "map_correction_source_stamp_s": 1517157547.851599,
+            "exact_tf": true,
+            "y": 0.0008947264868765423,
+            "x": 0.0007845959044062325,
+            "map_pose_quat_xyzw": [
+              0.0012104284251108766,
+              -4.11101500503719e-05,
+              -4.6322606067406014e-05,
+              0.9999992847442627
+            ],
+            "map_correction_age_s": 63.59174643133474
+          },
+          "map_errors": 0,
+          "timing_sample_count": 623,
+          "graph_activity_age_s": 0.019923774999824673,
+          "shadow": true,
+          "graph_active": true,
+          "sdk_publishers_created": 0,
+          "received_monotonic_s": 2523.494917749,
+          "clouds": 646,
+          "motion_output_enabled": false,
+          "candidate_rejections": 0,
+          "queue_replacements": {
+            "state": 730,
+            "execution": 2,
+            "sensors": 10
+          },
+          "map_replacements": 0,
+          "ipc_disconnects": 0,
+          "candidate_topic": "/airace/onboard/candidate",
+          "matched_clouds": 623,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "ipc_connections": 1,
+          "candidates": 1671,
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "map_correction_age_s": 63.59233578733483
+        },
+        "input_error": "",
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2524.31818434,
+          "valid_until_monotonic_s": 2524.5181843399996,
+          "sequence": 1755,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "motion_output_enabled": false,
+        "authority": "shadow_no_sdk",
+        "frames": 2531
+      },
+      "mapping": {
+        "map_saved": null
+      },
+      "localization": {
+        "odom_frame": "odom",
+        "source_stamp_s": 1517157612.154839,
+        "map_correction_valid": true,
+        "pose_monotonic_s": 2524.2059394920116,
+        "odom_pose_quat_xyzw": [
+          0.0019392864778637886,
+          0.00045086495811119676,
+          -8.37503612274304e-05,
+          0.9999980330467224
+        ],
+        "frame": "map",
+        "odom_stamp_s": 1517157612.154839,
+        "reason": "matched_at_cloud_stamp",
+        "cloud_stamp_s": 1517157612.154839,
+        "graph_activity_age_s": 0.024280409999846597,
+        "yaw_deg": -0.009496875285363176,
+        "age_s": 0.15522855898825583,
+        "map_pose_xyz_m": [
+          -0.002247671596705841,
+          0.0014770097332074592,
+          0.0065325424075096585
+        ],
+        "map_correction_accepted_at_receipt": true,
+        "received_monotonic_s": 2524.301705245,
+        "odom_child_frame": "base_link",
+        "odom_pose_xyz_m": [
+          -0.0022476715967059135,
+          0.0014770097332075238,
+          0.006532542407512665
+        ],
+        "map_correction_reason": "original_graph_correction_and_mapper_active",
+        "graph_active": true,
+        "source": "exact_cloud_stamp_tf",
+        "valid": true,
+        "map_correction_source_stamp_s": 1517157547.851599,
+        "exact_tf": true,
+        "y": 0.0014770097332074592,
+        "x": -0.002247671596705841,
+        "map_pose_quat_xyzw": [
+          0.0019392864778637886,
+          0.00045086495811119676,
+          -8.37503612274304e-05,
+          0.9999980330467224
+        ],
+        "map_correction_age_s": 64.45846695133469
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 1.1567521218266847,
+        "source_stamp": 1517157611.153306,
+        "reason": ""
+      },
+      "frame": {
+        "source": "onboard_ros",
+        "battery_level_raw": 74.0,
+        "age_s": 0.011,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.534,
+          -0.669,
+          -0.045
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 74.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "pose": [
+        -0.0022,
+        0.0015,
+        -0.0095
+      ],
+      "map_pose": {
+        "x": -0.0022,
+        "y": 0.0015,
+        "yaw_deg": -0.0095
+      },
+      "map": {
+        "loaded": true,
+        "describe": {
+          "name": "map",
+          "width": 351,
+          "height": 141,
+          "resolution": 0.05000000074505806,
+          "origin": {
+            "x": -8.950000190734864,
+            "y": -5.249999904632569,
+            "yaw_deg": 0.0
+          },
+          "session_id": 0,
+          "content_revision": 0,
+          "map_identity": ""
+        },
+        "align": {
+          "x": 0.0,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        }
+      },
+      "safety": {
+        "estop": false,
+        "estop_reason": "",
+        "estop_engages": 0,
+        "output": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "source": "idle",
+          "zero_reason": "mode_not_ready",
+          "flags": {
+            "basic": 1,
+            "ready_basic": 6
+          }
+        },
+        "teleop": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "deadman": false,
+          "age_s": null
+        },
+        "nav_active": false,
+        "counters": {
+          "ticks": 1755,
+          "zero_outputs": 1755,
+          "clamped": 0
+        }
+      },
+      "battery": {
+        "percent": 74.0,
+        "low": false,
+        "charging": null
+      },
+      "health": {
+        "execution_reason": "disarmed",
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_age_s": null,
+        "bridge_depth_age_s": null,
+        "camera_depth_age_s": null,
+        "depth_fresh": null,
+        "control_session": {
+          "started_at": 46.708565314,
+          "heartbeat_sent": 12362,
+          "generation": 2,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.172,
+          "active": true,
+          "last_heartbeat": 2524.155935616
+        },
+        "error_state": 0,
+        "battery_percent": 74.0,
+        "low_battery": false,
+        "temperature_c": null,
+        "temperature_source": null,
+        "joint_temperature_c": null,
+        "reconnect_attempts": 0,
+        "bridge_ok": true,
+        "versions": {
+          "host_ui": "1.4.1",
+          "robot": null
+        },
+        "system": {}
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": null,
+        "pending": null,
+        "last_error": ""
+      },
+      "posture": {
+        "state": "idle",
+        "action": null,
+        "message": "",
+        "since": 0.0
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 2453.269,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": [],
+        "algorithm": "unified_frontier_v1"
+      },
+      "navigation_shadow": {},
+      "operator": {
+        "id": null,
+        "since": null,
+        "clients": 0,
+        "lease_age_s": null
+      },
+      "capabilities": {
+        "arm": false,
+        "posture": false,
+        "vendor_estop": false,
+        "sensors": false,
+        "mapping": false,
+        "reconnect": true
+      },
+      "version": "1.4.1",
+      "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+      "nav": {
+        "active": false,
+        "state": "idle",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "",
+        "progress": 0.0,
+        "planned_at": 0.0,
+        "tracking": {}
+      },
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0,
+        "max_accel_m_s2": 0.8,
+        "max_yaw_accel_rad_s2": 3.0,
+        "teleop_linear_m_s": 0.5,
+        "teleop_angular_rad_s": 0.5
+      },
+      "nav_config": {
+        "enabled": true,
+        "max_speed_m_s": 0.5,
+        "max_yaw_rad_s": 0.5,
+        "tolerance_m": 0.3,
+        "yaw_tolerance_deg": 15.0,
+        "lookahead_m": 0.45,
+        "adaptive_lookahead_enabled": false,
+        "adaptive_lookahead_min_m": 0.2,
+        "adaptive_lookahead_time_s": 0.8,
+        "collision_horizon_s": 2.0,
+        "inflate_m": 0.45,
+        "allow_unknown": false
+      },
+      "safety_config": {
+        "command_timeout_s": 0.35,
+        "state_timeout_s": 1.5,
+        "ready_basic": 6,
+        "joystick_threshold": 0.03,
+        "takeover_hold_s": 0.5,
+        "estop_reset_hold_s": 1.2,
+        "low_battery_percent": 20.0,
+        "nav_operator_timeout_s": 2.5,
+        "require_operator": true
+      },
+      "counters": {
+        "frames": 2531,
+        "frame_hz": 35.3,
+        "control_hz": 24.9,
+        "broadcast_hz": 12.6,
+        "odometer_m": 0.0,
+        "trail_points": 1,
+        "scan_points": 0,
+        "clients": 0
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "elapsed_s": 0.0,
+        "rows": 0,
+        "navigation_rows": 0,
+        "events": 0,
+        "async_writer": true,
+        "draining": false,
+        "queued": 0,
+        "queue_capacity": 256,
+        "dropped": {
+          "row": 0,
+          "navigation": 0,
+          "event": 0,
+          "map": 0
+        },
+        "write_errors": 0,
+        "last_error": "",
+        "recording_healthy": true,
+        "control_thread_filesystem_io": false
+      },
+      "simulation": false,
+      "events": [
+        {
+          "seq": 7,
+          "ts": 1517157600.5618987,
+          "time": "00:40:00.561",
+          "level": "info",
+          "code": "map_loaded",
+          "message": "地图已加载：map 351x141 @0.05000000074505806m/格 id=- rev=0"
+        }
+      ],
+      "onboard": {
+        "active_task_id": null,
+        "tasks": [],
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false,
+        "last_stop": {},
+        "stage_observer": {
+          "source": "navigation_core.race_stages.RaceStageManager",
+          "stage_id": "S0",
+          "state": "ready",
+          "attempts": 0,
+          "path_version": null,
+          "observer_only": true,
+          "motion_gate_validated": false,
+          "stage_passed": false,
+          "completion_evidence": "pending_field_evaluator"
+        },
+        "last_reobserve": null,
+        "rescue": {
+          "state": "idle",
+          "reason": "",
+          "goal": null,
+          "retries": 0,
+          "targets": [],
+          "target_states": []
+        },
+        "victim_tracks": [],
+        "rescue_target_records": [],
+        "vision_worker": {
+          "pending": 0,
+          "dropped": 0,
+          "errors": 0,
+          "isolated_from_navigation_tick": true
+        },
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2524.31818434,
+          "valid_until_monotonic_s": 2524.5181843399996,
+          "sequence": 1755,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "control_samples": [
+          {
+            "monotonic_s": 2523.95499271,
+            "compute_s": 0.011255145999712113,
+            "interval_s": 0.03879184900006294,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2523.989921117,
+            "compute_s": 0.009881133999897429,
+            "interval_s": 0.0349284069998248,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.033484777,
+            "compute_s": 0.010686686000099144,
+            "interval_s": 0.04356366000001799,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.073855474,
+            "compute_s": 0.004357755000000907,
+            "interval_s": 0.04037069700007123,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.116551851,
+            "compute_s": 0.0044531169996844255,
+            "interval_s": 0.042696377000083885,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.160174584,
+            "compute_s": 0.0036388280000210216,
+            "interval_s": 0.04362273299966546,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.195142033,
+            "compute_s": 0.005032199999732256,
+            "interval_s": 0.03496744900030535,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.234502469,
+            "compute_s": 0.004249176000030275,
+            "interval_s": 0.039360435999697074,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.278732446,
+            "compute_s": 0.012391394000133005,
+            "interval_s": 0.044229977000213694,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2524.31627246,
+            "compute_s": 0.00357751499996084,
+            "interval_s": 0.03754001400011475,
+            "input_fault": "operator_link_timeout"
+          }
+        ]
+      },
+      "onboard_tasks": {
+        "active_task_id": null,
+        "tasks": []
+      },
+      "runtime": {
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false
+      }
+    }
+  },
+  {
+    "good": true,
+    "status": {
+      "server_time": 1517157617.751,
+      "uptime_s": 76.6,
+      "link": {
+        "kind": "onboard",
+        "label": "机载 ROS1 · 影子运行",
+        "connected": true,
+        "detail": "机载 ROS 数据",
+        "last_frame_age_s": 0.011,
+        "localization": {
+          "odom_frame": "odom",
+          "source_stamp_s": 1517157617.55342,
+          "map_correction_valid": true,
+          "pose_monotonic_s": 2529.604516608405,
+          "odom_pose_quat_xyzw": [
+            0.0022368235513567924,
+            0.000740440038498491,
+            7.580454621347599e-06,
+            0.9999972581863403
+          ],
+          "frame": "map",
+          "odom_stamp_s": 1517157617.55342,
+          "reason": "matched_at_cloud_stamp",
+          "cloud_stamp_s": 1517157617.55342,
+          "graph_activity_age_s": 0.04099333399972238,
+          "yaw_deg": 0.0010584452237198665,
+          "age_s": 0.19373476059490713,
+          "map_pose_xyz_m": [
+            -0.0011215014383196107,
+            0.001982889370992715,
+            0.007626855280247305
+          ],
+          "map_correction_accepted_at_receipt": true,
+          "received_monotonic_s": 2529.737590682,
+          "odom_child_frame": "base_link",
+          "odom_pose_xyz_m": [
+            -0.001121501438319683,
+            0.0019828893709927797,
+            0.007626855280250311
+          ],
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "graph_active": true,
+          "source": "exact_cloud_stamp_tf",
+          "valid": true,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "exact_tf": true,
+          "y": 0.001982889370992715,
+          "x": -0.0011215014383196107,
+          "map_pose_quat_xyzw": [
+            0.0022368235513567924,
+            0.000740440038498491,
+            7.580454621347599e-06,
+            0.9999972581863403
+          ],
+          "map_correction_age_s": 69.89555026933476
+        },
+        "map_health": {
+          "valid": true,
+          "age_s": 0.9936204408554659,
+          "source_stamp": 1517157616.753533,
+          "reason": ""
+        },
+        "sensors": {
+          "odometry": {
+            "received_monotonic_s": 2529.692390252,
+            "frame": "odom",
+            "source_stamp_s": 1517157617.55342,
+            "valid": true,
+            "current_age_s": 0.16580732546754007,
+            "age_s": 0.08786582946777344
+          },
+          "depth": {
+            "received_monotonic_s": 2529.748323161,
+            "frame": "camera_depth_optical_frame",
+            "source_stamp_s": 1517157617.6915438,
+            "valid": true,
+            "current_age_s": 0.027685810205639427,
+            "age_s": 0.055605431205549394
+          },
+          "received_monotonic_s": 2529.770331748,
+          "lidar": {
+            "received_monotonic_s": 2529.725661089,
+            "frame": "rslidar",
+            "source_stamp_s": 1517157617.658006,
+            "valid": true,
+            "current_age_s": 0.06123359769026138,
+            "age_s": 0.08915321869017134
+          }
+        },
+        "execution": {
+          "control": {
+            "mode_confirmed": false,
+            "armed": false,
+            "requested_at": 0.0,
+            "automatic_ack": 0.0,
+            "depth_time": 0.0
+          },
+          "requested": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "received_monotonic_s": 2529.776328001,
+          "depth_fresh": false,
+          "limits": {
+            "max_forward_m_s": 1.0,
+            "max_reverse_m_s": 1.0,
+            "max_yaw_rad_s": 1.0
+          },
+          "received_monotonic": 2529.768453244,
+          "state": {
+            "received": 2529.762903913,
+            "command_received": 2529.762517665,
+            "angular": [
+              -0.0003943047777283937,
+              -0.004161912016570568,
+              -0.001981001114472747
+            ],
+            "goal_velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "automatic_ack_monotonic": 0.0,
+            "velocity_body": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gait": 0,
+            "motion": 0,
+            "velocity_world": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "basic": 1,
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "joystick": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy_deg": [
+              -0.5162140130996704,
+              -0.7059170007705688,
+              -0.0333469994366169
+            ],
+            "battery_level_raw": 74.0,
+            "error_state": 0
+          },
+          "reason": "disarmed",
+          "source_port": 43893,
+          "control_session": {
+            "started_at": 46.708565314,
+            "heartbeat_sent": 12389,
+            "generation": 2,
+            "paused_reason": "",
+            "heartbeat_age_s": 0.184,
+            "active": true,
+            "last_heartbeat": 2529.584515717
+          },
+          "packets_hex": [
+            "4001000008000000010000000000000000000000",
+            "4501000008000000010000000000000000000000",
+            "4101000008000000010000000000000000000000"
+          ],
+          "sent": [
+            0.0,
+            0.0
+          ],
+          "depth_age_s": null
+        },
+        "ingress": {
+          "tf_rejections": 208,
+          "map_correction_accepted_at_receipt": true,
+          "map_correction_valid": true,
+          "recent_timing_samples": [
+            {
+              "lidar_to_pose_s": 0.1436090851748304,
+              "source_stamp_s": 1517157616.555228,
+              "tf_lookup_s": 0.001183896999918943
+            },
+            {
+              "lidar_to_pose_s": 0.0987722363120156,
+              "source_stamp_s": 1517157616.653961,
+              "tf_lookup_s": 0.0009909649998007808
+            },
+            {
+              "lidar_to_pose_s": 0.08566217522138686,
+              "source_stamp_s": 1517157616.753533,
+              "tf_lookup_s": 0.001202744999773131
+            },
+            {
+              "lidar_to_pose_s": 0.11393656791278772,
+              "source_stamp_s": 1517157616.853441,
+              "tf_lookup_s": 0.0012977229998796247
+            },
+            {
+              "lidar_to_pose_s": 0.08375339619442457,
+              "source_stamp_s": 1517157616.953455,
+              "tf_lookup_s": 0.0014303339999059972
+            },
+            {
+              "lidar_to_pose_s": 0.09245179249137436,
+              "source_stamp_s": 1517157617.053465,
+              "tf_lookup_s": 0.0010795430002872308
+            },
+            {
+              "lidar_to_pose_s": 0.08132915198257251,
+              "source_stamp_s": 1517157617.153654,
+              "tf_lookup_s": 0.001115446999847336
+            },
+            {
+              "lidar_to_pose_s": 0.09176833133187756,
+              "source_stamp_s": 1517157617.253437,
+              "tf_lookup_s": 0.0009445639998375555
+            },
+            {
+              "lidar_to_pose_s": 0.09720067578109592,
+              "source_stamp_s": 1517157617.35359,
+              "tf_lookup_s": 0.0010627419997035759
+            },
+            {
+              "lidar_to_pose_s": 0.11396367853012634,
+              "source_stamp_s": 1517157617.453402,
+              "tf_lookup_s": 0.0011607599999479135
+            }
+          ],
+          "last_localization": {
+            "odom_frame": "odom",
+            "source_stamp_s": 1517157617.453402,
+            "map_correction_valid": true,
+            "pose_monotonic_s": 2529.50442186347,
+            "odom_pose_quat_xyzw": [
+              0.002146549290046096,
+              0.0005381297087296844,
+              9.781851986190304e-05,
+              0.999997615814209
+            ],
+            "frame": "map",
+            "odom_stamp_s": 1517157617.453402,
+            "reason": "matched_at_cloud_stamp",
+            "cloud_stamp_s": 1517157617.453402,
+            "graph_activity_age_s": 0.023721453999769437,
+            "yaw_deg": 0.011341522259502265,
+            "age_s": 0.11396367853012634,
+            "map_pose_xyz_m": [
+              -0.0020077556837349406,
+              0.0014549823245032976,
+              0.006986989639696453
+            ],
+            "map_correction_accepted_at_receipt": true,
+            "received_monotonic_s": 2529.618385542,
+            "odom_child_frame": "base_link",
+            "odom_pose_xyz_m": [
+              -0.002007755683735013,
+              0.0014549823245033622,
+              0.006986989639699459
+            ],
+            "map_correction_reason": "original_graph_correction_and_mapper_active",
+            "graph_active": true,
+            "source": "exact_cloud_stamp_tf",
+            "valid": true,
+            "map_correction_source_stamp_s": 1517157547.851599,
+            "exact_tf": true,
+            "y": 0.0014549823245032976,
+            "x": -0.0020077556837349406,
+            "map_pose_quat_xyzw": [
+              0.002146549290046096,
+              0.0005381297087296844,
+              9.781851986190304e-05,
+              0.999997615814209
+            ],
+            "map_correction_age_s": 69.7156844423348
+          },
+          "map_errors": 0,
+          "timing_sample_count": 683,
+          "graph_activity_age_s": 0.024312345999987883,
+          "shadow": true,
+          "graph_active": true,
+          "sdk_publishers_created": 0,
+          "received_monotonic_s": 2529.618843888,
+          "clouds": 708,
+          "motion_output_enabled": false,
+          "candidate_rejections": 0,
+          "queue_replacements": {
+            "state": 801,
+            "execution": 2,
+            "sensors": 10
+          },
+          "map_replacements": 0,
+          "ipc_disconnects": 0,
+          "candidate_topic": "/airace/onboard/candidate",
+          "matched_clouds": 683,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "ipc_connections": 1,
+          "candidates": 1822,
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "map_correction_age_s": 69.71627533433502
+        },
+        "input_error": "",
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2529.773591528,
+          "valid_until_monotonic_s": 2529.973591528,
+          "sequence": 1890,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "motion_output_enabled": false,
+        "authority": "shadow_no_sdk",
+        "frames": 2734
+      },
+      "mapping": {
+        "map_saved": null
+      },
+      "localization": {
+        "odom_frame": "odom",
+        "source_stamp_s": 1517157617.55342,
+        "map_correction_valid": true,
+        "pose_monotonic_s": 2529.604516608405,
+        "odom_pose_quat_xyzw": [
+          0.0022368235513567924,
+          0.000740440038498491,
+          7.580454621347599e-06,
+          0.9999972581863403
+        ],
+        "frame": "map",
+        "odom_stamp_s": 1517157617.55342,
+        "reason": "matched_at_cloud_stamp",
+        "cloud_stamp_s": 1517157617.55342,
+        "graph_activity_age_s": 0.04099333399972238,
+        "yaw_deg": 0.0010584452237198665,
+        "age_s": 0.19373476059490713,
+        "map_pose_xyz_m": [
+          -0.0011215014383196107,
+          0.001982889370992715,
+          0.007626855280247305
+        ],
+        "map_correction_accepted_at_receipt": true,
+        "received_monotonic_s": 2529.737590682,
+        "odom_child_frame": "base_link",
+        "odom_pose_xyz_m": [
+          -0.001121501438319683,
+          0.0019828893709927797,
+          0.007626855280250311
+        ],
+        "map_correction_reason": "original_graph_correction_and_mapper_active",
+        "graph_active": true,
+        "source": "exact_cloud_stamp_tf",
+        "valid": true,
+        "map_correction_source_stamp_s": 1517157547.851599,
+        "exact_tf": true,
+        "y": 0.001982889370992715,
+        "x": -0.0011215014383196107,
+        "map_pose_quat_xyzw": [
+          0.0022368235513567924,
+          0.000740440038498491,
+          7.580454621347599e-06,
+          0.9999972581863403
+        ],
+        "map_correction_age_s": 69.89555026933476
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.9936204408554659,
+        "source_stamp": 1517157616.753533,
+        "reason": ""
+      },
+      "frame": {
+        "source": "onboard_ros",
+        "battery_level_raw": 74.0,
+        "age_s": 0.011,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.519,
+          -0.711,
+          -0.034
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 74.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "pose": [
+        -0.0011,
+        0.002,
+        0.0011
+      ],
+      "map_pose": {
+        "x": -0.0011,
+        "y": 0.002,
+        "yaw_deg": 0.0011
+      },
+      "map": {
+        "loaded": true,
+        "describe": {
+          "name": "map",
+          "width": 351,
+          "height": 141,
+          "resolution": 0.05000000074505806,
+          "origin": {
+            "x": -8.950000190734864,
+            "y": -5.249999904632569,
+            "yaw_deg": 0.0
+          },
+          "session_id": 0,
+          "content_revision": 0,
+          "map_identity": ""
+        },
+        "align": {
+          "x": 0.0,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        }
+      },
+      "safety": {
+        "estop": false,
+        "estop_reason": "",
+        "estop_engages": 0,
+        "output": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "source": "idle",
+          "zero_reason": "mode_not_ready",
+          "flags": {
+            "basic": 1,
+            "ready_basic": 6
+          }
+        },
+        "teleop": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "deadman": false,
+          "age_s": null
+        },
+        "nav_active": false,
+        "counters": {
+          "ticks": 1890,
+          "zero_outputs": 1890,
+          "clamped": 0
+        }
+      },
+      "battery": {
+        "percent": 74.0,
+        "low": false,
+        "charging": null
+      },
+      "health": {
+        "execution_reason": "disarmed",
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_age_s": null,
+        "bridge_depth_age_s": null,
+        "camera_depth_age_s": null,
+        "depth_fresh": null,
+        "control_session": {
+          "started_at": 46.708565314,
+          "heartbeat_sent": 12389,
+          "generation": 2,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.184,
+          "active": true,
+          "last_heartbeat": 2529.584515717
+        },
+        "error_state": 0,
+        "battery_percent": 74.0,
+        "low_battery": false,
+        "temperature_c": null,
+        "temperature_source": null,
+        "joint_temperature_c": null,
+        "reconnect_attempts": 0,
+        "bridge_ok": true,
+        "versions": {
+          "host_ui": "1.4.1",
+          "robot": null
+        },
+        "system": {}
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": null,
+        "pending": null,
+        "last_error": ""
+      },
+      "posture": {
+        "state": "idle",
+        "action": null,
+        "message": "",
+        "since": 0.0
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 2453.269,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": [],
+        "algorithm": "unified_frontier_v1"
+      },
+      "navigation_shadow": {},
+      "operator": {
+        "id": null,
+        "since": null,
+        "clients": 0,
+        "lease_age_s": null
+      },
+      "capabilities": {
+        "arm": false,
+        "posture": false,
+        "vendor_estop": false,
+        "sensors": false,
+        "mapping": false,
+        "reconnect": true
+      },
+      "version": "1.4.1",
+      "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+      "nav": {
+        "active": false,
+        "state": "idle",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "",
+        "progress": 0.0,
+        "planned_at": 0.0,
+        "tracking": {}
+      },
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0,
+        "max_accel_m_s2": 0.8,
+        "max_yaw_accel_rad_s2": 3.0,
+        "teleop_linear_m_s": 0.5,
+        "teleop_angular_rad_s": 0.5
+      },
+      "nav_config": {
+        "enabled": true,
+        "max_speed_m_s": 0.5,
+        "max_yaw_rad_s": 0.5,
+        "tolerance_m": 0.3,
+        "yaw_tolerance_deg": 15.0,
+        "lookahead_m": 0.45,
+        "adaptive_lookahead_enabled": false,
+        "adaptive_lookahead_min_m": 0.2,
+        "adaptive_lookahead_time_s": 0.8,
+        "collision_horizon_s": 2.0,
+        "inflate_m": 0.45,
+        "allow_unknown": false
+      },
+      "safety_config": {
+        "command_timeout_s": 0.35,
+        "state_timeout_s": 1.5,
+        "ready_basic": 6,
+        "joystick_threshold": 0.03,
+        "takeover_hold_s": 0.5,
+        "estop_reset_hold_s": 1.2,
+        "low_battery_percent": 20.0,
+        "nav_operator_timeout_s": 2.5,
+        "require_operator": true
+      },
+      "counters": {
+        "frames": 2734,
+        "frame_hz": 38.3,
+        "control_hz": 24.8,
+        "broadcast_hz": 12.8,
+        "odometer_m": 0.0,
+        "trail_points": 1,
+        "scan_points": 0,
+        "clients": 0
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "elapsed_s": 0.0,
+        "rows": 0,
+        "navigation_rows": 0,
+        "events": 0,
+        "async_writer": true,
+        "draining": false,
+        "queued": 0,
+        "queue_capacity": 256,
+        "dropped": {
+          "row": 0,
+          "navigation": 0,
+          "event": 0,
+          "map": 0
+        },
+        "write_errors": 0,
+        "last_error": "",
+        "recording_healthy": true,
+        "control_thread_filesystem_io": false
+      },
+      "simulation": false,
+      "events": [
+        {
+          "seq": 7,
+          "ts": 1517157600.5618987,
+          "time": "00:40:00.561",
+          "level": "info",
+          "code": "map_loaded",
+          "message": "地图已加载：map 351x141 @0.05000000074505806m/格 id=- rev=0"
+        }
+      ],
+      "onboard": {
+        "active_task_id": null,
+        "tasks": [],
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false,
+        "last_stop": {},
+        "stage_observer": {
+          "source": "navigation_core.race_stages.RaceStageManager",
+          "stage_id": "S0",
+          "state": "ready",
+          "attempts": 0,
+          "path_version": null,
+          "observer_only": true,
+          "motion_gate_validated": false,
+          "stage_passed": false,
+          "completion_evidence": "pending_field_evaluator"
+        },
+        "last_reobserve": null,
+        "rescue": {
+          "state": "idle",
+          "reason": "",
+          "goal": null,
+          "retries": 0,
+          "targets": [],
+          "target_states": []
+        },
+        "victim_tracks": [],
+        "rescue_target_records": [],
+        "vision_worker": {
+          "pending": 0,
+          "dropped": 0,
+          "errors": 0,
+          "isolated_from_navigation_tick": true
+        },
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2529.819583398,
+          "valid_until_monotonic_s": 2530.0195833979997,
+          "sequence": 1891,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "control_samples": [
+          {
+            "monotonic_s": 2529.458682279,
+            "compute_s": 0.004830596999909176,
+            "interval_s": 0.04668762900018919,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.493101684,
+            "compute_s": 0.0038376479997168644,
+            "interval_s": 0.0344194049998805,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.524858026,
+            "compute_s": 0.003918736999821704,
+            "interval_s": 0.03175634199988053,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.574254351,
+            "compute_s": 0.004703042000073765,
+            "interval_s": 0.04939632500008884,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.610230044,
+            "compute_s": 0.02275586599989765,
+            "interval_s": 0.03597569300018222,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.644191008,
+            "compute_s": 0.012677992000135418,
+            "interval_s": 0.0339609639995615,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.688144403,
+            "compute_s": 0.003337701999953424,
+            "interval_s": 0.0439533950002442,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.727952785,
+            "compute_s": 0.004468764999728592,
+            "interval_s": 0.03980838200004655,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.769792088,
+            "compute_s": 0.015900972000054026,
+            "interval_s": 0.04183930299996064,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2529.810808303,
+            "compute_s": 0.010658173999672726,
+            "interval_s": 0.041016215000126977,
+            "input_fault": "operator_link_timeout"
+          }
+        ]
+      },
+      "onboard_tasks": {
+        "active_task_id": null,
+        "tasks": []
+      },
+      "runtime": {
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false
+      }
+    }
+  },
+  {
+    "good": true,
+    "status": {
+      "server_time": 1517157622.983,
+      "uptime_s": 81.8,
+      "link": {
+        "kind": "onboard",
+        "label": "机载 ROS1 · 影子运行",
+        "connected": true,
+        "detail": "机载 ROS 数据",
+        "last_frame_age_s": 0.044,
+        "localization": {
+          "odom_frame": "odom",
+          "source_stamp_s": 1517157622.853172,
+          "map_correction_valid": true,
+          "pose_monotonic_s": 2534.904274440716,
+          "odom_pose_quat_xyzw": [
+            0.001906822551973164,
+            0.0004990213783457875,
+            -9.037606105266605e-06,
+            0.9999980926513672
+          ],
+          "frame": "map",
+          "odom_stamp_s": 1517157622.853172,
+          "reason": "matched_at_cloud_stamp",
+          "cloud_stamp_s": 1517157622.853172,
+          "graph_activity_age_s": 0.007423130999995919,
+          "yaw_deg": -0.0009265927444608178,
+          "age_s": 0.12628932428378903,
+          "map_pose_xyz_m": [
+            -0.0018708708230405322,
+            0.0016540227225049684,
+            0.006441561505195472
+          ],
+          "map_correction_accepted_at_receipt": true,
+          "received_monotonic_s": 2534.997564838,
+          "odom_child_frame": "base_link",
+          "odom_pose_xyz_m": [
+            -0.0018708708230406046,
+            0.001654022722505033,
+            0.006441561505198479
+          ],
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "graph_active": true,
+          "source": "exact_cloud_stamp_tf",
+          "valid": true,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "exact_tf": true,
+          "y": 0.0016540227225049684,
+          "x": -0.0018708708230405322,
+          "map_pose_quat_xyzw": [
+            0.001906822551973164,
+            0.0004990213783457875,
+            -9.037606105266605e-06,
+            0.9999980926513672
+          ],
+          "map_correction_age_s": 75.12786266533476
+        },
+        "map_health": {
+          "valid": true,
+          "age_s": 0.8252918097191468,
+          "source_stamp": 1517157622.154165,
+          "reason": ""
+        },
+        "sensors": {
+          "odometry": {
+            "received_monotonic_s": 2534.988475848,
+            "frame": "odom",
+            "source_stamp_s": 1517157622.853172,
+            "valid": true,
+            "current_age_s": 0.0944874462570624,
+            "age_s": 0.08419299125671387
+          },
+          "depth": {
+            "received_monotonic_s": 2534.982318344,
+            "frame": "camera_depth_optical_frame",
+            "source_stamp_s": 1517157622.926178,
+            "valid": true,
+            "current_age_s": 0.021494988785434543,
+            "age_s": 0.05328845078520317
+          },
+          "received_monotonic_s": 2534.998770303,
+          "lidar": {
+            "received_monotonic_s": 2534.924412466,
+            "frame": "rslidar",
+            "source_stamp_s": 1517157622.853172,
+            "valid": true,
+            "current_age_s": 0.0944958622840204,
+            "age_s": 0.12628932428378903
+          }
+        },
+        "execution": {
+          "control": {
+            "mode_confirmed": false,
+            "armed": false,
+            "requested_at": 0.0,
+            "automatic_ack": 0.0,
+            "depth_time": 0.0
+          },
+          "requested": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "received_monotonic_s": 2534.995365528,
+          "depth_fresh": false,
+          "limits": {
+            "max_forward_m_s": 1.0,
+            "max_reverse_m_s": 1.0,
+            "max_yaw_rad_s": 1.0
+          },
+          "received_monotonic": 2534.993863129,
+          "state": {
+            "received": 2534.986700099,
+            "command_received": 2534.986262394,
+            "angular": [
+              -0.00048118727863766253,
+              -0.0035568587481975555,
+              -0.0020007407292723656
+            ],
+            "goal_velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "automatic_ack_monotonic": 0.0,
+            "velocity_body": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "gait": 0,
+            "motion": 0,
+            "velocity_world": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "basic": 1,
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "joystick": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy_deg": [
+              -0.5150570273399353,
+              -0.7206060290336609,
+              -0.02861499972641468
+            ],
+            "battery_level_raw": 74.0,
+            "error_state": 0
+          },
+          "reason": "disarmed",
+          "source_port": 43893,
+          "control_session": {
+            "started_at": 46.708565314,
+            "heartbeat_sent": 12415,
+            "generation": 2,
+            "paused_reason": "",
+            "heartbeat_age_s": 0.197,
+            "active": true,
+            "last_heartbeat": 2534.797039156
+          },
+          "packets_hex": [
+            "4001000008000000010000000000000000000000",
+            "4501000008000000010000000000000000000000",
+            "4101000008000000010000000000000000000000"
+          ],
+          "sent": [
+            0.0,
+            0.0
+          ],
+          "depth_age_s": null
+        },
+        "ingress": {
+          "tf_rejections": 208,
+          "map_correction_accepted_at_receipt": true,
+          "map_correction_valid": true,
+          "recent_timing_samples": [
+            {
+              "lidar_to_pose_s": 0.10288301029231661,
+              "source_stamp_s": 1517157621.65365,
+              "tf_lookup_s": 0.0009744839999257238
+            },
+            {
+              "lidar_to_pose_s": 0.09016718454449801,
+              "source_stamp_s": 1517157621.753481,
+              "tf_lookup_s": 0.000801393000074313
+            },
+            {
+              "lidar_to_pose_s": 0.09328247299163195,
+              "source_stamp_s": 1517157621.8589,
+              "tf_lookup_s": 0.0009241789998668537
+            },
+            {
+              "lidar_to_pose_s": 0.07981793844010099,
+              "source_stamp_s": 1517157621.953305,
+              "tf_lookup_s": 0.00108594199991785
+            },
+            {
+              "lidar_to_pose_s": 0.08528145814852905,
+              "source_stamp_s": 1517157622.053269,
+              "tf_lookup_s": 0.0009817810000640748
+            },
+            {
+              "lidar_to_pose_s": 0.0923011941367804,
+              "source_stamp_s": 1517157622.154165,
+              "tf_lookup_s": 0.00108997500001351
+            },
+            {
+              "lidar_to_pose_s": 0.10806411220391965,
+              "source_stamp_s": 1517157622.253979,
+              "tf_lookup_s": 0.0009187069999825326
+            },
+            {
+              "lidar_to_pose_s": 0.09095248828270996,
+              "source_stamp_s": 1517157622.353191,
+              "tf_lookup_s": 0.0008369140000468178
+            },
+            {
+              "lidar_to_pose_s": 0.07334509069778505,
+              "source_stamp_s": 1517157622.453177,
+              "tf_lookup_s": 0.001368476000152441
+            },
+            {
+              "lidar_to_pose_s": 0.08713063791719833,
+              "source_stamp_s": 1517157622.554536,
+              "tf_lookup_s": 0.008074247999957151
+            }
+          ],
+          "last_localization": {
+            "odom_frame": "odom",
+            "source_stamp_s": 1517157622.554536,
+            "map_correction_valid": true,
+            "pose_monotonic_s": 2534.6056333220827,
+            "odom_pose_quat_xyzw": [
+              0.0015793237835168839,
+              0.0007915771566331387,
+              9.590298577677459e-05,
+              0.9999985098838806
+            ],
+            "frame": "map",
+            "odom_stamp_s": 1517157622.554536,
+            "reason": "matched_at_cloud_stamp",
+            "cloud_stamp_s": 1517157622.554536,
+            "graph_activity_age_s": 0.014899157999934687,
+            "yaw_deg": 0.011132926025133763,
+            "age_s": 0.08713063791719833,
+            "map_pose_xyz_m": [
+              -0.0009747007279656103,
+              0.0013150193262844632,
+              0.006551854778078172
+            ],
+            "map_correction_accepted_at_receipt": true,
+            "received_monotonic_s": 2534.69276396,
+            "odom_child_frame": "base_link",
+            "odom_pose_xyz_m": [
+              -0.0009747007279656827,
+              0.0013150193262845278,
+              0.006551854778081179
+            ],
+            "map_correction_reason": "original_graph_correction_and_mapper_active",
+            "graph_active": true,
+            "source": "exact_cloud_stamp_tf",
+            "valid": true,
+            "map_correction_source_stamp_s": 1517157547.851599,
+            "exact_tf": true,
+            "y": 0.0013150193262844632,
+            "x": -0.0009747007279656103,
+            "map_pose_quat_xyzw": [
+              0.0015793237835168839,
+              0.0007915771566331387,
+              9.590298577677459e-05,
+              0.9999985098838806
+            ],
+            "map_correction_age_s": 74.79006286033473
+          },
+          "map_errors": 0,
+          "timing_sample_count": 732,
+          "graph_activity_age_s": 0.015713447000052838,
+          "shadow": true,
+          "graph_active": true,
+          "sdk_publishers_created": 0,
+          "received_monotonic_s": 2534.693437766,
+          "clouds": 758,
+          "motion_output_enabled": false,
+          "candidate_rejections": 0,
+          "queue_replacements": {
+            "state": 855,
+            "execution": 3,
+            "sensors": 11
+          },
+          "map_replacements": 0,
+          "ipc_disconnects": 0,
+          "candidate_topic": "/airace/onboard/candidate",
+          "matched_clouds": 732,
+          "map_correction_source_stamp_s": 1517157547.851599,
+          "ipc_connections": 1,
+          "candidates": 1946,
+          "map_correction_reason": "original_graph_correction_and_mapper_active",
+          "map_correction_age_s": 74.79087714933485
+        },
+        "input_error": "",
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2535.0172448,
+          "valid_until_monotonic_s": 2535.2172447999997,
+          "sequence": 2018,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "motion_output_enabled": false,
+        "authority": "shadow_no_sdk",
+        "frames": 2924
+      },
+      "mapping": {
+        "map_saved": null
+      },
+      "localization": {
+        "odom_frame": "odom",
+        "source_stamp_s": 1517157622.853172,
+        "map_correction_valid": true,
+        "pose_monotonic_s": 2534.904274440716,
+        "odom_pose_quat_xyzw": [
+          0.001906822551973164,
+          0.0004990213783457875,
+          -9.037606105266605e-06,
+          0.9999980926513672
+        ],
+        "frame": "map",
+        "odom_stamp_s": 1517157622.853172,
+        "reason": "matched_at_cloud_stamp",
+        "cloud_stamp_s": 1517157622.853172,
+        "graph_activity_age_s": 0.007423130999995919,
+        "yaw_deg": -0.0009265927444608178,
+        "age_s": 0.12628932428378903,
+        "map_pose_xyz_m": [
+          -0.0018708708230405322,
+          0.0016540227225049684,
+          0.006441561505195472
+        ],
+        "map_correction_accepted_at_receipt": true,
+        "received_monotonic_s": 2534.997564838,
+        "odom_child_frame": "base_link",
+        "odom_pose_xyz_m": [
+          -0.0018708708230406046,
+          0.001654022722505033,
+          0.006441561505198479
+        ],
+        "map_correction_reason": "original_graph_correction_and_mapper_active",
+        "graph_active": true,
+        "source": "exact_cloud_stamp_tf",
+        "valid": true,
+        "map_correction_source_stamp_s": 1517157547.851599,
+        "exact_tf": true,
+        "y": 0.0016540227225049684,
+        "x": -0.0018708708230405322,
+        "map_pose_quat_xyzw": [
+          0.001906822551973164,
+          0.0004990213783457875,
+          -9.037606105266605e-06,
+          0.9999980926513672
+        ],
+        "map_correction_age_s": 75.12786266533476
+      },
+      "map_health": {
+        "valid": true,
+        "age_s": 0.8252918097191468,
+        "source_stamp": 1517157622.154165,
+        "reason": ""
+      },
+      "frame": {
+        "source": "onboard_ros",
+        "battery_level_raw": 74.0,
+        "age_s": 0.044,
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy_deg": [
+          -0.515,
+          -0.721,
+          -0.029
+        ],
+        "velocity_body": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "velocity_world": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "basic": 1,
+        "gait": 0,
+        "motion": 0,
+        "joystick": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "goal_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode_ready": false,
+        "takeover": false,
+        "battery_percent": 74.0,
+        "error_state": 0,
+        "is_charging": null,
+        "motion_state": 0,
+        "zero_position_flag": null
+      },
+      "pose": [
+        -0.0019,
+        0.0017,
+        -0.0009
+      ],
+      "map_pose": {
+        "x": -0.0019,
+        "y": 0.0017,
+        "yaw_deg": -0.0009
+      },
+      "map": {
+        "loaded": true,
+        "describe": {
+          "name": "map",
+          "width": 351,
+          "height": 141,
+          "resolution": 0.05000000074505806,
+          "origin": {
+            "x": -8.950000190734864,
+            "y": -5.249999904632569,
+            "yaw_deg": 0.0
+          },
+          "session_id": 0,
+          "content_revision": 0,
+          "map_identity": ""
+        },
+        "align": {
+          "x": 0.0,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        }
+      },
+      "safety": {
+        "estop": false,
+        "estop_reason": "",
+        "estop_engages": 0,
+        "output": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "source": "idle",
+          "zero_reason": "mode_not_ready",
+          "flags": {
+            "basic": 1,
+            "ready_basic": 6
+          }
+        },
+        "teleop": {
+          "linear": 0.0,
+          "angular": 0.0,
+          "deadman": false,
+          "age_s": null
+        },
+        "nav_active": false,
+        "counters": {
+          "ticks": 2018,
+          "zero_outputs": 2018,
+          "clamped": 0
+        }
+      },
+      "battery": {
+        "percent": 74.0,
+        "low": false,
+        "charging": null
+      },
+      "health": {
+        "execution_reason": "disarmed",
+        "armed": false,
+        "mode_confirmed": false,
+        "depth_age_s": null,
+        "bridge_depth_age_s": null,
+        "camera_depth_age_s": null,
+        "depth_fresh": null,
+        "control_session": {
+          "started_at": 46.708565314,
+          "heartbeat_sent": 12415,
+          "generation": 2,
+          "paused_reason": "",
+          "heartbeat_age_s": 0.197,
+          "active": true,
+          "last_heartbeat": 2534.797039156
+        },
+        "error_state": 0,
+        "battery_percent": 74.0,
+        "low_battery": false,
+        "temperature_c": null,
+        "temperature_source": null,
+        "joint_temperature_c": null,
+        "reconnect_attempts": 0,
+        "bridge_ok": true,
+        "versions": {
+          "host_ui": "1.4.1",
+          "robot": null
+        },
+        "system": {}
+      },
+      "execution": {
+        "armed": false,
+        "mode_confirmed": false,
+        "reason": "disarmed",
+        "depth_age_s": null,
+        "pending": null,
+        "last_error": ""
+      },
+      "posture": {
+        "state": "idle",
+        "action": null,
+        "message": "",
+        "since": 0.0
+      },
+      "exploration": {
+        "state": "idle",
+        "message": "",
+        "since": 2453.269,
+        "frontiers": 0,
+        "goals_visited": 0,
+        "blacklisted": 0,
+        "consecutive_failures": 0,
+        "last_goal": null,
+        "frontiers_preview": [],
+        "algorithm": "unified_frontier_v1"
+      },
+      "navigation_shadow": {},
+      "operator": {
+        "id": null,
+        "since": null,
+        "clients": 0,
+        "lease_age_s": null
+      },
+      "capabilities": {
+        "arm": false,
+        "posture": false,
+        "vendor_estop": false,
+        "sensors": false,
+        "mapping": false,
+        "reconnect": true
+      },
+      "version": "1.4.1",
+      "build_identity": "d2292e6ff27ae21c82172ab4b22fad85",
+      "nav": {
+        "active": false,
+        "state": "idle",
+        "goal": null,
+        "path": [],
+        "distance_m": null,
+        "message": "",
+        "progress": 0.0,
+        "planned_at": 0.0,
+        "tracking": {}
+      },
+      "limits": {
+        "max_forward_m_s": 1.0,
+        "max_reverse_m_s": 1.0,
+        "max_yaw_rad_s": 1.0,
+        "max_accel_m_s2": 0.8,
+        "max_yaw_accel_rad_s2": 3.0,
+        "teleop_linear_m_s": 0.5,
+        "teleop_angular_rad_s": 0.5
+      },
+      "nav_config": {
+        "enabled": true,
+        "max_speed_m_s": 0.5,
+        "max_yaw_rad_s": 0.5,
+        "tolerance_m": 0.3,
+        "yaw_tolerance_deg": 15.0,
+        "lookahead_m": 0.45,
+        "adaptive_lookahead_enabled": false,
+        "adaptive_lookahead_min_m": 0.2,
+        "adaptive_lookahead_time_s": 0.8,
+        "collision_horizon_s": 2.0,
+        "inflate_m": 0.45,
+        "allow_unknown": false
+      },
+      "safety_config": {
+        "command_timeout_s": 0.35,
+        "state_timeout_s": 1.5,
+        "ready_basic": 6,
+        "joystick_threshold": 0.03,
+        "takeover_hold_s": 0.5,
+        "estop_reset_hold_s": 1.2,
+        "low_battery_percent": 20.0,
+        "nav_operator_timeout_s": 2.5,
+        "require_operator": true
+      },
+      "counters": {
+        "frames": 2924,
+        "frame_hz": 37.4,
+        "control_hz": 24.2,
+        "broadcast_hz": 12.9,
+        "odometer_m": 0.0,
+        "trail_points": 1,
+        "scan_points": 0,
+        "clients": 0
+      },
+      "recording": {
+        "active": false,
+        "path": "",
+        "elapsed_s": 0.0,
+        "rows": 0,
+        "navigation_rows": 0,
+        "events": 0,
+        "async_writer": true,
+        "draining": false,
+        "queued": 0,
+        "queue_capacity": 256,
+        "dropped": {
+          "row": 0,
+          "navigation": 0,
+          "event": 0,
+          "map": 0
+        },
+        "write_errors": 0,
+        "last_error": "",
+        "recording_healthy": true,
+        "control_thread_filesystem_io": false
+      },
+      "simulation": false,
+      "events": [
+        {
+          "seq": 7,
+          "ts": 1517157600.5618987,
+          "time": "00:40:00.561",
+          "level": "info",
+          "code": "map_loaded",
+          "message": "地图已加载：map 351x141 @0.05000000074505806m/格 id=- rev=0"
+        }
+      ],
+      "onboard": {
+        "active_task_id": null,
+        "tasks": [],
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false,
+        "last_stop": {},
+        "stage_observer": {
+          "source": "navigation_core.race_stages.RaceStageManager",
+          "stage_id": "S0",
+          "state": "ready",
+          "attempts": 0,
+          "path_version": null,
+          "observer_only": true,
+          "motion_gate_validated": false,
+          "stage_passed": false,
+          "completion_evidence": "pending_field_evaluator"
+        },
+        "last_reobserve": null,
+        "rescue": {
+          "state": "idle",
+          "reason": "",
+          "goal": null,
+          "retries": 0,
+          "targets": [],
+          "target_states": []
+        },
+        "victim_tracks": [],
+        "rescue_target_records": [],
+        "vision_worker": {
+          "pending": 0,
+          "dropped": 0,
+          "errors": 0,
+          "isolated_from_navigation_tick": true
+        },
+        "candidate": {
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0,
+          "safety_core_suggestion": [
+            0.0,
+            0.0
+          ],
+          "created_monotonic_s": 2535.0172448,
+          "valid_until_monotonic_s": 2535.2172447999997,
+          "sequence": 2018,
+          "shadow": true,
+          "motion_output_enabled": false,
+          "zero_reason": "disarmed",
+          "authority": "shadow_no_sdk",
+          "task_id": null,
+          "task_state": null,
+          "safety_core_zero_reason": "mode_not_ready",
+          "raw_navigation_suggestion": null
+        },
+        "control_samples": [
+          {
+            "monotonic_s": 2534.638711602,
+            "compute_s": 0.0036017709999214276,
+            "interval_s": 0.04465040200011572,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.694364537,
+            "compute_s": 0.004060629000377958,
+            "interval_s": 0.05565293500012558,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.713173537,
+            "compute_s": 0.004130677999910404,
+            "interval_s": 0.018808999999691878,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.754181975,
+            "compute_s": 0.0036992139998801576,
+            "interval_s": 0.0410084380000626,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.794692899,
+            "compute_s": 0.003986899000210542,
+            "interval_s": 0.040510924000045634,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.834129593,
+            "compute_s": 0.004014164000182063,
+            "interval_s": 0.03943669399995997,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.878612472,
+            "compute_s": 0.003639435999957641,
+            "interval_s": 0.044482879000042885,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.913802549,
+            "compute_s": 0.0035841379999510536,
+            "interval_s": 0.03519007700015209,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2534.955907554,
+            "compute_s": 0.003950929999973596,
+            "interval_s": 0.04210500499993941,
+            "input_fault": "operator_link_timeout"
+          },
+          {
+            "monotonic_s": 2535.013571475,
+            "compute_s": 0.0054603059998044046,
+            "interval_s": 0.05766392099985751,
+            "input_fault": "operator_link_timeout"
+          }
+        ]
+      },
+      "onboard_tasks": {
+        "active_task_id": null,
+        "tasks": []
+      },
+      "runtime": {
+        "location": "onboard",
+        "shadow": true,
+        "motion_output_enabled": false
+      }
+    }
+  }
+]

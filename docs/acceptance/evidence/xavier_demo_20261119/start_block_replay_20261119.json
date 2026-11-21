@@ -1,0 +1,431 @@
+{
+  "source": "F:\\airace_clean\\tmp_test\\xavier_demo_20261119\\goto.json",
+  "map_identity": "3c958d0caad32cdf2ababb817badaac284d31b14adbc524deb564a19592f677c",
+  "map_data_sha256": "a8708a36bfa452e318be772115f38dc1b92d93288b325777dc0a7dba87485915",
+  "map_size": {
+    "width": 352,
+    "height": 143,
+    "origin": [
+      -8.950000190734864,
+      -5.349999809265137,
+      0
+    ],
+    "resolution": 0.05000000074505806
+  },
+  "start_cell": [
+    179,
+    107
+  ],
+  "start_raw_value": 0,
+  "pose": [
+    0.0027889648918063173,
+    0.004292011726647551
+  ],
+  "inflation_radius_m": 0.45,
+  "diagnosis_code": "START_BLOCKED_UNKNOWN",
+  "blocking_cells": [
+    {
+      "kind": "unknown",
+      "cell": [
+        180,
+        113
+      ],
+      "value": null,
+      "world_center_m": [
+        0.075,
+        0.325
+      ],
+      "grid_center_distance_m": 0.304138,
+      "recorded_grid_center_distance_m": 0.3041381310469222,
+      "within_inflation": true,
+      "bearing_from_start_deg": 80.54
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        172,
+        103
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.325,
+        -0.175
+      ],
+      "grid_center_distance_m": 0.403113,
+      "recorded_grid_center_distance_m": 0.4031128934217776,
+      "within_inflation": true,
+      "bearing_from_start_deg": -150.26
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        175,
+        114
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.175,
+        0.375
+      ],
+      "grid_center_distance_m": 0.403113,
+      "recorded_grid_center_distance_m": 0.4031128934217776,
+      "within_inflation": true,
+      "bearing_from_start_deg": 119.74
+    },
+    {
+      "kind": "unknown",
+      "cell": [
+        181,
+        115
+      ],
+      "value": null,
+      "world_center_m": [
+        0.125,
+        0.425
+      ],
+      "grid_center_distance_m": 0.412311,
+      "recorded_grid_center_distance_m": 0.41231056870567223,
+      "within_inflation": true,
+      "bearing_from_start_deg": 75.96
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        172,
+        102
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.325,
+        -0.225
+      ],
+      "grid_center_distance_m": 0.430116,
+      "recorded_grid_center_distance_m": 0.4301162697613631,
+      "within_inflation": true,
+      "bearing_from_start_deg": -144.46
+    }
+  ],
+  "nearby_cells": [
+    {
+      "kind": "unknown",
+      "cell": [
+        180,
+        113
+      ],
+      "value": null,
+      "world_center_m": [
+        0.075,
+        0.325
+      ],
+      "grid_center_distance_m": 0.304138,
+      "recorded_grid_center_distance_m": 0.3041381310469222,
+      "within_inflation": true,
+      "bearing_from_start_deg": 80.54
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        172,
+        103
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.325,
+        -0.175
+      ],
+      "grid_center_distance_m": 0.403113,
+      "recorded_grid_center_distance_m": 0.4031128934217776,
+      "within_inflation": true,
+      "bearing_from_start_deg": -150.26
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        175,
+        114
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.175,
+        0.375
+      ],
+      "grid_center_distance_m": 0.403113,
+      "recorded_grid_center_distance_m": 0.4031128934217776,
+      "within_inflation": true,
+      "bearing_from_start_deg": 119.74
+    },
+    {
+      "kind": "unknown",
+      "cell": [
+        181,
+        115
+      ],
+      "value": null,
+      "world_center_m": [
+        0.125,
+        0.425
+      ],
+      "grid_center_distance_m": 0.412311,
+      "recorded_grid_center_distance_m": 0.41231056870567223,
+      "within_inflation": true,
+      "bearing_from_start_deg": 75.96
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        172,
+        102
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.325,
+        -0.225
+      ],
+      "grid_center_distance_m": 0.430116,
+      "recorded_grid_center_distance_m": 0.4301162697613631,
+      "within_inflation": true,
+      "bearing_from_start_deg": -144.46
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        173,
+        100
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.275,
+        -0.325
+      ],
+      "grid_center_distance_m": 0.460977,
+      "recorded_grid_center_distance_m": 0.4609772297337403,
+      "within_inflation": false,
+      "bearing_from_start_deg": -130.6
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        170,
+        105
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.425,
+        -0.075
+      ],
+      "grid_center_distance_m": 0.460977,
+      "recorded_grid_center_distance_m": 0.4609772297337403,
+      "within_inflation": false,
+      "bearing_from_start_deg": -167.47
+    },
+    {
+      "kind": "unknown",
+      "cell": [
+        181,
+        116
+      ],
+      "value": null,
+      "world_center_m": [
+        0.125,
+        0.475
+      ],
+      "grid_center_distance_m": 0.460977,
+      "recorded_grid_center_distance_m": 0.4609772297337403,
+      "within_inflation": false,
+      "bearing_from_start_deg": 77.47
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        170,
+        104
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.425,
+        -0.125
+      ],
+      "grid_center_distance_m": 0.474342,
+      "recorded_grid_center_distance_m": 0.47434165609349827,
+      "within_inflation": false,
+      "bearing_from_start_deg": -161.57
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        177,
+        97
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.075,
+        -0.475
+      ],
+      "grid_center_distance_m": 0.509902,
+      "recorded_grid_center_distance_m": 0.5099019589574096,
+      "within_inflation": false,
+      "bearing_from_start_deg": -101.31
+    },
+    {
+      "kind": "unknown",
+      "cell": [
+        181,
+        117
+      ],
+      "value": null,
+      "world_center_m": [
+        0.125,
+        0.525
+      ],
+      "grid_center_distance_m": 0.509902,
+      "recorded_grid_center_distance_m": 0.5099019589574096,
+      "within_inflation": false,
+      "bearing_from_start_deg": 78.69
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        178,
+        96
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.025,
+        -0.525
+      ],
+      "grid_center_distance_m": 0.552268,
+      "recorded_grid_center_distance_m": 0.5522680590887983,
+      "within_inflation": false,
+      "bearing_from_start_deg": -95.19
+    },
+    {
+      "kind": "unknown",
+      "cell": [
+        181,
+        118
+      ],
+      "value": null,
+      "world_center_m": [
+        0.125,
+        0.575
+      ],
+      "grid_center_distance_m": 0.559017,
+      "recorded_grid_center_distance_m": 0.5590170027049498,
+      "within_inflation": false,
+      "bearing_from_start_deg": 79.7
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        168,
+        104
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.525,
+        -0.125
+      ],
+      "grid_center_distance_m": 0.570088,
+      "recorded_grid_center_distance_m": 0.5700877210445379,
+      "within_inflation": false,
+      "bearing_from_start_deg": -164.74
+    },
+    {
+      "kind": "unknown",
+      "cell": [
+        182,
+        118
+      ],
+      "value": null,
+      "world_center_m": [
+        0.175,
+        0.575
+      ],
+      "grid_center_distance_m": 0.570088,
+      "recorded_grid_center_distance_m": 0.5700877210445379,
+      "within_inflation": false,
+      "bearing_from_start_deg": 74.74
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        169,
+        101
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.475,
+        -0.275
+      ],
+      "grid_center_distance_m": 0.583095,
+      "recorded_grid_center_distance_m": 0.5830951981733254,
+      "within_inflation": false,
+      "bearing_from_start_deg": -149.04
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        170,
+        98
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.425,
+        -0.425
+      ],
+      "grid_center_distance_m": 0.636396,
+      "recorded_grid_center_distance_m": 0.6363961125509336,
+      "within_inflation": false,
+      "bearing_from_start_deg": -135.0
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        169,
+        98
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.475,
+        -0.425
+      ],
+      "grid_center_distance_m": 0.672681,
+      "recorded_grid_center_distance_m": 0.6726812123774165,
+      "within_inflation": false,
+      "bearing_from_start_deg": -138.01
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        168,
+        99
+      ],
+      "value": null,
+      "world_center_m": [
+        -0.525,
+        -0.375
+      ],
+      "grid_center_distance_m": 0.680074,
+      "recorded_grid_center_distance_m": 0.6800735355706574,
+      "within_inflation": false,
+      "bearing_from_start_deg": -143.97
+    },
+    {
+      "kind": "occupied",
+      "cell": [
+        187,
+        96
+      ],
+      "value": null,
+      "world_center_m": [
+        0.425,
+        -0.525
+      ],
+      "grid_center_distance_m": 0.680074,
+      "recorded_grid_center_distance_m": 0.6800735355706574,
+      "within_inflation": false,
+      "bearing_from_start_deg": -53.97
+    }
+  ],
+  "note": "The 352x143 grid was not saved; blocking cells are derived from the receipt's recorded cell centres, which are exactly what the navigator's grid-centre inflation test uses."
+}

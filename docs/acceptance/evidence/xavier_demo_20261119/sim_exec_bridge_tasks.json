@@ -1,0 +1,182 @@
+{
+  "schema": "lite2-onboard-tasks-v1",
+  "tasks": {
+    "shadow-task": {
+      "task_id": "shadow-task",
+      "kind": "GOTO",
+      "request": {
+        "command": "GOTO",
+        "task_id": "shadow-task",
+        "command_id": "shadow-cmd",
+        "x": 1.0,
+        "y": 0.0
+      },
+      "state": "interrupted",
+      "result": "process_restart",
+      "created_wall_s": 1795139041.715729,
+      "updated_wall_s": 1795139041.750771
+    },
+    "bridge-task-cancel": {
+      "task_id": "bridge-task-cancel",
+      "kind": "GOTO",
+      "request": {
+        "command": "GOTO",
+        "task_id": "bridge-task-cancel",
+        "command_id": "bridge-cmd-cancel",
+        "x": 1.0,
+        "y": 0.0
+      },
+      "state": "cancelled",
+      "result": "task_cancelled",
+      "created_wall_s": 1795139041.7612886,
+      "updated_wall_s": 1795139041.838962
+    },
+    "bridge-task-stale_inputs": {
+      "task_id": "bridge-task-stale_inputs",
+      "kind": "GOTO",
+      "request": {
+        "command": "GOTO",
+        "task_id": "bridge-task-stale_inputs",
+        "command_id": "bridge-cmd-stale_inputs",
+        "x": 1.0,
+        "y": 0.0
+      },
+      "state": "interrupted",
+      "result": "process_restart",
+      "created_wall_s": 1795139041.8694441,
+      "updated_wall_s": 1795139041.9667444
+    },
+    "bridge-task-operator_release": {
+      "task_id": "bridge-task-operator_release",
+      "kind": "GOTO",
+      "request": {
+        "command": "GOTO",
+        "task_id": "bridge-task-operator_release",
+        "command_id": "bridge-cmd-operator_release",
+        "x": 1.0,
+        "y": 0.0
+      },
+      "state": "interrupted",
+      "result": "process_restart",
+      "created_wall_s": 1795139041.977552,
+      "updated_wall_s": 1795139042.0658536
+    },
+    "bridge-task-bridge_disconnect": {
+      "task_id": "bridge-task-bridge_disconnect",
+      "kind": "GOTO",
+      "request": {
+        "command": "GOTO",
+        "task_id": "bridge-task-bridge_disconnect",
+        "command_id": "bridge-cmd-bridge_disconnect",
+        "x": 1.0,
+        "y": 0.0
+      },
+      "state": "paused",
+      "result": "链路断开：服务退出",
+      "created_wall_s": 1795139042.0771964,
+      "updated_wall_s": 1795139042.1596186
+    }
+  },
+  "commands": {
+    "shadow-cmd": {
+      "digest": "742b7ad343bc83941742f10155245fc84d94e71b494b9c1388c8e2c79f6913c5",
+      "task_id": "shadow-task",
+      "pending": false,
+      "received_wall_s": 1795139041.7068582,
+      "response": {
+        "ok": true,
+        "message": "已规划 2 个路径点",
+        "state": "running",
+        "motion_output_enabled": false,
+        "shadow": true,
+        "task_id": "shadow-task",
+        "command_id": "shadow-cmd"
+      }
+    },
+    "bridge-cmd-cancel": {
+      "digest": "27ae2a279d4b52eb688c9ec8e3c9911001c885a70c84053735c5298808c31687",
+      "task_id": "bridge-task-cancel",
+      "pending": false,
+      "received_wall_s": 1795139041.7565305,
+      "response": {
+        "ok": true,
+        "message": "已规划 2 个路径点",
+        "state": "running",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "task_id": "bridge-task-cancel",
+        "command_id": "bridge-cmd-cancel"
+      }
+    },
+    "cancel-cancel": {
+      "digest": "03aeebf04b758fa238023880f96ce6de09c6ab16d7d4fe89d298819fb8453b65",
+      "task_id": "bridge-task-cancel",
+      "pending": false,
+      "received_wall_s": 1795139041.8328655,
+      "response": {
+        "ok": true,
+        "message": "任务已取消，已请求零速",
+        "state": "cancelled",
+        "stop": {
+          "reason": "task_cancelled",
+          "issued_monotonic_s": 2077.546,
+          "candidate_zero": true,
+          "sdk_stop_confirmed": false,
+          "acknowledgement_scope": "local_bridge",
+          "bridge_stop_accepted": true,
+          "stop_id": "sim-stop-6",
+          "motion_output_enabled": true
+        },
+        "task_id": "bridge-task-cancel",
+        "command_id": "cancel-cancel"
+      }
+    },
+    "bridge-cmd-stale_inputs": {
+      "digest": "f79cd4266c444d1f3d7d411833e34ec1091ac4d20d9084acb2163e7717cdb82a",
+      "task_id": "bridge-task-stale_inputs",
+      "pending": false,
+      "received_wall_s": 1795139041.863999,
+      "response": {
+        "ok": true,
+        "message": "已规划 2 个路径点",
+        "state": "running",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "task_id": "bridge-task-stale_inputs",
+        "command_id": "bridge-cmd-stale_inputs"
+      }
+    },
+    "bridge-cmd-operator_release": {
+      "digest": "45e66d3b575f0523298ec02534e4221c8afeb86481427fe26574dc6a3eebdda6",
+      "task_id": "bridge-task-operator_release",
+      "pending": false,
+      "received_wall_s": 1795139041.9730496,
+      "response": {
+        "ok": true,
+        "message": "已规划 2 个路径点",
+        "state": "running",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "task_id": "bridge-task-operator_release",
+        "command_id": "bridge-cmd-operator_release"
+      }
+    },
+    "bridge-cmd-bridge_disconnect": {
+      "digest": "6626de273f7ea64fa22e9c4ceb5d0fdf514a71e3f33e480f11a0aacec80be2ea",
+      "task_id": "bridge-task-bridge_disconnect",
+      "pending": false,
+      "received_wall_s": 1795139042.0721831,
+      "response": {
+        "ok": true,
+        "message": "已规划 2 个路径点",
+        "state": "running",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "task_id": "bridge-task-bridge_disconnect",
+        "command_id": "bridge-cmd-bridge_disconnect"
+      }
+    }
+  },
+  "targets": {},
+  "active_task_id": "bridge-task-bridge_disconnect"
+}

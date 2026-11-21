@@ -1,5 +1,16 @@
 """Safety gates for the firmware-protection recovery integrated into reset."""
+import ast
+from pathlib import Path
+
 from test_bridge_session import bridge_session
+
+
+def test_bridge_source_stays_python36_compatible():
+    source = (Path(__file__).resolve().parents[2]
+              / "lite2_sim/hardware/lite2_live.py").read_text(encoding="utf-8")
+    ast.parse(source, feature_version=(3, 6))
+    # subprocess.run(capture_output=...) and text=... are Python 3.7+.
+    assert "capture_output=" not in source
 
 
 def _ready(world, basic=9):

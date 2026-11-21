@@ -1,0 +1,33 @@
+active
+State   Recv-Q    Send-Q        Local Address:Port         Peer Address:Port    
+/Dispatch
+/airace_vendor_bridge
+/bridge_server_7144_1517155118825
+/people_tracking_7145_1517155134257
+/rosout
+/rslidar_node
+Type: geometry_msgs/Twist
+
+Publishers: None
+
+Subscribers: 
+ * /airace_vendor_bridge (http://192.168.1.103:39483/)
+
+
+data: "{\"received_monotonic\": 2884.966304355, \"requested\": [0.0, 0.0, 0.0], \"limits\"\
+  : {\"max_forward_m_s\": 1.0, \"max_reverse_m_s\": 1.0, \"max_yaw_rad_s\": 1.0},\
+  \ \"sent\": [0.0, 0.0], \"reason\": \"disarmed\", \"state\": {\"received\": 2884.947771137,\
+  \ \"basic\": 1, \"gait\": 0, \"motion\": 0, \"error_state\": 0, \"battery_level_raw\"\
+  : 70.0, \"rpy_deg\": [-0.5251079797744751, -0.6980029940605164, -0.03553200140595436],\
+  \ \"angular\": [0.0012027412885800004, 0.006198990624397993, -0.0002026676229434088],\
+  \ \"position\": [0.0, 0.0, 0.0], \"velocity_world\": [0.0, 0.0, 0.0], \"velocity_body\"\
+  : [0.0, 0.0, 0.0], \"joystick\": [0.0, 0.0, 0.0], \"goal_velocity\": [0.0, 0.0,\
+  \ 0.0], \"command_received\": 2884.947367193, \"automatic_ack_monotonic\": 0.0},\
+  \ \"depth_age_s\": null, \"depth_fresh\": false, \"control_session\": {\"active\"\
+  : true, \"heartbeat_sent\": 14158, \"started_at\": 46.708565314, \"last_heartbeat\"\
+  : 2884.779545905, \"paused_reason\": \"\", \"generation\": 2, \"heartbeat_age_s\"\
+  : 0.187}, \"source_port\": 43893, \"control\": {\"armed\": false, \"mode_confirmed\"\
+  : false, \"depth_time\": 0.0, \"automatic_ack\": 0.0, \"requested_at\": 0.0}, \"\
+  packets_hex\": [\"4001000008000000010000000000000000000000\", \"4501000008000000010000000000000000000000\"\
+  , \"4101000008000000010000000000000000000000\"]}"
+---

@@ -1,0 +1,589 @@
+﻿{
+  "af_unix_available": false,
+  "note": "Bridge substituted at _request because AF_UNIX is unavailable on this interpreter; no ROS, SDK or hardware was touched.",
+  "scenarios": {
+    "shadow_goto": {
+      "candidate": {
+        "linear_m_s": 0.032,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.032,
+          0.0
+        ],
+        "created_monotonic_s": 2077.453,
+        "valid_until_monotonic_s": 2077.653,
+        "sequence": 2,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "path_points": 2
+    },
+    "cancel": {
+      "scenario": "cancel",
+      "arm_ok": true,
+      "baseline_calls": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.468,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.468,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.468,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        }
+      ],
+      "calls_after_goto": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.468,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.468,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.468,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.5,
+          "linear_m_s": 0.012800000000061118,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "velocity",
+          "monotonic_s": 2077.546,
+          "linear_m_s": 0.05,
+          "angular_rad_s": 0.0
+        }
+      ],
+      "candidate_after_goto": {
+        "linear_m_s": 0.06239999999997963,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.06239999999997963,
+          0.0
+        ],
+        "created_monotonic_s": 2077.546,
+        "valid_until_monotonic_s": 2077.7459999999996,
+        "sequence": 4,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "calls_after_trigger": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.468,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.468,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.468,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.5,
+          "linear_m_s": 0.012800000000061118,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "velocity",
+          "monotonic_s": 2077.546,
+          "linear_m_s": 0.05,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 6,
+          "action": "stop",
+          "monotonic_s": 2077.546,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        }
+      ],
+      "candidate_after_trigger": {
+        "linear_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.0,
+          0.0
+        ],
+        "created_monotonic_s": 2077.562,
+        "valid_until_monotonic_s": 2077.7619999999997,
+        "sequence": 6,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "last_stop_id": "sim-stop-6",
+      "owns_control": false,
+      "task_state": "cancelled",
+      "motion_output_enabled": true,
+      "control_error": ""
+    },
+    "stale_inputs": {
+      "scenario": "stale_inputs",
+      "arm_ok": true,
+      "baseline_calls": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.578,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.578,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.578,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        }
+      ],
+      "calls_after_goto": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.578,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.578,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.578,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.593,
+          "linear_m_s": 0.011999999999898137,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "velocity",
+          "monotonic_s": 2077.656,
+          "linear_m_s": 0.05,
+          "angular_rad_s": 0.0
+        }
+      ],
+      "candidate_after_goto": {
+        "linear_m_s": 0.062399999999979625,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.062399999999979625,
+          0.0
+        ],
+        "created_monotonic_s": 2077.656,
+        "valid_until_monotonic_s": 2077.8559999999998,
+        "sequence": 4,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "calls_after_trigger": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.578,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.578,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.578,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.593,
+          "linear_m_s": 0.011999999999898137,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "velocity",
+          "monotonic_s": 2077.656,
+          "linear_m_s": 0.05,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 6,
+          "action": "stop",
+          "monotonic_s": 2077.656,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        }
+      ],
+      "candidate_after_trigger": {
+        "linear_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.0,
+          0.0
+        ],
+        "created_monotonic_s": 2077.656,
+        "valid_until_monotonic_s": 2077.8559999999998,
+        "sequence": 6,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "stale_state",
+        "authority": "shadow_no_sdk"
+      },
+      "last_stop_id": "sim-stop-6",
+      "owns_control": false,
+      "task_state": "paused",
+      "motion_output_enabled": true,
+      "control_error": ""
+    },
+    "operator_release": {
+      "scenario": "operator_release",
+      "arm_ok": true,
+      "baseline_calls": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.687,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.687,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.687,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        }
+      ],
+      "calls_after_goto": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.687,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.687,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.687,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.703,
+          "linear_m_s": 0.012800000000061118,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "velocity",
+          "monotonic_s": 2077.75,
+          "linear_m_s": 0.05,
+          "angular_rad_s": 0.0
+        }
+      ],
+      "candidate_after_goto": {
+        "linear_m_s": 0.05040000000008149,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.05040000000008149,
+          0.0
+        ],
+        "created_monotonic_s": 2077.75,
+        "valid_until_monotonic_s": 2077.95,
+        "sequence": 4,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "calls_after_trigger": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.687,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.687,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.687,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.703,
+          "linear_m_s": 0.012800000000061118,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "velocity",
+          "monotonic_s": 2077.75,
+          "linear_m_s": 0.05,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 6,
+          "action": "stop",
+          "monotonic_s": 2077.75,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        }
+      ],
+      "candidate_after_trigger": {
+        "linear_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.0,
+          0.0
+        ],
+        "created_monotonic_s": 2077.765,
+        "valid_until_monotonic_s": 2077.9649999999997,
+        "sequence": 6,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "last_stop_id": "sim-stop-6",
+      "owns_control": false,
+      "task_state": "paused",
+      "motion_output_enabled": true,
+      "control_error": ""
+    },
+    "bridge_disconnect": {
+      "scenario": "bridge_disconnect",
+      "arm_ok": true,
+      "baseline_calls": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.781,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.781,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.781,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        }
+      ],
+      "calls_after_goto": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.781,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.781,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.781,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.812,
+          "linear_m_s": 0.024799999999959257,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "stop",
+          "monotonic_s": 2077.812,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        }
+      ],
+      "candidate_after_goto": {
+        "linear_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.0,
+          0.0
+        ],
+        "created_monotonic_s": 2077.859,
+        "valid_until_monotonic_s": 2078.0589999999997,
+        "sequence": 5,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "calls_after_trigger": [
+        {
+          "n": 1,
+          "action": "acquire",
+          "monotonic_s": 2077.781,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 2,
+          "action": "prepare",
+          "monotonic_s": 2077.781,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        },
+        {
+          "n": 3,
+          "action": "velocity",
+          "monotonic_s": 2077.781,
+          "linear_m_s": 0.0,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 4,
+          "action": "velocity",
+          "monotonic_s": 2077.812,
+          "linear_m_s": 0.024799999999959257,
+          "angular_rad_s": 0.0
+        },
+        {
+          "n": 5,
+          "action": "stop",
+          "monotonic_s": 2077.812,
+          "linear_m_s": null,
+          "angular_rad_s": null
+        }
+      ],
+      "candidate_after_trigger": {
+        "linear_m_s": 0.0,
+        "angular_rad_s": 0.0,
+        "safety_core_suggestion": [
+          0.0,
+          0.0
+        ],
+        "created_monotonic_s": 2077.859,
+        "valid_until_monotonic_s": 2078.0589999999997,
+        "sequence": 5,
+        "shadow": true,
+        "motion_output_enabled": false,
+        "zero_reason": "",
+        "authority": "shadow_no_sdk"
+      },
+      "last_stop_id": "sim-stop-5",
+      "owns_control": false,
+      "task_state": "paused",
+      "motion_output_enabled": true,
+      "control_error": "simulated bridge disconnected"
+    }
+  }
+}

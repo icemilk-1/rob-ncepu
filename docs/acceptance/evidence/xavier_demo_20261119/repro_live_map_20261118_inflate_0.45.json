@@ -1,0 +1,131 @@
+{
+  "schema": "lite2-navigation-map-diagnostic-v1",
+  "map": {
+    "name": "map",
+    "width": 123,
+    "height": 438,
+    "resolution": 0.05000000074505806,
+    "origin": {
+      "x": -4.099999809265137,
+      "y": -13.349999809265137,
+      "yaw_deg": 0.0
+    },
+    "session_id": 0,
+    "content_revision": 0,
+    "map_identity": "",
+    "row_order": "bottom",
+    "cells": 53874,
+    "cell_counts": {
+      "free": 18194,
+      "occupied": 1466,
+      "unknown": 34214
+    },
+    "grid_data_sha256": "69e870fb0cabfc967703553436205b5e5e5c19eb1d84e6b83322cc7f44128441"
+  },
+  "pose": {
+    "x": -0.004697965923696765,
+    "y": 0.001928235404193402,
+    "yaw_deg": -0.006307909228563298,
+    "frame": "map",
+    "source": "caller_supplied",
+    "observation_stamp": null
+  },
+  "planning": {
+    "inflate_m": 0.45,
+    "allow_unknown": false,
+    "diagonal_corner_cutting": false,
+    "self_clearing": false
+  },
+  "start": {
+    "cell": [
+      81,
+      267
+    ],
+    "in_bounds": true,
+    "raw_value": 0,
+    "blocked": true,
+    "reason": "start_in_inflation",
+    "map_edge_distance_m": 2.054698248300701,
+    "inflation_source_count": 2,
+    "inflation_sources_preview": [
+      {
+        "cell": [
+          84,
+          274
+        ],
+        "value": -1,
+        "kind": "unknown",
+        "world_center_m": [
+          0.12500025369226897,
+          0.3750003952533003
+        ],
+        "center_distance_m": 0.3949740050003656,
+        "cell_edge_distance_m": 0.3634775719565574,
+        "bearing_map_deg": 70.83003603894817,
+        "bearing_body_deg": 70.83634394817673
+      },
+      {
+        "cell": [
+          84,
+          275
+        ],
+        "value": -1,
+        "kind": "unknown",
+        "world_center_m": [
+          0.12500025369226897,
+          0.42500039599835837
+        ],
+        "center_distance_m": 0.44250613695333785,
+        "cell_edge_distance_m": 0.41161044915826156,
+        "bearing_map_deg": 72.95640460497057,
+        "bearing_body_deg": 72.96271251419915
+      }
+    ]
+  },
+  "nearest": {
+    "occupied": {
+      "cell": [
+        78,
+        276
+      ],
+      "value": 100,
+      "kind": "occupied",
+      "world_center_m": [
+        -0.1749997507780794,
+        0.47500039674341643
+      ],
+      "center_distance_m": 0.5027921715368611,
+      "cell_edge_distance_m": 0.4710427475367528,
+      "bearing_map_deg": 109.79842676080796,
+      "bearing_body_deg": 109.80473467003651
+    },
+    "unknown": {
+      "cell": [
+        84,
+        274
+      ],
+      "value": -1,
+      "kind": "unknown",
+      "world_center_m": [
+        0.12500025369226897,
+        0.3750003952533003
+      ],
+      "center_distance_m": 0.3949740050003656,
+      "cell_edge_distance_m": 0.3634775719565574,
+      "bearing_map_deg": 70.83003603894817,
+      "bearing_body_deg": 70.83634394817673
+    }
+  },
+  "connectivity": {
+    "reachable_known_free_cells": 0,
+    "reachable_known_free_area_m2": 0.0,
+    "traversable_known_free_cells": 6756,
+    "unreachable_traversable_cells": 6756,
+    "raw_known_free_component_cells": 17511
+  },
+  "limitations": [
+    "Saved-map diagnosis only; source timestamps, TF history, point heights and obstacle provenance are unavailable.",
+    "Distances refer to grid cells and robot centre, not a measured robot footprint or live obstacle clearance.",
+    "A traversable start does not establish localization quality or permission to move."
+  ]
+}
