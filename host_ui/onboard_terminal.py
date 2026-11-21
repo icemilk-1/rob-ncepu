@@ -136,6 +136,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Lite2 机载任务终端")
     parser.add_argument("--local-port", type=int, default=8720)
     parser.add_argument("--remote-port", type=int, default=8720)
+    parser.add_argument("--browser", action="store_true", help="在 Edge 窗口中打开机载任务终端")
     parser.add_argument("--self-check", action="store_true")
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--report")
@@ -148,6 +149,8 @@ def main(argv=None):
     try:
         forward.start()
         desktop_args = ["--backend-url", forward.url]
+        if args.browser:
+            desktop_args.append("--browser")
         if args.self_check:
             desktop_args.append("--self-check")
         if args.smoke_test:

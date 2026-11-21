@@ -56,6 +56,7 @@ import socket
 import struct
 import sys
 READ_ONLY = "--read-only" in sys.argv
+LOCAL_SESSION = "--local-session" in sys.argv
 import threading
 import time
 import zlib
@@ -161,6 +162,12 @@ LOCALIZATION_MAX_AGE_S = 1.5
 LOCALIZATION_FUTURE_TOLERANCE_S = 0.25
 sensor_times = {}
 #: 最近一次新鲜深度帧的 monotonic 时间戳（0 表示尚未收到）
+# Source-stamped depth freshness.  Keep aligned and raw streams independent so
+# a repeated frame on one topic cannot refresh the other stream's watchdog.
+depth_sources = {"aligned": {"stamp": None, "received": 0.0},
+                 "raw": {"stamp": None, "received": 0.0}}
+# Effective freshness heartbeat (host monotonic seconds), kept for the bridge
+# protocol and execution diagnostics.
 depth_time = [0.0]
 #: 最近一次 /airace/state 的 basic（姿态轮换确认依据）
 latest_basic = [None]
@@ -501,9 +508,29 @@ def image_received(message, name):
         emit("sensor", extra)
 
 
-def depth_image_received(message):
-    """任意深度话题的新鲜帧都刷新深度心跳（预览共用 "depth" 通道）。"""
-    depth_time[0] = monotonic()
+def depth_image_received(message, source="aligned"):
+    """Accept only advancing, source-fresh depth timestamps.
+
+    ROS time is used only to validate the sensor stamp; the exported heartbeat
+    remains host monotonic time for the execution guard.
+    """
+    try:
+        stamp = float(message.header.stamp.to_sec())
+        ros_now = float(rospy.Time.now().to_sec())
+        if stamp <= 0.0 or ros_now - stamp < 0.0 or ros_now - stamp > DEPTH_FRESH_S:
+            return
+        slot = depth_sources["raw" if source == "raw" else "aligned"]
+        if slot["stamp"] is not None and stamp <= slot["stamp"]:
+            return
+        received = monotonic()
+        # Translate the ROS source stamp into the same host monotonic domain;
+        # the heartbeat therefore represents the image sample, not callback
+        # arrival time.
+        slot["stamp"], slot["received"] = stamp, received - (ros_now - stamp)
+        depth_time[0] = max(item["received"] for item in depth_sources.values()
+                             if item["stamp"] is not None)
+    except Exception:
+        return
     image_received(message, "depth")
 
 
@@ -514,11 +541,15 @@ def raw_packet_received(message):
     频控 5 Hz，避免 SSH 单流被 50 Hz 原始包占满。
     """
     now = time.time()
-    if now - sensor_times.get("raw_packet", 0.0) < 0.2:
-        return
-    sensor_times["raw_packet"] = now
     try:
-        packet = binascii.unhexlify(str(message.data).strip())
+        raw = str(message.data).strip()
+        # New bridge format is JSON {packet_hex: ...}; retain old bare hex.
+        try:
+            envelope = json.loads(raw)
+            raw = str(envelope.get("packet_hex", ""))
+        except (TypeError, ValueError):
+            pass
+        packet = binascii.unhexlify(raw)
     except (TypeError, ValueError, binascii.Error):
         return
     if len(packet) < 12:
@@ -529,6 +560,12 @@ def raw_packet_received(message):
         return
     if kind != 1 or size <= 0 or size % 4 or len(packet) < 12 + size:
         return
+    # Over-temperature packets are event notifications and must not be lost
+    # behind the ordinary complex-packet display throttle.
+    if code != 0x11050400:
+        if now - sensor_times.get("raw_packet", 0.0) < 0.2:
+            return
+        sensor_times["raw_packet"] = now
     if code == 0x11050400 and size == 48:
         values = list(struct.unpack_from("<12i", packet, 12))
         emit("health", {"joint_temperature_c": values, "max_c": max(values),
@@ -1052,6 +1089,13 @@ def acquire_control_stream_lock(guard):
     """Replace the previous project stream, waiting for its process to exit."""
     import fcntl
 
+    if LOCAL_SESSION:
+        try:
+            fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except (IOError, OSError):
+            raise RuntimeError("已有控制流，请先由旧界面断开连接")
+        return
+
     deadline = monotonic() + 6.0
     terminated = None
     while True:
@@ -1086,7 +1130,19 @@ def begin_control_connection():
         raise
     acquired = False
     try:
-        ensure_runtime()
+        if LOCAL_SESSION:
+            code, message, system = rospy.get_master().getSystemState()
+            if code != 1:
+                raise RuntimeError("ROS master unavailable: %s" % message)
+            publishers = dict(system[0])
+            subscribers = dict(system[1])
+            if publishers.get("/airace/cmd_vel"):
+                raise RuntimeError("已有速度话题发布者，拒绝机载接管")
+            if (not publishers.get("/airace/state")
+                    or "/airace_vendor_bridge" not in subscribers.get("/airace/cmd_vel", [])):
+                raise RuntimeError("旧版 ROS 执行桥未就绪")
+        else:
+            ensure_runtime()
         rospy.wait_for_service("/airace/acquire", timeout=5.0)
         result = rospy.ServiceProxy("/airace/acquire", Trigger)()
         if not result.success:
@@ -1165,9 +1221,9 @@ rospy.Subscriber("/camera/color/image_raw", Image,
                  lambda message: image_received(message, "color"), queue_size=1)
 # 对齐深度（lite2_live 使用）与旧版 rect 深度都接受，只要有一个新鲜即可
 rospy.Subscriber("/camera/aligned_depth_to_color/image_raw", Image,
-                 depth_image_received, queue_size=1)
+                 lambda message: depth_image_received(message, "aligned"), queue_size=1)
 rospy.Subscriber("/camera/depth/image_rect_raw", Image,
-                 depth_image_received, queue_size=1)
+                 lambda message: depth_image_received(message, "raw"), queue_size=1)
 rospy.Subscriber("/rslidar_points", PointCloud2, cloud_received, queue_size=1)
 #: 板载/雷达温度（Float32），只用于健康展示
 rospy.Subscriber("/temperature", Float32, temperature_received, queue_size=1)

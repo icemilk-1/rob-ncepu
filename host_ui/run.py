@@ -50,6 +50,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--link", default=None,
                         choices=("mock", "udp", "ros", "ssh_ros"),
                         help="启动时连接的链路类型")
+    parser.add_argument("--xavier-local-ros", choices=("observe", "control"),
+                        help="在 Xavier 上用本地进程运行原 ROS 控制链")
     parser.add_argument("--token", default=None,
                         help="访问令牌；绑定非回环地址时必填（不填会自动生成并打印）")
     parser.add_argument("--ip", default=None, help="厂商 UDP：机器人 IP")
@@ -88,6 +90,27 @@ def main(argv: list[str] | None = None) -> int:
         patch.setdefault("web", {})["port"] = args.port
     if args.token:
         patch.setdefault("web", {})["token"] = args.token
+    node_factory = None
+    if args.xavier_local_ros:
+        if args.link not in (None, "ssh_ros"):
+            raise SystemExit("--xavier-local-ros requires the legacy ROS stream")
+        from host_ui.app.node import HostNode
+        from host_ui.app.transports.local_ros_stream import LocalRosStreamTransport
+
+        read_only = args.xavier_local_ros == "observe"
+        patch["link"] = {"kind": "ssh_ros", "options": {"read_only": read_only}}
+        patch["safety"] = {"require_operator": True}
+
+        class XavierNode(HostNode):
+            runtime_location = "onboard"
+            motion_output_enabled = not read_only
+
+            def _make_transport(self, kind, options, callbacks):
+                if kind != "ssh_ros":
+                    raise ValueError("Xavier 本机模式只接受旧版 ROS 数据流")
+                return LocalRosStreamTransport(dict(options, read_only=read_only), callbacks)
+
+        node_factory = XavierNode
     if patch:
         config.update(patch)
 
@@ -116,7 +139,13 @@ def main(argv: list[str] | None = None) -> int:
     print("  注意     : 请同时准备物理急停/遥控器；进程崩溃后的停车仍以实测为准。")
     print("=" * 68)
 
-    app = create_app(config, auto_connect=not args.no_connect)
+    # Keep the compact call shape for callers/tests that provide the default
+    # app factory; the optional Xavier-local factory is only passed when used.
+    if node_factory is None:
+        app = create_app(config, auto_connect=not args.no_connect)
+    else:
+        app = create_app(config, auto_connect=not args.no_connect,
+                         node_factory=node_factory)
     if not args.no_open:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:

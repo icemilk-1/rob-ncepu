@@ -1,0 +1,111 @@
+{
+  "started_at": "2026-11-20 21:38:36",
+  "base": "http://127.0.0.1:8710",
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": false,
+      "detail": "kind=ssh_ros detail=SSH 已连接，等待机载状态发布",
+      "at": 1795181918.827
+    },
+    {
+      "name": "状态帧增长",
+      "ok": false,
+      "detail": "109 -> 109",
+      "at": 1795181918.827
+    },
+    {
+      "name": "状态帧龄",
+      "ok": false,
+      "detail": "age=10.953 s",
+      "at": 1795181918.827
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": false,
+      "detail": "depth_age=10.911000000000103 s（若失败：检查相机/深度驱动与 clock 源）",
+      "at": 1795181918.827
+    },
+    {
+      "name": "执行门禁未报 stale_depth",
+      "ok": false,
+      "detail": "reason=disarmed",
+      "at": 1795181918.827
+    },
+    {
+      "name": "电量",
+      "ok": true,
+      "detail": "41.0% low=False",
+      "at": 1795181918.827
+    },
+    {
+      "name": "basic 状态可读",
+      "ok": true,
+      "detail": "basic=1 mode_ready=False",
+      "at": 1795181918.827
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1795181918.827
+    },
+    {
+      "name": "版本信息",
+      "ok": true,
+      "detail": "{\"host_ui\": \"1.4.1\", \"robot\": \"melodic@ysc-desktop\"}",
+      "at": 1795181918.827
+    }
+  ],
+  "failed": 5,
+  "passed": 4,
+  "read_only": {
+    "link": {
+      "kind": "ssh_ros",
+      "frames": 109,
+      "age_s": 10.953
+    },
+    "health": {
+      "execution_reason": "disarmed",
+      "armed": false,
+      "mode_confirmed": false,
+      "depth_age_s": 10.911000000000103,
+      "bridge_depth_age_s": 10.911000000000103,
+      "camera_depth_age_s": 10.939000000000101,
+      "depth_fresh": false,
+      "control_session": {
+        "started_at": 2143.807088576,
+        "heartbeat_sent": 2504,
+        "generation": 7,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.196,
+        "active": true,
+        "last_heartbeat": 2647.753636338
+      },
+      "error_state": 0,
+      "battery_percent": 41.0,
+      "low_battery": false,
+      "temperature_c": 57.3,
+      "temperature_source": "/temperature",
+      "joint_temperature_c": null,
+      "reconnect_attempts": 1,
+      "bridge_ok": false,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": "melodic@ysc-desktop"
+      },
+      "system": {
+        "python": "2.7.17",
+        "rosdistro": "melodic",
+        "hostname": "ysc-desktop",
+        "ros_version": "1.14.6\n"
+      }
+    },
+    "battery": {
+      "percent": 41.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 1
+  }
+}

@@ -359,6 +359,9 @@ class HostNode:
         with self._connection_lock:
             return self._connect(kind, options)
 
+    def _make_transport(self, kind, options, callbacks):
+        return create_transport(kind, options, callbacks)
+
     def _connect(self, kind: str | None, options: dict | None) -> tuple[bool, str]:
         kind = str(kind or self.config.get("link.kind", "mock")).strip().lower()
         if kind == "vendor":
@@ -375,7 +378,7 @@ class HostNode:
             return False, "上位机已关闭"
         token = object()
         try:
-            transport = create_transport(kind, merged_options, self._connection_callbacks(token))
+            transport = self._make_transport(kind, merged_options, self._connection_callbacks(token))
         except Exception as error:
             self.link_error = str(error)
             self.add_event("error", "link_error", f"创建链路失败：{error}")
@@ -648,7 +651,11 @@ class HostNode:
         if not math.isfinite(held) or held < required:
             return False, f"急停复位需长按至少 {required:.1f} 秒"
         # A reloaded UI may have lost its local latch while the bridge retains it.
-        if not self.safety.estop and self.link_kind != "ssh_ros":
+        # Onboard transport can clear the bridge latch, so do not short-circuit
+        # just because the local SafetyCore latch is already clear.
+        reset_transport_probe = getattr(self.transport, "reset_estop", None)
+        if (not self.safety.estop and self.link_kind != "ssh_ros"
+                and not callable(reset_transport_probe)):
             return True, "急停未锁存"
         if not self._estop_recovery_lock.acquire(False):
             return False, "急停恢复正在进行"
@@ -1762,7 +1769,15 @@ class HostNode:
             "armed": None if armed is None else bool(armed),
             "mode_confirmed": None if mode_confirmed is None else bool(mode_confirmed),
             "reason": execution.get("reason") or control.get("reason") or "",
-            "depth_age_s": control.get("depth_age_s"),
+            # Onboard bridge reports depth on the execution message; the host
+            # control dict only exists for ssh_ros. Fall back so the console can
+            # show the depth heartbeat in both modes.
+            "depth_age_s": (control.get("depth_age_s")
+                            if control.get("depth_age_s") is not None
+                            else execution.get("depth_age_s")),
+            "depth_fresh": (control.get("depth_fresh")
+                            if control.get("depth_fresh") is not None
+                            else execution.get("depth_fresh")),
             "pending": control.get("pending"),
             "last_error": control.get("last_error") or "",
         }
@@ -1870,9 +1885,15 @@ class HostNode:
             "armed": execution["armed"],
             "mode_confirmed": execution["mode_confirmed"],
             "depth_age_s": execution["depth_age_s"],
-            "bridge_depth_age_s": link_control.get("bridge_depth_age_s"),
-            "camera_depth_age_s": link_control.get("camera_depth_age_s"),
-            "depth_fresh": link_control.get("depth_fresh"),
+            "bridge_depth_age_s": (link_control.get("bridge_depth_age_s")
+                                   if link_control.get("bridge_depth_age_s") is not None
+                                   else execution["depth_age_s"]),
+            "camera_depth_age_s": (link_control.get("camera_depth_age_s")
+                                   if link_control.get("camera_depth_age_s") is not None
+                                   else execution["depth_age_s"]),
+            "depth_fresh": (link_control.get("depth_fresh")
+                            if link_control.get("depth_fresh") is not None
+                            else execution.get("depth_fresh")),
             "control_session": control_session,
             "error_state": None if frame is None else frame.raw.get("error_state"),
             "battery_percent": battery_percent,

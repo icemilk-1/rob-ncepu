@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import math
+import os
 from collections import deque
 import threading
 import time
@@ -12,7 +13,7 @@ from host_ui.app.config import Config
 from host_ui.app.node import HostNode
 
 from .missions import MissionLedger, TERMINAL_STATES
-from .transport import ShadowRosTransport, finite_payload
+from .transport import OnboardExecutionTransport, ShadowRosTransport, finite_payload
 from .recorder import AsyncRecorder
 from .rescue_observation import StationaryObservation
 from navigation_core.race_stages import RaceStageManager
@@ -20,22 +21,23 @@ from navigation_core.rescue import RescueMission, RescueTargetTracker
 
 
 class OnboardNode(HostNode):
-    """Run the same algorithms on the robot with a physically separate shadow output.
-
-    This release has no SDK publisher, command topic, arm service or option to
-    enable an actuator. Its candidate still passes the original SafetyCore and
-    execution_guard before being sent to the diagnostic ingress connection.
-    """
+    """Run the shared planner with diagnostic output and optional local bridge execution."""
 
     runtime_location = "onboard"
     motion_output_enabled = False
 
-    def __init__(self, config: Config, ledger_path=None, socket_path=None, *, observation_feedback=None):
+    def __init__(self, config: Config, ledger_path=None, socket_path=None, *,
+                 observation_feedback=None, control_socket=None):
         # Preserve algorithm/limit parameters. The first deployment enforces
         # operator presence and fresh local inputs independently of UI settings.
+        safety = {"require_operator": True}
+        if control_socket is not None:
+            safety["vendor_estop_on_estop"] = True
         config.update({"link": {"kind": "onboard"}, "map": {"demo": False, "file": None},
-                       "safety": {"require_operator": True}})
+                       "safety": safety})
         self._mission_lock = threading.RLock()
+        self.control_socket = control_socket
+        self.motion_output_enabled = control_socket is not None
         self.last_stop = {}
         super().__init__(config)
         self.nav.diagnose_start = True
@@ -104,16 +106,22 @@ class OnboardNode(HostNode):
             if isinstance(self.transport, ShadowRosTransport):
                 return True, "机载数据入口已启动"
             settings = dict(self.config.get("onboard") or {})
-            settings.update(socket_path=self.socket_path, limits=self.config.get("limits"))
-            transport = ShadowRosTransport(settings, self._callbacks)
+            settings.update(socket_path=self.socket_path, limits=self.config.get("limits"),
+                            require_obstacle_guard=
+                                os.environ.get("LITE2_REQUIRE_OBSTACLE_GUARD", "1") != "0")
+            if self.motion_output_enabled:
+                transport = OnboardExecutionTransport(settings, self._callbacks, self.control_socket)
+                transport.authorization = self._can_execute_navigation
+            else:
+                transport = ShadowRosTransport(settings, self._callbacks)
+                transport.task_callback = self._handle_ros_task
+                transport.heartbeat_callback = self.note_operator_activity
             transport.candidate_context = self._candidate_context
-            transport.task_callback = self._handle_ros_task
-            transport.heartbeat_callback = self.note_operator_activity
             transport.start()
             self.transport = transport
             self.link_kind = "onboard"
             self.link_started_at = time.monotonic()
-        return True, "机载 ROS 影子数据入口已启动"
+        return True, "机载 ROS 数据入口已启动"
 
     def _handle_ros_task(self, payload):
         self.note_operator_activity()
@@ -158,20 +166,44 @@ class OnboardNode(HostNode):
     def _operator_stale(self, now):
         # First real deployment always stops on monitor/task-channel loss.
         timeout = float(self.config.get("safety.nav_operator_timeout_s", 2.5))
-        return self.last_operator_activity <= 0 or not 0 <= now - self.last_operator_activity <= timeout
+        return ((self.motion_output_enabled and self.operator_id is None)
+                or self.last_operator_activity <= 0 or not 0 <= now - self.last_operator_activity <= timeout)
+
+    def _can_execute_navigation(self):
+        task = self.ledger.task()
+        return (task is not None and task["kind"] == "GOTO" and task["state"] == "running"
+                and not self.safety.estop and not self._operator_stale(time.monotonic()))
 
     def arm(self):
-        return False, "当前为机载影子验收，执行授权尚未开放"
+        if not self.motion_output_enabled:
+            return False, "当前为机载影子验收，执行授权尚未开放"
+        with self._mission_lock:
+            if self._operator_stale(time.monotonic()):
+                return False, "需要在线操作者"
+            fault = self._preflight_fault(require_armed=False)
+            if fault:
+                return False, fault
+            result = self.transport.arm()
+            if result[0]:
+                self.last_stop = {}
+            return result
 
     def posture(self, action):
-        return False, "机载影子服务没有姿态执行接口"
+        if action not in ("stand", "lie"):
+            return False, "姿态动作必须是 stand 或 lie"
+        setter = getattr(self.transport, "set_posture", None)
+        if not callable(setter):
+            return False, "机载影子服务没有姿态执行接口"
+        if self.safety.estop:
+            return False, "急停锁存中，先复位急停"
+        return setter(action)
 
     def disarm(self):
-        return self.stop_all("操作者解除影子任务")
+        return self.stop_all("操作者解除执行授权")
 
     def set_teleop(self, linear, angular, deadman):
-        self.stop_all("操作者请求接管，影子任务暂停")
-        return False, "当前服务只输出影子候选，人工运动请使用现有授权控制链"
+        self.stop_all("操作者请求接管，任务暂停")
+        return False, "人工运动由现场遥控端操作"
 
     def _halt(self, reason, task_state="paused"):
         if reason != "rescue_observation" and self._active_observation:
@@ -181,10 +213,19 @@ class OnboardNode(HostNode):
         self.nav.cancel(reason)
         self.safety.clear_nav()
         task = self.ledger.task()
+        live = isinstance(self.transport, OnboardExecutionTransport)
+        pending_stop = self.last_stop.get("stop_id") if live and not self.transport.owns_control() else None
+        stop_accepted = self.transport.revoke() if live else False
         self.transport.send_velocity(0., 0.)
-        self.last_stop = dict(reason=reason, issued_monotonic_s=time.monotonic(),
-            candidate_zero=True, sdk_stop_confirmed=False,
-            acknowledgement_scope="shadow_candidate_only", motion_output_enabled=False)
+        stop_scope = "shadow_candidate_only"
+        if self.motion_output_enabled:
+            stop_scope = "local_bridge" if stop_accepted else "unconfirmed"
+        if not pending_stop:
+            self.last_stop = dict(reason=reason, issued_monotonic_s=time.monotonic(),
+                candidate_zero=True, sdk_stop_confirmed=False,
+                acknowledgement_scope=stop_scope, bridge_stop_accepted=stop_accepted,
+                stop_id=self.transport.last_stop_id if stop_accepted else None,
+                motion_output_enabled=self.motion_output_enabled)
         if task:
             if task_state == "paused" and task["kind"] == "START":
                 self._set_exploration("paused", reason)
@@ -219,6 +260,8 @@ class OnboardNode(HostNode):
         active = self.ledger.task()
         if command in ("RETURN", "ABORT"):
             return {"ok": False, "message": "当前能力尚未通过返航或撤离验收", "state": "rejected"}
+        if self.motion_output_enabled and command == "START":
+            return {"ok": False, "message": "实机执行入口当前仅支持点目标 GOTO", "state": "rejected"}
         if command in ("START", "GOTO"):
             if task is not None:
                 same = task["kind"] == command and all(task["request"].get(key) == request.get(key)
@@ -247,7 +290,9 @@ class OnboardNode(HostNode):
                 self.rescue_mission.fail(message)
             self.ledger.transition(task_id, "running" if ok else "failed", "" if ok else message)
             response = {"ok": ok, "message": message, "state": "running" if ok else "failed",
-                        "motion_output_enabled": False, "shadow": True}
+                        "motion_output_enabled": self.motion_output_enabled, "shadow": not self.motion_output_enabled}
+            if not ok and self.motion_output_enabled:
+                self._halt("planning_rejected", "failed")
             if command == "GOTO" and message == "shared_core:start_blocked":
                 response["start_diagnosis"] = self.nav.last_start_diagnosis
             return response
@@ -257,11 +302,11 @@ class OnboardNode(HostNode):
             return {"ok": False, "message": "任务已有最终结果", "state": task["state"]}
         if command == "PAUSE":
             self._halt("task_paused", "paused")
-            return {"ok": True, "message": "任务已暂停，影子输出归零", "state": "paused",
+            return {"ok": True, "message": "任务已暂停，已请求零速", "state": "paused",
                     "stop": dict(self.last_stop)}
         if command == "CANCEL":
             self._halt("task_cancelled", "cancelled")
-            return {"ok": True, "message": "任务已取消，影子输出归零", "state": "cancelled",
+            return {"ok": True, "message": "任务已取消，已请求零速", "state": "cancelled",
                     "stop": dict(self.last_stop)}
         if command == "RESUME":
             if self._active_observation:
@@ -278,13 +323,18 @@ class OnboardNode(HostNode):
             return {"ok": ok, "message": message, "state": "running" if ok else "paused"}
         return {"ok": False, "message": "不支持的任务命令", "state": "rejected"}
 
-    def _preflight_fault(self):
+    def _preflight_fault(self, require_armed=True):
         if self.safety.estop:
             return "estop"
         if self.safety.posture_active:
             return "posture_active"
         if not isinstance(self.transport, ShadowRosTransport):
             return "local_ingress_unavailable"
+        if self.motion_output_enabled and require_armed:
+            if self._operator_stale(time.monotonic()):
+                return "operator_link_timeout"
+            if not self.transport.bridge_armed():
+                return "execution_not_armed"
         return self.transport.input_fault()
 
     def _start_task(self, kind, request):
@@ -330,21 +380,48 @@ class OnboardNode(HostNode):
             self._halt(message, "cancelled")
         return True, message
 
+    def set_operator(self, client_id):
+        if not self.motion_output_enabled:
+            return super().set_operator(client_id)
+        with self._mission_lock:
+            if self.operator_id is not None and self.operator_id != client_id:
+                self.stop_all("操控者已变更，需重新使能")
+            return super().set_operator(client_id)
+
     def stop_all(self, reason="操作者立即停车"):
         # HostNode may call this while initializing/shutting down its transport.
         if not hasattr(self, "ledger"):
             return HostNode.stop_all(self, reason)
         with self._mission_lock:
             self._halt(reason, "paused")
-        return True, "影子输出已归零，实际 SDK 停车确认需由执行桥提供"
+        return True, "已撤销任务并请求零速，等待实机停车反馈"
 
     def tick(self, now=None):
         now = time.monotonic() if now is None else now
         started = time.perf_counter()
         with self._mission_lock:
+            if self.last_stop.get("stop_id") and not self.last_stop["sdk_stop_confirmed"]:
+                execution = self._link_status().get("execution") or {}
+                report = execution.get("stop_feedback") or {}
+                received = execution.get("received_monotonic_s")
+                sent = report.get("zero_sent_monotonic_s")
+                confirmed = report.get("vendor_zero_confirmed_monotonic_s")
+                if (execution.get("command_source") == "onboard_local"
+                        and report.get("stop_id") == self.last_stop["stop_id"]
+                        and all(isinstance(v, (int, float)) and math.isfinite(v)
+                                for v in (received, sent, confirmed))
+                        and 0 <= now - received <= .5 and sent <= confirmed <= received):
+                    self.last_stop.update(sdk_stop_confirmed=True,
+                        acknowledgement_scope="vendor_motion_feedback",
+                        vendor_zero_confirmed_monotonic_s=confirmed)
             task = self.ledger.task()
             fault = self._fault(now)
-            if fault and task and task["state"] in ("accepted", "running"):
+            has_live_lease = (isinstance(self.transport, OnboardExecutionTransport)
+                              and self.transport.owns_control())
+            if (not fault and self.motion_output_enabled and task and task["state"] == "running"
+                    and not self.transport.bridge_armed()):
+                fault = "execution_control_lost"
+            if fault and (has_live_lease or (task and task["state"] in ("accepted", "running"))):
                 self._halt(fault, "paused")
             if fault:
                 self.safety.release_teleop()
@@ -368,8 +445,12 @@ class OnboardNode(HostNode):
                 state = (self.exploration_state.get("state") if task["kind"] == "START" else self.nav.state)
                 if state in ("completed", "arrived"):
                     self.ledger.transition(task["task_id"], "succeeded", state)
+                    if self.motion_output_enabled:
+                        self._halt("goal_reached", "succeeded")
                 elif state in ("failed", "blocked", "stuck", "cancelled"):
                     self.ledger.transition(task["task_id"], "failed", state)
+                    if self.motion_output_enabled:
+                        self._halt(state, "failed")
             elapsed = time.perf_counter() - started
             self._latency.append(dict(monotonic_s=now, compute_s=elapsed,
                 interval_s=None if len(self._latency) == 0 else now - self._latency[-1]["monotonic_s"],
@@ -383,7 +464,7 @@ class OnboardNode(HostNode):
                               pose=self.map_pose(), map=grid.describe() if grid else None,
                               candidate=dict(transport.candidate),
                               last_task_response=self.last_task_response,
-                              control_samples=self._latency[-10:], motion_output_enabled=False)
+                              control_samples=self._latency[-10:], motion_output_enabled=self.motion_output_enabled)
                 transport.publish_diagnostic("navigation_status", finite_payload(status))
                 transport.publish_diagnostic("navigation_path", dict(
                     frame_id=grid.name if grid is not None else "map",
@@ -595,8 +676,8 @@ class OnboardNode(HostNode):
                 self._halt("navigation_retries_exhausted", "failed")
 
     def task_snapshot(self):
-        return dict(self.ledger.snapshot(), location="onboard", shadow=True,
-                    motion_output_enabled=False, last_stop=dict(self.last_stop),
+        return dict(self.ledger.snapshot(), location="onboard", shadow=not self.motion_output_enabled,
+                    motion_output_enabled=self.motion_output_enabled, last_stop=dict(self.last_stop),
                     stage_observer=dict(self.stage_observer),
                     last_reobserve=self.last_reobserve,
                     rescue=self.rescue_mission.snapshot(),
@@ -615,8 +696,8 @@ class OnboardNode(HostNode):
             return values[min(len(values) - 1, int((len(values) - 1) * fraction))] if values else None
         return dict(samples=len(rows), compute_p50_s=percentile(compute, .5),
                     compute_p95_s=percentile(compute, .95), interval_p95_s=percentile(intervals, .95),
-                    rows=rows, motion_output_enabled=False,
-                    semantics="robot monotonic control-loop timing; shadow actuator output")
+                    rows=rows, motion_output_enabled=self.motion_output_enabled,
+                    semantics="robot monotonic control-loop timing")
 
     def snapshot(self, now=None):
         result = HostNode.snapshot(self, now)
@@ -626,7 +707,8 @@ class OnboardNode(HostNode):
         result["onboard"] = dict(self.task_snapshot(), candidate=dict(getattr(self.transport, "candidate", {})),
                                   control_samples=self._latency[-10:])
         result["onboard_tasks"] = self.ledger.snapshot()
-        result["runtime"] = dict(location="onboard", shadow=True, motion_output_enabled=False)
+        result["runtime"] = dict(location="onboard", shadow=not self.motion_output_enabled,
+                                 motion_output_enabled=self.motion_output_enabled)
         return result
 
     def shutdown(self):

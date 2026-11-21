@@ -1,0 +1,472 @@
+杭州云深处科技有限公司
+绝影 Lite2
+感知开发手册
+V2.1.11 2021.11
+一、感知系统介绍
+1. 系统框图
+2. 感知功能案例
+3. 外接接口
+二、远程桌面
+1. Xavier NX 远程
+三、感知功能案例
+1. 遥控避障&停障功能
+1.1 产品特性
+1.2 使用说明
+准备工作
+运行程序
+1.3 参数调整
+2. 视觉人体识别&跟随功能
+2.1 产品特性
+识别
+追踪
+2.2 使用说明
+运行程序 
+用户界面操作
+2.3 二次开发
+视频输入
+速度控制
+参数说明
+3. 16线激光建图&定位&导航&避障功能
+3.1 产品特性
+3.2 使用说明
+准备工作
+在线建图（高性能版）
+在线建图（开源版）
+定位导航
+任务点配置
+3.3 二次开发
+建图参数
+导航避障参数
+导航避障包 move_base 源码
+4. 超声波雷达测距功能
+4.1 产品特性
+4.2 使用说明
+调试超声波测距
+4.3 二次开发
+5. 运动通讯接口
+5.1 开启通讯程序
+5.2 接受运动主机上传数据
+5.3 给运动主机下达指令
+速度控制
+Ethernet Ethernet Ethernet
+UART USB3.0 USB2.0
+路由器
+运动 UP Board英伟达 Xavier NX 16线激光雷达
+超声波雷达深度相机广角相机
+功能传感器
+遥控避障&停障深度相机、超声波雷达
+人体识别&跟随广角相机
+16线激光建图&定位&导航16线激光雷达
+接口类型适用机型接口数量详情
+USB所有机型1连接 Xavier NX
+HDMI所有机型1连接 Xavier NX
+网口所有机型1连接路由器
+电源所有机型2 12V、24V
+一、感知系统介绍 
+Mini Lite 四足机器人配置了感知主机和多种传感器，供开发者自由开发。其中传感器可配置深度相机、
+单目广角相机、超声波雷达、16线激光雷达。感知主机为 Arm 架构的 GPU 处理器 ——  NVIDIA 
+Xavier NX，且可以使用远程桌面软件进行可视化操作。同时，为了方便开发者快速入门和高效开发，
+云深处科技已为感知主机配置了一些常用软件、依赖、库，并结合传感器部署了多个感知功能案例。
+1. 系统框图 
+2. 感知功能案例 
+3. 外接接口 
+二、远程桌面 
+1. Xavier NX 远程 
+1. Xavier NX 中已安装远程桌面软件 NoMachine，开机后将自启动，用户也需要在自己的电脑上安
+装NoMachine。
+2. 连接机器人的 WiFi 信号。
+3. 在自己的电脑打开 NoMachine，点击 “New” 选项新建连接：① "Protocol" 选项选择 “NX” - ② 
+“Host” 栏目填写 “192.168.1.103” - ③ “Authentication” 选项选择 “password” - ④ “Proxy” 选项选
+择 “Don't use a proxy” - ⑤ “Save as” 选项保持默认。完成后页面将出现一个新的远程图标，如下
+图所示。点击图标，输入用户名 ysc 和密码 ‘ （单引号），即可进行远程连接。
+4. 连接后进行操作时，如果遇到锁屏界面，或者终端命令要求输入密码时，密码为 ’ （单引号）。
+4. 故障排查
+若输入密码 ‘  时显示密码错误，请尝试敲击一次shift按键后，再输入 ’ 。
+若连接后远程桌面白屏，请在NoMachine右上角点击Settings - 弹出设置页面后，选择左下
+角Server Preferences - 再选择右上方Updates - 点击Check now进行更新。更新完成后再次
+尝试远程连接。
+若输入密码后显示 “session negotiation failed”，则需要在本地电脑 SSH 登录进行修复：
+ssh ysc@192.168.1.103  （密码是单引号）
+sudo su
+cd /usr/NX/var/db/limits/ 
+ls  (列出limits目录下的文件)
+rm xxxxx xxxxxx xxxxxx （rm为删除指令，xxxxxx为目录下的各个文件名）
+三、感知功能案例 
+1. 遥控避障&停障功能 
+1.1 产品特性 
+本案例使用Intel Realsense D435i深度相机和超声波雷达实现了机器人的遥控避障&停障功能。机器人
+能对周围地形实时构建3*3米的局部高度地图，并分析可通行区域，包括平地、高度波动有限的路面、
+高度5cm内台阶、斜坡等。机器人收到遥控指令后，会根据可通行区域对前向、侧向速度作出调整。在
+避障模式下，机器人遇到较小障碍物会避开，遇到较大障碍物会停下；在停障模式下，机器人遇到障碍
+物均会停下。
+1.2 使用说明 
+准备工作 
+1. 首先查看深度相机是否正常连接。打开一个终端，输入以下命令打开realsense调试工具：
+realsense-viewer
+若左边栏目中显示Intel Realsense D435/D435i，点击 “Stereo Module" 和 ”RGB Camera“ 按钮，若成
+功打开深度图和彩色图， 说明深度相机正常连接。
+2. 修改深度相机驱动文件的相机序列号。在realsense调试工具左边栏目点击 ”Info“ 显示深度相机的
+详细信息，在 ”Serial Number“ 处查看相机序列号。在 realsense-driver-jetson/src/realsense
+ros/realsense2_camera/launch目录下打开rs_camera_424_240.launch文件，修改相机序列号。
+<arg name="serial no"    
+default="xxxxxxxxxxxx" />
+运行程序 
+1. 请先检查app端未开启视频推流以外的任何功能。打开一个终端，输入以下命令开启深度相机ROS
+驱动（输入后续指令时不要关闭此终端）：
+cd realsense-driver-jetson
+source devel/setup.bash
+roslaunch realsense2_camera rs_camera_424_240.launch
+2. 让机器人起立，若要开启遥控避障，打开一个新的终端，输入以下命令（输入后续指令时不要关闭
+此终端）：
+cd height_map_ws
+source devel/setup.bash
+roslaunch safety_control_assist.launch
+若要开启停障，打开一个新的终端，输入以下命令（输入后续指令时不要关闭此终端）：
+cd height_map_ws
+source devel/setup.bash
+roslaunch parking.launch
+注意：这两个功能只能有一个运行，不用同时运行 safety_control_assist.launch 和 
+parking.launch 。
+3. 开启后向超声波，打开一个新的终端，输入以下命令：
+cd ultrasound_ws
+source devel/setup.bash
+roslaunch run.launch
+4. 操作app，切入自动模式，操控机器人前进，在避障模式下，机器人遇到较小障碍物会避开，遇到
+较大障碍物会停下；在停障模式下，机器人遇到障碍物均会停下。操控机器人后退时，机器人遇到
+障碍物只会停下，不会避开。
+1.3 参数调整 
+1. 若调整避障参数，打开height_map_ws目录，搜索param_vel_control.yaml文件，主要参数有：
+forwardVelMax: 0.6       
+backwardVelMax: 0.6      
+pureSideVelMax: 0.3      
+#前向速度最大值(m/s)
+#后向速度最大值(m/s)
+#仅侧向移动时的侧向速度最大值(m/s)
+forwardSideVelMax: 0.4   #有前向速度时或避障时的侧向速度最大值(m/s)
+forwardSideVelMin: 0.2   #有前向速度时或避障时的侧向速度最小值(m/s)
+yawVelMax: 1.5           
+#转向角速度最大值(rad/s)
+yVelThreshold: 0.35      
+wide: 0.2                
+frontStopThreshold: 0.35        
+#app遥杆值0~1，当侧向值大于该参数，机器人才会侧向移动
+#机器人侧边到中轴线虚拟宽度，设置越大避障时离障碍越远(m)
+#正前方障碍物距离小于此值，前向速度归零(m)
+usDistanceUpperThreshold: 1.5   #超声波探测到后方障碍物距离小于该值时开始减速(m)
+usDistanceLowerThreshold: 0.5   #超声波探测到后方障碍物距离小于该值时停下(m)
+2. 若调整停障参数，打开height_map_ws目录，搜索param_parking.yaml文件，主要参数有：
+forwardVelMax: 0.6       
+backwardVelMax: 0.6      
+pureSideVelMax: 0.3      
+#前向速度最大值(m/s)
+#后向速度最大值(m/s)
+#仅侧向移动时的侧向速度最大值(m/s)
+forwardSideVelMax: 0.4   #有前向速度时的侧向速度最大值(m/s)
+forwardSideVelMin: 0.2   #有前向速度时的侧向速度最小值(m/s)
+yawVelMax: 1.5           
+#转向角速度最大值(rad/s)
+yVelThreshold: 0.35      
+frontStopThreshold: 0.35        
+#app遥杆值0~1，当侧向值大于该参数，机器人才会侧向移动
+#正前方障碍物距离小于此值，前向速度归零(m)
+usDistanceUpperThreshold: 1.5   #超声波探测到后方障碍物距离小于该值时开始减速(m)
+usDistanceLowerThreshold: 0.5   #超声波探测到后方障碍物距离小于该值时停下(m)
+2. 视觉人体识别&跟随功能 
+2.1 产品特性 
+本项目采用yolo v3 和 deepsort进行视觉层面的人体识别和目标追踪，计算所得目标位置给控制模块，
+实现机器狗的人体自动识别跟随功能。本项目运行在nvidia jetson NX处理器上，视频采集采用单目摄
+像头分辨率1920*1080高清广角摄像头，可以识别开阔的场景中的人，实现更大范围追踪。本项目采用
+了tensorrt技术实现加速，使得识别帧率在20fps左右，追踪帧率在10fps左右。运算速度，采样频率
+高，保证了实时性。
+识别 
+本项目采用深度学习的神经网络进行视觉识别，找到画面中的人体位置。在画面中出现多个人体时，能
+够完全识别出来。之后对每一帧视频中识别出的人体基于深度学习提取特征，并进行逐一比对，以确定
+前后帧中同一个人的轨迹。默认画面中的最大识别人数可达到10人以上。
+追踪 
+本项目具有锁定追踪功能，即用户可以自主选择画面中想要跟随的目标。能够实现实时锁定目标，持续
+跟踪。
+视觉识别可以判断人和机器狗之间大致的角度（方位）、距离等信息。通过这些信息，机器狗能够实时
+判断人狗方位，作出相应的响应（前进，转向）。还能根据被追踪者与狗之间的距离实时调整速度。在
+距离过近时，自动停止。
+默认可以实现三种距离模式
+Too close
+当目标过近时，机器狗将停止前进，防止撞人。
+Close
+当目标较近时，狗将实时动态调整前进速度，以接近目标。
+Far 
+当目标较远时，狗将以最大速度前进，进行跟随。
+追踪效果在复杂场景下，例如，画面中有复杂背景或者物体时，以及有多个路人干扰，或者在较
+暗的光线环境下，能取得较好的识别效果。当被追踪目标短时间内发生遮挡或者消失在视野外以
+后，依旧能够保证识别不受影响。当未能有效检测到目标时，能自动停止运动，确保安全。
+2.2 使用说明 
+运行程序 
+1. 由于视频推流和人体识别跟随由同一个程序调度完成，所以连接NX桌面调试该功能时，需要先通
+过以下步骤关闭已经开机自启动的推流程序。打开一个终端，输入
+top 命令，可以看到终端中显
+示各个正在运行的程序，在COMMAND（最左边）栏目下找到名为python3的程序（若有多个，
+则是cpu占用率最多的那个），记下对应的PID值（最右边），按q退出top命令，然后通过以下命
+令关闭开机自启动的推流程序：
+sudo kill -9 xxx (xxx为PID号)
+2. 在 peopleTracking-deeprobotics 目录下搜索 run_tracker.py 文件并打开，将 develop = 0 改为 
+develop = 1，将 switch = 0 改为 switch = 1，将 inputMethod = 2 改为  inputMethod = 1，打开
+一个终端，输入以下命令：
+cd peopleTracking-deeprobotics
+sh start.sh
+3. 调试结束关闭终端后，上一步三项参数的改动切记改回来，否则以后app上将无法打开推流和人体
+识别，改完参数后，若要在app上操作人体识别或获取视频流，请重启机器人，或打开新的终端，
+再次输入以下命令开启程序：
+cd peopleTracking-deeprobotics
+sh start.sh
+用户界面操作 
+1. 首先请观察画面查看当前环境是否适合进行识别跟随，若处于室内场景且存在大面积日光灯，可能
+对人体的识别产生一定影响。
+2. 当画面中出现人时，系统会显示所有的人选框。
+3. 每个选框都有唯一的一个ID编号。
+3. 请根据您的需求用键盘输入相应的数字编号，按回车锁定对象。机器狗能够对目标进行追踪、识
+别。请通过遥控让狗起立并切入自动模式。狗将进行跟随。
+注意，请始终保持演示窗口为前置状态，确保按键输入是在演示窗口界面进行。
+4. 在锁定状态可以按回车取消锁定。当目标丢失，显示Miss Object时，您同样按回车进行重置。
+5. 按esc结束程序
+屏幕的左侧字样会显示帧率，距离以及线速度，角速度值。这是实时发送给运动控制的命令
+数据。
+2.3 二次开发 
+视频输入 
+本视频在输入时先进行了预缩放，在camera_setting.py中
+x=cv2.resize(x,(0,0),fx=0.5,fy=0.5)
+表示长宽均缩放为原始的0.5倍。若想体验原画1080p，可注释此行。当然，性能会有所影响。
+速度控制 
+线速度、角速度控制在 draw.py 文件中实现，本案例使用比例控制，并限制了速度范围，用户可进行二
+次开发。
+参数说明 
+DEEPSORT:
+REID_CKPT: "./deep_sort/deep/checkpoint/ckpt.t7" #特征网络的预训练模型
+MAX_DIST: 0.2 #最近邻距离度量，马氏距离与余弦距离，用于级联匹配，如果大于此距离，就直接忽
+略，不进行跟踪。
+MIN_CONFIDENCE: 0.3 #yolo检测出来的置信度的阈值。小于该值的目标将被舍弃。过大会导致图中人
+测不出，过小会导致把其他物体错认为人。
+NMS_MAX_OVERLAP: 0.5 #会筛选掉IOU重叠大于该值的框。越大越容易检测重合的目标。但该值太大会
+导致把一个人认成不同的多个人重叠，并重复出现选框在同一目标上。
+MAX_IOU_DISTANCE: 0.7 #IOU距离，注意结果是1-Iou。当大于该数值时，认为是同一个目标。该值
+过大，会把不同的人认为是同一个人，反之，太小会导致把同一个人认为是不同的人，导致频繁的目标丢失，
+ID更迭。
+MAX_AGE: 70 #目标丢失时长（帧数）超过此数将被删除,代表一个Track存活期限，默认参数是70，对
+于运动速度快的需要减小该值。如果值过大，可以记住长远一点目标，但更容易错判原目标为新人。过小则会
+只能记住最近出现的人。
+#同时请注意，当画面中yolo没有检测出任何目标时，记忆不会更新，当画面中的人>=1时才会更新记忆。
+N_INIT: 3 #新目标confirm所需要的帧数，决定了认识（确认）某个新人所需要的帧数。
+NN_BUDGET: 100 #特征列表的长度，每个ID都有一个特征列表，此特征为ReID提取到的特征，如果超
+过，将删除旧ID特征。
+3. 16线激光建图&定位&导航&避障功能 
+3.1 产品特性 
+本案例使用16线激光雷达、Xavier NX主板实现了机器人的建图（室内、室外场景）&定位&导航&避障
+功能。机器人能实现实时定位和在线3D建图，在已有地图进行纯定位时，通过融合imu实现了高速旋
+转、摔倒不丢失定位的性能，并使用move_base功能包实现了基于地图的导航。
+3.2 使用说明 
+准备工作 
+1. 由于建图需要占用较多的计算资源，所以请先在app上关闭所有感知功能，且关闭视频推流。
+在线建图（高性能版） 
+1. 使用 Nomachine 远程桌面工具连接机器人，先遥控机器人起立，打开一个终端，输入以下指令：
+cd mapping_nav_sh
+sh mapping_rslidar.sh
+2. 执行完上诉命令之后会生成四个终端窗口，开始遥控机器狗环绕需要构建地图的区域，为了建图效
+果，在遥控转向时，请尽量保持转速缓慢。另外，由于激光雷达存在盲区，请让机器人保存距离墙
+面至少0.5米。若要在建图过程中实时看到建图效果，可以在提示输入1的窗口中输入数字1并按回
+车键，此时会打开Rviz可视化界面（打开此界面会降低建图性能，若后面对建图效果不满意，请尝
+试不打开可视化，并在建图时关闭Nomachine远程界面，减少算力资源占用）。
+3. 在走完需要建图的区域后，查看建立的点云地图是否与真实环境符合（若之前未打开Rviz可视化界
+面，则在此时打开），若地图较大，或存在回环（例如绕了房子一圈），请查看回环处的地图是否
+重合，若不重合，可以再绕一圈，使程序进一步完成回环检测。
+4. 先将home目录下map文件夹中以前建立的地图移动到其他文件夹保存，避免覆盖。在提示输入2
+的窗口输入2并按回车键，然后遥控机器人再行走一小段距离，此时会将构建好的点云地图转化为
+栅格地图，如下图所示。
+5. 在点云地图转化为栅格地图之后，在下图中提示输入3的窗口中输入数字3并按回车键，再遥控机
+器人行走一小段距离，此时会将地图保存到home目录下的map文件夹中（包括 .yaml文件、.pgm
+文件以及.pcd文件）。
+6. 打开一个终端，输入 gimp，将打开修图软件，将 /home/map 目录下的 .pgm 文件拖入修图软件
+中。若导航地图中有空旷区域存在黑点、灰色盲区或临时摆放后已挪走的物体时，将影响后续的导
+航，因此可以在工具栏中选择橡皮工具进行修图（若工具栏没有自动打开，可在上方栏目选择 
+Tool - Toolbox 打开工具栏）。如果想在图中手动设置一些障碍线（例如不想让机器人规划到另一
+个房间去），可以选择铅笔工具，双击铅笔工具进去设置铅笔大小，在需要的地方画线。修改后在
+上方栏目选择 File - Overwrite usr_map.pgm 对原文件进行覆盖，请勿选择 File - Save 保存，关
+闭该软件时会再次出现保存提示，此时无需再保存。
+7. 完成所有操作后请用 ctrl+c 关闭所有终端，以免影响后续进程。
+在线建图（开源版） 
+1. nomachine连接nx远程桌面，输入以下命令启动建图程序：
+cd mapping_ws
+source devel/setup.bash
+roslaunch ndt_mapping ndt_mapping.launch
+2. 待 Rviz 打开后，再打开一个终端，输入以下命令打开激光雷达驱动：
+cd jueying_mapping_localization_ws
+source devel/setup.bash
+roslaunch rslidar_pointcloud rs_lidar_16.launch
+此时可以看到 Rviz 中开始构建导航地图：
+待机器人移动一段距离后，将出现点云地图。
+3. 遥控机器人走完要建图的区域，注意转向时尽量慢一点，输入以下命令保存原始点云文件：
+cd mapping_ws
+source devel/setup.bash
+rosbag record -o out /globalmap/map_full
+此时在 mapping_ws 目录下可以看到 out_xxxx.bag 原始点云文件（xxxx为保存时间，下一句命令需要
+替换为真实名称）。先查看该 .bag 文件的大小，如果是4.1k，则需要遥控机器人继续前进一小段路，
+再查看大小，直至不是4.1k为止（远大于4.1k），在终端按 ctrl+c 停止原始点云文件的保存进程。在刚
+刚用于保存3D点云地图的终端输下命令将其转换为 .pcd 文件：
+rosrun pcl_ros bag_to_pcd out_xxxx.bag /globalmap/map_full pcd
+如果刚刚的终端已经关闭，同理，重新打开一个终端，输入以下命令替代上方命令：
+cd mapping_ws
+source devel/setup.bash
+rosrun pcl_ros bag_to_pcd out_xxxx.bag /globalmap/map_full pcd
+此时，在mapping_ws/pcd 目录下出现 .pcd 文件，将该 .pcd 文件重命名为 jueying.pcd。
+4. 在刚刚的终端继续输入以下命令保存用于导航的2D地图文件：
+rosrun map_server map_saver map:=/projected_map
+此时，在mapping_ws 目录下可以看到 .pgm 和 .yaml 文件，确认生成之后，结束建图程序。
+5. 先将.pcd文件、.yaml文件以及.pgm文件的文件名改为jueying。然后打开 .yaml 文件，将 ”image:
+“ 后面的 .pgm 设置改成 jueying.pgm，并将 -nan 改成 0.000000。打开 .pgm 文件，观察建图效
+果，然后按照上文高性能版建图操作介绍中同样的方法进行修图。
+定位导航 
+1. 把想要用于定位的3个地图文件放在home目录的map文件夹中。打开一个终端，输入以下指令：
+cd jueying_mapping_localization_ws
+source devel/setup.bash
+roslaunch hdl_localization local_rslidar_imu.launch
+2. 此时可以看到waiting for initial pose input!!字样，意思是等待初始位姿的输入。
+查看Rviz中出现的地图，首先手动提供初始定位，点击 ”2D Pose Estimate“ 按钮，在地图中机器
+人的大致位置按下鼠标左键不松开，并向机器人的前向拖动，再松开鼠标，从而提供了机器人的初
+始位姿。
+此时，可以看到激光点与地图重合，说明定位成功，此时终端打印initial pose received!!。
+若没出现点云，说明初始位置没给对，请重新给初始位姿（如果地图上没有出现激光点，且终端打
+印的是globalmap has not been received!!，请用ctrl+c关闭程序，重新运行尝试）。
+base_link 坐标系为机器人坐标系，x轴（红色）为机器人前向：
+Rviz中，用鼠标滚轮可放大缩小，用鼠标左键可旋转地图，按住 shift 并使用鼠标左键，可平移拖
+动地图
+3. 点击 ”2D Nav Goal“ 按钮，用同样方法提供一个目的地的位置和姿态，机器人将进行实时路径规
+划：
+4. 让机器人切入自动模式，机器人将通过全局规划得到大致路径，并通过局部规划避开动态障碍物，
+最终到达目的地。
+为防止机器人身体被认为障碍物，只有达到一定高度的物体才会被认定为障碍物。   
+任务点配置 
+1. 若要让机器人记忆地图中的若干个位置，使其自动在这些位置之间循环导航，可以在导航程序开启
+后，将机器人手动导航至对应位置，再打开一个终端，运行以下指令：
+cd jueying_mapping_localization_ws/src/pipeline/tools
+python location_record.py 
+2. 待如下界面打开，在位点编号栏输入1，点击“获取位点”，再点击“记录位点”，此时在 
+/jueying_mapping_localization_ws/src/pipeline/data 目录下会出现一个名为 1.json 的记录文件
+（此机型暂不支持上方的运动模式选择，请勿勾选）此时无需关闭标点程序，若关闭，再次打开即
+可。 
+3. 继续将机器人手动导航至下一个位置，在位点编号栏输入2，重复上述操作，即可记录第二个位
+点。待所需的所有位点记录完毕，关闭位点记录程序。
+4. 待下次需要自动导航时，打开导航程序，并手动给予初始定位后，打开一个终端，运行以下命令，
+机器人将前往距离最近的记忆位点，并按照位点序号循环导航。
+cd jueying_mapping_localization_ws
+source devel/setup.bash
+cd src/pipeline/scripts
+python Task.py 
+3.3 二次开发 
+建图参数 
+根据不同的建图场景，可以在 /jueying_mapping_localization_ws/src/hdl_graph_slam/launch 目录下
+打开 mapping_rslidar_indoor.launch 文件，修改以下参数：
+<param name="distance_far_thresh" value="100.0" />  
+在宽阔的室外环境建图时，可以将此参数设为100。
+在不宽阔的室外环境或室内，可将测参数设为50。
+导航避障参数 
+在 /jueying_mapping_localization_ws/src/navigation/nav/config 目录下，有 5个 .yaml 文件可以进行
+调参。其中最重要的是 teb_local_planner_params.yaml 文件中的以下参数：
+# Obstacles
+min_obstacle_dist: 0.20    
+inflation_dist: 0.4        
+#与障碍物的最小距离
+#障碍物碰撞缓冲区大小
+# Robot 全向速度 & 加速度参数配置
+max_vel_x: 0.7             
+#前向速度限制
+max_vel_x_backwards: 0.7   #后向速度限制
+max_vel_y: 0.4             
+#侧向速度限制
+max_vel_theta: 0.65        
+acc_lim_x: 0.2             
+acc_lim_y: 0.3             
+acc_lim_theta: 0.65        
+#旋转角速度限制
+#前后向加速度限制
+#侧向加速度限制
+#旋转角加速度限制
+use_proportional_saturation: true
+# GoalTolerance 
+yaw_goal_tolerance: 0.075   #参数越大，导航到达点的位置误差越高，参数越小，越容易在到达
+点调整位置时引起振荡
+xy_goal_tolerance: 0.2      
+#参数越大，导航到达点的方向误差越高，参数越小，越容易在到达
+点调整位置时引起振荡
+free_goal_vel: false
+以及 global_planner_params.yaml 文件中的以下参数：
+meutral_cost: 75         
+#参数越大，全局路线规划时在转角处越靠近转角
+导航避障包 move_base 源码 
+在jueying_mapping_localization_ws/src/navigation/move_base/src 中有源码，用户可以查看、修
+改，并用以下命令编译
+catkin_make -DCATKIN_WHITELIST_PACKAGES="move_base"
+4. 超声波雷达测距功能 
+4.1 产品特性 
+本案例使用超声波雷达进行测距，并发布距离信息的ROS话题，供用户进行二次开发。
+4.2 使用说明 
+调试超声波测距 
+打开一个终端，输入以下命令：
+cd ultrasound_ws
+source devel/setup.bash
+roslaunch run.launch
+此时测试程序启动，将在/us_publisher/ultrasound_distance话题发布距离值，量程为0.03~5米。使用
+以下命令查看：
+rostopic echo /us_publisher/ultrasound_distance
+4.3 二次开发 
+若要将测距信息用于其他算法的开发，可直接在自己的ros节点订阅超声波雷达测距节点发布的话题。
+话题名称：/us_publisher/ultrasound_distance
+消息类型：std_msgs/Float64
+5. 运动通讯接口 
+5.1 开启通讯程序 
+请先关闭app上其他感知功能，再打开一个终端，输入以下命令：
+cd height_map_ws
+source devel/setup.bash
+roslaunch message_transformer_cpp_parking message_transformer_cpp.launch
+5.2 接受运动主机上传数据 
+腿部里程计的ROS话题名为 /leg_odom，IMU信息为 /imu/data，可以使用以下两条命令分别查看话题
+的消息类型以及具体数据：
+rostopic info xxxxxx
+rostopic echo xxxxxx
+xxxxxx指的是具体话题名称，可在自己的代码中订阅话题进行二次开发
+5.3 给运动主机下达指令 
+速度控制 
+用户可以使用 /geometry_msgs/Twist 消息类型，在 /cmd_vel 话题发布速度指令，其中 linear.x为前
+向速度(m/s)，向前为正，linear.y为侧向速度，向左为正，angular.z为转向角速度(弧度/s)，向左转为
+正。传输程序会订阅该话题，发送速度指令消息给运动主机。
+话题可以在基于ROS编译的C++和Python程序中发布(需要用户具有ROS基础，ROS基础的学习请参考 h
+ttp://wiki.ros.org/ROS/Tutorials)，也可以打开一个终端，输入命令发布进行调试,，请先输入：
+rostopic pub /cmd_vel geometry_msgs/Twist
+输入完先不运行，再语句后面加一个空格，再按 Tab 键，就会自动补充当前消息类型
+(geometry_msgs/Twist) 的内容，具体如下：
+rostopic pub /cmd_vel geometry_msgs/Twist "linear:
+x: 0.0
+y: 0.0
+z: 0.0
+angular:
+x: 0.0
+y: 0.0
+z: 0.0
+"
+linear中的x为前向速度，y为侧向速度，angular的z为转向速度，其他值无意义，用户用键盘左键/右键
+操纵光标位置，移动到具体的值处，对值进行修改(上下键不可操控光标，鼠标也不可操控光标)。修改
+完毕后，再移动光标，在geometry_msgs/Twist之后加一个空格，再加-r 10(意思是每秒发布10次)，
+输入完毕后终端内容如下所示：(假设前向速度为0.2，侧向速度为0.1，转向速度为0.3)
+rostopic pub /cmd_vel geometry_msgs/Twist -r 10 "linear:
+x: 0.2
+y: 0.1
+z: 0.0
+angular:
+x: 0.0
+y: 0.0
+z: 0.3
+"
+运行命令，即可发布话题。在传输程序已正常开启的情况下，用app切入自动模式，机器狗即可按照如
+下速度行动，为防止在调试过程中对人或物品造成损伤，请在空旷处调试，并随时准备将机器狗切回手
+动模式进行接管。
+杭州云深处科技有限公司
+邮箱：support@deeprobotics.cn
+官网：www.deeprobotics.cn
+电话：0571-85073796
+地址：杭州市西湖区欣然路36号紫金梦想广场3幢

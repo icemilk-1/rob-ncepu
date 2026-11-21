@@ -12,7 +12,7 @@ from host_ui.app.nav import PointNavigator
 from host_ui.app.types import Frame, GridMap
 from lite2_sim.onboard.missions import MissionLedger
 from lite2_sim.onboard.runtime import OnboardNode
-from lite2_sim.onboard.transport import ShadowRosTransport, sample_age
+from lite2_sim.onboard.transport import OnboardExecutionTransport, ShadowRosTransport, sample_age
 
 
 @pytest.mark.parametrize(("unknown_x", "expected_speed"), [(.4, .25), (.1, 0.)])
@@ -123,6 +123,60 @@ def test_offline_closed_loop_map_pose_to_shadow_velocity_candidate(tmp_path):
     assert candidate["shadow"] is True
     assert candidate["motion_output_enabled"] is False
     assert node.nav.snapshot().path
+
+
+@pytest.mark.parametrize("failure", ["cancel", "operator", "stale_localization", "bridge_failure"])
+def test_live_goto_only_sends_with_lease_and_revokes_on_stop(tmp_path, monkeypatch, failure):
+    now = 100.0
+    monkeypatch.setattr(time, "monotonic", lambda: now)
+    node = OnboardNode(config(), tmp_path / "online-tasks.json", control_socket="/fake/control.sock")
+    transport = OnboardExecutionTransport({"limits": node.config.get("limits")},
+        node._callbacks, node.control_socket)
+    node.transport = transport
+    transport.authorization = node._can_execute_navigation
+    calls = []
+    diagnostics = {}
+
+    def bridge_request(action, **kwargs):
+        calls.append((action, kwargs))
+        if action == "acquire":
+            return {"ok": True, "token": "a" * 48}
+        if action == "velocity" and kwargs["linear_m_s"] > 0 and failure == "bridge_failure":
+            raise OSError("bridge disconnected")
+        return {"ok": True}
+
+    monkeypatch.setattr(transport, "_request", bridge_request)
+    monkeypatch.setattr(transport, "publish_diagnostic", diagnostics.__setitem__)
+    node.load_map(GridMap(60, 40, .1, (-3., -2., 0.), data=bytes(2400), name="map"))
+    refresh(node)
+    transport._data["execution"]["command_source"] = "onboard_local"
+    assert not node.arm()[0]
+    node.set_operator(1)
+    assert node.arm()[0]
+    node.tick()
+    assert calls[-1][0] == "velocity" and calls[-1][1]["linear_m_s"] == 0
+    assert diagnostics["navigation_status"]["motion_output_enabled"] is True
+    assert diagnostics["navigation_status"]["candidate"]["motion_output_enabled"] is False
+    assert node.submit_task(command())["ok"]
+    now += 0.04
+    node.tick()
+    assert any(action == "velocity" and 0 < data["linear_m_s"] <= 0.05 for action, data in calls)
+    if failure == "cancel":
+        assert node.submit_task(command("CANCEL", command_id="cancel"))["ok"]
+    elif failure == "operator":
+        node.release_operator(1)
+    elif failure == "stale_localization":
+        transport._data["localization"]["valid"] = False
+        now += 0.04
+        node.tick()
+    else:
+        now += 0.04
+        node.tick()
+    assert calls[-1][0] == "stop"
+    assert not transport.owns_control()
+    assert node.ledger.task("task-one")["state"] != "running"
+    assert not node.last_stop["sdk_stop_confirmed"]
+    node.shutdown()
 
 
 def test_ros_task_ingress_dispatches_to_shared_mission_state_machine(tmp_path):

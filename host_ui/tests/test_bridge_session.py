@@ -1,6 +1,7 @@
 """Exercise production onboard service closures without ROS, sockets or hardware."""
 import ast
 import json
+import math
 import struct
 import threading
 from pathlib import Path
@@ -8,7 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from lite2_sim.hardware.execution_guard import fresh, guarded_velocity
+from lite2_sim.hardware.execution_guard import (
+    DEPTH_TIMEOUT_S, fresh, guarded_velocity, limit_acceleration, onboard_depth_time,
+)
+from lite2_sim.hardware.bridge_runtime import OnboardCommandLease, OnboardStopFeedback
 from lite2_sim.hardware.vendor_protocol import velocity_packets
 from lite2_sim.hardware.obstacle_guard import guard_velocity as obstacle_guard_velocity, decode_observation
 
@@ -70,10 +74,17 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
                  velocity_limits={},
                  obstacles=dict(observation=None, last_source_time=None, error="no_observation"),
                  obstacle_calibration=dict(calibrated=False),
+                 OBSTACLE_GATE_ENABLED=True,
                  ros_ready=[True],
                  bridge_stop=threading.Event(),
                  sender=SimpleNamespace(sendto=sendto, getsockname=lambda: ("", 43893)),
+                 depth_topic="/camera/depth/image_rect_raw", depth_input={"last_stamp": None},
+                 onboard_lease=None, threading=threading, math=math,
+                 stop_feedback=OnboardStopFeedback(),
+                 last_onboard_output=[0.0, 0.0, 0.0], limit_acceleration=limit_acceleration,
+                 DEPTH_TIMEOUT_S=DEPTH_TIMEOUT_S, onboard_depth_time=onboard_depth_time,
                  rospy=SimpleNamespace(is_shutdown=lambda: world.shutdown,
+                                       Time=SimpleNamespace(now=lambda: SimpleNamespace(to_sec=lambda: 1000.0)),
                                        signal_shutdown=lambda reason: setattr(world, "shutdown", True)),
                  emit=lambda event, **values: world.events.append((event, values)),
                  TriggerResponse=lambda **values: SimpleNamespace(**values),
@@ -82,6 +93,15 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
                  obstacle_guard_velocity=obstacle_guard_velocity, decode_observation=decode_observation,
                  velocity_packets=velocity_packets,
                  diagnostic_pub=SimpleNamespace(publish=publish),
+                 motion_recovery=dict(state="idle", message="", started_at=0.0,
+                                      finished_at=0.0),
+                 MOTION_RECOVERY_ENABLED=True, MOTION_HOST="192.168.1.120",
+                 MOTION_HOST_USER="ysc", PROTECTION_BASICS=(8, 9, 11),
+                 # Production defaults (env-tunable in lite2_live).
+                 ACQUIRE_MAX_LINEAR_M_S=0.08, ACQUIRE_MAX_YAW_RAD_S=0.05,
+                 ACQUIRE_MAX_GOAL_M_S=0.02,
+                 subprocess=SimpleNamespace(
+                     run=lambda *a, **k: SimpleNamespace(returncode=0, stderr=b"")),
                  MAX_FORWARD_M_S=0.05, MAX_REVERSE_M_S=0.05, MAX_YAW_RAD_S=0.1)
     exec(compile(ast.Module(body=definitions, type_ignores=[]), str(BRIDGE), "exec"), scope)
     world.scope = scope
@@ -90,6 +110,66 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
     world.stand = scope["posture_service"](6, "standing")
     world.lie = scope["posture_service"](1, "lying")
     return world
+
+
+@pytest.mark.parametrize("stamp,data", [(999.9, b"12"), (999.0, b"1234"),
+                                        (1000.1, b"1234"), (999.8, b"1234")])
+def test_onboard_depth_invalid_or_replayed_frame_clears_the_gate(stamp, data):
+    world = bridge_session()
+
+    def receive(source_time, payload):
+        image = SimpleNamespace(
+            header=SimpleNamespace(frame_id="camera_depth_optical_frame",
+                                   stamp=SimpleNamespace(to_sec=lambda: source_time)),
+            width=2, height=1, step=4, encoding="16UC1", data=payload)
+        world.scope["onboard_depth_received"](image)
+
+    receive(999.8, b"1234")
+    assert world.control["depth_time"] == pytest.approx(world.clock.now - 0.2)
+    receive(stamp, data)
+    assert world.control["depth_time"] == 0.0
+    receive(999.99, b"1234")
+    assert world.control["depth_time"] == pytest.approx(world.clock.now - 0.01)
+
+
+def test_exclusive_local_lease_rejects_host_and_stops_on_timeout():
+    world = bridge_session(on_sleep=lambda w, seconds: setattr(w, "shutdown", True),
+                           owner_mode="release")
+    lease = world.scope["onboard_lease"] = OnboardCommandLease()
+    world.session["paused_reason"] = "release"
+    world.scope["obstacle_calibration"] = dict(calibrated=True, sensor_timeout_s=0.3,
+        max_onboard_forward_accel_m_s2=0.2, max_onboard_yaw_accel_rad_s2=0.4)
+    world.scope["obstacles"]["observation"] = {"received": world.clock.now}
+    world.state.update(basic=6, velocity_body=[0, 0, 0], angular=[0, 0, 0])
+    world.feedback["goal_velocity"] = [0, 0, 0]
+    dispatch = world.scope["local_control"]
+    assert not world.service("acquire_service").success
+    assert not world.service("prepare").success
+    assert not world.service("claim_service").success
+    token = dispatch({"action": "acquire"})["token"]
+    assert not world.control["armed"]
+    with pytest.raises(ValueError, match="onboard_acquire_not_ready"):
+        dispatch({"action": "acquire"})
+    request = dict(action="velocity", token=token, sequence=1, linear_m_s=0.05, angular_rad_s=0,
+                   created_monotonic_s=world.clock.now - 0.2)
+    with pytest.raises(ValueError, match="stale_local_command"):
+        dispatch(request)
+    request["created_monotonic_s"] = world.clock.now
+    with pytest.raises(ValueError, match="onboard_not_armed"):
+        dispatch(request)
+    assert world.command[:2] == [0, 0]
+    world.control.update(armed=True, mode_confirmed=True)
+    request["sequence"] = 2
+    assert dispatch(request)["ok"]
+    world.scope["velocity"](SimpleNamespace(linear=SimpleNamespace(x=1.0), angular=SimpleNamespace(z=0.5)))
+    assert world.command[:2] == [0.05, 0]
+    with pytest.raises(ValueError, match="invalid_or_replayed_sequence"):
+        dispatch(request)
+    world.clock.now += lease.timeout_s + 0.01
+    world.scope["watchdog"]()
+    assert lease.token is None and not world.control["armed"]
+    assert world.command[:2] == [0, 0]
+    assert world.diagnostics[0]["sent"] == [0, 0]
 
 
 def test_connection_acquires_heartbeat_without_arming_or_posture():
@@ -390,13 +470,24 @@ def test_estop_reset_restores_standby_while_disarmed(basic):
     assert 0x21010202 not in world.codes()
 
 
-@pytest.mark.parametrize("reason", ["release", "remote_takeover"])
+@pytest.mark.parametrize("reason", ["remote_takeover"])
 def test_estop_reset_cannot_override_other_control_owner(reason):
     world = bridge_session(owner_mode=reason)
     world.scope["daemon_standby"]()
     assert not world.service("reset_estop_service").success
     assert world.owner_store.mode == reason and not world.session["active"]
     assert world.packets == []
+
+
+def test_estop_reset_restores_standby_from_release():
+    # A boot/protection cycle leaves owner=release; the console must still be
+    # able to restore standby, otherwise reset appears to do nothing.
+    world = bridge_session(owner_mode="release")
+    world.scope["daemon_standby"]()
+    world.state["basic"] = 1
+    assert world.service("reset_estop_service").success
+    assert world.session["active"] and world.session["paused_reason"] == ""
+    assert not world.control["armed"]
 
 
 def test_emergency_packet_is_sent_even_when_handoff_persistence_fails():

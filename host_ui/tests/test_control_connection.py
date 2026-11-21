@@ -40,7 +40,7 @@ def lifecycle(monkeypatch, read_only=False, busy=False, accepted=True):
 
     monkeypatch.setitem(sys.modules, "fcntl", SimpleNamespace(
         flock=flock, LOCK_EX=1, LOCK_NB=2))
-    scope = {"READ_ONLY": read_only, "open": open_guard,
+    scope = {"READ_ONLY": read_only, "LOCAL_SESSION": False, "open": open_guard,
              "acquire_control_stream_lock": lambda guard: flock(guard, 3),
              "ensure_runtime": lambda: calls.append("runtime"),
              "rospy": SimpleNamespace(wait_for_service=lambda *a, **k: None,
@@ -90,7 +90,8 @@ def test_refused_acquire_does_not_release_another_or_protected_session(monkeypat
     assert "/airace/reset_estop" not in calls
 
 
-def test_old_stream_is_terminated_before_new_lock_is_acquired(monkeypatch):
+@pytest.mark.parametrize("local_session", [False, True])
+def test_existing_control_stream_handoff(monkeypatch, local_session):
     calls = []
     attempts = []
 
@@ -101,7 +102,7 @@ def test_old_stream_is_terminated_before_new_lock_is_acquired(monkeypatch):
 
     monkeypatch.setitem(sys.modules, 'fcntl', SimpleNamespace(
         flock=flock, LOCK_EX=1, LOCK_NB=2))
-    scope = {'monotonic': lambda: 1.0,
+    scope = {'LOCAL_SESSION': local_session, 'monotonic': lambda: 1.0,
              'control_stream_owner': lambda guard: 123,
              'os': SimpleNamespace(kill=lambda pid, sig: calls.append((pid, sig))),
              'signal': SimpleNamespace(SIGTERM=15),
@@ -111,6 +112,11 @@ def test_old_stream_is_terminated_before_new_lock_is_acquired(monkeypatch):
     function = next(item for item in tree.body if isinstance(item, ast.FunctionDef)
                     and item.name == 'acquire_control_stream_lock')
     exec(compile(ast.Module(body=[function], type_ignores=[]), str(SOURCE), 'exec'), scope)
+    if local_session:
+        with pytest.raises(RuntimeError, match="已有控制流"):
+            scope['acquire_control_stream_lock'](object())
+        assert calls == [] and len(attempts) == 1
+        return
     scope['acquire_control_stream_lock'](object())
     assert calls == [(123, 15)]
     assert len(attempts) == 2
@@ -125,7 +131,7 @@ def test_unidentified_lock_owner_is_preserved(monkeypatch):
 
     monkeypatch.setitem(sys.modules, 'fcntl', SimpleNamespace(
         flock=flock, LOCK_EX=1, LOCK_NB=2))
-    scope = {'monotonic': lambda: 1.0, 'control_stream_owner': owner}
+    scope = {'LOCAL_SESSION': False, 'monotonic': lambda: 1.0, 'control_stream_owner': owner}
     tree = ast.parse(SOURCE.read_text(encoding='utf8'))
     function = next(item for item in tree.body if isinstance(item, ast.FunctionDef)
                     and item.name == 'acquire_control_stream_lock')

@@ -1,0 +1,152 @@
+{
+  "schema": "airace-acceptance-v1",
+  "date": "2026-11-21",
+  "workspace": "F:/airace_clean",
+  "branch": "codex/m25-onboard-integration",
+  "robot": {
+    "host": "192.168.1.103",
+    "hostname": "ysc-desktop",
+    "os": "Ubuntu 18.04.4 LTS",
+    "ros": "Melodic",
+    "python_system": "3.6.9",
+    "python_onboard_venv": "3.10.21"
+  },
+  "evidence_level": "L2_real_robot_online_no_motion",
+  "not_in_scope": [
+    "L3 real motion (obstacle calibration / S0 gate not completed)",
+    "L4 scenario acceptance",
+    "persistent map",
+    "autonomous exploration on real hardware"
+  ],
+  "units": {
+    "airace-vendor-bridge": {"enabled": true, "active": true, "nrestarts": 0},
+    "airace-nav-stack": {"enabled": true, "active": true},
+    "airace-web-console": {"enabled": true, "active": true},
+    "airace-vendor-perception-off": {"enabled": true, "active": "activating-window"}
+  },
+  "runtime": {
+    "listen": "0.0.0.0:8720",
+    "token_required": true,
+    "no_token_http": 403,
+    "token_http": 200,
+    "connected": true,
+    "ros": true,
+    "motion_enabled": false,
+    "zero_reason": "mode_not_ready",
+    "basic": 1,
+    "localization_valid": true,
+    "graph_active": true,
+    "battery_percent": 86.0,
+    "map": {"width": 182, "height": 188, "resolution": 0.05, "cells": 45624},
+    "topics_present": ["/rslidar_points", "/projected_map", "/odom", "/airace/state", "/airace/execution"]
+  },
+  "single_owner": {
+    "ros_master_count": 1,
+    "rosout_name_collision_count": 0,
+    "web_listeners": 1,
+    "runtime_processes": 1
+  },
+  "task_path": {
+    "ws_claim_control": {"ok": true},
+    "ws_arm": {"ok": false, "message": "obstacle_calibration_missing"},
+    "rest_tasks_goto": {"http": 200, "ok": false, "state": "rejected", "message": "execution_not_armed"},
+    "rest_stop": {"http": 200, "ok": true},
+    "disconnect_policy": "stop_and_release_operator"
+  },
+  "vendor_perception": {
+    "target": "python3 -u run_tracker.py",
+    "app_bridge_preserved": "python3 -u main.py",
+    "dispatch_preserved": true,
+    "kills_observed": ["boot t=160s", "restart t=1s", "restart t=33s"],
+    "limitation": "bridge_server restarts run_tracker; the unit only enforces during its 11-minute boot window"
+  },
+  "followup_fixes_20261121": {
+    "estop_reset_from_console": {
+      "root_cause": "bridge reset/posture refused whenever the control-socket lease object existed; owner mode=estop aborted bridge startup",
+      "fix": "startup accepts estop and runs latched; reset/claim/posture refuse only with an active lease token; control-socket reset_estop/posture actions; onboard reset persists owner=release",
+      "verified": "ws estop_reset hold 1.2s -> ok=True; /api/status estop=False basic=1; owner=release; bridge NRestarts=0"
+    },
+    "posture_from_console": {
+      "capability": true,
+      "transport": "OnboardExecutionTransport.set_posture",
+      "verified": "lie request while already lying returned ok; no motion; real stand requires the operator to press the button on site"
+    },
+    "perception": {
+      "mode": "permanent Type=simple watcher (SIGKILL run_tracker.py)",
+      "app_bridge_preserved": "python3 -u main.py",
+      "app_video": "disabled by user choice"
+    }
+  },
+  "on_site_recovery_and_posture_20261121": {
+    "protection_state": "basic 1->8->9 with protection=true",
+    "recovery": {
+      "method": "keep .103 heartbeat, restart only jy_exe.service on .120",
+      "motion_host_service_pid": "970 -> 1128",
+      "result": "basic 1, protection=false, recovery_required=false, armed=false, zero velocity",
+      "heartbeat_samples": [2089, 2130, 3312]
+    },
+    "posture_sequences": {
+      "stand": "1->17->1->4->5->6 (00:38:18-25)",
+      "lie": "6->7->1 (00:39:41-43)",
+      "operator_repeat": "stand 1->4->5->6 (00:40:13-15), lie 6->7->1 (00:41:11-14)"
+    },
+    "known_issues": [
+      "posture ack is optimistic; bridge-side refusal reason is not surfaced",
+      "runtime status briefly showed basic=None/no_input after posture; restarting only airace-web-console restored it without touching the bridge heartbeat",
+      "/airace/obstacles has no publisher; teleop/GOTO remain gated"
+    ]
+  },
+  "depth_heartbeat_20261121": {
+    "symptom": "host /api/health depth fields always null",
+    "root_causes": [
+      "RealSense driver not running (depth topics had subscribers but no publishers)",
+      "host _execution_summary read control.depth_age_s, which the onboard bridge does not provide; the bridge reports execution.depth_age_s"
+    ],
+    "fixes": [
+      "started realsense2_camera rs_camera_424_240.launch (30 Hz aligned depth, bridge validation VALID)",
+      "run_nav_stack.sh sources the realsense workspace and starts the camera at boot with publisher probing",
+      "node.py falls back to execution.depth_age_s / execution.depth_fresh"
+    ],
+    "verified": "depth_age_s 0.023-0.043s, depth_fresh=true, bridge/camera age populated across 6 samples; 50 related tests passed",
+    "note": "current camera instance is manual; boot-managed instance starts on next reboot"
+  },
+  "obstacle_deployment_decision_20261121": {
+    "arm_refusal": "obstacle_calibration_missing",
+    "decision": "defer obstacle node and calibration deployment",
+    "bridge_calibration_source": "measured body envelope (front/rear/half-width) to be provided on site",
+    "state": "fail-closed; no deployment or bypass performed",
+    "future_steps": [
+      "re-calibrate on site (or reuse docs/acceptance/m4_obstacle_20261120 profile)",
+      "start obstacle_sensor_node.py and publish /airace/obstacles",
+      "set bridge ~obstacle_calibration with calibrated=true + measured envelope + decel/timeouts",
+      "restart bridge once and verify arm passes"
+    ]
+  },
+  "local_tests": {
+    "lite2_sim": "196 passed, 7 skipped",
+    "host_ui": "764 passed, 2 failed (missing session telemetry.jsonl fixture), 1 warning",
+    "new_env_tests": "3 passed",
+    "known_issue": "two test_vendor_protocol.py basenames require --import-mode=importlib when collected together"
+  },
+  "changed_files": [
+    "lite2_sim/onboard/__main__.py",
+    "lite2_sim/tests/test_onboard_web_env.py",
+    "deploy/lite2_autostart/airace-nav-stack.service",
+    "deploy/lite2_autostart/airace-web-console.service",
+    "deploy/lite2_autostart/airace-vendor-perception-off.service",
+    "deploy/lite2_autostart/stop_vendor_perception.sh",
+    "deploy/lite2_autostart/install.sh",
+    "deploy/lite2_autostart/rollback.sh",
+    "deploy/lite2_autostart/run_nav_stack.sh",
+    "deploy/lite2_autostart/run_web_console.sh",
+    "lite2_console/windows/Create-DesktopShortcut.ps1"
+  ],
+  "rollback": "sudo bash deploy/lite2_autostart/rollback.sh",
+  "token_handling": "stored in /etc/airace/web.env (0600 root) and the local desktop shortcut; never committed to the repository",
+  "next": [
+    "obstacle observation node + depth driver autostart + on-site calibration",
+    "S0 real-robot gate",
+    "low-speed real motion acceptance",
+    "exploration shadow then real exploration"
+  ]
+}

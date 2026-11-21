@@ -14,6 +14,8 @@ The output directory contains `commands.csv`, `summary.json`, and `report.md`. H
 
 ## MuJoCo course comparison
 
+MuJoCo commands in this document now run from [F:/airace_projects/simulation](F:/airace_projects/simulation/README.md). Historical reference-course assets are in `F:\airace`.
+
 Use the MuJoCo virtual environment to compare Pure Pursuit and local velocity sampling over the reference course and fixed seeds 42, 43, and 45.
 
 ```powershell

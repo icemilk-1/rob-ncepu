@@ -493,6 +493,8 @@ def run_terminal(args, root):
             if instance.already_running:
                 instance.focus_existing()
                 return {"ok": True, "focused_existing": True}
+        if args.browser:
+            return run_edge_terminal(backend, args.smoke_test)
         return run_native_terminal(backend, args.smoke_test)
     finally:
         backend.stop()
@@ -619,6 +621,7 @@ def main(argv=None):
     parser.add_argument("--smoke-test", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--report", help=argparse.SUPPRESS)
     parser.add_argument("--backend-url", help="机载导航服务地址，仅启动原 UI 任务终端")
+    parser.add_argument("--browser", action="store_true", help="在 Edge 窗口中打开机载任务终端")
     args = parser.parse_args(argv)
     instance = None
     backend = None

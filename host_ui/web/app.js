@@ -2311,7 +2311,7 @@
   }
 
   function teleopTick() {
-    if (isOnboardTerminal() && state.snapshot?.runtime?.motion_output_enabled === false) {
+    if (isOnboardTerminal()) {
       state.keys.clear();
       state.pad.clear();
       state.movingSent = false;

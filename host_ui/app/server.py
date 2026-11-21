@@ -96,6 +96,8 @@ def _token_matches(given: str | None, expected: str) -> bool:
 
 def _rest_authorized(request: Request, config: Config) -> bool:
     token = str(config.get("web.token") or "")
+    if not token and bool(config.get("web.allow_unauthenticated_network", False)):
+        return True
     header = request.headers.get("x-auth-token") or request.headers.get(
         "authorization", "").removeprefix("Bearer ").strip()
     if token:
@@ -106,6 +108,8 @@ def _rest_authorized(request: Request, config: Config) -> bool:
 
 def _ws_authorized(websocket: WebSocket, config: Config) -> tuple[bool, str]:
     token = str(config.get("web.token") or "")
+    if not token and bool(config.get("web.allow_unauthenticated_network", False)):
+        return True, ""
     origin = websocket.headers.get("origin")
     if origin is not None:
         if origin.rstrip("/") not in _allowed_origins(config):
@@ -467,7 +471,8 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     host = str(config.get("web.host", "127.0.0.1"))
     token = str(config.get("web.token") or "")
-    if host not in ("127.0.0.1", "::1", "localhost") and not token:
+    if (host not in ("127.0.0.1", "::1", "localhost") and not token
+            and not bool(config.get("web.allow_unauthenticated_network", False))):
         raise RuntimeError(
             "绑定非回环地址时必须配置 web.token（或用 --token 启动），"
             "否则任何人都能通过网络驱动机器狗")
@@ -625,7 +630,45 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     # ------------------------------------------------------------------ 状态与配置
     @app.get("/api/status")
     def api_status():
-        return app.state.node.snapshot()
+        node: HostNode = app.state.node
+        snapshot = node.snapshot()
+        if getattr(node, "runtime_location", "host") != "onboard":
+            return snapshot
+        link = snapshot.get("link") or {}
+        health = snapshot.get("health") or {}
+        map_health = snapshot.get("map_health") or {}
+        localization = snapshot.get("localization") or {}
+        execution = snapshot.get("execution") or {}
+        reasons = [value for value in (
+            link.get("input_error"), map_health.get("reason"),
+            localization.get("reason"), execution.get("reason")) if value]
+        nav = snapshot.get("nav") or {}
+        nav_state = nav.get("state", "idle")
+        if nav_state in ("following", "aligning"):
+            nav_state = "RUNNING"
+        elif nav_state in ("blocked", "stuck", "failed"):
+            nav_state = "BLOCKED"
+        elif nav_state in ("arrived", "idle", "cancelled") and not map_health.get("valid"):
+            nav_state = "NOT_READY"
+        else:
+            nav_state = "READY"
+        pose = snapshot.get("pose")
+        pose_object = None
+        if isinstance(pose, (list, tuple)) and len(pose) >= 3:
+            pose_object = {"x": pose[0], "y": pose[1], "yaw": math.radians(pose[2]), "yaw_deg": pose[2]}
+        safety = snapshot.get("safety") or {}
+        motion_enabled = bool(getattr(node, "motion_output_enabled", False)) and not reasons
+        return dict(snapshot, connected=bool(link.get("connected")),
+                    ros=bool(link.get("connected")), bridge=bool(health.get("bridge_ok")),
+                    navigation={"state": nav_state, "reasons": reasons,
+                                "goal_id": (getattr(node, "ledger", None).task() or {}).get("task_id")
+                                if getattr(node, "ledger", None) else None},
+                    safety=dict(safety, motion_enabled=motion_enabled, reasons=reasons),
+                    pose=pose_object,
+                    topics={"map": bool(map_health.get("valid")),
+                            "odom": bool(localization.get("valid")),
+                            "tf": bool(localization.get("exact_tf")),
+                            "obstacles": "obstacle" not in " ".join(reasons)})
 
     @app.get("/api/health")
     def api_health():
@@ -887,6 +930,51 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     @app.get("/api/nav/path")
     def api_nav_path():
         return {"path": app.state.node.plan_preview()}
+
+    # Compact onboard contract used by the browser console. Keep the legacy
+    # /api/goal and /api/nav/path routes for existing desktop clients.
+    @app.get("/api/path")
+    def api_path():
+        return {"path": app.state.node.plan_preview()}
+
+    @app.get("/api/map")
+    def api_map():
+        payload = app.state.node.map_payload()
+        if payload:
+            payload = dict(payload)
+            payload.setdefault("frame_id", payload.get("name", "map"))
+            payload.setdefault("stamp", payload.get("source_stamp_s", 0.0))
+            return payload
+        return {
+            "width": 0, "height": 0, "resolution": 0.0,
+            "origin": {"x": 0.0, "y": 0.0, "yaw_deg": 0.0},
+            "frame_id": "map", "data": [], "stamp": 0.0,
+        }
+
+    @app.post("/api/goto")
+    def api_goto(payload: dict = Body(default={})):
+        node: HostNode = app.state.node
+        if (getattr(node, "runtime_location", "host") != "onboard"
+                and getattr(node, "motion_output_enabled", False)):
+            gate, why = _operator_gate(node, None)
+            if not gate:
+                return JSONResponse(status_code=409, content={"accepted": False, "reason": why})
+        try:
+            yaw = payload.get("yaw", payload.get("yaw_deg"))
+            ok, message = node.set_goal(float(payload["x"]), float(payload["y"]),
+                                        None if yaw is None else float(yaw))
+        except (KeyError, TypeError, ValueError):
+            return JSONResponse(status_code=400,
+                                content={"accepted": False, "reason": "invalid_goal"})
+        if not ok:
+            return JSONResponse(status_code=409,
+                                content={"accepted": False, "reason": message})
+        task = getattr(node, "ledger", None)
+        task_id = None
+        if task is not None and callable(getattr(task, "task", None)):
+            current = task.task()
+            task_id = current.get("task_id") if current else None
+        return {"accepted": True, "reason": message, "goal_id": task_id}
 
     # ------------------------------------------------------------------ 自主探索
     @app.post("/api/explore/shadow")

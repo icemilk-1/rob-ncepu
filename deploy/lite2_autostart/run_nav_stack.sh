@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Start the onboard ROS stack once: mapping/localization first, then ingress (it
+# needs a live master), then the depth camera. systemd restarts the stack if any
+# child dies; the web console is BindsTo this unit and restarts with it.
+set -euo pipefail
+ROOT="${AIRACE_SOURCE_ROOT:-/opt/airace_clean}"
+set +u
+source /opt/ros/melodic/setup.bash
+set -u
+USER_HOME="${HOME:-/home/ysc}"
+[ -f "$USER_HOME/jueying_mapping_localization_ws/devel/setup.bash" ] && source "$USER_HOME/jueying_mapping_localization_ws/devel/setup.bash"
+# Do NOT source the RealSense workspace globally: its setup.bash replaces
+# ROS_PACKAGE_PATH and would hide hdl_graph_slam / rslidar_pointcloud. The camera
+# launch sources it in an isolated subshell below.
+[ -f "$ROOT/ros1_ws/devel/setup.bash" ] && source "$ROOT/ros1_ws/devel/setup.bash"
+export ROS_MASTER_URI="${ROS_MASTER_URI:-http://127.0.0.1:11311}"
+export ROS_IP="${ROS_IP:-192.168.1.103}"
+export ROS_HOSTNAME="${ROS_HOSTNAME:-192.168.1.103}"
+export AIRACE_DEPLOY_ROOT="$ROOT"
+export PYTHONUNBUFFERED=1
+
+# Vendor video streaming competes with SLAM for CPU. The switch defaults on but
+# only acts when an explicit, specific process pattern is configured; it never
+# matches on a generic name such as "python3".
+if [ "${LITE2_DISABLE_STREAMING:-1}" = "1" ]; then
+    pattern="${LITE2_STREAMING_PATTERN:-}"
+    if [ -n "$pattern" ] && [ "${#pattern}" -ge 8 ] && [ "$pattern" != "python3" ]; then
+        if pkill -f -- "$pattern"; then
+            echo "stopped vendor streaming (pattern: $pattern)"
+        else
+            echo "vendor streaming pattern matched no process: $pattern"
+        fi
+    else
+        echo "LITE2_STREAMING_PATTERN unset or too generic; vendor streaming untouched"
+    fi
+fi
+
+ingress="$ROOT/lite2_sim/hardware/run_onboard_ros_ingress.sh"
+chmod +x "$ingress"
+# Do NOT unlink /tmp/airace-p6-ingress.sock here: that socket is owned by the
+# runtime (ShadowRosTransport binds it and unlinks a stale file itself).
+ingress_pid=""
+nav_pid=""
+camera_pid=""
+cleanup() {
+    if [ -n "${camera_pid:-}" ]; then kill -INT "$camera_pid" 2>/dev/null || true; fi
+    if [ -n "${nav_pid:-}" ]; then kill -INT "$nav_pid" 2>/dev/null || true; fi
+    if [ -n "${ingress_pid:-}" ]; then kill -INT "$ingress_pid" 2>/dev/null || true; fi
+    if [ -n "${camera_pid:-}" ]; then wait "$camera_pid" 2>/dev/null || true; fi
+    if [ -n "${nav_pid:-}" ]; then wait "$nav_pid" 2>/dev/null || true; fi
+    if [ -n "${ingress_pid:-}" ]; then wait "$ingress_pid" 2>/dev/null || true; fi
+    return 0
+}
+trap cleanup EXIT INT TERM
+
+launch="${LITE2_MAPPING_LAUNCH:-$ROOT/lite2_sim/hardware/navigation_mapping.launch}"
+start_lidar=false
+topic_info="$(timeout 5 rostopic info /rslidar_points 2>/dev/null || true)"
+if [ -z "$topic_info" ] || [[ "$topic_info" == *"Publishers: None"* ]]; then
+  start_lidar=true
+fi
+echo "Lite2 lidar startup decision: start_lidar_driver=$start_lidar" >&2
+
+# The vendor bridge (bridge.service) starts its own roslaunch/core at boot. If a
+# second core starts in the same second, both masters fight over port 11311 and
+# two rosout nodes kick each other in a respawn loop. Wait for the existing
+# master and attach to it; only fall back to starting one if none appears.
+master_up=0
+for _ in $(seq 1 60); do
+    if rosnode list >/dev/null 2>&1; then master_up=1; break; fi
+    sleep 1
+done
+if [ "$master_up" = 1 ]; then
+    echo "reusing existing ROS master (no second core/rosout)" >&2
+    roslaunch --wait "$launch" start_lidar_driver:="$start_lidar" &
+else
+    echo "no ROS master after 60s; roslaunch will start one" >&2
+    roslaunch "$launch" start_lidar_driver:="$start_lidar" &
+fi
+nav_pid=$!
+
+# The ingress exits immediately when it cannot reach a master. Wait until the
+# master answers before starting it, otherwise the stack restart-loops at boot.
+for _ in $(seq 1 30); do
+    if rosnode list >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+if ! rosnode list >/dev/null 2>&1; then
+    echo "ROS master did not become ready; restarting the stack" >&2
+    exit 1
+fi
+"$ingress" ${LITE2_INGRESS_ARGS:-} &
+ingress_pid=$!
+
+# RealSense D435i depth driver: the vendor stack does not autostart it, and the
+# onboard bridge/obstacle path needs /camera/aligned_depth_to_color/image_raw.
+depth_publishers=$(timeout 5 rostopic info /camera/color/image_raw 2>/dev/null \
+    | sed -n '/^Publishers:/,/^Subscribers:/p' | grep -c '^ \*' || true)
+depth_publishers=${depth_publishers:-0}
+if [ "$depth_publishers" -eq 0 ]; then
+    echo "starting RealSense depth camera (rs_camera_424_240.launch)" >&2
+    (
+        if [ -f "$USER_HOME/realsense-driver-jetson/devel/setup.bash" ]; then
+            source "$USER_HOME/realsense-driver-jetson/devel/setup.bash"
+        fi
+        exec roslaunch --wait realsense2_camera rs_camera_424_240.launch
+    ) &
+    camera_pid=$!
+else
+    echo "reusing existing RealSense driver ($depth_publishers publisher(s))" >&2
+fi
+
+# Supervise every child: if ingress, the ROS stack or the camera dies, exit
+# non-zero so systemd restarts the whole stack (web-console is BindsTo this unit
+# and restarts with it, which also reconnects the runtime to a fresh ingress).
+while :; do
+    if ! kill -0 "$ingress_pid" 2>/dev/null; then
+        echo "onboard ingress exited; restarting the stack" >&2
+        exit 1
+    fi
+    if ! kill -0 "$nav_pid" 2>/dev/null; then
+        echo "navigation roslaunch exited; restarting the stack" >&2
+        exit 1
+    fi
+    if [ -n "${camera_pid:-}" ] && ! kill -0 "$camera_pid" 2>/dev/null; then
+        echo "RealSense camera launch exited; restarting the stack" >&2
+        exit 1
+    fi
+    sleep 2
+done

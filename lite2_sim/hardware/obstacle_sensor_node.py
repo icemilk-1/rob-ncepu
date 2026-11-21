@@ -3,7 +3,8 @@
 Run ``python3 obstacle_sensor_node.py`` after sourcing ROS1. Set ~profile to a
 measured profile with verified=True, cloud_frame, odom_frame, body_frame,
 sensor_to_base (rigid 4x4), floor (verified plane in odom_frame), layout
-(verified, rows, columns, order='row_major' or 'column_major'), and model.
+(verified, rows, columns, order='row_major' or 'column_major', optional
+azimuth_order='increasing' or 'decreasing'), and model.
 The model fields consumed by cloud_observation are supplemented by
 odom_timeout_s, max_odom_gap_s, max_scan_duration_s, max_linear_motion_m_s,
 max_angular_motion_rad_s, pose_error_m, alignment_margin_m. These bounds need
@@ -83,15 +84,60 @@ def _interpolate(before, after, stamp):
     return _matrix(xyz, q)
 
 
+def _ordered_columns_numpy(message, layout, np, azimuth_order, decimate):
+    rows, columns = layout["rows"], layout["columns"]
+    if (message.height != rows or message.width != columns
+            or message.width * message.height != rows * columns):
+        raise ValueError("unexpected_cloud_size")
+    if getattr(message, "is_bigendian", False):
+        raise ValueError("unsupported_cloud_endianness")
+    fields = {}
+    for field in message.fields:
+        fields[field.name] = field
+    offsets = []
+    for name in ("x", "y", "z"):
+        field = fields.get(name)
+        if field is None or field.datatype != 7:
+            raise ValueError("unsupported_cloud_fields")
+        offsets.append(field.offset)
+    dtype = np.dtype({"names": ["x", "y", "z"],
+                      "formats": [np.float32, np.float32, np.float32],
+                      "offsets": offsets, "itemsize": message.point_step})
+    array = np.ndarray(shape=(message.height, message.width), dtype=dtype,
+                       buffer=message.data,
+                       strides=(message.row_step, message.point_step))
+    points = np.stack([array["x"], array["y"], array["z"]], axis=-1)[:, ::decimate, :]
+    result = [[(float(point[0]), float(point[1]), float(point[2]))
+               for point in points[:, index, :]]
+              for index in range(points.shape[1])]
+    if azimuth_order == "decreasing":
+        result.reverse()
+    return result
+
+
 def _ordered_columns(message, read_points, layout):
     if not isinstance(layout, dict) or layout.get("verified") is not True:
         raise ValueError("unverified_cloud_layout")
+    azimuth_order = layout.get("azimuth_order", "increasing")
+    if azimuth_order not in ("increasing", "decreasing"):
+        raise ValueError("invalid_azimuth_order")
+    decimate = layout.get("decimate", 1)
+    if (not isinstance(decimate, int) or isinstance(decimate, bool)
+            or not 1 <= decimate <= 16):
+        raise ValueError("invalid_cloud_decimation")
     rows, columns = layout.get("rows"), layout.get("columns")
     if (not isinstance(rows, int) or isinstance(rows, bool) or not 1 <= rows <= 256
             or not isinstance(columns, int) or isinstance(columns, bool)
             or not 2 <= columns <= 4096):
         raise ValueError("invalid_cloud_layout")
-    if message.width * message.height != rows * columns:
+    if message.height > 1 and layout.get("order") == "row_major":
+        try:
+            import numpy as np
+        except ImportError:
+            np = None
+        if np is not None:
+            return _ordered_columns_numpy(message, layout, np, azimuth_order, decimate)
+    if (message.width * message.height != rows * columns):
         raise ValueError("unexpected_cloud_size")
     if layout.get("order") not in ("row_major", "column_major"):
         raise ValueError("invalid_cloud_layout_order")
@@ -109,6 +155,10 @@ def _ordered_columns(message, read_points, layout):
         result[column].append(tuple(float(v) for v in point))
     if count != rows * columns:
         raise ValueError("truncated_cloud")
+    if decimate > 1:
+        result = result[::decimate]
+    if azimuth_order == "decreasing":
+        result.reverse()
     return result
 
 
@@ -122,8 +172,9 @@ class ObstacleSensor:
         self.ros_now = ros_now
         self.clock = clock
         self.lock = threading.Lock()
-        self.latest_cloud = None
+        self.pending_clouds = []
         self.last_cloud_stamp = None
+        self.last_processed_stamp = None
         self.odometry = []
         self.generation = 0
         self.last_published_source = None
@@ -137,14 +188,17 @@ class ObstacleSensor:
     def on_cloud(self, message):
         stamp = message.header.stamp.to_sec()
         with self.lock:
-            self.generation += 1
-            self.latest_cloud = None
             if (not _number(stamp) or stamp <= 0 or self.last_cloud_stamp is not None
                     and stamp <= self.last_cloud_stamp):
+                self.pending_clouds = []
+                self.generation += 1
                 self.invalid("replayed_or_invalid_cloud_time")
                 return
             self.last_cloud_stamp = stamp
-            self.latest_cloud = (message, self.generation)
+            # Odometry can trail the cloud by up to one period; keep a few frames
+            # until a later odometry pose brackets them instead of dropping them.
+            self.pending_clouds.append((message, stamp))
+            self.pending_clouds = self.pending_clouds[-5:]
 
     def on_odometry(self, message):
         stamp = message.header.stamp.to_sec()
@@ -152,8 +206,8 @@ class ObstacleSensor:
             if (not _number(stamp) or stamp <= 0 or self.odometry
                     and stamp <= self.odometry[-1].header.stamp.to_sec()):
                 self.odometry[:] = []
+                self.pending_clouds = []
                 self.generation += 1
-                self.latest_cloud = None
                 self.invalid("replayed_or_invalid_odometry_time")
                 return
             self.odometry.append(message)
@@ -168,9 +222,22 @@ class ObstacleSensor:
 
     def process_latest(self):
         with self.lock:
-            if self.latest_cloud is None:
+            if not self.pending_clouds or not self.odometry:
                 return
-            message, generation = self.latest_cloud
+            latest_odom_stamp = self.odometry[-1].header.stamp.to_sec()
+            chosen_index = None
+            for index in range(len(self.pending_clouds) - 1, -1, -1):
+                if self.pending_clouds[index][1] <= latest_odom_stamp:
+                    chosen_index = index
+                    break
+            if chosen_index is None:
+                return
+            message, stamp = self.pending_clouds[chosen_index]
+            self.pending_clouds = self.pending_clouds[chosen_index + 1:]
+            if (self.last_processed_stamp is not None
+                    and stamp <= self.last_processed_stamp):
+                return
+            generation = self.generation
             odometry = list(self.odometry)
         try:
             observation = self._process(message, odometry)
@@ -182,7 +249,6 @@ class ObstacleSensor:
             # fresh result is permitted only if no invalidating input arrived.
             if generation != self.generation:
                 return
-            self.latest_cloud = None
             source = observation.get("received")
             timeout = (self.profile.get("model") or {}).get("sensor_timeout_s", 0)
             if (observation.get("valid") and (not _number(timeout)

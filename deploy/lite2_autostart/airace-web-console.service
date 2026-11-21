@@ -1,0 +1,30 @@
+[Unit]
+Description=Lite2 onboard HTTP control console
+After=network-online.target airace-nav-stack.service
+Wants=network-online.target
+BindsTo=airace-nav-stack.service
+PartOf=airace-nav-stack.service
+
+[Service]
+Type=simple
+User=@DEPLOY_USER@
+Group=@DEPLOY_USER@
+WorkingDirectory=@DEPLOY_ROOT@
+Environment=HOME=@DEPLOY_HOME@
+Environment=AIRACE_SOURCE_ROOT=@DEPLOY_ROOT@
+Environment=LITE2_WEB_HOST=0.0.0.0
+Environment=LITE2_WEB_PORT=8720
+Environment=LITE2_CONTROL_SOCKET=@CONTROL_SOCKET@
+Environment=LITE2_REQUIRE_OBSTACLE_GUARD=0
+EnvironmentFile=-/etc/airace/nav.env
+Environment=LITE2_PYTHON=@LITE2_PYTHON@
+EnvironmentFile=/etc/airace/web.env
+ExecStart=@DEPLOY_ROOT@/deploy/lite2_autostart/run_web_console.sh
+Restart=on-failure
+RestartSec=2
+StartLimitIntervalSec=0
+KillSignal=SIGINT
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

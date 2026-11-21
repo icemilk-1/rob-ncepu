@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from host_ui.tests.test_bridge_session import bridge_session
+from lite2_sim.hardware.bridge_runtime import OnboardCommandLease
 
 
 def ready_bridge():
@@ -38,6 +39,15 @@ def tick(world):
     return world.diagnostics[0]
 
 
+def test_gate_disabled_keeps_only_the_original_execution_gate():
+    world = ready_bridge()
+    world.scope["OBSTACLE_GATE_ENABLED"] = False
+    diagnostic = tick(world)
+    assert diagnostic["reason"] == "enabled"
+    assert diagnostic["sent"] == [0.5, 0.0]
+    assert diagnostic["obstacle_guard"]["reason"] == "gate_disabled"
+
+
 def test_unknown_calibration_or_missing_producer_blocks_the_production_sender():
     world = ready_bridge()
     diagnostic = tick(world)
@@ -60,6 +70,21 @@ def test_clear_synthetic_observation_can_reach_sender_after_all_original_gates()
     diagnostic = tick(world)
     assert diagnostic["sent"] == [0.5, 0]
     assert diagnostic["reason"] == "enabled"
+    assert diagnostic["obstacle_guard"]["reason"] == "clear"
+
+
+def test_onboard_command_acceleration_limits_actual_sender_before_geometry_check():
+    world = ready_bridge()
+    calibrate(world)
+    observe(world)
+    world.scope["obstacle_calibration"].update(
+        max_onboard_forward_accel_m_s2=0.2, max_onboard_yaw_accel_rad_s2=0.4)
+    lease = world.scope["onboard_lease"] = OnboardCommandLease()
+    lease.acquire(world.clock.now)
+    world.scope["last_onboard_output"][2] = world.clock.now - 0.1
+    world.command[:] = [0.05, 0.1, world.clock.now]
+    diagnostic = tick(world)
+    assert diagnostic["sent"] == pytest.approx([0.008, 0.016])
     assert diagnostic["obstacle_guard"]["reason"] == "clear"
 
 

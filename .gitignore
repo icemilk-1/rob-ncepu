@@ -24,3 +24,11 @@ Thumbs.db
 *.bag
 *.mjb.tmp
 tmp_test/
+
+# Local scratch / one-off probes (archived outside the workspace, not versioned)
+tmp/
+_tmp_*.py
+MUJOCO_LOG.TXT
+_archive/
+*.orig
+*.bak

@@ -205,7 +205,7 @@ def decode_observation(data, now, previous_received=None):
     if previous_received is not None and stamp <= previous_received:
         raise ValueError("replayed_source_time")
     points = value.get("points")
-    if not isinstance(points, list) or len(points) > 2048:
+    if not isinstance(points, list) or len(points) > 4096:
         raise ValueError("invalid_geometry_size")
     points = _points(points)
     if "ray_coverage" in value:

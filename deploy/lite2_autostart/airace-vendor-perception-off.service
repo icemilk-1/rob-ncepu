@@ -1,0 +1,14 @@
+[Unit]
+Description=Keep vendor video streaming and people tracking stopped
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/airace/nav.env
+ExecStart=/bin/bash @DEPLOY_ROOT@/deploy/lite2_autostart/stop_vendor_perception.sh
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

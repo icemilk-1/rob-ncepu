@@ -19,4 +19,12 @@ python3 -c 'import obstacle_guard, obstacle_observation, vendor_protocol' || {
     echo "bridge runtime import preflight failed" >&2
     exit 2
 }
-exec python3 -u lite2_live.py bridge
+control_args=()
+if [ -n "${AIRACE_ONBOARD_CONTROL_SOCKET:-}" ]; then
+    control_socket="$AIRACE_ONBOARD_CONTROL_SOCKET"
+    control_dir="$(dirname "$control_socket")"
+    mkdir -p "$control_dir"
+    chmod 700 "$control_dir"
+    control_args+=(--onboard-control-socket "$control_socket")
+fi
+exec python3 -u lite2_live.py bridge "${control_args[@]}"

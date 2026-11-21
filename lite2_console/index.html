@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lite2 控制台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">L2</span><div><strong>Lite2 控制台</strong><small>现场导航控制</small></div></div>
+  <div class="top-status" id="connection-strip">
+    <span class="status-pill unknown" id="xavier-pill"><i></i>Xavier <b id="xavier-text">UNKNOWN</b></span>
+    <span class="status-pill unknown" id="ros-pill"><i></i>ROS <b id="ros-text">UNKNOWN</b></span>
+    <span class="status-pill unknown" id="nav-pill"><i></i>导航 <b id="nav-text">UNKNOWN</b></span>
+    <span class="updated" id="last-updated">未连接</span>
+  </div>
+</header>
+<div id="offline-banner" class="offline-banner hidden">Xavier OFFLINE。无法通过网页停止，请立即使用现场物理急停。</div>
+<main class="layout">
+  <section class="map-panel panel">
+    <div class="panel-head"><div><h1>地图与路径</h1><span id="map-meta">等待地图</span></div><div class="map-actions"><button id="fit-btn" class="secondary">适配视图</button><button id="clear-target-btn" class="secondary">清除目标</button></div></div>
+    <div class="canvas-wrap" id="canvas-wrap"><canvas id="map-canvas" aria-label="ROS 地图"></canvas><div id="map-empty" class="map-empty">等待 `/api/map`</div><div class="canvas-help">滚轮缩放 · 拖拽平移 · 点击地图选择目标</div></div>
+    <div class="legend"><span><i class="free"></i>空闲</span><span><i class="occupied"></i>障碍</span><span><i class="unknown-cell"></i>未知</span><span><i class="robot"></i>机器人</span><span><i class="goal"></i>目标</span></div>
+  </section>
+  <aside class="side-column">
+    <section class="panel status-panel"><div class="panel-head"><h2>机器人状态</h2><span id="error-badge" class="error-badge hidden">有异常</span></div><div class="status-grid">
+      <div><label>建图</label><strong id="mapping-value">UNKNOWN</strong></div><div><label>定位</label><strong id="localization-value">UNKNOWN</strong></div><div><label>TF / 里程计</label><strong id="tf-value">UNKNOWN</strong></div><div><label>运动使能</label><strong id="motion-value">UNKNOWN</strong></div>
+    </div><div class="reason-box" id="reason-box">暂无诊断信息</div></section>
+    <section class="panel pose-panel"><div class="panel-head"><h2>位姿与目标</h2><span id="frame-label">frame UNKNOWN</span></div><div class="coords"><div><label>机器人 X</label><output id="pose-x">—</output></div><div><label>机器人 Y</label><output id="pose-y">—</output></div><div><label>机器人 yaw</label><output id="pose-yaw">—</output></div><div><label>目标 X</label><output id="goal-x">—</output></div><div><label>目标 Y</label><output id="goal-y">—</output></div><div><label>目标 yaw</label><output id="goal-yaw">—</output></div></div><div class="yaw-row"><label for="yaw-input">目标朝向（rad）</label><input id="yaw-input" type="number" step="0.01" value="0"></div><button id="goto-btn" class="primary" disabled>GOTO 目标</button><div id="goto-status" class="action-status">安全条件未就绪</div></section>
+    <section class="panel nav-panel"><div class="panel-head"><h2>导航任务</h2><span id="task-state" class="task-state">UNKNOWN</span></div><div id="task-detail" class="task-detail">暂无任务</div><button id="stop-btn" class="stop-button">STOP</button><div id="stop-status" class="action-status"></div></section>
+    <section class="panel detail-panel"><div class="panel-head"><h2>详细状态</h2></div><dl><dt>bridge</dt><dd id="bridge-value">UNKNOWN</dd><dt>topics</dt><dd id="topics-value">UNKNOWN</dd><dt>异常原因</dt><dd id="details-reasons">UNKNOWN</dd></dl></section>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -13,7 +13,9 @@ from pathlib import Path
 from host_ui.app.transports.base import Transport
 from host_ui.app.transports.ros1 import frame_from_state_payload
 from host_ui.app.types import GridMap
-from lite2_sim.hardware.execution_guard import guarded_velocity
+from lite2_sim.hardware.execution_guard import (
+    ONBOARD_MAX_FORWARD_M_S, ONBOARD_MAX_YAW_RAD_S, guarded_velocity,
+)
 
 
 IPC_SCHEMA = "lite2-onboard-ipc-v1"
@@ -107,7 +109,10 @@ class ShadowRosTransport(Transport):
             except socket.timeout:
                 continue
             except OSError:
-                return
+                if self._stop.is_set():
+                    return
+                time.sleep(.1)
+                continue
             peer.settimeout(.2)
             with self._lock:
                 self._generation += 1
@@ -132,11 +137,11 @@ class ShadowRosTransport(Transport):
                         line, buffer = buffer.split(b"\n", 1)
                         try:
                             self.ingest(json.loads(line))
-                        except (ValueError, TypeError, KeyError, OverflowError) as error:
+                        except Exception as error:
                             with self._lock:
                                 self.input_error = str(error)
                                 self._data["localization"] = {"valid": False, "reason": "invalid_ingress"}
-            except (OSError, ValueError) as error:
+            except Exception as error:
                 self.input_error = str(error)
             finally:
                 peer.close()
@@ -253,7 +258,8 @@ class ShadowRosTransport(Transport):
         localization["valid"] = (localization.get("valid") is True and localization.get("exact_tf") is True
                                   and localization.get("map_correction_valid") is True
                                   and localization.get("graph_active") is True
-                                  and localization["age_s"] <= .36)
+                                  and localization["age_s"] <= float(
+                                      self.options.get("localization_max_age_s", 0.6)))
         if not localization["valid"]:
             localization.setdefault("reason", "stale_or_unmatched_pose")
         for name in ("lidar", "depth"):
@@ -279,6 +285,17 @@ class ShadowRosTransport(Transport):
         received = status["execution"].get("received_monotonic_s")
         if not isinstance(received, (int, float)) or not 0 <= time.monotonic() - received <= .5:
             return "stale_execution"
+        if self.options.get("require_obstacle_guard"):
+            guard = status["execution"].get("obstacle_guard") or {}
+            if guard.get("calibrated") is not True:
+                return "obstacle_calibration_missing"
+            if guard.get("input_error"):
+                return "obstacle_input_" + str(guard["input_error"])
+            if guard.get("reason") in ("stale_observation", "no_observation"):
+                return "obstacle_" + str(guard["reason"])
+            # "not_evaluated" is expected before the first non-zero command: the
+            # bridge evaluates the obstacle gate on every command and fails
+            # closed there, so treating it as a pre-arm fault deadlocks arming.
         for sensor in ("lidar", "depth"):
             if not status["sensors"][sensor]["valid"]:
                 return "stale_" + sensor
@@ -371,3 +388,164 @@ class ShadowRosTransport(Transport):
         path = Path(self.socket_path)
         if path.exists() and self._server is not None:
             path.unlink()
+
+
+class OnboardExecutionTransport(ShadowRosTransport):
+    """Use the existing ROS inputs and send authorized velocities to the local bridge."""
+
+    label = "机载 ROS1 · 独占控制桥"
+    capabilities = dict(ShadowRosTransport.capabilities, arm=True, posture=True, vendor_estop=True)
+
+    def __init__(self, options, callbacks, control_socket):
+        super().__init__(options, callbacks)
+        self.control_socket = control_socket
+        self._control_lock = threading.RLock()
+        self._token = None
+        self._sequence = 0
+        self.last_stop_id = None
+        self.control_error = ""
+        self.authorization = lambda: False
+
+    #: Control-plane actions may take milliseconds to seconds (disk persistence,
+    #: mode handshakes, recovery kickoff). Only velocity keeps the 35 ms budget.
+    _CONTROL_TIMEOUTS = {"estop": .5, "reset_estop": 5., "posture": 5.,
+                         "recover_motion_host": 5., "status": 1.,
+                         "acquire": 2., "prepare": 2., "stop": 1.}
+
+    def _request(self, action, allow_failure=False, **payload):
+        message = json.dumps(dict(action=action, **payload), allow_nan=False).encode() + b"\n"
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
+            channel.settimeout(self._CONTROL_TIMEOUTS.get(action, .035))
+            channel.connect(self.control_socket)
+            channel.sendall(message)
+            with channel.makefile("rb") as stream:
+                reply = json.loads(stream.readline(4097))
+        if not isinstance(reply, dict):
+            raise ValueError("invalid_bridge_reply")
+        if reply.get("ok") is not True and not allow_failure:
+            raise ValueError(str(reply.get("error") or reply.get("message")
+                                 or "bridge_rejected"))
+        return reply
+
+    def _authorized_request(self, action, **payload):
+        self._sequence += 1
+        return self._request(action, token=self._token, sequence=self._sequence, **payload)
+
+    def arm(self, timeout_s=None):
+        with self._control_lock:
+            if self._token is not None:
+                return False, "机载控制租约已存在"
+            try:
+                token = self._request("acquire").get("token")
+                if not isinstance(token, str) or len(token) != 48:
+                    raise ValueError("invalid_bridge_lease")
+                self._token, self._sequence = token, 0
+                self.last_stop_id = None
+                self._authorized_request("prepare")
+                self.control_error = ""
+                return True, "已请求机载使能，等待厂商自动模式回执"
+            except (OSError, ValueError) as error:
+                self.revoke()
+                self.control_error = str(error)
+                return False, "机载使能被拒绝：" + self.control_error
+
+    def owns_control(self):
+        with self._control_lock:
+            return self._token is not None
+
+    def bridge_armed(self, status=None):
+        status = self.status() if status is None else status
+        execution = status["execution"]
+        flags = execution.get("control") or {}
+        return (self.owns_control() and execution.get("command_source") == "onboard_local"
+                and flags.get("armed") is True and flags.get("mode_confirmed") is True)
+
+    def revoke(self):
+        with self._control_lock:
+            if self._token is None:
+                return False
+            try:
+                self.last_stop_id = self._authorized_request("stop").get("stop_id")
+                return True
+            except (OSError, ValueError) as error:
+                self.control_error = str(error)
+                return False
+            finally:
+                self._token = None
+
+    def emergency_stop(self):
+        # Emergency stop remains reachable after local lease cancellation.
+        with self._control_lock:
+            self._token = None
+            try:
+                reply = self._request("estop")
+                return True, str(reply.get("message", "已请求厂商急停"))
+            except (OSError, ValueError) as error:
+                return False, str(error)
+
+    def reset_estop(self):
+        """Clear the bridge-side estop latch from the console (no active lease)."""
+        try:
+            reply = self._request("reset_estop", allow_failure=True)
+            ok = bool(reply.get("ok"))
+            message = str(reply.get("message") or reply.get("error") or "机载急停复位")
+            if reply.get("recovery"):
+                message += "；检测到固件保护，正在自动恢复运动主机（约 20 秒，期间保持静止）"
+            elif ok and reply.get("recovery_reason") not in (
+                    "", None, "not_in_protection", "recovery_disabled"):
+                message += f"；运动主机恢复未启动：{reply['recovery_reason']}"
+            return ok, message
+        except (OSError, ValueError) as error:
+            return False, str(error)
+
+    def recover_motion_host(self):
+        """Explicitly recover a firmware-latched motion host (disarmed only)."""
+        try:
+            reply = self._request("recover_motion_host", allow_failure=True)
+            return bool(reply.get("ok")), str(reply.get("message") or reply.get("error")
+                                              or "运动主机恢复")
+        except (OSError, ValueError) as error:
+            return False, str(error)
+
+    def set_posture(self, action):
+        """Ask the bridge for a stand/lie posture change while disarmed."""
+        if action not in ("stand", "lie"):
+            return False, "姿态动作必须是 stand 或 lie"
+        try:
+            reply = self._request("posture", target=action, allow_failure=True)
+            return bool(reply.get("ok")), str(reply.get("message") or reply.get("error")
+                                              or "姿态指令已提交")
+        except (OSError, ValueError) as error:
+            return False, str(error)
+
+    def status(self):
+        status = super().status()
+        status.update(motion_output_enabled=True, authority="onboard_bridge", control_error=self.control_error)
+        return status
+
+    def send_velocity(self, linear_m_s, angular_rad_s):
+        # The ROS ingress still consumes a diagnostic-only candidate. Physical
+        # commands travel separately and only during an authorized mission.
+        super().send_velocity(linear_m_s, angular_rad_s)
+        with self._control_lock:
+            if self._token is None:
+                return
+            status = self.status()
+            if self.input_fault(status):
+                self.revoke()
+                return
+            candidate = status["candidate"]
+            can_move = self.authorization() and self.bridge_armed(status)
+            linear = max(0.0, min(ONBOARD_MAX_FORWARD_M_S, candidate["linear_m_s"])) if can_move else 0.0
+            angular = max(-ONBOARD_MAX_YAW_RAD_S, min(ONBOARD_MAX_YAW_RAD_S,
+                candidate["angular_rad_s"])) if can_move else 0.0
+            try:
+                self._authorized_request("velocity", created_monotonic_s=candidate["created_monotonic_s"],
+                                         linear_m_s=linear, angular_rad_s=angular)
+            except (OSError, ValueError) as error:
+                self.revoke()
+                self.control_error = str(error)
+
+    def stop(self):
+        self.revoke()
+        super().stop()

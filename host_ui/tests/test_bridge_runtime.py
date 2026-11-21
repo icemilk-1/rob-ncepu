@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from lite2_sim.hardware.bridge_runtime import ControlOwnerStore, open_bridge_sockets
+from lite2_sim.hardware.bridge_runtime import ControlOwnerStore, OnboardStopFeedback, open_bridge_sockets
 
 
 @pytest.mark.parametrize("mode", ["host", "release", "estop", "remote_takeover"])
@@ -23,6 +23,31 @@ def test_damaged_owner_state_never_defaults_to_host(tmp_path, content):
     path.write_text(content)
     with pytest.raises(RuntimeError):
         ControlOwnerStore(str(path)).load()
+
+
+def test_stop_confirmation_requires_new_sustained_body_and_target_feedback():
+    tracker = OnboardStopFeedback()
+    stop_id = tracker.sent(10.0)
+
+    def sample(stamp, body=0.0, target=0.0, command_stamp=None):
+        tracker.observe(stamp, dict(received=stamp, velocity_body=[body, 0., 0.], angular=[0., 0., 0.]),
+            dict(command_received=stamp if command_stamp is None else command_stamp,
+                 goal_velocity=[target, 0., 0.]))
+
+    for stamp in (10.1, 10.2, 10.3):
+        sample(stamp, command_stamp=9.9)
+    assert tracker.snapshot()["vendor_zero_confirmed_monotonic_s"] is None
+    sample(10.4)
+    sample(10.51)
+    sample(10.7, body=0.06)
+    sample(10.8, target=0.02)
+    sample(10.9)
+    sample(11.02)
+    assert tracker.snapshot()["vendor_zero_confirmed_monotonic_s"] is None
+    sample(11.13)
+    assert tracker.snapshot()["vendor_zero_confirmed_monotonic_s"] == 11.13
+    assert tracker.sent(12.) != stop_id
+    assert tracker.snapshot()["vendor_zero_confirmed_monotonic_s"] is None
 
 
 def test_second_bridge_cannot_claim_receive_or_sender_port():

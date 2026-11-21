@@ -1,0 +1,485 @@
+<title>机载端代码架构</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  :root{
+    /* 布局：单栏技术参考页，五条横向"平面"，平面之间是 IPC 通道条 */
+    --bg:#f5f7f6; --surface:#ffffff; --surface-2:#ecefed; --fg:#151a19; --muted:#59645f;
+    --line:#d3d9d6; --line-strong:#aeb6b2;
+    --accent:#16625d; --accent-soft:#e0ecea;
+    --exec:#9a5410; --exec-soft:#f6ebdd;
+    --halt:#96302a; --halt-soft:#f6e4e2;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --display:"Space Grotesk","Inter",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#101413; --surface:#171d1c; --surface-2:#1e2523; --fg:#e6eae8; --muted:#98a3a0;
+      --line:#293130; --line-strong:#3c4543;
+      --accent:#5fb9ae; --accent-soft:#17302d;
+      --exec:#d99a4a; --exec-soft:#2c2418;
+      --halt:#d98a80; --halt-soft:#2e1f1d;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101413; --surface:#171d1c; --surface-2:#1e2523; --fg:#e6eae8; --muted:#98a3a0;
+    --line:#293130; --line-strong:#3c4543;
+    --accent:#5fb9ae; --accent-soft:#17302d;
+    --exec:#d99a4a; --exec-soft:#2c2418;
+    --halt:#d98a80; --halt-soft:#2e1f1d;
+    color-scheme:dark;
+  }
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:var(--sans); font-size:15px; line-height:1.62;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    padding-block:0 5rem;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin-inline:auto}
+  code{font-family:var(--mono);font-size:.86em;color:var(--fg)}
+  .muted{color:var(--muted)}
+
+  header.page{padding-block:3.25rem 2rem;border-bottom:1px solid var(--line)}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.2vw,42px);line-height:1.12;letter-spacing:-.015em;margin:.55rem 0 0;text-wrap:balance}
+  .standfirst{max-width:64ch;margin:.9rem 0 0;color:var(--muted);font-size:15.5px}
+  .meta{display:flex;flex-wrap:wrap;gap:.4rem .55rem;margin-top:1.35rem;font-family:var(--mono);font-size:11.5px}
+  .meta span{border:1px solid var(--line);border-radius:3px;padding:3px 7px;color:var(--muted);background:var(--surface)}
+
+  section{padding-block:2.4rem 0}
+  .sec-head{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:.55rem;margin-bottom:1.5rem}
+  .sec-head h2{font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:-.01em;margin:0}
+  .sec-head .note{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto}
+  h3{font-family:var(--display);font-weight:500;font-size:14px;margin:0}
+
+  /* 平面 */
+  .plane{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:1rem 1rem 1.15rem}
+  .plane-head{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem}
+  .plane-idx{font-family:var(--mono);font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:1px 5px}
+  .plane-meta{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.6rem}
+  .card{border:1px solid var(--line);border-radius:4px;padding:.6rem .7rem;min-width:0;background:var(--surface)}
+  .card .nm{font-family:var(--mono);font-size:12.2px;font-weight:500;line-height:1.4;word-break:break-word}
+  .card .path{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:.15rem;word-break:break-all}
+  .card .role{font-size:12.6px;color:var(--muted);margin-top:.4rem;line-height:1.5}
+  .card.is-off{background:var(--surface-2)}
+  .card.is-off .role::after{content:" · 未部署";color:var(--halt)}
+
+  .chip{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:1px 5px;border-radius:3px;vertical-align:1px;margin-left:.35rem;border:1px solid}
+  .chip-exec{color:var(--exec);border-color:var(--exec);background:var(--exec-soft)}
+  .chip-shadow{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .chip-halt{color:var(--halt);border-color:var(--halt);background:var(--halt-soft)}
+
+  /* 通道条 */
+  .channels{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-block:.55rem}
+  .channel{display:flex;flex-direction:column;align-items:center}
+  .channel::before,.channel::after{content:"";width:1px;height:16px;background:var(--line-strong)}
+  .channel-body{border:1px dashed var(--line-strong);border-radius:4px;background:var(--surface-2);padding:.5rem .75rem;text-align:center;width:100%}
+  .channel-body .t{font-family:var(--mono);font-size:11.5px;word-break:break-all}
+  .channel-body .d{font-size:11.5px;color:var(--muted);margin-top:.2rem}
+
+  /* 图 */
+  figure{margin:0}
+  .fig-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:5px;background:var(--surface);padding:1rem .5rem}
+  .fig-scroll svg{display:block;width:100%;min-width:640px;height:auto}
+  figcaption{font-size:12.5px;color:var(--muted);margin-top:.65rem;max-width:70ch}
+  figcaption b{color:var(--fg);font-weight:500}
+
+  /* 表 */
+  .tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:5px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}
+  th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:var(--display);font-weight:500;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);position:sticky;top:0}
+  tr:last-child td{border-bottom:none}
+  td code{font-size:12px}
+  .num{font-variant-numeric:tabular-nums}
+
+  .callout{border:1px solid var(--line);border-left:3px solid var(--exec);border-radius:0 4px 4px 0;background:var(--exec-soft);padding:.8rem 1rem;margin-top:1.1rem}
+  .callout.warn{border-left-color:var(--halt);background:var(--halt-soft)}
+  .callout h4{margin:0 0 .3rem;font-family:var(--display);font-weight:500;font-size:13.5px}
+  .callout p{margin:0;font-size:13px;color:var(--fg)}
+
+  ul.plain{margin:.5rem 0 0;padding-left:1.1rem}
+  ul.plain li{margin-bottom:.3rem;font-size:13.5px}
+
+  @media (max-width:560px){
+    .channels{grid-template-columns:1fr}
+    .sec-head .note{margin-left:0;flex-basis:100%}
+  }
+</style>
+
+<div class="wrap">
+<header class="page">
+  <div class="kicker">Lite2 搜救导航 · 机载端</div>
+  <h1>机载端代码架构</h1>
+  <p class="standfirst">Xavier NX 上的全部进程、两个 Unix socket 边界、共享导航核心与厂商桥之间的连接关系，以及运动权限在代码里到底由哪一行打开。</p>
+  <div class="meta">
+    <span>快照 2026-11-21</span>
+    <span>分支 codex/m25-onboard-integration</span>
+    <span>目标机 192.168.1.103 · Ubuntu 18.04 + ROS Melodic</span>
+    <span>证据级别 L2（真机在线、无运动输出）</span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><h2>分层架构</h2><span class="note">自上而下：操作端 → 运行时 → IPC → ROS 进程 → 厂商</span></div>
+
+  <div class="plane">
+    <div class="plane-head"><span class="plane-idx">01</span><h3>操作端</h3><span class="plane-meta">Windows · 浏览器，同一局域网</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="nm">Web 控制台</div>
+        <div class="path">http://192.168.1.103:8720/?token=…</div>
+        <div class="role">页面由 <code>host_ui/web</code> 静态托管；地图、位姿、路径、GOTO、STOP、断线横幅。无 token 返回 403，token 存于机载 <code>/etc/airace/web.env</code>（0600），不入仓库。</div>
+      </div>
+      <div class="card">
+        <div class="nm">旧退路：SSH 终端</div>
+        <div class="path">host_ui/onboard_terminal.py</div>
+        <div class="role">端口转发到机载 8720 的老入口，回滚时仍可用，不新建第二条 HTTP 或速度链。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="channels">
+    <div class="channel">
+      <div class="channel-body">
+        <div class="t">HTTP / WebSocket · 8720</div>
+        <div class="d">REST：<code>/api/status</code> <code>/api/map</code> <code>/api/tasks</code> <code>/api/stop</code> <code>/api/health</code></div>
+      </div>
+    </div>
+    <div class="channel">
+      <div class="channel-body">
+        <div class="t">BindsTo airace-nav-stack</div>
+        <div class="d">nav-stack 退出则控制台随之重启，重连到新的 ingress 与 runtime</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="plane">
+    <div class="plane-head"><span class="plane-idx">02</span><h3>机载 Python 3 运行时</h3><span class="plane-meta">单进程 · 25 Hz 控制 tick · python3.10</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="nm">lite2_sim.onboard.__main__<span class="chip chip-exec">属主</span></div>
+        <div class="path">lite2_sim/onboard/__main__.py</div>
+        <div class="role">唯一进程入口：ledger 文件 flock 单例、25 Hz 校验、uvicorn。存在 <code>--control-socket</code> 即为 execute 模式。</div>
+      </div>
+      <div class="card">
+        <div class="nm">OnboardNode(HostNode)</div>
+        <div class="path">lite2_sim/onboard/runtime.py</div>
+        <div class="role">任务适配器。持有账本、操作者心跳、救援/视觉状态机、阶段观察者。<code>motion_output_enabled = control_socket is not None</code>。</div>
+      </div>
+      <div class="card">
+        <div class="nm">ShadowRosTransport / OnboardExecutionTransport</div>
+        <div class="path">lite2_sim/onboard/transport.py</div>
+        <div class="role">IPC 两端。影子版只产诊断 candidate；执行版多一条到厂商桥的控制 socket 通道。</div>
+      </div>
+      <div class="card">
+        <div class="nm">SafetyCore</div>
+        <div class="path">host_ui/app/state.py</div>
+        <div class="role">速度闸门：急停、姿态切换、状态超时、链路断开、模式未就绪、遥控接管、死开关。每 tick 输出一个 <code>Decision</code>。</div>
+      </div>
+      <div class="card">
+        <div class="nm">PointNavigator</div>
+        <div class="path">host_ui/app/nav.py</div>
+        <div class="role">A* 规划 + 纯追踪跟踪 + 终点朝向对齐，与仿真、回放共用同一份实现。</div>
+      </div>
+      <div class="card">
+        <div class="nm">MissionLedger</div>
+        <div class="path">lite2_sim/onboard/missions.py</div>
+        <div class="role"><code>onboard_data/tasks.json</code>。command_id + SHA256 摘要幂等，重启把非终态任务改写为 <code>interrupted</code>，不重放运动。</div>
+      </div>
+      <div class="card">
+        <div class="nm">AsyncRecorder</div>
+        <div class="path">lite2_sim/onboard/recorder.py</div>
+        <div class="role">所有录制写盘移到单一后台线程，队列上限 256，溢出计数可见，控制线程不做文件 IO。</div>
+      </div>
+      <div class="card">
+        <div class="nm">navigation_core</div>
+        <div class="path">lite2_sim/controllers/sensor_capture/navigation_core/</div>
+        <div class="role">纯数据、Python 3.6 兼容的共享核心：planner、pure_pursuit、terrain、spatial_guard、unified_frontier、rescue、race_stages。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="channels">
+    <div class="channel">
+      <div class="channel-body">
+        <div class="t">AF_UNIX /tmp/airace-p6-ingress.sock</div>
+        <div class="d">0600 · JSON Lines <code>lite2-onboard-ipc-v1</code> · 单 peer · 单行上限 25 MB</div>
+      </div>
+    </div>
+    <div class="channel">
+      <div class="channel-body">
+        <div class="t">AF_UNIX ~/.local/state/airace/onboard-control.sock</div>
+        <div class="d">目录 0700 / socket 0600 · 一请求一连接 · ≤4097 B · 35 ms 超时</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="plane">
+    <div class="plane-head"><span class="plane-idx">03</span><h3>ROS1 Melodic 进程组</h3><span class="plane-meta">同机 · 单 ROS master 11311</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="nm">onboard_ros_ingress.py<span class="chip chip-shadow">py2</span></div>
+        <div class="path">lite2_sim/hardware/onboard_ros_ingress.py</div>
+        <div class="role">唯一的 ROS ↔ Python3 适配器。收地图、点云、里程计、精确时间戳 TF 匹配、厂商状态；向 socket 推 9 类 envelope。单例锁 <code>/tmp/airace-p6-ingress.lock</code>。</div>
+      </div>
+      <div class="card">
+        <div class="nm">lite2_live.py bridge<span class="chip chip-exec">执行门禁</span></div>
+        <div class="path">lite2_sim/hardware/lite2_live.py</div>
+        <div class="role">厂商 UDP 桥，同时是控制 socket 的服务端。发布 <code>/airace/state</code>、<code>/airace/execution</code>；动作 <code>acquire / prepare / velocity / stop / estop / reset_estop / posture</code> 全部过 <code>onboard_ready()</code>。</div>
+      </div>
+      <div class="card">
+        <div class="nm">SLAM nodelet 组</div>
+        <div class="path">lite2_sim/hardware/navigation_mapping.launch</div>
+        <div class="role"><code>velodyne_nodelet_manager</code> 内：Prefiltering / ScanMatchingOdometry / HdlGraphSlam，外加 <code>map2odom_publisher.py</code> 发布 map→odom 校正。</div>
+      </div>
+      <div class="card">
+        <div class="nm">octomap_server</div>
+        <div class="path">外部 ROS 包</div>
+        <div class="role"><code>/projected_map</code>（OccupancyGrid）。最近一次实测 214×218 @ 0.05 m。</div>
+      </div>
+      <div class="card">
+        <div class="nm">rslidar_pointcloud</div>
+        <div class="path">外部 ROS 包 · rs_lidar_16.launch</div>
+        <div class="role"><code>/rslidar_points</code>，发布节点 <code>/cloud_node</code>。nav-stack 启动时先探测发布者，已存在则复用，不启第二个驱动。</div>
+      </div>
+      <div class="card">
+        <div class="nm">realsense2_camera</div>
+        <div class="path">外部 ROS 包 · rs_camera_424_240.launch</div>
+        <div class="role"><code>/camera/aligned_depth_to_color/image_raw</code>，实测 30 Hz，424×240，厂商桥与执行门禁依赖它。注意 ingress 的 <code>--depth-topic</code> 默认是 <code>/camera/depth/image_rect_raw</code>，是另一路流。</div>
+      </div>
+      <div class="card is-off">
+        <div class="nm">其余未接入节点</div>
+        <div class="path">navigation_height（C++）· p5_dynamic_map_layer · obstacle_cloud_node · scan_*shadow · rescue_vision</div>
+        <div class="role">代码在仓库里，但没有任何 launch 或 systemd 单元在本轮部署中拉起它们</div>
+      </div>
+      <div class="card is-off">
+        <div class="nm">obstacle_sensor_node.py<span class="chip chip-halt">阻塞使能</span></div>
+        <div class="path">lite2_sim/hardware/obstacle_sensor_node.py</div>
+        <div class="role"><code>/airace/obstacles</code> 观测发布者，当前无发布者，这是 <code>obstacle_calibration_missing</code> 的直接原因</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="channels">
+    <div class="channel">
+      <div class="channel-body">
+        <div class="t">UDP 192.168.1.x · 发送 43893 / 接收 43898</div>
+        <div class="d">厂商 V1.2.3 报文 · 导航速度用 code 320 双精度浮点</div>
+      </div>
+    </div>
+    <div class="channel">
+      <div class="channel-body">
+        <div class="t">ROS /airace/cmd_vel</div>
+        <div class="d">发布者是上位机 <code>airace_host_ui</code>；桥只在没有 onboard 租约时才订阅它</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="plane">
+    <div class="plane-head"><span class="plane-idx">04</span><h3>厂商与外部依赖</h3><span class="plane-meta">不在本仓库</span></div>
+    <div class="cards">
+      <div class="card">
+        <div class="nm">厂商 SDK / 运动固件</div>
+        <div class="path">jy_exe.service @ 192.168.1.120</div>
+        <div class="role">实际驱动关节的服务。现场进入保护态 <code>basic=9</code> 时的恢复手段是只重启这个服务。</div>
+      </div>
+      <div class="card">
+        <div class="nm">bridge_server/main.py + Dispatch.py</div>
+        <div class="path">厂商自带，保留运行</div>
+        <div class="role">原厂桥，与仓库里的 <code>lite2_live.py bridge</code> 是两回事，部署不修改它。</div>
+      </div>
+      <div class="card">
+        <div class="nm">run_tracker.py</div>
+        <div class="path">厂商推流 / 跟随</div>
+        <div class="role">争抢 CPU 且忽略 SIGTERM。由 <code>airace-vendor-perception-off.service</code> 常驻 SIGKILL 清除，代价是手机 App 无实时视频。</div>
+      </div>
+      <div class="card">
+        <div class="nm">hdl_graph_slam</div>
+        <div class="path">Xavier 本地 overlay</div>
+        <div class="role">nodelet 插件在 <code>jueying_mapping_localization_ws</code> 中，需先 source 该工作区才可见。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>一次 GOTO 的真实执行路径</h2><span class="note">编号即代码里的检查顺序</span></div>
+  <figure>
+    <div class="fig-scroll">
+      <svg viewBox="0 0 780 710" role="img" aria-label="GOTO 任务从浏览器经 OnboardNode、MissionLedger、安全门禁、执行传输、控制 socket、厂商桥到运动固件的八段路径，其中前四段影子模式也会走到，第五段起只存在于 execute 模式">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+          <marker id="ah-exec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--exec)"/>
+          </marker>
+        </defs>
+
+        <g font-family="Inter, system-ui, sans-serif">
+          <!-- row 1 -->
+          <rect x="20" y="14" width="430" height="58" rx="4" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+          <text x="36" y="38" font-size="13" font-weight="600" fill="currentColor">Windows 浏览器</text>
+          <text x="36" y="57" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">POST /api/tasks {"command":"GOTO","x":…}</text>
+          <text x="468" y="47" font-size="10.5" fill="currentColor" fill-opacity=".62">WebSocket / REST · 无 token → 403</text>
+
+          <!-- row 2 -->
+          <rect x="20" y="102" width="430" height="58" rx="4" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+          <text x="36" y="126" font-size="13" font-weight="600" fill="currentColor">OnboardNode.submit_task</text>
+          <text x="36" y="145" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">lite2_sim/onboard/runtime.py</text>
+          <text x="468" y="127" font-size="10.5" fill="currentColor" fill-opacity=".62">① command_id + SHA256 摘要</text>
+          <text x="468" y="142" font-size="10.5" fill="currentColor" fill-opacity=".62">重复指令返回旧结果，不重放</text>
+
+          <!-- row 3 -->
+          <rect x="20" y="190" width="430" height="58" rx="4" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+          <text x="36" y="214" font-size="13" font-weight="600" fill="currentColor">MissionLedger.execute</text>
+          <text x="36" y="233" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">onboard_data/tasks.json</text>
+          <text x="468" y="215" font-size="10.5" fill="currentColor" fill-opacity=".62">② 原子落盘 + flock 单例属主</text>
+          <text x="468" y="230" font-size="10.5" fill="currentColor" fill-opacity=".62">重启把非终态改写 interrupted</text>
+
+          <!-- row 4 -->
+          <rect x="20" y="278" width="430" height="58" rx="4" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+          <text x="36" y="302" font-size="13" font-weight="600" fill="currentColor">_can_execute_navigation</text>
+          <text x="36" y="321" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">runtime.py · 每 tick 复核</text>
+          <text x="468" y="303" font-size="10.5" fill="currentColor" fill-opacity=".62">③ kind==GOTO ∧ 状态 running</text>
+          <text x="468" y="318" font-size="10.5" fill="currentColor" fill-opacity=".62">∧ 非急停 ∧ 操作者心跳 ≤ 2.5 s</text>
+
+          <!-- shadow cut line -->
+          <line x1="20" y1="352" x2="452" y2="352" stroke="var(--exec)" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="462" y="356" font-size="10.5" fill="var(--exec)">影子模式到此为止</text>
+
+          <!-- row 5 (exec only) -->
+          <rect x="20" y="366" width="430" height="58" rx="4" fill="var(--exec-soft)" stroke="var(--exec)" stroke-opacity=".65"/>
+          <text x="36" y="390" font-size="13" font-weight="600" fill="currentColor">OnboardExecutionTransport</text>
+          <text x="36" y="409" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">transport.py · guarded_velocity()</text>
+          <text x="468" y="391" font-size="10.5" fill="currentColor" fill-opacity=".62">④ armed ∧ mode_confirmed ∧ basic==6</text>
+          <text x="468" y="406" font-size="10.5" fill="currentColor" fill-opacity=".62">∧ depth ≤ 0.5 s ∧ state ≤ 0.3 s</text>
+          <text x="468" y="421" font-size="10.5" fill="currentColor" fill-opacity=".62">∧ 无遥控接管 ∧ 倾角 ≤ 18°</text>
+
+          <!-- row 6 -->
+          <rect x="20" y="454" width="430" height="58" rx="4" fill="var(--exec-soft)" stroke="var(--exec)" stroke-opacity=".65"/>
+          <text x="36" y="478" font-size="13" font-weight="600" fill="currentColor">AF_UNIX 控制 socket</text>
+          <text x="36" y="497" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">~/.local/state/airace/onboard-control.sock</text>
+          <text x="468" y="479" font-size="10.5" fill="currentColor" fill-opacity=".62">⑤ 一请求一连接 · 35 ms 超时</text>
+          <text x="468" y="494" font-size="10.5" fill="currentColor" fill-opacity=".62">token 必须 48 字，否则 invalid_bridge_lease</text>
+
+          <!-- row 7 -->
+          <rect x="20" y="542" width="430" height="58" rx="4" fill="var(--exec-soft)" stroke="var(--exec)" stroke-opacity=".65"/>
+          <text x="36" y="566" font-size="13" font-weight="600" fill="currentColor">lite2_live.py bridge</text>
+          <text x="36" y="585" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">action = "velocity"</text>
+          <text x="468" y="567" font-size="10.5" fill="currentColor" fill-opacity=".62">⑥ onboard_ready() + 指令时效 0.1 s</text>
+          <text x="468" y="582" font-size="10.5" fill="currentColor" fill-opacity=".62">不过就 stop_onboard_lease() 并报错</text>
+
+          <!-- row 8 -->
+          <rect x="20" y="630" width="430" height="58" rx="4" fill="none" stroke="var(--exec)" stroke-opacity=".65"/>
+          <text x="36" y="654" font-size="13" font-weight="600" fill="currentColor">厂商 SDK · UDP</text>
+          <text x="36" y="673" font-size="10.5" font-family="JetBrains Mono, monospace" fill="currentColor" fill-opacity=".6">发送 43893 · 接收 43898 · code 320</text>
+          <text x="468" y="663" font-size="10.5" fill="currentColor" fill-opacity=".62">限幅 1.0 m/s · 0.5 rad/s</text>
+
+          <!-- arrows -->
+          <g stroke="currentColor" stroke-opacity=".66" stroke-width="1.2" fill="none">
+            <line x1="235" y1="72" x2="235" y2="94" marker-end="url(#ah)"/>
+            <line x1="235" y1="160" x2="235" y2="182" marker-end="url(#ah)"/>
+            <line x1="235" y1="248" x2="235" y2="270" marker-end="url(#ah)"/>
+          </g>
+          <line x1="235" y1="336" x2="235" y2="358" stroke="var(--exec)" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah-exec)"/>
+          <g stroke="var(--exec)" stroke-width="1.4" fill="none">
+            <line x1="235" y1="424" x2="235" y2="446" marker-end="url(#ah-exec)"/>
+            <line x1="235" y1="512" x2="235" y2="534" marker-end="url(#ah-exec)"/>
+            <line x1="235" y1="600" x2="235" y2="622" marker-end="url(#ah-exec)"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>前四段在任何模式都走得到，第五段起只存在于 execute 模式。</b>影子运行时没有控制 socket，第 ④ 步之后只把候选速度作为诊断写进 <code>/airace/onboard/candidate</code>（5 Hz，TTL 0.2 s），下游没有任何订阅者能把它变成运动。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="sec-head"><h2>两种运行模式</h2><span class="note">差别只有一条边</span></div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>项目</th><th>影子 shadow</th><th>执行 execute</th></tr></thead>
+      <tbody>
+        <tr><td>启动参数</td><td><code>python -m lite2_sim.onboard</code></td><td>同上，多一个 <code>--control-socket &lt;绝对路径&gt;</code></td></tr>
+        <tr><td>传输类</td><td><code>ShadowRosTransport</code></td><td><code>OnboardExecutionTransport</code></td></tr>
+        <tr><td>能力位</td><td><code>arm/posture/vendor_estop = False</code></td><td>三者均为 <code>True</code></td></tr>
+        <tr><td>速度去向</td><td>只发 candidate 诊断</td><td>经控制 socket 到厂商桥</td></tr>
+        <tr><td>状态自报</td><td><code>authority="shadow_no_sdk"</code></td><td>桥回报 <code>armed / mode_confirmed</code></td></tr>
+        <tr><td>当前部署</td><td><code>airace-onboard-navigation.service</code>（旧单包 unit）</td><td><code>airace-web-console.service</code>（现役，目标机实测）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>安全门禁速查</h2><span class="note">默认值取自代码，不是建议值</span></div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>门禁</th><th>代码位置</th><th>默认 / 阈值</th><th>不满足时</th></tr></thead>
+      <tbody>
+        <tr><td>运动权限</td><td><code>OnboardNode.motion_output_enabled</code></td><td>类默认 <code>False</code>，实例 = <code>control_socket is not None</code></td><td>永久影子，只产诊断</td></tr>
+        <tr><td>操作者在场</td><td><code>safety.require_operator</code></td><td><code>True</code> 强制；心跳 <code>nav_operator_timeout_s = 2.5</code></td><td><code>operator_link_timeout</code></td></tr>
+        <tr><td>障碍标定</td><td><code>LITE2_REQUIRE_OBSTACLE_GUARD</code></td><td><code>"1"</code>；需 <code>calibrated=true</code> 且观测新鲜</td><td><code>obstacle_calibration_missing</code></td></tr>
+        <tr><td>执行健康</td><td><code>guarded_velocity()</code></td><td>state/command ≤ 0.3 s，depth ≤ 0.5 s，command age ≤ 0.25 s，<code>basic==6</code>，倾角 ≤ 18°，摇杆 &lt; 0.03</td><td>输出 0 并附 <code>zero_reason</code></td></tr>
+        <tr><td>定位有效</td><td><code>ShadowRosTransport.ingest</code></td><td><code>exact_tf ∧ map_correction_valid ∧ graph_active</code>，龄期 ≤ 0.36 s</td><td><code>stale_or_unmatched_pose</code></td></tr>
+        <tr><td>链路新鲜</td><td>同上</td><td>state 龄期 ≤ 0.3 s</td><td><code>stale_state</code> / <code>connected=false</code></td></tr>
+        <tr><td>执行反馈</td><td><code>input_fault()</code></td><td>≤ 0.5 s</td><td><code>stale_execution</code></td></tr>
+        <tr><td>速度硬限幅</td><td><code>execution_guard.py</code></td><td><code>ONBOARD_MAX_FORWARD_M_S=1.0</code>、<code>ONBOARD_MAX_YAW_RAD_S=0.5</code></td><td>超限直接归零</td></tr>
+        <tr><td>停车确认</td><td><code>last_stop.sdk_stop_confirmed</code></td><td>默认 <code>False</code>，仅由匹配 <code>stop_id</code> 且 ≤ 0.5 s 的反馈置真</td><td>保持未确认标注</td></tr>
+        <tr><td>进程单例</td><td><code>&lt;ledger&gt;.lock</code></td><td><code>fcntl.LOCK_EX | LOCK_NB</code></td><td>第二个 runtime 直接抛出</td></tr>
+        <tr><td>socket 单例</td><td><code>ShadowRosTransport.start</code></td><td>已存在则探测连接，活着就拒绝</td><td><code>Another onboard runtime owns this socket</code></td></tr>
+        <tr><td>控制 tick</td><td><code>__main__.main</code></td><td><code>--rate</code> 必须等于 <code>25.0</code></td><td>argparse 直接退出</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>模块索引</h2><span class="note">只看机载端会用到的文件</span></div>
+  <div class="tbl-scroll">
+    <table>
+      <thead><tr><th>文件</th><th>角色</th><th>关键约束</th></tr></thead>
+      <tbody>
+        <tr><td><code>lite2_sim/onboard/__main__.py</code></td><td>进程入口</td><td>ledger flock；control socket 必须绝对路径且 ≠ ingress socket</td></tr>
+        <tr><td><code>lite2_sim/onboard/runtime.py</code></td><td><code>OnboardNode</code> 任务适配</td><td>25 Hz tick；故障即 <code>_halt</code> → 任务转 paused</td></tr>
+        <tr><td><code>lite2_sim/onboard/transport.py</code></td><td>两个 Unix socket 客户端</td><td>schema 校验、时间戳与序号严格递增</td></tr>
+        <tr><td><code>lite2_sim/onboard/missions.py</code></td><td>任务账本</td><td>schema <code>lite2-onboard-tasks-v1</code>，原子写</td></tr>
+        <tr><td><code>lite2_sim/onboard/recorder.py</code></td><td>异步录制</td><td>单写线程，队列 256，丢弃可观测</td></tr>
+        <tr><td><code>lite2_sim/onboard/rescue_observation.py</code></td><td>停车复观状态机</td><td>无新鲜停车反馈就拒绝推进，2 s 超时</td></tr>
+        <tr><td><code>lite2_sim/onboard/shadow_config.py</code></td><td>WSL 影子配置生成</td><td>拒绝 real/mock/actuator 配置</td></tr>
+        <tr><td><code>lite2_sim/hardware/onboard_ros_ingress.py</code></td><td>ROS 适配（py2）</td><td>唯一 ingress；不发布 cmd_vel</td></tr>
+        <tr><td><code>lite2_sim/hardware/lite2_live.py</code></td><td>厂商桥 + 执行门禁</td><td>控制 socket 服务端；UDP 43893/43898</td></tr>
+        <tr><td><code>lite2_sim/hardware/execution_guard.py</code></td><td>速度闸门纯函数</td><td>无 ROS 依赖，可离线单测</td></tr>
+        <tr><td><code>lite2_sim/hardware/navigation_mapping.launch</code></td><td>SLAM + 定位 + 八叉树</td><td>雷达驱动按探测结果决定是否启动</td></tr>
+        <tr><td><code>deploy/lite2_autostart/</code></td><td>systemd 编排与回滚</td><td>四个 unit，nav-stack 是其余三个的锚点</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>当前实际状态</h2><span class="note">2026-11-21 现场实测</span></div>
+  <ul class="plain">
+    <li><b>自启通过</b>：四个 unit 均 <code>enabled + active</code>，断电重启后恢复；单 ROS master，<code>rosout</code> 名称冲突 0。</li>
+    <li><b>数据链通过</b>：<code>/rslidar_points</code>、<code>/odom</code>、<code>/projected_map</code> 均有发布者；<code>/api/status</code> 返回 <code>READY</code>，地图 214×218 @ 0.05 m。</li>
+    <li><b>运动链未通，且是设计如此</b>：<code>arm</code> 被 <code>obstacle_calibration_missing</code> 拒绝，<code>GOTO</code> 被 <code>execution_not_armed</code> / <code>operator_link_timeout</code> 拒绝并写入账本，STOP 返回 200 且不产生非零速度。</li>
+    <li><b>未验收</b>：障碍节点部署与标定、S0 门禁逐项、低速真走、停车距离、断网停车。证据级别仍是 L2，任何"机载导航可用"的说法在 L3 之前不成立。</li>
+  </ul>
+
+  <div class="callout warn">
+    <h4>两处静态分析发现的不一致</h4>
+    <p><b>1.</b> <code>lite2_sim/launch/onboard_navigation.launch</code> 给控制器传 <code>--rate 20.0</code>，而 <code>__main__.main()</code> 只接受 <code>25.0</code>，其余一律 <code>parser.error</code> 退出。也就是说 <code>ONBOARD_ROS1.md</code> 里写的 roslaunch 入口按当前代码会直接失败，需要显式 <code>rate:=25.0</code>；<code>run_onboard_navigation.sh</code> 不带 <code>--rate</code>，走默认值，不受影响。</p>
+    <p style="margin-top:.55rem"><b>2.</b> ingress 的深度默认话题是 <code>/camera/depth/image_rect_raw</code>，而厂商桥（<code>airace-vendor-bridge.service</code>）用的是 <code>/camera/aligned_depth_to_color/image_raw</code>。同一台机上两路不同的深度流，执行门禁看的是后者。</p>
+    <p style="margin-top:.55rem">以上均为代码静态比对结果，未在机载实机执行验证。</p>
+  </div>
+</section>
+</div>

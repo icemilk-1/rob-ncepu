@@ -1,0 +1,149 @@
+{
+  "endpoint": "http://127.0.0.1:8720",
+  "client_platform": "windows",
+  "http_health_status": 200,
+  "build_identity": "b7bf95476c620f96cffec8171d539b9b",
+  "identity_match": true,
+  "identity_mismatch_locally_rejected": true,
+  "runtime": {
+    "location": "onboard",
+    "motion_output_enabled": false
+  },
+  "link": {
+    "kind": "onboard",
+    "connected": true,
+    "detail": "机载 ROS 数据",
+    "reconnect": null
+  },
+  "missing_control_session": {
+    "http_status": 200,
+    "ok": false,
+    "message": "尚未取得操控权：请先在页面点击「申请操控权」"
+  },
+  "websocket_hello": {
+    "type": "hello",
+    "client_id": 1,
+    "client_session_present": true
+  },
+  "stale_control_session": {
+    "http_status": 409,
+    "ok": false,
+    "message": "客户端会话已失效，请使用当前连接页面操作"
+  },
+  "concurrent_submit": [
+    {
+      "ok": true,
+      "message": "已规划 2 个路径点",
+      "state": "running",
+      "motion_output_enabled": false,
+      "shadow": true,
+      "task_id": "m25-cross-end-17c202f6f405",
+      "command_id": "m25-goto-1241999eea04"
+    },
+    {
+      "ok": true,
+      "message": "已规划 2 个路径点",
+      "state": "running",
+      "motion_output_enabled": false,
+      "shadow": true,
+      "task_id": "m25-cross-end-17c202f6f405",
+      "command_id": "m25-goto-1241999eea04",
+      "duplicate": true
+    }
+  ],
+  "navigation": {
+    "task_id": "m25-cross-end-17c202f6f405",
+    "command_id": "m25-goto-1241999eea04",
+    "task_state": "running",
+    "path_points": 2,
+    "path_frame": "map",
+    "path": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "candidate": {
+      "linear_m_s": 0.030196972800058577,
+      "angular_rad_s": 0.0,
+      "safety_core_suggestion": [
+        0.030196972800058577,
+        0.0
+      ],
+      "created_monotonic_s": 869.601967797,
+      "valid_until_monotonic_s": 869.8019677970001,
+      "sequence": 8640,
+      "shadow": true,
+      "motion_output_enabled": false,
+      "zero_reason": "",
+      "authority": "shadow_no_sdk",
+      "task_id": "m25-cross-end-17c202f6f405",
+      "task_state": "running",
+      "safety_core_zero_reason": "",
+      "raw_navigation_suggestion": [
+        0.5,
+        0.0
+      ]
+    },
+    "motion_output_enabled": false
+  },
+  "same_id_conflict": {
+    "ok": false,
+    "message": "command_id 已用于不同指令",
+    "conflict": true
+  },
+  "cancel_ack": {
+    "ok": true,
+    "message": "任务已取消，影子输出归零",
+    "state": "cancelled",
+    "stop": {
+      "reason": "task_cancelled",
+      "issued_monotonic_s": 869.625785776,
+      "candidate_zero": true,
+      "sdk_stop_confirmed": false,
+      "acknowledgement_scope": "shadow_candidate_only",
+      "motion_output_enabled": false
+    },
+    "task_id": "m25-cross-end-17c202f6f405",
+    "command_id": "m25-cancel-60b0afa45a2a",
+    "type": "ack",
+    "id": "cancel-ack"
+  },
+  "disconnect_reconnect": {
+    "task_state_after_disconnect": "paused",
+    "task_state_after_reconnect_before_manual_retry": "paused",
+    "manual_retry_ack": {
+      "ok": true,
+      "message": "已规划 2 个路径点",
+      "state": "running",
+      "motion_output_enabled": false,
+      "shadow": true,
+      "task_id": "m25-reconnect-afaecc61792d",
+      "command_id": "m25-reconnect-command-a241dcc00c04",
+      "duplicate": true
+    },
+    "task_state_after_manual_retry": "paused",
+    "automatic_resubmit": false,
+    "cleanup_cancel_ack": {
+      "ok": true,
+      "message": "任务已取消，影子输出归零",
+      "state": "cancelled",
+      "stop": {
+        "reason": "task_cancelled",
+        "issued_monotonic_s": 870.277408813,
+        "candidate_zero": true,
+        "sdk_stop_confirmed": false,
+        "acknowledgement_scope": "shadow_candidate_only",
+        "motion_output_enabled": false
+      },
+      "task_id": "m25-reconnect-afaecc61792d",
+      "command_id": "m25-reconnect-cancel-92e1e389d7",
+      "type": "ack",
+      "id": "reconnect-cleanup"
+    }
+  }
+}

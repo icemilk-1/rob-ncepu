@@ -23,12 +23,12 @@
   },
   "limits": {
     "max_forward_m_s": 1.0,
-    "max_reverse_m_s": 1.0,
-    "max_yaw_rad_s": 1.0,
+    "max_reverse_m_s": 0.5,
+    "max_yaw_rad_s": 0.5,
     "max_accel_m_s2": 0.8,
     "max_yaw_accel_rad_s2": 3.0,
-    "teleop_linear_m_s": 0.59,
-    "teleop_angular_rad_s": 0.8
+    "teleop_linear_m_s": 0.5,
+    "teleop_angular_rad_s": 0.5
   },
   "safety": {
     "command_timeout_s": 0.35,
@@ -53,11 +53,19 @@
     "tolerance_m": 0.3,
     "yaw_tolerance_deg": 15.0,
     "lookahead_m": 0.45,
+    "adaptive_lookahead_enabled": false,
+    "adaptive_lookahead_min_m": 0.2,
+    "adaptive_lookahead_time_s": 0.8,
     "collision_horizon_s": 2.0,
     "inflate_m": 0.45,
     "allow_unknown": false
   },
   "explore": {
+    "exploration_controller": "legacy",
+    "shared_core_enabled": false,
+    "risk_weight": 1.0,
+    "goal_hold_s": 2.0,
+    "switch_improvement": 0.25,
     "enabled": true,
     "min_frontier_cells": 8,
     "min_goal_distance_m": 0.8,
@@ -68,7 +76,9 @@
     "max_consecutive_failures": 3,
     "blacklist_ttl_s": 30.0,
     "observation_wait_s": 3.0,
-    "observation_timeout_s": 15.0
+    "observation_timeout_s": 15.0,
+    "start_clearance_retry_s": 1.0,
+    "start_clearance_max_attempts": 5
   },
   "map": {
     "file": null,
@@ -81,7 +91,7 @@
   },
   "web": {
     "host": "127.0.0.1",
-    "port": 8710,
+    "port": 18710,
     "token": "",
     "allowed_origins": [],
     "max_clients": 6,

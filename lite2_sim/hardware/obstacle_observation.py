@@ -76,22 +76,41 @@ def _column_intervals(beams, origin_height, model, floor_uncertainty):
     maximum = model["max_range_m"]
     step = model["radial_step_m"]
     upper_height = model["obstacle_max_height_m"]
+    min_height = model["minimum_obstacle_height_m"]
     while lower < maximum - 1e-10:
-        upper = min(maximum, lower + step)
-        active = [(distance, slope) for distance, slope in beams if distance >= upper]
+        upper = lower + step
+        if upper > maximum:
+            upper = maximum
+        active = [beam for beam in beams if beam[0] >= upper]
         if active:
             midpoint = (lower + upper) * 0.5
-            heights = sorted([0.0, upper_height] + [
-                min(upper_height, max(0.0, origin_height + slope * midpoint))
-                for _, slope in active])
-            gap = max(b - a for a, b in zip(heights, heights[1:]))
+            heights = [0.0, upper_height]
+            max_slope = 0.0
+            for _, slope in active:
+                value = origin_height + slope * midpoint
+                if value < 0.0:
+                    value = 0.0
+                elif value > upper_height:
+                    value = upper_height
+                heights.append(value)
+                magnitude = slope if slope >= 0 else -slope
+                if magnitude > max_slope:
+                    max_slope = magnitude
+            heights.sort()
+            gap = 0.0
+            for index in range(1, len(heights)):
+                delta = heights[index] - heights[index - 1]
+                if delta > gap:
+                    gap = delta
             # Ray height changes linearly with radial distance. This Lipschitz
             # allowance covers the full interval between sampled radial bounds.
-            allowance = max(abs(slope) for _, slope in active) * (upper - lower)
-            observed = gap + allowance + 2 * floor_uncertainty < model["minimum_obstacle_height_m"]
+            allowance = max_slope * (upper - lower)
+            observed = gap + allowance + 2 * floor_uncertainty < min_height
         else:
             observed = False
         intervals.append(observed)
+        if upper >= maximum:
+            break
         lower = upper
     return intervals
 
@@ -101,7 +120,7 @@ def cloud_observation(columns, sensor_to_base, floor, model, received, now):
 
     `model.verified` denotes the externally validated detection/TF model. This
     function never promotes it to verified. Inputs are bounded to 4096 columns,
-    256 rows per column, 128 output regions and 2048 occupied points.
+    256 rows per column, 128 output regions and 4096 occupied points.
     """
     empty = dict(valid=False, frame="base_link", received=received,
                  points=[], reason="invalid_input")
@@ -116,37 +135,44 @@ def cloud_observation(columns, sensor_to_base, floor, model, received, now):
             raise ValueError("invalid_cloud_columns")
         plane = floor["plane"]
         origin_height = sum(a * b for a, b in zip(plane[:3], origin)) + plane[3]
-        descriptors, occupied = [], []
+        m0, m1, m2 = sensor_to_base[0], sensor_to_base[1], sensor_to_base[2]
+        o0, o1, o2 = origin[0], origin[1], origin[2]
+        p0, p1, p2, p3 = plane[0], plane[1], plane[2], plane[3]
+        max_range = model["max_range_m"]
+        descriptors, all_points = [], []
         invalid_count = 0
         previous_angle = None
         for column in columns:
             if not isinstance(column, (list, tuple)) or len(column) > 256:
                 raise ValueError("invalid_cloud_rows")
-            points, beams, angles = [], [], []
+            beams, angles = [], []
             for point in column:
-                if (not isinstance(point, (list, tuple)) or len(point) != 3
-                        or not all(_number(value) for value in point)):
+                if not isinstance(point, (list, tuple)) or len(point) != 3:
                     invalid_count += 1
                     continue
-                base = tuple(sum(sensor_to_base[row][axis] * point[axis] for axis in range(3))
-                             + origin[row] for row in range(3))
-                dx, dy = base[0] - origin[0], base[1] - origin[1]
+                px, py, pz = point[0], point[1], point[2]
+                if not (_number(px) and _number(py) and _number(pz)):
+                    invalid_count += 1
+                    continue
+                bx = m0[0] * px + m0[1] * py + m0[2] * pz + o0
+                by = m1[0] * px + m1[1] * py + m1[2] * pz + o1
+                bz = m2[0] * px + m2[1] * py + m2[2] * pz + o2
+                dx, dy = bx - o0, by - o1
                 distance = math.hypot(dx, dy)
                 if distance < 1e-8:
                     invalid_count += 1
                     continue
-                height = sum(a * b for a, b in zip(plane[:3], base)) + plane[3]
-                if distance > model["max_range_m"]:
-                    # The physical return still establishes a finite ray up to
-                    # the configured range, without treating no-return as valid.
-                    clipped = model["max_range_m"]
+                height = p0 * bx + p1 * by + p2 * bz + p3
+                if distance > max_range:
+                    # Beyond the declared detection range the return still
+                    # establishes a finite ray up to that range for coverage,
+                    # but it is not an occupied point of this sensor model.
+                    clipped = max_range
                 else:
                     clipped = distance
+                    all_points.append((bx, by, bz))
                 beams.append((clipped, (height - origin_height) / distance))
                 angles.append(math.atan2(dy, dx))
-                points.append(base)
-            projected = project_obstacles(points, plane, band)["points"]
-            occupied.extend(projected)
             if not angles:
                 descriptors.append(None)
                 continue
@@ -163,8 +189,8 @@ def cloud_observation(columns, sensor_to_base, floor, model, received, now):
             intervals = _column_intervals(beams, origin_height, model, floor["uncertainty_m"])
             descriptors.append((angle, spread, intervals))
         # Exact duplicate hits can be removed without changing occupied geometry.
-        occupied = sorted(set(occupied))
-        if len(occupied) > 2048:
+        occupied = sorted(set(project_obstacles(all_points, plane, band)["points"]))
+        if len(occupied) > 4096:
             raise ValueError("too_many_obstacle_points")
         regions = []
         stride = max(1, int(math.ceil((len(columns) - 1) / 64.0)))

@@ -10,6 +10,8 @@ User=@DEPLOY_USER@
 Environment=PYTHONUNBUFFERED=1
 Environment=AIRACE_DEPLOYMENT_ROOT=@DEPLOY_ROOT@
 Environment=AIRACE_DEBUG_PROFILE=first_motion
+Environment=AIRACE_ONBOARD_CONTROL_SOCKET=/home/ysc/.local/state/airace/onboard-control.sock
+Environment=AIRACE_ONBOARD_DEPTH_TOPIC=/camera/aligned_depth_to_color/image_raw
 ExecStart=/bin/bash @DEPLOY_ROOT@/lite2_sim/hardware/run_bridge_service.sh
 Restart=always
 RestartSec=1

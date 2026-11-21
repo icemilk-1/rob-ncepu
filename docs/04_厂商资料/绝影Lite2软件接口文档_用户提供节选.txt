@@ -1,0 +1,336 @@
+1 机器人接口说明
+感知主机或手柄向运动主机发送消息时的目标IP及端口为：192.168.1.120:43893 
+运动主机向感知主机发送消息时的目标IP及端口为：192.168.1.103:43897
+1.1 协议格式
+运动主机与感知主机（或手柄）之间的通信采用UDP协议，并以小端字节序存放原始数据。	
+本节介绍UDP传输的原始数据格式，可根据是否携带复杂数据分为两种：不带复杂数据的
+简单指令和带复杂数据的复杂指令。
+1.1.1 不带复杂数据的简单指令
+不带复杂数据的简单指令格式为[xxxx yyyy zzzz]，采用结构体CommandHead存储原始数
+据内容。
+1
+2
+3
+4
+5
+struct CommandHead{
+uint32_t code;
+uint32_t paramters_size;
+uint32_t type ;
+};
+xxxx 是CommandHead.code 的值，表示指令码；	
+yyyy 是CommandHead.paramters_size 的值，表示指令码的指令值，当指令码没有有
+效指令值时，yyyy=0；	
+zzzz 是CommandHead.type 的值，用于区分指令格式类型，zzzz=0表示不带复杂数据的
+简单指令；	
+一个字母表示一个字节。
+使用案例如下：
+1
+2
+3
+4
+5
+6
+// 不带复杂数据的简单指令(例程)
+struct CommandHead command_head = {0};
+command_head.code = 1; // 指令码
+command_head.paramters_size = 0; // 指令值
+command_head.type = 0; // 指令格式类型
+sendto(sfd,&command_head,sizeof(command_head), 目标地址,地址长度);
+1.1.2 带复杂数据的复杂指令
+带复杂数据的复杂指令格式为[xxxx yyyy zzzz bbbbbbbb......]，采用结构体Command存
+储原始数据内容。
+1
+2
+const uint32_t kDataSize = 256;
+1
+3
+4
+5
+6
+struct Command{
+CommandHead head;
+uint32_t data[kDataSize];
+};
+xxxx 是Command.head.code 的值，表示指令码；	
+yyyy 是Command.head.paramters_size 的值，表示数据内容bbbbbbbb......的长度；	
+zzzz 是Command.head.type 的值，用于区分指令格式类型，zzzz=1表示带复杂数据的指
+令；	
+bbbbbbbb...... 是 Command.data 的值，表示该指令携带的数据内容；
+一个字母表示一个字节。
+使用案例如下：
+1
+2
+3
+4
+5
+6
+7
+8
+9
+// 带复杂数据的指令(例程)
+int32_t to_be_send_data[64];
+struct Command command = {0};
+command.head.code = 52;   
+// 指令码
+command.head.paramters_size = sizeof(to_be_send_data); // 数据长度
+command.type = 1; //指令格式类型
+memcpy(&command.data,&to_be_send_data,sizeof(to_be_send_data));
+sendto(sfd,&command,sizeof(command.head)+command.head.paramters_size,
+目标地址,地址长度);
+1.1.3 复杂指令接收
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+struct RobotJointVel{
+double joint_vel[12];
+};    
+// 以关节速度为例
+struct CommandMessage{
+  CommandHead command;
+  uint8_t data_buffer[1024];
+};
+CommandMessage cm;
+size_t recv_size = 0;
+recv_size = recvfrom(server_fd,&cm,sizeof(cm),0,
+  (sockaddr*)&client_addr,&sockaddr_in_size);
+if(cm.command.type == 1){    
+       // 判断为复杂指令
+if(recv_size == cm.command.paramters_size + sizeof(cm.command)){
+    uint8_t* temp_values = new uint8_t[cm.command.paramters_size];
+2
+3
+绝影Lite2软件接口文档
+•	手柄下发指令集中包含的指令均为不带复杂数据的简单指令，其指令
+值（若有意义）均为整数类型。
+•	向运动主机发送指令并不能改变控制逻辑。例如，机器人处于趴下状
+态时，发送开始跳舞并不起作用，控制逻辑依旧遵循手柄按键的控制
+逻辑。
+•	绝影Lite2同时仅受一个手柄控制，即，0x2*******的指令只可以
+有一个终端下发。
+•	指令值为-表示指令值没有意义，即指令值不会对指令起作用。
+    memcpy(temp_values,cm.data_buffer,cm.command.paramters_size);
+    if(cm.command.code == 0x0903){       //判断指令码，解析数据
+      RobotJointVel *joint_vel = (RobotJointVel *)temp_values;
+    }
+  }
+}
+16
+17
+18
+19
+20
+21
+手柄通过UDP通信向运动主机下发指令。
+1.2 手柄下发指令集
+1.2.1 控制类指令
+“轮换”表示根据每一次指令的下发，该指令目标的模式会轮流切换，例
+如连续发送0x21010202会使机器人在起立与趴下间轮换。
+指令指令码指令值说明
+心跳0x21040001-发送频率需要大于1Hz
+急停0x21010C0E
+起立/趴下0x21010202-轮换
+切换到遛步步态0x21010304
+切换到跳跃步态0x21010306
+切换到跑跳步态0x21010302
+切换到跑步步态0x21010307
+4
+指令指令码指令值说明
+切换到行走步态0x21010300
+切换到斜坡步态0x21010402
+切换到楼梯步态0x21010401
+启动/取消匍匐状态0x21010406-轮换
+翻身0x21010208
+小跳0x21010206
+半蹲0x21010209
+空翻0x21010205
+执行太空步0x2101030C
+执行舞步4 0x2101030B
+执行舞步3 0x2101030A
+执行舞步2 0x21010309
+执行舞步1 0x21010204
+射门0x2101020C 1	,	2 1表示左脚射门，2表示右脚射门
+打招呼0x2101020B
+1.2.2 运动设置类指令
+指令指令码指令值说明
+切换到移动模式0x21010D06
+切换到站立模式0x21010D05
+启动/取消持续运动0x21010C06-1,2-1表示启动持续运动；
+2表示取消持续运动
+回零0x21010C05
+保存数据0x21010C01
+5
+绝影Lite2软件接口文档
+•	摇杆的X轴和Y轴，取值范围为-32767~32767，向上向右为正。
+•	手柄下发一个轴指令后长期有效，直到下发相应的停止指令才会失效。
+例如：发了一个0x21010131:10000的右转指令，机器人会持续右转，
+直到再次接收0x21010131:0的停止转向指令。
+1.2.3 感知设置类指令
+指令指令码指令值说明
+切换到手动模式0x21010C02
+切换到自动模式0x21010C03
+开启导航避障0x21011102
+关闭所有AI选项功能0x21012100
+开启停障0x21012102
+开启跟随0x21012103
+开启APP语音控制0x21012106
+1.2.4 摇杆轴指令
+指令指令码指令值
+左右平移0x21010131-32768~32768（±12553区间内停止运动）
+前后平移0x21010130-32768~32768（±6553区间内停止运动）
+上下移动0x21010102-32768~32768（±20000区间内停止运动）
+左右转向0x21010135-32768~32768（±9553区间内停止运动）
+感知主机通过UDP通信向运动主机下发指令。
+1.3 感知主机下发指令集
+•	感知主机下发指令集中包含的指令均为不带复杂数据的简单指令。
+•	感知主机向运动主机发送指令不改变控制逻辑。
+6
+指令指令码指令值说明
+状态信息0x0901结构体	RobotStateUpload（具体如下）发送频率为50Hz
+1.3.1 语音控制指令
+语音控制指令的指令值为整数类型。
+指令指令码指令值说明
+语音控制17 1~22指令值对应的功能详见3.6
+1.3.2 导航速度指令
+导航速度指令的指令值均为双精度浮点型。
+指令指令码指令值
+指定导航时旋转速度321指定速度值
+指定导航时前进速度320指定速度值
+指定导航时左右平移速度325指定速度值
+运动主机可通过UDP通信向感知主机和手柄上报状态信息、关节信息、指令数据等信息。
+1.4 信息上报指令集
+信息上报指令集中包含的指令均为带复杂数据的复杂指令。
+/// 机器人状态信息  指令码0x0901
+struct RobotStateUpload{
+  int robot_basic_state; //机器人基本状态（运动状态） 状态值详见附录3.1
+  int robot_gait_state; //机器人步态信息                                          状态值详见附录3.2
+1
+2
+3
+4
+1.4.1 机器人状态信息上报
+绝影Lite2软件接口文档
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+double rpy[3]; //IMU 角度 
+范围 ±180 
+  double rpy_vel[3]; //IMU 角速度  
+double xyz_acc[3]; //IMU 加速度   
+单位° 
+范围 /  
+范围 /  
+单位rad/s
+单位m/s²
+double pos_world[3]; // 机器人在世界坐标系下的位置  范围 /    单位m
+double vel_world[3]; // 机器人在世界坐标系下的速度  范围/    
+double vel_body[3]; // 机器人在身体坐标系下的速度 范围 /    
+unsigned touch_down_and_stair_trot;//*Lite 无效
+bool is_charging; //*Lite 无效
+unsigned error_state; //*Lite 无效
+int robot_motion_state; // 机器人动作状态                
+单位m/s
+单位m/s
+状态值详见附录3.3
+double battery_level; // 电量百分比 范围0.00~1.00
+int task_state; //*Lite 无效
+bool is_robot_need_move; // 机器人原地站立时是否被推动至需要切换进运动模式
+bool zero_position_flag; // 回零标志位
+};
+1.4.2 机器人关节信息上传
+机器人关节信息包括关节角度、关节角速度、关节温度（只在过温时上传）等信息。
+指令 指令码
+关节角度 0x0902
+指令值
+结构体	RobotJointAngle（具体结构如下）
+1
+2
+3
+4
+/// 机器人关节角度  指令码0x0902
+struct RobotJointAngle{
+double joint_angle[12];   
+};
+/// 范围±pi  单位 rad
+指令 指令码
+指令值
+关节角速度 0x0903
+1
+2
+3
+4
+/// 机器人关节角速度  指令码0x0903
+struct RobotJointVel{
+double joint_vel[12];   
+};
+结构体RobotJointVel（具体结构如下）
+/// 范围±20  单位rad/s
+指令
+指令码
+指令值
+关节温度 0x11050400
+1
+2
+整型数组UpHeatData（具体结构如下）
+/// 机器人关节温度（过温时上传）  指令码0x11050400
+int UpHeatData[12];   
+/// 单位 ℃
+7
+1.4.3 机器人指令信息上传
+机器人指令信息上报机器人的摇杆指令值以及目标速度值。
+指令 指令码
+指令值
+指令信息 0x0905
+1
+2
+3
+4
+5
+6
+7
+8
+9
+/// 机器人指令信息  指令码0x0905
+struct RobotCmdUpload{
+结构体	RobotCmdUpload（具体结构如下）
+double left_axis_y; /// 左摇杆y轴  
+double left_axis_x; /// 左摇杆x轴  
+double right_axis_x; /// 右摇杆y轴  
+double goal_vel_x; ///x 方向目标线速度 
+范围-1~1
+范围-1~1
+范围-1~1
+double goal_vel_y; ///y 方向目标线速度
+double goal_yaw_angle_vel; /// 目标yaw角速度
+};
+8
+绝影Lite2软件接口文档
+2 开发方式
+在熟悉本手册的基础上，开发者可参考感知系统中message_transformer_cpp模块的UDP
+收发部分编写代码，该模块中主要代码参见附件	sender.cpp	。开发者也可以通过ROS在
+感知主机上订阅上报数据，按需更改感知系统中message_transformer_cpp模块的ros_
+topic 的收发使用

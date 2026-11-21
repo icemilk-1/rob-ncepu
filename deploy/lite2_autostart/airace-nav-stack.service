@@ -1,0 +1,25 @@
+[Unit]
+Description=Lite2 onboard navigation and sensor stack
+After=network-online.target airace-vendor-bridge.service
+Wants=network-online.target airace-vendor-bridge.service
+
+[Service]
+Type=simple
+User=@DEPLOY_USER@
+Group=@DEPLOY_USER@
+WorkingDirectory=@DEPLOY_ROOT@
+Environment=HOME=@DEPLOY_HOME@
+Environment=ROS_MASTER_URI=http://127.0.0.1:11311
+Environment=AIRACE_SOURCE_ROOT=@DEPLOY_ROOT@
+Environment=LITE2_MAPPING_LAUNCH=@DEPLOY_ROOT@/lite2_sim/hardware/navigation_mapping.launch
+Environment=LITE2_DISABLE_STREAMING=1
+EnvironmentFile=-/etc/airace/nav.env
+ExecStart=@DEPLOY_ROOT@/deploy/lite2_autostart/run_nav_stack.sh
+Restart=on-failure
+RestartSec=3
+StartLimitIntervalSec=0
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

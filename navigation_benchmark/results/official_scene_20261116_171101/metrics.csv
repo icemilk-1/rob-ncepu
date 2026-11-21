@@ -1,7 +1,0 @@
-﻿controller,seed,fault,passed,result,termination_reason,distance_travelled_m,elapsed_simulation_s,collision_stop_events,minimum_clearance_m,clearance_scope,safety_intervention_ticks,wall_time_s,model_sha256,run_directory
-pure_pursuit,42,none,True,goal_reached,,0.38775000000000026,9.6,0,,,0,10.718678100001853,,F:\airace\lite2_sim\runs\mujoco_20261116_171102_b562a7
-pure_pursuit,43,none,True,goal_reached,,0.38775000000000026,9.6,0,,,0,10.528046400002495,,F:\airace\lite2_sim\runs\mujoco_20261116_171112_33879e
-pure_pursuit,45,none,True,goal_reached,,0.38775000000000026,9.6,0,,,0,10.335266500002035,,F:\airace\lite2_sim\runs\mujoco_20261116_171123_9268a6
-local_sampling,42,none,True,goal_reached,,0.4065000000000003,6.05,0,,,0,8.410782099999778,,F:\airace\lite2_sim\runs\mujoco_20261116_171133_393749
-local_sampling,43,none,True,goal_reached,,0.4065000000000003,6.05,0,,,0,8.678880299998127,,F:\airace\lite2_sim\runs\mujoco_20261116_171142_485529
-local_sampling,45,none,True,goal_reached,,0.4065000000000003,6.05,0,,,0,9.400994499999797,,F:\airace\lite2_sim\runs\mujoco_20261116_171151_2585c8

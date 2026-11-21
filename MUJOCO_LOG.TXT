@@ -1,2 +1,0 @@
-WARNING Wed Nov 18 22:32:16 2026: Error opening file 'F:\airace_clean\ros1_ws\src\resources\training-package-v8\robotics-bench-go2-competition-training-resources\scene\mujoco\competition-course.mjb'
-
