@@ -11,6 +11,15 @@ sessions/
 onboard_data/
 evidence/
 *.log
+# Test/runtime map bundles (tests are expected to redirect their data root)
+/host_ui/maps/mapped_*/
+# Untracked third-party bundle kept outside version control
+/airace-nav2-rosbags/
+/navigation_benchmark/results/**/terminal_data/
+/navigation_benchmark/results/**/*.zip
+/research/rescue_vision/training_smoke/
+/research/rescue_vision/**/predictions.json
+/docs/acceptance/m25_ipc_replay*.jsonl
 # Build artifacts
 build/
 devel/
@@ -33,3 +42,6 @@ MUJOCO_LOG.TXT
 _archive/
 *.orig
 *.bak
+
+.coverage
+.coverage.*
