@@ -1,0 +1,69 @@
+{
+  "body_frame": "base_link",
+  "cloud_frame": "rslidar",
+  "floor": {
+    "frame": "odom",
+    "plane": [
+      -0.38024657501401193,
+      -0.28608275706359143,
+      0.8795278194188999,
+      -0.6941742356698611
+    ],
+    "uncertainty_m": 0.036213311051183465,
+    "verified": true
+  },
+  "layout": {
+    "azimuth_order": "decreasing",
+    "columns": 1800,
+    "decimate": 16,
+    "order": "row_major",
+    "rows": 16,
+    "verified": true
+  },
+  "model": {
+    "alignment_margin_m": 0.3,
+    "max_angular_gap_rad": 0.16892045350777884,
+    "max_angular_motion_rad_s": 0.1,
+    "max_linear_motion_m_s": 0.1,
+    "max_odom_gap_s": 0.3,
+    "max_range_m": 2.5,
+    "max_scan_duration_s": 0.15591001510620117,
+    "min_range_m": 0.5,
+    "minimum_obstacle_height_m": 0.2,
+    "minimum_obstacle_width_m": 0.2,
+    "obstacle_max_height_m": 0.9,
+    "odom_timeout_s": 0.5,
+    "pose_error_m": 0.02,
+    "radial_step_m": 0.25,
+    "sensor_timeout_s": 0.5,
+    "verified": true
+  },
+  "odom_frame": "odom",
+  "sensor_to_base": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.243
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.058
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "verified": true
+}

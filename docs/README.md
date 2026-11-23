@@ -28,7 +28,6 @@
 
 **上位机（host_ui）**
 - [实机检查清单](subsystems/host_ui/REAL_ROBOT_CHECKLIST.md) · [桌面版使用说明](subsystems/host_ui/桌面版使用说明.md)
-- [轻量控制台说明](subsystems/host_ui/LITE2_CONSOLE_README.md)（已退役，唯一静态根为 `host_ui/web`）
 
 **基准（benchmark）**
 - [验收说明](subsystems/benchmark/ACCEPTANCE.md) · [实施状态](subsystems/benchmark/IMPLEMENTATION_STATUS.md)

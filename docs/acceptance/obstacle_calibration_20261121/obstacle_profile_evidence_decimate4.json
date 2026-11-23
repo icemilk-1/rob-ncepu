@@ -1,0 +1,60 @@
+{
+  "assumptions": [
+    "sensor mount transform is taken from the live /tf_static value; it is not tape-measured",
+    "minimum_obstacle_height_m=0.20 and minimum_obstacle_width_m=0.10 are conservative design values; low-obstacle detection has NOT been physically validated",
+    "min_range_m=0.50 and max_range_m=2.50 are the operating range chosen for indoor stopping",
+    "obstacle_max_height_m=0.90 stays inside the 16-line lidar's height coverage at max_range",
+    "max_linear_motion_m_s=max_angular_motion_rad_s=0.1 are initial conservative bounds; observations become invalid above them",
+    "azimuth decimation=4 keeps every 4th column (450 of 1800); nearest-distance and coverage impact must be confirmed by the static obstacle tests",
+    "bridge-side obstacle_calibration is NOT set by this tool; motion remains gated by calibrated=false"
+  ],
+  "azimuth_order": "decreasing",
+  "band_counts": {
+    "all_band": 4634,
+    "outside_self": 3548,
+    "within_range": 3551
+  },
+  "cloud_frame": "rslidar",
+  "cloud_size": [
+    1800,
+    16
+  ],
+  "cloud_topic": "/rslidar_points",
+  "decimate": 4,
+  "floor_fit": {
+    "candidates": 1735,
+    "floor_z_at_origin_m": 0.4287139339073665,
+    "inliers": 670,
+    "plane_base": [
+      -0.0016781534171804262,
+      0.00272475235423075,
+      0.9999948797497499,
+      0.37112202216225587
+    ],
+    "residual_p95_m": 0.020396998798794246,
+    "robust_sigma_m": 0.008458831216946036,
+    "uncertainty_m": 0.030376493650838107
+  },
+  "measured_at": "2018-01-29 00:07:20",
+  "measured_max_angular_gap_rad": 0.014595306995124346,
+  "measured_max_cloud_gap_s": 0.10170793533325195,
+  "measured_max_odom_gap_s": 0.10290288925170898,
+  "measured_odom_jitter_m": 0.001627206802368164,
+  "odom_frame": "odom",
+  "odom_topic": "/odom",
+  "self_check": {
+    "points": 3551,
+    "reason": null,
+    "regions": 22,
+    "required_margin_m": null,
+    "valid": true
+  },
+  "sensor_position_base_m": [
+    0.243,
+    0.0,
+    0.058
+  ],
+  "source_age_at_receipt_s": 0.013849735260009766,
+  "tf_source": "direct",
+  "valid_columns": 450
+}

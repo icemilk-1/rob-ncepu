@@ -3,6 +3,18 @@
 本工作区包含 Lite2 上位机、机载影子导航、ROS1 接入、共享导航核心和基准/审计脚本。
 **官方场地仿真不在本仓库**，已迁到 [F:/airace_projects/simulation](F:/airace_projects/simulation/README.md)；旧工作区 `F:\airace` 只读保留作历史参考。
 
+## 仿真边界
+
+仿真器与真机/上位机代码分开维护。仓库内与仿真相邻的代码属于共享实现或验收证据，**不要整块外迁**：
+
+| 位置 | 性质 | 处理 |
+| --- | --- | --- |
+| `lite2_sim/controllers/sensor_capture/navigation_core/` | 上位机与机载共用的导航算法；`exploration_adapters.py`、`sim_frontier_port.py` 是 MuJoCo 算法的 Host 侧适配 | 保留；`host_ui` 与机载运行时直接 import |
+| `navigation_benchmark/` | 混放 MuJoCo 专有脚本（`scan_race_benchmark.py`、`audit_flat_observation_coverage.py`）、真机录包回放（`p5_*`、`replay_real_data.py`）与验收证据（`results/`） | 只能按文件拆分，不能整包外迁 |
+| `lite2_sim/tools/replay_navigation.py`、`lite2_sim/hardware/replay_lite2_trial.py` | 离线回放入口 | 保留，随部署包发布 |
+
+规则：新增 MuJoCo 场景、`mujoco` 依赖、`run_mujoco` 入口或仿真运行目录，请放到外部仿真工作区；本仓库只保留共享算法、上位机/机载运行时和验收证据。仿真通过不等于实机通过。
+
 ## 目录地图
 
 ```
@@ -19,8 +31,6 @@ airace_clean/
 ├── ros1_ws/src/vendor/       # 真机支撑栈：Lite3_Navigation / Lite3_SLAM / m-explore
 ├── scripts/                  # 环境检查、时钟核查、catkin 链接、systemd 安装
 ├── deploy/lite2_autostart/   # 开机自启：systemd 模板、安装/回滚、Xavier 同步
-├── onboard_lite/             # 机载 HTTP 入口的兼容包装（旧入口）
-├── lite2_console/            # 轻量网页控制台的静态资源 + Windows 快捷方式
 ├── dist/                     # 两个冻结部署包（现场清单引用）
 └── docs/                     # 唯一文档入口，见 docs/README.md
 ```
@@ -45,7 +55,7 @@ python host_ui/run.py --link mock --config host_ui/config.example.json --no-open
 必须显式传 `--config`，否则会读取 `%LOCALAPPDATA%\Lite2HostUI` 下的持久配置（录制开关可能指向旧工作区）。
 入口与链路说明见 [host_ui/README.md](host_ui/README.md)。
 
-### 3. 机载影子导航（Xavier，无运动权限）
+### 3. 机载导航（Xavier，execute 轨道）
 ```bash
 cd <deploy root>
 python -m lite2_sim.onboard --config host_ui/config.json --ledger onboard_data/tasks.json --port 8720
@@ -53,40 +63,51 @@ python -m lite2_sim.onboard --config host_ui/config.json --ledger onboard_data/t
 现场部署、只读前置、systemd 安装与回滚：[docs/operations/deployment-checklist.md](docs/operations/deployment-checklist.md)。
 外部依赖（机器人已装，不在仓库）：`hdl_graph_slam`、`rslidar_pointcloud`、厂商 SDK bridge、ROS Melodic 基础包。
 
-## 测试
+## 统一测试、打包与部署
 
-```powershell
-# 上位机（跨包测试 venv）
-.\lite2_sim\.venv-host-tests\Scripts\python.exe -m pytest host_ui/tests -q
+使用 Python 3.10+ 和 Node.js，安装测试依赖后运行：
 
-# 机载/共享核心（pytest 才能收集全部用例；run_tests.py 只覆盖 unittest 用例）
-.\lite2_sim\.venv-host-tests\Scripts\python.exe -m pytest lite2_sim/tests -q
-
-# 前端契约
-node host_ui/tests/communication_frontend.cjs
+```sh
+python -m pip install -r requirements-test.txt
+make test
 ```
-测试策略与已知失败见 [docs/design/testing.md](docs/design/testing.md)。
+
+Windows 环境可用 `python scripts/test_offline.py` 执行同一套检查。历史真机回放可通过
+`AIRACE_REPLAY_TELEMETRY` 指向本地归档的原始 `telemetry.jsonl`。
+
+`make bundle BUNDLE_ROOT=dist/lite2-bundles` 生成导航移植包、机载 Shadow 包与搜救视觉覆盖包。
+Xavier 服务安装使用 [现场部署清单](docs/operations/deployment-checklist.md)。
+机载主入口为 `python -m lite2_sim.onboard`，`python -m lite2_sim` 调用同一入口。
+
+上位机默认启用共享导航核心，由 `unified_frontier.py` 负责前沿状态机，
+`exploration_grid.py` 负责栅格搜索，`exploration_adapters.py` 连接仿真。
+`sim_ported` 供算法对照。显式设置 `explore.shared_core_enabled=false` 可复现旧上位机路径。
+`planner.py` 对应既有仿真会话的 A* 实现。
+
+仓库许可见 [LICENSE](LICENSE)，第三方组件见 [许可声明](THIRD_PARTY_NOTICES.md)。
 
 ## 验收状态（摘要，不得合并口径）
 
 - **已通过（仿真/离线）**：官方场地 check 与点目标导航（0.0957 m）、场景无关核心回归、机载/搜救 pytest、P6-VISION 第 8 阶段离线 15/15。
 - **OFFLINE-ONLY**：上位机全量 pytest（既有 4 项失败，含缺失的历史 session 夹具）；机载影子在 WSL/Windows 的联测。
-- **NEEDS-HW**：Xavier/aarch64 启动、断连停车、定位完整时效、P6-VISION 第 9 阶段。
+- **NEEDS-HW**：Xavier/aarch64 启动、断连停车、定位完整时效、P6-VISION 第 9 阶段、自主 GOTO 运动（S0）。
+- **VERIFIED（真机）**：开机自启三单元、站/趴、急停→网页复位→固件恢复、claim→arm、手动遥控 ≤0.10 m/s（2026-11-21，见 [两小时交付记录](docs/acceptance/两小时交付_20261121.md)）。手动遥控通过 ≠ 自主运动验收。
 - **BLOCKED / 未通过**：实机运动（S0 全项）、SDK 控制权切换、独立 3-D 障碍门禁、自主探索功能指标（覆盖不足/提前完成）。
 - 详细矩阵：[docs/audit/验收状态矩阵_20261118.md](docs/audit/验收状态矩阵_20261118.md)。仿真通过 ≠ 实机通过，影子运行 ≠ 运动验收。
 
 ## 安全边界
 
-机载控制器不发布 SDK 指令、不发布 `/airace/cmd_vel`；`/airace/onboard/candidate` 仅诊断建议。无运动权限切换实现。
+机载控制器不发布 ROS `/airace/cmd_vel`；execute 模式下运动经 Unix socket → 厂商桥在租约/SafetyCore 门禁下输出，`/airace/onboard/candidate` 仅在 shadow 模式作为诊断。手动遥控已于 2026-11-21 真机验证；自主 GOTO 运动仍未通过 S0。障碍门禁按操作员决定暂时关闭，进入自主探索前必须部署障碍节点与标定并重新开启。
 任何实机运动前须现场授权、空旷平地、物理急停与监护员，并按 [S0 实机门禁](docs/subsystems/onboard/S0_REAL_ACCEPTANCE.md) 逐项通过。
 
 ## 归档与里程碑
 
-- 本地大件（`tmp_test/`、`tmp/`、`legacy/`、重复 venv、下载的 aarch64 runtime）已移到 `F:\airace_archive\20261121\`，不进入 git。
+- 本地大件（`tmp_test/`、`tmp/`、`legacy/`、重复 venv、下载的 aarch64 runtime）与过期文档/旧计划已移到 `F:\airace_archive\20261121\`（文档子目录 `docs_pruned_20261121\`），不进入 git。
+- 2026-11-23 交付前清理：退役的 `lite2_console/`、`onboard_lite/`、两个旧 `.spec` 与 `tmp/`、`tmp_test/`、`airace-nav2-rosbags/` 已移到 `F:\airace_archive\20261123_cleanup\`；测试写进 `host_ui/maps` 的产物已修复并清理。
 - Git tag：`nav-baseline`（官方场地仿真）、`vision-integrated`（视觉离线）；`robot-validated` 尚未达成。
 - 文档入口：[docs/README.md](docs/README.md)。
 
 ## 参考
 
-- 审计与迁移：[代码审计报告](docs/audit/代码审计报告_20261118.md) · [迁移清单](docs/audit/迁移清单_20261118.md) · [验收状态矩阵](docs/audit/验收状态矩阵_20261118.md)
+- 架构与验收：[架构审计](docs/design/architecture_audit.md) · [验收状态矩阵](docs/audit/验收状态矩阵_20261118.md)；过期审计与迁移清单已归档。
 - 旧工作区（只读参考/回滚）：`F:\airace`

@@ -12,39 +12,13 @@ python navigation_benchmark/replay_real_data.py
 
 The output directory contains `commands.csv`, `summary.json`, and `report.md`. Historical telemetry does not contain synchronized maps, paths, or raw sensor observations, so the CSV preserves recorded commands and does not invent replacement controller decisions.
 
-## MuJoCo course comparison
+## MuJoCo course comparison（已外迁）
 
-MuJoCo commands in this document now run from [F:/airace_projects/simulation](F:/airace_projects/simulation/README.md). Historical reference-course assets are in `F:\airace`.
+MuJoCo 仿真器、`benchmark_mujoco.py`、`.venv-mujoco` 和运行产物都在 [F:/airace_projects/simulation](F:/airace_projects/simulation/README.md)；本仓库没有 `benchmark_mujoco.py`。历史课程对比与故障矩阵的中文命令在该工作区执行。
 
-Use the MuJoCo virtual environment to compare Pure Pursuit and local velocity sampling over the reference course and fixed seeds 42, 43, and 45.
+本目录仍有两个直接 `import mujoco` 的脚本，需要外部仿真工作区的 MuJoCo 环境：
 
-```powershell
-lite2_sim/.venv-mujoco/Scripts/python.exe navigation_benchmark/benchmark_mujoco.py
-```
+- `scan_race_benchmark.py`：官方场地静态几何与射线基准。
+- `audit_flat_observation_coverage.py`：平地观测覆盖审计。
 
-Add an existing 2997-input PPO model to include the learned controller.
-
-```powershell
-lite2_sim/.venv-mujoco/Scripts/python.exe navigation_benchmark/benchmark_mujoco.py --ppo-model lite2_sim/runs/rl_20261113/tracking_refined_45/policy.zip
-```
-
-Run either deterministic input fault against the same seed set.
-
-```powershell
-lite2_sim/.venv-mujoco/Scripts/python.exe navigation_benchmark/benchmark_mujoco.py --fault localization_drift --seeds 42
-lite2_sim/.venv-mujoco/Scripts/python.exe navigation_benchmark/benchmark_mujoco.py --fault body_occupancy --seeds 42
-```
-
-Each result retains the native run directory and per-stage course evidence. Summary metrics include course success, traveled distance, elapsed simulation time, collision stops, manual interventions, sampled clearance using MuJoCo geometry distance, navigation-tick compute time, and wall time. Final refreshed clearance covers the executor envelope against every group-3 collision geometry using truth poses and recorded stage height settings, sampled at approximately 400 poses. Per-run clearance_scope states the exact scope; older fallback results cover rubble only. The MuJoCo truth evaluator remains separate from injected localization and occupancy inputs. Physical Lite2 validation is not implied.
-
-`--refresh-existing --out <directory>` enriches an existing `runs.json` with native summary fields and recomputes clearance from its saved scene and truth trajectory when the original run predates clearance logging.
-
-The real-data replay also writes `dataset_manifest.json` with hashes, available fields, record counts, time ranges where known, and the evidence linking each file. Missing synchronization and sensor fields remain explicit.
-
-To run the complete fault matrix across the three controllers and seeds 42/43/45:
-
-```powershell
-lite2_sim/.venv-mujoco/Scripts/python.exe navigation_benchmark/benchmark_mujoco.py --seeds 42 43 45 --ppo-model lite2_sim/runs/rl_20261113/tracking_refined_45/policy.zip --faults body_occupancy localization_drift --out navigation_benchmark/results/unified_fault_matrix
-```
-
-Each fault receives a separate child directory. The parent ledger combines every completed run and retains fault labels on failure records. Both faults use the complete seven-stage course unless `--course-stage` explicitly narrows the run.
+其余 `p5_*`/`p6_*`、`replay_real_data.py` 是录包回放、机载部署与验收脚本，不依赖 MuJoCo；其中 `p5_connection.py`、`replay_real_data.py`、`audit_matrix.py`、`p3_1_geometry.py`、`p5_analyze.py` 被 `host_ui` 或其测试引用，不能整包外迁。

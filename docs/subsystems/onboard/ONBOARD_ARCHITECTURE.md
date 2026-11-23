@@ -1,6 +1,6 @@
 # P6-ONBOARD architecture
 
-2026-11-17。当前部署为机载影子服务，运动输出权限关闭。
+2026-11-17。当前部署为机载 execute 服务（2026-11-21 起）：手动遥控已真机 VERIFIED，自主 GOTO 运动仍待 S0 现场验收
 
 Xavier 上 Python3.10 进程直接复用 HostNode、PointNavigator、SafetyCore 及 navigation_core。ROS Melodic Python2 ingress 在同机通过 Unix socket 输送地图、状态、原始时间戳 TF 匹配结果。前沿与 A* 继续调用已有实现。MuJoCo 和 Replay 继续使用同一 navigation_core 源文件。
 

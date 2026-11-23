@@ -22,6 +22,16 @@ Lite2 机器狗搜救导航工程。本仓库是 **ROS1/机载工作区**；官�
 - 部署根必须包含 `lite2_sim/hardware`、`deploy/lite2_autostart`、`host_ui/config.json`。
 - `host_ui/web` 是 HTTP 静态根（`server.py` 的 `WEB_DIR`），不要移动。
 
+## 仿真边界
+
+官方 MuJoCo 仿真在 `F:/airace_projects/simulation`，**不在本仓库**。不要向本仓库新增仿真场景、`mujoco` 依赖、`run_mujoco` 入口或仿真运行产物。
+
+以下代码与仿真相邻，但被真机/上位机链路直接使用，**不得以"仿真"为由迁出**：
+
+- `lite2_sim/controllers/sensor_capture/navigation_core/`（含 `exploration_adapters.py`、`sim_frontier_port.py`）：`host_ui` 与机载运行时直接 import。
+- `navigation_benchmark/`：混放 MuJoCo 专有脚本（`scan_race_benchmark.py`、`audit_flat_observation_coverage.py`）、真机录包回放（`p5_*`、`replay_real_data.py`）与验收证据（`results/`）。`p5_connection.py`、`replay_real_data.py`、`audit_matrix.py`、`p3_1_geometry.py`、`p5_analyze.py` 被 `host_ui` 或其测试引用，不能整包移动。
+- `lite2_sim/tools/replay_navigation.py`、`lite2_sim/hardware/replay_lite2_trial.py`：离线回放入口，随部署包发布。
+
 ## 常用命令
 
 Windows 上 **git 不在 PATH**，用 `D:\Git\Git\cmd\git.exe`。
@@ -30,9 +40,8 @@ Windows 上 **git 不在 PATH**，用 `D:\Git\Git\cmd\git.exe`。
 python scripts/check_environment.py
 
 # 回归
-.\lite2_sim\.venv-host-tests\Scripts\python.exe -m pytest host_ui/tests -q
-.\lite2_sim\.venv-host-tests\Scripts\python.exe -m pytest lite2_sim/tests -q
-node host_ui/tests/communication_frontend.cjs
+python -m pip install -r requirements-test.txt
+python scripts/test_offline.py
 
 # 上位机 mock（必须显式 --config；示例配置录制关闭）
 python host_ui/run.py --config host_ui/config.example.json --link mock --no-open
@@ -41,8 +50,7 @@ python host_ui/run.py --config host_ui/config.example.json --link mock --no-open
 python -m lite2_sim.onboard --config host_ui/config.json --ledger onboard_data/tasks.json --port 8720
 ```
 
-已知基线：`host_ui/tests` 有 4 项既有失败（2 项缺 `host_ui/sessions/.../telemetry.jsonl`、2 项鉴权/凭据环境差异）。
-`lite2_sim/tests` 全量在 Windows 上可能挂起，验证时优先跑定向子集。
+Linux 可使用 `make test`。历史真机回放数据通过 `AIRACE_REPLAY_TELEMETRY` 指定。
 
 ## 证据分级（汇报必须分档）
 
@@ -58,8 +66,11 @@ python -m lite2_sim.onboard --config host_ui/config.json --ledger onboard_data/t
 
 ## 安全边界（不要在未经授权时突破）
 
-- 机载控制器不发布 SDK 指令、不发布 `/airace/cmd_vel`；运动输出按设计关闭。
+- 机载控制器不发布 ROS `/airace/cmd_vel`；运动只能经 `OnboardExecutionTransport` → Unix socket → 厂商桥（`lite2_live.py`）在租约与 SafetyCore 门禁下输出。execute 轨道已于 2026-11-21 部署，手动遥控真机 VERIFIED；**自主 GOTO 运动仍待 S0 现场验收**。
+- 障碍门禁按操作员 2026-11-21 决定关闭（`AIRACE_OBSTACLE_GATE=0`，`LITE2_REQUIRE_OBSTACLE_GUARD=0`）；进入自主探索前必须部署 `obstacle_sensor_node` + 实测包络标定并重新开启，不得把诊断模式写成碰撞保护已启用。
+- 首动 profile（`first_motion`）代码默认限制 0.10 m/s、GOTO ≤2 m、电量 ≥25%、里程 ≤2.5 m；部署档按 2026-11-22 操作员现场决定：**阶段限制（距离/电量/里程）已删除（0 = 关闭）**，导航线速度/角速度范围 **0–3 m/s / 0–3 rad/s 可调**（配置钳制与桥侧 `execution_guard` 硬上限为 3.0；桥侧需同步部署目录并重启才生效），当前导航档位 1.0 m/s / 0.5 rad/s。安全门禁（急停/状态/租约/深度/加速度）保持不变。
 - 真实运动是独立的 S0 门禁轨道：需现场授权、物理急停、监护人、低速短行程。参见 `docs/subsystems/onboard/S0_REAL_ACCEPTANCE.md`。
+- 操作员 2026-11-22 决定：所有速度/加速度/角速度**配置上限**按 **0–3（m/s、m/s²、rad/s）可调**。这是可配置上限，不是推荐运行速度；实际任务档位、S0 门禁与现场监护不变。厂商手册前向上限 0.6 m/s，桥侧 `execution_guard` 现有 2.0 硬上限需单独部署/重启才能到 3.0。
 - 不升级 OS/ROS，不改包名/话题/TF/launch 引用。
 - 旧工作区 `F:\airace` 只读，任何写入都视为事故。
 - 跑上位机验收必须显式 `--config`，避免写入 `F:\airace`。
@@ -73,3 +84,5 @@ python -m lite2_sim.onboard --config host_ui/config.json --ledger onboard_data/t
 ## 文档
 
 唯一入口 [docs/README.md](docs/README.md)。设计/计划在 `docs/design/`，部署在现场清单 `docs/operations/deployment-checklist.md`，验收证据在 `docs/acceptance/`。
+
+只读该索引列出的当前文档。旧方案、历史记录和过期审计已移到 `F:\airace_archive\20261121\docs_pruned_20261121\`（清单见该目录 `MANIFEST.md`），**不要恢复到仓库或纳入上下文**；需要查历史时查外部归档或 `git log -- docs/`。

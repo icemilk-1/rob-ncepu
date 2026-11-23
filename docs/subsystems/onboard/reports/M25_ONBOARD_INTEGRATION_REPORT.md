@@ -33,14 +33,14 @@ Windows pytest 在通过摘要后报告过清理 `pytest-current` 临时链接�
 
 Windows 联测报告中，两客户端以同一 `command_id` 提交得到同一 task，其中一个返回 `duplicate=true`；相同 ID 更换命令内容返回 conflict。WS cancel ACK 的范围明确为 `shadow_candidate_only`，`sdk_stop_confirmed=false`。断线任务保持 paused，重连不会自动重投。
 
-IPC 日志 [`m25_ipc_replay_final.jsonl`](../../../acceptance/m25_ipc_replay_final.jsonl) 是持续健康输入回放；另有 invalid localization、stopped input 和 socket reconnect 故障日志。[`m25_ipc_task_ingress.jsonl`](../../../acceptance/m25_ipc_task_ingress.jsonl) 向 IPC 注入 GOTO 后，因回放不移动机器人/模拟位姿而最终转为 stuck，这是无运动 Shadow 情境下的预期观察，不是实机规划验收。
+IPC 日志 `m25_ipc_replay_final.jsonl`（归档至 `F:/airace_archive/20261121/repository_artifacts/docs/acceptance/`） 是持续健康输入回放；另有 invalid localization、stopped input 和 socket reconnect 故障日志。[`m25_ipc_task_ingress.jsonl`](../../../acceptance/m25_ipc_task_ingress.jsonl) 向 IPC 注入 GOTO 后，因回放不移动机器人/模拟位姿而最终转为 stuck，这是无运动 Shadow 情境下的预期观察，不是实机规划验收。
 
 ## 候选包
 
 - ZIP：`dist/onboard-shadow-m25-20261119/lite2_onboard_shadow_m25.zip`
 - SHA-256：`2762f15b5a333044bbb5a469fc6a1f5dac66a1d8ea775e36ac534e5c208f9b47`
 - 清单：包内 `MANIFEST.json` 和 `SHA256SUMS`；78 个源文件，11 个选定导航核心文件通过 Python 3.6 AST 语法检查。
-- Windows 解压目录：`docs/acceptance/evidence/m25_extracted_bundle_20261119`。解压副本在 WSL 编译、导入后实际启动，Windows 访问 `/api/health` 成功；其身份为 `d2292e6ff27ae21c82172ab4b22fad85`，并报告运动输出关闭。服务已停止，WSL 临时状态已清理。
+- Windows 解压目录已归档至 `F:/airace_archive/20261121/repository_artifacts/docs/acceptance/evidence/m25_extracted_bundle_20261119/`。解压副本在 WSL 编译、导入后实际启动，Windows 访问 `/api/health` 成功；其身份为 `d2292e6ff27ae21c82172ab4b22fad85`，并报告运动输出关闭。服务已停止，WSL 临时状态已清理。
 - Runtime/API 要求 Python 3.10+。ROS Melodic ingress 仍为单独 ROS/Python 进程。现有 systemd unit 带有 `/home/ysc/airace_p6_onboard/source` 站点路径，只能作为模板，部署前必须按现场路径审核修改。
 
 ## 现场只读检查与回滚

@@ -1,4 +1,4 @@
-# 部署与现场清单（2026-11-20）
+# 部署与现场清单（2026-11-21）
 
 本清单是现场部署的唯一入口。它记录权威文件位置、证据等级、只读前置检查和执行顺序，
 并说明 2026-11-20 整理时移走/修正的内容。
@@ -7,8 +7,8 @@
 
 | 用途 | 权威路径 | 说明 |
 | --- | --- | --- |
-| 厂商桥接、执行门禁、ROS 节点、启动脚本 | `lite2_sim/hardware/` | 唯一部署源；只从这里推送 |
-| systemd 单元 | `lite2_sim/hardware/airace-*.service` | 已改为 `@DEPLOY_ROOT@` / `@DEPLOY_USER@` 模板，用 `scripts/install_onboard_units.sh` 渲染 |
+| 厂商桥接、执行门禁、ROS 节点、启动脚本 | `lite2_sim/hardware/` | 由现行安装器和 ROS 启动脚本引用 |
+| systemd 安装入口 | `deploy/lite2_autostart/install.sh` | 安装 vendor bridge、nav-stack 和 web-console，清理重复的 ingress/navigation 单元 |
 | 上位机 | `host_ui/` | 启动必须显式 `--config host_ui/config.json` |
 | 首次低速运动候选包 | `dist/lite2-day-candidate-20261120/` | 冻结包，含现场操作单与记录模板 |
 | 机载影子候选包 | `dist/onboard-shadow-m25-20261119/` | 冻结包，仅 Shadow |
@@ -49,7 +49,8 @@ Xavier（`ssh ysc@192.168.1.103`，只读）：
 /usr/bin/python3 -V
 /usr/bin/python -V
 bash <部署根>/scripts/check_xavier_time.sh
-systemctl show airace-onboard-navigation.service airace-onboard-ingress.service \
+systemctl show airace-vendor-bridge.service airace-nav-stack.service airace-web-console.service \
+  airace-onboard-navigation.service airace-onboard-ingress.service \
   -p LoadState -p ActiveState -p MainPID -p FragmentPath --no-pager
 ss -lntp 'sport = :8720'
 ps -eo pid,ppid,cgroup,args | grep -E '[l]ite2_sim.onboard|[o]nboard_ros_ingress|[l]ite2_live'
@@ -62,26 +63,47 @@ ps -eo pid,ppid,cgroup,args | grep -E '[l]ite2_sim.onboard|[o]nboard_ros_ingress
 - 同一 ledger 只有一个 owner；8720 监听 PID 的 cgroup 与预期启动方式一致。
 - 桥接和机载导航不要同时用 systemd 与 roslaunch 两种方式启动。
 
-## 4. 安装 systemd 单元（可选）
+## 4. 安装 systemd 单元
 
-单元是模板，不能直接 `cp` 到 `/etc/systemd/system`。在 Xavier 上：
+在现场确认可切换控制权和重启服务后，在 Xavier 的源码根目录执行：
 
 ```bash
-cd ~/airace_clean
-sudo bash scripts/install_onboard_units.sh --deploy-root "$PWD" --user ysc
+sudo bash deploy/lite2_autostart/install.sh --deploy-root "$PWD" --user ysc
 ```
 
-脚本只做渲染 + `daemon-reload`，**不启动任何服务**；`--enable` 也只设置开机自启。
-安装后先 `systemctl cat airace-vendor-bridge.service` 核对路径，再逐项启动：
+安装器会启用并重启 nav-stack 和 web-console。它会启动新装的 vendor bridge，并在桥接
+drop-in 有变化时重启正在运行的桥接。控制权文件缺失或处于 `host` 模式时，安装器会将其写为
+`release`。安装器也会停用并移除旧的独立 ingress/navigation 单元。
+
+安装后检查服务、端口和 ROS 话题：
 
 ```bash
-sudo systemctl start airace-vendor-bridge.service
+systemctl status airace-vendor-bridge.service airace-nav-stack.service airace-web-console.service --no-pager
+ss -lntp 'sport = :8720'
 rostopic echo -n 1 /airace/execution
-sudo systemctl start airace-onboard-ingress.service
 rostopic echo -n 1 /airace/onboard/ingress_status
 ```
 
-机载导航也可以不用 systemd，按 `lite2_sim/ONBOARD_ROS1.md` 用 `roslaunch` 启动；两种方式二选一。
+从 Windows 同步并安装时可运行 `deploy/lite2_autostart/deploy_xavier.ps1`，该脚本调用同一个安装器。
+按 `lite2_sim/ONBOARD_ROS1.md` 手动排障前，先停止对应的 systemd 服务以避免重复启动。
+
+### 部署前预览与观测
+
+在 Xavier 的机载 Python 3.10 虚拟环境内安装已锁定的依赖：
+
+```bash
+python -m pip install --require-hashes -r lite2_sim/requirements-onboard-lock.txt
+python -m pip check
+python -m lite2_sim.onboard --help
+bash deploy/lite2_autostart/install.sh --deploy-root "$PWD" --user ysc --render-dir /tmp/airace-unit-preview
+```
+
+安装器关闭桥接和机载执行的障碍门禁，障碍数据保留用于诊断。按 §5 现场执行顺序完成低速点动与停车验证。
+
+`/api/metrics` 复用 HTTP API 的认证，提供进程运行时间、链路状态、急停状态和最新状态帧时龄。
+服务标准输出由 journald 管理。若现场旧桥接仍写入 `/tmp/airace_bridge.log`，
+可将 `deploy/lite2_autostart/airace-bridge.logrotate` 安装到 `/etc/logrotate.d/airace-bridge`，
+并用 `logrotate -d /etc/logrotate.d/airace-bridge` 验证规则。
 
 ## 5. 现场执行顺序（A 轨道优先）
 
@@ -129,7 +151,7 @@ python host_ui/tools/real_robot_acceptance.py --allow-motion --confirm "现场�
 - 根目录 29 个与 `lite2_sim/hardware/` 重复的文件曾移入 `legacy/root_duplicates_20261120/`；2026-11-21 结构整理时已归档到 `F:\airace_archive\20261121\legacy\root_duplicates_20261120\` 并从 git 移除。
 - `host_ui/README.md` 与 `docs/subsystems/host_ui/REAL_ROBOT_CHECKLIST.md` 中 `cd F:\airace` 改为 `F:\airace_clean`；
   删除对不存在脚本的调用，替换为工作区现有工具。
-- 三个 systemd 单元改为模板；新增 `scripts/install_onboard_units.sh`。
+- systemd 安装统一由 `deploy/lite2_autostart/install.sh` 执行。
 - `run_bridge_service.sh` 改为在脚本自身目录启动，不再依赖旧的部署根路径；
   `run_onboard_ros_ingress.sh` 支持 `AIRACE_EVIDENCE_ROOT`，证据默认写回部署根 `evidence/`。
 
