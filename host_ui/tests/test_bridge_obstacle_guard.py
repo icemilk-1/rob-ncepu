@@ -77,8 +77,9 @@ def test_onboard_command_acceleration_limits_actual_sender_before_geometry_check
     world = ready_bridge()
     calibrate(world)
     observe(world)
-    world.scope["obstacle_calibration"].update(
-        max_onboard_forward_accel_m_s2=0.2, max_onboard_yaw_accel_rad_s2=0.4)
+    # Acceleration now comes from the per-command field (UI → host → transport),
+    # never from obstacle_calibration (2026-11-22 v4).
+    world.scope["command_accel"][:] = [0.2, 0.4]
     lease = world.scope["onboard_lease"] = OnboardCommandLease()
     lease.acquire(world.clock.now)
     world.scope["last_onboard_output"][2] = world.clock.now - 0.1
@@ -86,6 +87,67 @@ def test_onboard_command_acceleration_limits_actual_sender_before_geometry_check
     diagnostic = tick(world)
     assert diagnostic["sent"] == pytest.approx([0.008, 0.016])
     assert diagnostic["obstacle_guard"]["reason"] == "clear"
+
+
+def _leased_world():
+    world = ready_bridge()
+    calibrate(world)
+    observe(world)
+    lease = world.scope["onboard_lease"] = OnboardCommandLease()
+    token = lease.acquire(world.clock.now)
+    world.control["depth_time"] = world.clock.now
+    world.command[:] = [0.0, 0.0, world.clock.now]
+    world.scope["last_onboard_output"][:] = [0.0, 0.0, 0.0]
+    return world, token
+
+
+def _velocity(world, token, sequence, **extra):
+    request = dict(action="velocity", token=token, sequence=sequence,
+                   linear_m_s=0.5, angular_rad_s=0.0,
+                   created_monotonic_s=world.clock.now)
+    request.update(extra)
+    return world.scope["local_control"](request)
+
+
+def test_per_command_acceleration_reaches_the_sender():
+    world, token = _leased_world()
+    assert _velocity(world, token, 1, max_accel_m_s2=0.5,
+                     max_yaw_accel_rad_s2=0.25)["ok"]
+    diagnostic = tick(world)
+    assert diagnostic["sent"] == pytest.approx([0.02, 0.0])
+
+
+def test_obstacle_calibration_cannot_override_per_command_acceleration():
+    world, token = _leased_world()
+    world.scope["obstacle_calibration"].update(
+        max_onboard_forward_accel_m_s2=0.2, max_onboard_yaw_accel_rad_s2=0.4)
+    assert _velocity(world, token, 1, max_accel_m_s2=0.5,
+                     max_yaw_accel_rad_s2=0.25)["ok"]
+    diagnostic = tick(world)
+    assert diagnostic["sent"] == pytest.approx([0.02, 0.0])
+
+
+def test_missing_acceleration_fields_fall_back_to_hard_constants_and_warn_once():
+    world, token = _leased_world()
+    assert _velocity(world, token, 1)["ok"]
+    diagnostic = tick(world)
+    # First frame from zero: hard constant 3.0 * 0.04 s = 0.12 m/s.
+    assert diagnostic["sent"] == pytest.approx([0.12, 0.0])
+    warnings = [event for event in world.events if event[0] == "motion_accel_default"]
+    assert len(warnings) == 1
+    assert _velocity(world, token, 2)["ok"]
+    tick(world)
+    assert len([event for event in world.events
+                if event[0] == "motion_accel_default"]) == 1
+
+
+def test_per_command_acceleration_is_clamped_to_the_hard_cap():
+    world, token = _leased_world()
+    assert _velocity(world, token, 1, max_accel_m_s2=9.0,
+                     max_yaw_accel_rad_s2=9.0)["ok"]
+    assert world.scope["command_accel"] == [3.0, 3.0]
+    diagnostic = tick(world)
+    assert diagnostic["sent"] == pytest.approx([0.12, 0.0])
 
 
 def test_measured_velocity_not_goal_velocity_determines_braking_envelope():

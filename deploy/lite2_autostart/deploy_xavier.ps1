@@ -6,6 +6,11 @@ param(
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 Write-Host "同步 Lite2 机载适配层到 $User@$HostName`:$RemoteRoot"
-ssh -o ConnectTimeout=5 "$User@$HostName" "mkdir -p $RemoteRoot/onboard_lite $RemoteRoot/deploy/lite2_autostart"
-scp -r "$root/onboard_lite" "$root/deploy/lite2_autostart" "$root/host_ui" "$root/lite2_sim" "$root/lite2_console" "$User@$HostName`:$RemoteRoot/"
-ssh "$User@$HostName" "chmod +x $RemoteRoot/deploy/lite2_autostart/*.sh; AIRACE_SOURCE_ROOT=$RemoteRoot $RemoteRoot/deploy/lite2_autostart/install.sh"
+ssh -o ConnectTimeout=5 "$User@$HostName" "mkdir -p $RemoteRoot/deploy"
+if ($LASTEXITCODE -ne 0) { throw "创建 Xavier 部署目录失败" }
+scp -r "$root/deploy/lite2_autostart" "$User@$HostName`:$RemoteRoot/deploy/"
+if ($LASTEXITCODE -ne 0) { throw "同步 Lite2 安装脚本失败" }
+scp -r "$root/host_ui" "$root/lite2_sim" "$User@$HostName`:$RemoteRoot/"
+if ($LASTEXITCODE -ne 0) { throw "同步 Lite2 机载源码失败" }
+ssh -t "$User@$HostName" "sudo bash $RemoteRoot/deploy/lite2_autostart/install.sh --deploy-root $RemoteRoot --user $User"
+if ($LASTEXITCODE -ne 0) { throw "Xavier 安装命令执行失败" }

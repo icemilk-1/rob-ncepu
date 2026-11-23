@@ -458,6 +458,7 @@ def test_config_defaults_and_tolerant_parsing():
         0.50)
 
 
+@pytest.mark.performance
 def test_find_frontiers_performance_on_synthetic_300x300_map():
     """性能 sanity：300x300 混合栅格单次调用远低于 200 ms。"""
     randomizer = random.Random(7)

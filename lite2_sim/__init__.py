@@ -1,0 +1,1 @@
+"""Lite2 onboard, host and navigation workspace."""

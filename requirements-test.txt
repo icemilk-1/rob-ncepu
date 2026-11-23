@@ -1,0 +1,6 @@
+-r lite2_sim/requirements-onboard-dev.txt
+paramiko>=3.4
+coverage>=7,<8
+ruff>=0.9,<1
+Pillow>=10
+pywin32>=306; sys_platform == 'win32'

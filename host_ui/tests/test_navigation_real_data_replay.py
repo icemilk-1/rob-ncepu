@@ -1,5 +1,9 @@
 from pathlib import Path
 import csv
+import json
+import os
+
+import pytest
 
 from navigation_benchmark.replay_real_data import replay, session_suggestion
 
@@ -24,11 +28,23 @@ def test_recorded_map_path_goal_restore_controller_input(tmp_path):
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_saved_lite2_datasets_replay_offline(tmp_path):
+@pytest.fixture
+def recorded_telemetry():
+    default = ROOT / "host_ui/sessions/session_20261115_213206_312298/telemetry.jsonl"
+    configured = os.getenv("AIRACE_REPLAY_TELEMETRY")
+    path = Path(configured) if configured else default
+    if not path.is_file():
+        if configured:
+            pytest.fail(f"AIRACE_REPLAY_TELEMETRY does not exist: {path}")
+        pytest.skip("historical robot telemetry is stored outside the checkout")
+    return path
+
+
+def test_saved_lite2_datasets_replay_offline(tmp_path, recorded_telemetry):
     result = replay(
         ROOT / "docs/acceptance/stationary_localization_20261115.json",
         ROOT / "docs/acceptance/map_start_diagnosis_20261115.json",
-        ROOT / "host_ui/sessions/session_20261115_213206_312298/telemetry.jsonl",
+        recorded_telemetry,
         tmp_path,
     )
 
@@ -67,9 +83,13 @@ def test_replay_network_isolation_and_determinism(tmp_path, monkeypatch):
     monkeypatch.setattr(socket, "socket", deny_network)
     monkeypatch.setattr(socket, "create_connection", deny_network)
     monkeypatch.setattr(builtins, "__import__", guarded_import)
-    datasets = [ROOT / "docs/acceptance/stationary_localization_20261115.json",
-                ROOT / "docs/acceptance/map_start_diagnosis_20261115.json",
-                ROOT / "host_ui/sessions/session_20261115_213206_312298/telemetry.jsonl"]
+    telemetry = tmp_path / "telemetry.jsonl"
+    telemetry.write_text('{"ts": 10, "pose": [0, 0, 0]}\n', encoding="utf-8")
+    recorded = ROOT / "docs/acceptance/stationary_localization_20261115.json"
+    document = json.loads(recorded.read_text(encoding="utf-8"))
+    stationary = tmp_path / "stationary.json"
+    stationary.write_text(json.dumps({"samples": document["samples"][:3]}), encoding="utf-8")
+    datasets = [stationary, ROOT / "docs/acceptance/map_start_diagnosis_20261115.json", telemetry]
     outputs = [tmp_path / "first", tmp_path / "second"]
     for output in outputs:
         replay(*datasets, output)

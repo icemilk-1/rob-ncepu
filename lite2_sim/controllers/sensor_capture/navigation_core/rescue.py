@@ -292,7 +292,7 @@ class RescueMission:
             self.goal += (yaw,)
         return self._set("navigating", "frontier_selected")
 
-    def navigation_result(self, *, arrived, failure=""):
+    def navigation_result(self, *, arrived, failure="", continue_search=False):
         if self.state != "navigating":
             raise RuntimeError("navigation result received outside navigation")
         if arrived:
@@ -300,7 +300,9 @@ class RescueMission:
             return self._set("perceiving", "goal_reached")
         self.retries += 1
         if self.retries > self.max_retries:
-            return self._set("failed", failure or "navigation_retries_exhausted")
+            if not continue_search:
+                return self._set("failed", failure or "navigation_retries_exhausted")
+            self.goal, self.retries = None, 0
         return self._set("recovering", failure or "navigation_failed")
 
     def target_confirmed(self, target):

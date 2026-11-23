@@ -6,14 +6,54 @@ operator intervention; TTL recovery re-evaluates planning, not physical motion.
 import math
 from collections import deque
 from navigation_core.frontier_clusters import find_frontiers
-from navigation_core.exploration_grid import (blocked_mask,neighbors,search,reconstruct,path_from_search,start_diagnosis)
+from navigation_core.coverage_sweeps import CoverageSweeps
+from navigation_core.exploration_grid import (blocked_mask,line_clear,neighbors,search,reconstruct,path_from_search,start_bubble_mask,start_diagnosis)
 
 
 DEFAULTS=dict(min_frontier_cells=8,min_goal_distance_m=.8,max_goal_distance_m=15.,
     gain_weight=.5,risk_weight=1.,inflate_m=.45,max_backoff_m=.5,
     blacklist_radius_m=.3,blacklist_ttl_s=30.,goal_hold_s=2.,switch_improvement=.25,
     max_consecutive_failures=3,recovery_cooldown_s=5.,arrival_tolerance_m=.3,
-    completion_settle_s=3.,completion_map_updates=3)
+    completion_settle_s=3.,completion_map_updates=3,
+    # 机器人脚下自膨胀半径：小于 inflate_m 时，仅起点脱离区内改用该掩膜，
+    # 让机身自身回波不再把起点判死；区外仍是完整 inflate_m。
+    start_inflate_m=0.,start_exit_m=0.)
+
+
+def _nearest_clear(grid,blocked,start,pose,max_radius_m):
+    """Nearest cell outside the inflated mask, for operator guidance only.
+
+    This never changes the decision or the map: a blocked start still stops and
+    waits. It only tells the operator which way and how far the nearest clear
+    cell is, so the dog can be driven there manually.
+    """
+    limit=int(math.ceil(min(1.5,max(0.1,float(max_radius_m)))/grid.resolution))
+    raw=blocked_mask(grid,0.)
+    sx,sy=start
+    attempts=0
+    for radius in range(1,limit+1):
+        candidates=[]
+        for dy in range(-radius,radius+1):
+            for dx in range(-radius,radius+1):
+                if max(abs(dx),abs(dy))!=radius:continue
+                x,y=sx+dx,sy+dy
+                if not grid.contains_cell(x,y) or blocked[y*grid.width+x]:continue
+                wx,wy=grid.cell_center(x,y)
+                candidates.append((math.hypot(wx-pose[0],wy-pose[1]),x,y,wx,wy))
+        for distance,x,y,wx,wy in sorted(candidates)[:4]:
+            if attempts>=40:return None
+            attempts+=1
+            # Guidance must be drivable: do not point across a wall the operator
+            # would have to pass through.
+            if not line_clear(grid,raw,(pose[0],pose[1]),(wx,wy)):continue
+            bearing=math.degrees(math.atan2(wy-pose[1],wx-pose[0]))
+            relative=bearing
+            if len(pose)>=3:
+                relative=(bearing-math.degrees(pose[2])+180.)%360.-180.
+            return dict(cell=[x,y],x=wx,y=wy,distance_m=distance,
+                        bearing_deg=bearing,relative_deg=relative,
+                        ring_m=radius*grid.resolution)
+    return None
 
 
 class UnifiedFrontier(object):
@@ -31,9 +71,12 @@ class UnifiedFrontier(object):
         self.goal=None;self.score=None;self.path=[];self.suppressed=[];self.failures=0
         self.goal_since=0.;self.retry_after=0.;self.session=None;self.last_now=None
         self.cancelled=False;self.goal_gain=0;self.no_frontier_since=None;self.completion_revisions=set()
+        self.coverage = CoverageSweeps() if self.cfg.get('coverage_sweeps') else None
         self.last_decision=dict(status='idle',goal=None,path=[],reason='idle',candidates=[])
 
     def suppress(self,point,reason,now,failed=True):
+        if self.coverage is not None:
+            self.coverage.finish(point, visited=reason == "visited" and not failed)
         if point is not None:
             self.suppressed.append(dict(point=tuple(point),reason=reason,
                                    expires=now+self.cfg['blacklist_ttl_s']))
@@ -91,14 +134,22 @@ class UnifiedFrontier(object):
             self.goal=None;self.path=[];return self._emit('localization_lost','invalid_pose',grid)
         if not map_valid or grid is None:
             self.goal=None;self.path=[];return self._emit('map_invalid','stale_or_missing_map',grid)
-        blocked=blocked_mask(grid,self.cfg['inflate_m']);start=grid.world_to_index(*pose[:2])
+        allow_unknown = bool(self.cfg.get('allow_unknown', False))
+        blocked=blocked_mask(grid,self.cfg['inflate_m'],allow_unknown=allow_unknown);start=grid.world_to_index(*pose[:2])
         if not grid.contains_cell(*start):
             self.goal=None;self.path=[];return self._emit('start_out_of_map','start_out_of_map',grid)
+        if blocked[start[1]*grid.width+start[0]]:
+            blocked=start_bubble_mask(grid,blocked,start,self.cfg.get('start_inflate_m',0.),
+                                      self.cfg['inflate_m'],self.cfg.get('start_exit_m',0.),
+                                      allow_unknown=allow_unknown)
         if blocked[start[1]*grid.width+start[0]]:
             self.goal=None;self.path=[]
             result=self._emit('start_blocked','inflated_occupied_or_unknown_start; no physical recovery',grid)
             result['start_diagnosis']=start_diagnosis(grid,pose,radii=(self.cfg['inflate_m'],),
-                precomputed={self.cfg['inflate_m']:blocked});return result
+                precomputed={self.cfg['inflate_m']:blocked})
+            result['start_escape']=_nearest_clear(grid,blocked,start,pose,
+                min(self.cfg['max_goal_distance_m'],1.5))
+            return result
         if now<self.retry_after:return self._emit('cooldown','planning_failures_cooldown',grid)
         raw=find_frontiers(grid,1);frontiers=[f for f in raw if f.cells>=self.cfg['min_frontier_cells']]
         if raw:
@@ -139,6 +190,29 @@ class UnifiedFrontier(object):
                 candidate_score=old_score if best is None else best['score']
                 if now-self.goal_since<self.cfg['goal_hold_s'] or candidate_score>=old_score-self.cfg['switch_improvement']:
                     holding=True;best=dict(goal=list(self.goal),score=old_score,gain=self.goal_gain)
+        if holding and self.coverage is not None:
+            continuation = self.coverage.retry_path(grid, pose, self.goal, self.cfg['inflate_m'])
+            if continuation:
+                self.path = continuation
+                result = self._emit('holding', 'coverage_sweep', grid, ranked, self.goal, self.path)
+                result.update(raw_frontiers=len(raw), covered_sweeps=len(self.coverage.completed))
+                return result
+            if continuation is not None:
+                self.coverage.finish(self.goal, visited=False)
+                self.goal = None
+                best = ranked[0] if ranked else None
+                holding = False
+        if best is None and raw and self.coverage is not None:
+            sweep = self.coverage.choose(grid, blocked, pose, self.blocked_goal, self.cfg['inflate_m'])
+            if sweep is not None:
+                goal, path, score = sweep
+                if path:
+                    self.goal, self.path, self.score = goal, path, score
+                    self.goal_since = now
+                    self.goal_gain = 0
+                    result = self._emit('goal_selected', 'coverage_sweep', grid, ranked, goal, path)
+                    result.update(raw_frontiers=len(raw), covered_sweeps=len(self.coverage.completed))
+                    return result
         if best is None:
             self.goal=None;self.path=[];self.score=None
             closed_boundary=all(grid.at(x,y)>=50 for x,y in

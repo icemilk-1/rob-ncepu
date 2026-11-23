@@ -19,6 +19,12 @@ Windows 桌面程序支持双击启动、独立窗口、后台服务管理与 SS
 
 ---
 
+## Lite2 机载控制台
+
+实机操控和探索使用 Xavier 上的 **192.168.1.103:8720**。在 Windows 上使用部署生成的「Lite2控制台」快捷方式，连接机器狗 Wi-Fi 后直接打开机载服务。旧桌面终端快捷方式如仍指向旧版程序，应更新为同一个机载入口。
+
+`127.0.0.1:8710` 是显式运行 `host_ui/run.py` 或旧桌面上位机时启动的本机调试端口。下面的离线演示仍使用该端口。
+
 ## 1. 快速开始（无需机器人）
 
 ```powershell
@@ -28,7 +34,7 @@ python host_ui/run.py --link mock --config host_ui/config.json --no-open
 ```
 
 > 必须显式传 `--config`。不传时会读取桌面持久配置 `%LOCALAPPDATA%\Lite2HostUI\host_ui\config.json`，
-> 其中录制开关可能为开启且目录指向旧工作区 `F:\airace`（事故记录见 `docs/subsystems/host_ui/M0_GUI_REPORT.md:81`）。
+> 其中录制开关可能为开启且目录指向旧工作区 `F:\airace`（事故记录已归档：`F:\airace_archive\20261121\docs_pruned_20261121\docs\subsystems\host_ui\M0_GUI_REPORT.md:81`）。
 
 浏览器打开 <http://127.0.0.1:8710/>。
 
@@ -273,7 +279,7 @@ UI 无头验收脚本（`tmp/ui_audit.py` 等 Chrome CDP 工具）仅存在于�
 - 当前实机验证进度：只读 UI 已跑通；1.3.0 的站立/趴下/使能/解除/停车修复**尚未在实机完成验收**（2026-11-14 17:20 机器人网络再次不可达），恢复后按 `REAL_ROBOT_CHECKLIST.md` 执行。
 - 设备健康：电量%（低电告警）、basic/gait/motion 中文、关节过温（`0x11050400` 上报时）、机载主机名/ROS 版本、帧龄/重连次数。
 - 版本：当前 1.2.0（2026-11-14 批次 1 完成）。
-- 姿态/深度心跳/使能为 2026-11-14 新增，尚未在实机逐项复验（机器人离线），验收清单见 `docs/subsystems/host_ui/REAL_ROBOT_CHECKLIST.md` 与 `docs/subsystems/host_ui/AUDIT_20261114.md`。
+- 姿态/深度心跳/使能为 2026-11-14 新增，尚未在实机逐项复验（机器人离线），验收清单见 `docs/subsystems/host_ui/REAL_ROBOT_CHECKLIST.md` 与 `docs/design/architecture_audit.md`。
 - ROS1 本地链路（`ros`）单元测试用假 rospy，未在真实 ROS 环境验证。
 - 相机/雷达存在性与型号仍需现场确认（方案文档记"未配雷达"，但 11-14 实测收到 `/rslidar_points`）。
 
@@ -294,8 +300,6 @@ host_ui/
   maps/                      # 地图文件（ROS yaml/pgm/json 与验证记录）
   sessions/                  # 会话录制
   tests/                     # pytest
-  AUDIT_20261114.md          # 架构审计与差距分析
-  IMPLEMENTATION_CONTRACT_20261114.md
 ```
 
 ---

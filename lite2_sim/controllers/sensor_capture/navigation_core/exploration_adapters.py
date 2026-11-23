@@ -7,11 +7,29 @@ from navigation_core.frontier_clusters import find_frontiers
 
 
 def from_host_grid(grid):
-    values=np.frombuffer(bytes(grid.data),dtype=np.int8).reshape(grid.height,grid.width)
-    origin=(grid.origin[0],grid.origin[1],math.radians(grid.origin[2]))
-    return ExplorationGrid(grid.width,grid.height,grid.resolution,origin,values,
-        frame_id=grid.name,session_id=getattr(grid,'session_id','map'),
-        revision=getattr(grid,'source_stamp',None))
+    # Every consumer (explorer, navigator, path planner) used to rebuild this
+    # canonical grid, and with it the pure-Python inflation mask, once per map
+    # update. Share one instance per (geometry, content) snapshot instead; the
+    # cache dies with the Host GridMap and is invalidated on in-place edits.
+    raw = bytes(grid.data)
+    width, height, resolution = int(grid.width), int(grid.height), float(grid.resolution)
+    x, y, yaw_deg = grid.origin
+    origin = (x, y, math.radians(yaw_deg))
+    frame, session = grid.name, getattr(grid, 'session_id', 'map')
+    stamp = getattr(grid, 'source_stamp', None)
+    key = (width, height, resolution, origin, frame, session, stamp,
+           getattr(grid, 'map_identity', ''), getattr(grid, 'content_revision', 0))
+    cached = getattr(grid, '_canonical_exploration_snapshot', None)
+    if cached is not None and cached[0] == key and cached[1].data == raw:
+        return cached[1]
+    values = np.frombuffer(raw, dtype=np.int8).reshape(height, width)
+    canonical = ExplorationGrid(width, height, resolution, origin, values,
+        frame_id=frame, session_id=session, revision=stamp)
+    try:
+        grid._canonical_exploration_snapshot = (key, canonical)
+    except AttributeError:
+        pass
+    return canonical
 
 
 def from_mujoco_grid(grid,occupied_threshold=.7,radius_m=.45):

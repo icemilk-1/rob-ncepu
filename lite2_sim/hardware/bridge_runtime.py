@@ -70,7 +70,9 @@ def open_bridge_sockets(receive_port=43898, source_port=43893):
 class OnboardCommandLease:
     """Single short-lived local command lease. The bridge holds its control lock."""
 
-    timeout_s = 0.25
+    # Ownership tolerates scheduling jitter. The independent velocity watchdog
+    # still expires each motion command after 0.25 s.
+    timeout_s = 0.75
 
     def __init__(self):
         self.revoke()

@@ -1,12 +1,18 @@
 """Pure command validation shared by the ROS bridge and regression tests."""
 import math
 
-MAX_FORWARD_M_S = 1.0
-MAX_REVERSE_M_S = 1.0
-MAX_YAW_RAD_S = 1.0
+MAX_FORWARD_M_S = 3.0
+MAX_REVERSE_M_S = 3.0
+MAX_YAW_RAD_S = 3.0
 DEPTH_TIMEOUT_S = 0.5
-ONBOARD_MAX_FORWARD_M_S = 1.0
-ONBOARD_MAX_YAW_RAD_S = 0.5
+# 加速度硬上限与速度同一操作员决定（0–3，2026-11-22）。桥侧 limit_acceleration
+# 缺省引用这两个常量，跨层测试锁定它们与 host config DEFAULTS 相等。
+MAX_FORWARD_ACCEL_M_S2 = 3.0
+MAX_YAW_ACCEL_RAD_S2 = 3.0
+# Operator decision 2026-11-22: navigation speed/angular range adjustable 0–3.
+ONBOARD_MAX_FORWARD_M_S = 3.0
+ONBOARD_MAX_REVERSE_M_S = 3.0
+ONBOARD_MAX_YAW_RAD_S = 3.0
 
 
 def fresh(timestamp, now, timeout):

@@ -2,7 +2,7 @@
   <arg name="config" default="$(find lite2_sim)/../host_ui/config.json" />
   <arg name="ledger" default="$(find lite2_sim)/../onboard_data/tasks.json" />
   <arg name="socket" default="/tmp/airace-p6-ingress.sock" />
-  <arg name="rate" default="20.0" />
+  <arg name="rate" default="25.0" />
   <node pkg="lite2_sim" type="run_onboard_navigation.py" name="airace_onboard_navigation"
         args="--config $(arg config) --ledger $(arg ledger) --socket $(arg socket) --rate $(arg rate)"
         output="screen" required="true" />

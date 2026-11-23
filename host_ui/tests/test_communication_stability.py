@@ -204,6 +204,29 @@ def test_invalid_message_keeps_connection_and_rest_sessions_are_fenced():
                 assert client.post("/api/stop").json()["ok"]
 
 
+def test_speed_sliders_save_zero_and_two_with_operator_session(tmp_path):
+    config = Config({"record": {"enabled": False},
+                     "limits": {"max_forward_m_s": 2.0, "max_yaw_rad_s": 2.0}},
+                    path=tmp_path / "config.json")
+    app = create_app(config, auto_connect=False)
+    with TestClient(app) as client, client.websocket_connect("/ws") as socket:
+        session = receive(socket, "hello")["data"]["client_session"]
+        headers = {"X-Control-Session": session}
+        assert client.post("/api/limits", json={"nav_max_speed_m_s": 2.0},
+                           headers=headers).json()["ok"] is False
+        socket.send_json({"type": "claim_control"})
+        assert receive(socket, "ack")["ok"]
+        for bound in (0.0, 2.0):
+            patch = dict(teleop_linear_m_s=bound, teleop_angular_rad_s=bound,
+                         nav_max_speed_m_s=bound, nav_max_yaw_rad_s=bound)
+            assert client.post("/api/limits", json=patch, headers=headers).json()["ok"]
+            stored = Config.load(config.path)
+            assert stored.get("limits.teleop_linear_m_s") == bound
+            assert stored.get("limits.teleop_angular_rad_s") == bound
+            assert stored.get("nav.max_speed_m_s") == bound
+            assert stored.get("nav.max_yaw_rad_s") == bound
+
+
 def test_failure_of_retired_broadcast_preserves_new_session():
     async def scenario():
         entered, fail = asyncio.Event(), asyncio.Event()

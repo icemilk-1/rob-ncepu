@@ -19,6 +19,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from .types import GridMap, clamp, wrap_deg
+from .local_cost import LocalCostMap
 
 _NAVIGATION_CORE = (Path(__file__).resolve().parents[2] / "lite2_sim" /
                    "controllers" / "sensor_capture")
@@ -36,6 +37,10 @@ class PlanResult:
     reason: str = ""
     expanded: int = 0
     start_diagnosis: dict | None = None
+    #: Effective endpoint when it differs from the requested goal (bounded goal
+    #: tolerance). Callers must track this point, not the raw request.
+    goal: tuple[float, float] | None = None
+    goal_diagnosis: dict | None = None
 
     def as_dict(self) -> dict:
         return {
@@ -79,30 +84,53 @@ def _squared_distances(values: list[float]) -> list[float]:
 
 
 def _build_blocked(grid: GridMap, inflate_m: float,
-                   allow_unknown: bool) -> tuple[bytearray, int, int]:
-    """按欧氏距离膨胀占用栅格；未知区域按配置参与膨胀。"""
-    width, height = grid.width, grid.height
-    blocked = bytearray(width * height)
-    for index, raw in enumerate(grid.data):
-        value = raw - 256 if raw > 127 else raw
-        blocked[index] = value >= 50 or (value < 0 and not allow_unknown)
-    radius = max(0.0, float(inflate_m)) / grid.resolution
-    if radius > 0:
-        horizontal = []
-        for row in range(height):
-            horizontal.extend(_squared_distances([
-                0.0 if cell else math.inf for cell in blocked[row * width:(row + 1) * width]
-            ]))
-        for column in range(width):
-            distances = _squared_distances([
-                horizontal[row * width + column] for row in range(height)
-            ])
-            for row, distance in enumerate(distances):
-                blocked[row * width + column] = distance <= radius * radius + 1e-9
-    return blocked, width, height
+                   allow_unknown: bool) -> tuple[bytes, int, int]:
+    """按欧氏距离膨胀占用栅格；未知区域按配置参与膨胀（进程级共享缓存）。"""
+    from navigation_core.exploration_grid import obstacle_bits, shared_inflation
+    unknown_blocks = not allow_unknown
+    blocked = shared_inflation(
+        grid.width, grid.height, grid.resolution, max(0.0, float(inflate_m)),
+        obstacle_bits(grid.data, unknown_blocks=unknown_blocks), unknown_blocks)
+    return blocked, grid.width, grid.height
 
 
-def _line_of_sight(grid: GridMap, blocked: bytearray,
+def _goal_snap_candidates(grid: GridMap, goal_xy: tuple[float, float],
+                          blocked: bytes, snap_m: float,
+                          limit: int = 8) -> list[tuple[float, float]]:
+    """Known-free cells within ``snap_m`` of a refused goal, nearest first.
+
+    A point the operator clicks is validated against the raw occupancy byte, but
+    the shared planner refuses any cell inside the conservative footprint
+    inflation of an occupied *or unknown* neighbour.  That rejects perfectly
+    observed free cells next to a wall or next to the unobserved band that the
+    live mapper always leaves around them.  Relocating the endpoint by at most
+    the arrival tolerance keeps the route on the untouched strict mask and never
+    clears, snaps to unknown space, or shrinks the inflation radius.  ``blocked``
+    already covers every occupied and unknown cell, so a clear cell here is
+    known free by construction.
+    """
+    resolution = float(grid.resolution)
+    if snap_m <= 0.0 or resolution <= 0.0:
+        return []
+    reach = int(math.floor(snap_m / resolution + 1e-9))
+    if reach < 1:
+        return []
+    gx, gy = grid.world_to_index(*goal_xy)
+    found = []
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            if (dx == 0 and dy == 0) or dx * dx + dy * dy > reach * reach:
+                continue
+            x, y = gx + dx, gy + dy
+            if not grid.contains_cell(x, y) or blocked[y * grid.width + x]:
+                continue
+            point = grid.cell_center(x, y)
+            found.append((math.dist(point, goal_xy), point))
+    found.sort(key=lambda item: item[0])
+    return [point for _, point in found[:max(0, int(limit))]]
+
+
+def _line_of_sight(grid: GridMap, blocked: bytes,
                    a: tuple[float, float], b: tuple[float, float]) -> bool:
     """遍历线段穿过的栅格，包括端点和角点两侧，使用地图坐标变换。"""
     ax, ay = grid.world_to_cell(*a)
@@ -145,11 +173,24 @@ def plan_path(grid: GridMap | None, start_xy: tuple[float, float],
               goal_xy: tuple[float, float], inflate_m: float = 0.30,
               allow_unknown: bool = False, max_expand: int = 300000,
               self_clear_m: float = 0.0, shared_core: bool = False,
-              exploration_controller: str = "legacy", diagnose_start: bool = False) -> PlanResult:
+              exploration_controller: str = "legacy", diagnose_start: bool = False,
+              start_inflate_m: float = 0.0,
+              start_exit_m: float | None = None,
+              goal_snap_m: float | None = 0.30,
+              allow_blocked_goal_snap: bool = False) -> PlanResult:
     """在栅格地图上规划路径，返回世界坐标点列（已平滑）。
 
     ``self_clear_m`` 仅为兼容旧调用保留，不改变障碍判断。疑似机身伪影
     必须在建图端用传感器证据处理，规划与跟踪使用同一份障碍语义。
+    ``start_inflate_m`` 只作用于起点小气泡（机器人脚下），气泡外仍用
+    ``inflate_m``；共享核心与 legacy 两条路径语义一致。
+    ``goal_snap_m`` 是共享核心的落点容差：目标点本身是已知空闲、仅因附近
+    障碍/未知膨胀被拒时，在不超过该半径的已知空闲格内重新规划（默认等同
+    到达容差 0.30 m）。目标本身为障碍或未知格时不移位——除非显式开启
+    ``allow_blocked_goal_snap``（现场操作员批准的有界重瞄：目标格被地图
+    残留点遮挡时，允许把落点移动到半径内最近的已知空闲格，最终落点仍必须
+    通过同一份 blocked 掩码）。``None`` 或 0 表示关闭。地图、未知语义与
+    膨胀半径均不改变。
     """
     if grid is None:
         return PlanResult(False, reason="没有加载地图，无法规划")
@@ -164,18 +205,63 @@ def plan_path(grid: GridMap | None, start_xy: tuple[float, float],
                           reason="sim_ported:" + result.status)
     if shared_core:
         from navigation_core.exploration_adapters import from_host_grid
-        from navigation_core.exploration_grid import plan_path as shared_plan
-        result = shared_plan(from_host_grid(grid), start_xy, goal_xy, inflate_m,
-                             diagnose_start=diagnose_start)
+        from navigation_core.exploration_grid import blocked_mask, plan_path as shared_plan
+        canonical = from_host_grid(grid)
+        result = shared_plan(canonical, start_xy, goal_xy, inflate_m,
+                             diagnose_start=diagnose_start,
+                             start_inflate_m=start_inflate_m,
+                             start_exit_m=start_exit_m,
+                             allow_unknown=allow_unknown)
+        adjusted_goal = None
+        if result["status"] == "goal_blocked":
+            # Bounded goal tolerance: the strict shared mask still owns every
+            # traversable cell; only the requested endpoint may move, by at most
+            # the arrival tolerance, to a cell that mask already calls free.
+            # A goal that is itself occupied or unobserved is never relocated:
+            # the operator's pick has no observed free cell to honour.
+            gx, gy = grid.world_to_index(*goal_xy)
+            goal_known_free = grid.contains_cell(gx, gy) and grid.is_free(gx, gy)
+            snap_m = 0.0 if goal_snap_m is None else float(goal_snap_m)
+            snap_m = min(1.0, max(0.0, snap_m))
+            if snap_m > 0.0 and (goal_known_free or allow_blocked_goal_snap):
+                mask = blocked_mask(canonical, inflate_m, allow_unknown=allow_unknown)
+                for candidate in _goal_snap_candidates(grid, goal_xy, mask, snap_m):
+                    retry = shared_plan(canonical, start_xy, candidate, inflate_m,
+                                        start_inflate_m=start_inflate_m,
+                                        start_exit_m=start_exit_m,
+                                        allow_unknown=allow_unknown)
+                    if retry["status"] == "path_found":
+                        result = retry
+                        adjusted_goal = candidate
+                        break
         diagnosis = result.get("start_diagnosis")
         if diagnosis is not None:
             diagnosis.update(map_data_sha256=hashlib.sha256(grid.data).hexdigest(),
                              map_source_stamp_s=grid.source_stamp,
                              inflation_radius_m=inflate_m, goal_xy=list(goal_xy))
+        goal_diagnosis = result.get("goal_diagnosis")
+        if goal_diagnosis is not None:
+            goal_diagnosis.update(map_data_sha256=hashlib.sha256(grid.data).hexdigest(),
+                                  map_source_stamp_s=grid.source_stamp,
+                                  inflation_radius_m=inflate_m,
+                                  requested_goal_xy=list(goal_xy))
+        reason = "shared_core:" + result["status"]
+        if adjusted_goal is not None:
+            reason = "路径规划成功（目标点贴近障碍/未知膨胀区，已调整 %.2f m 至最近可通行格）" % (
+                math.dist(adjusted_goal, goal_xy))
+        elif result["status"] == "goal_blocked":
+            reason += "（目标点位于障碍/未知膨胀区内，%.2f m 内无可通行落点）" % snap_m
         return PlanResult(result["status"] == "path_found", result["path"],
-                          reason="shared_core:" + result["status"], start_diagnosis=diagnosis)
+                          reason, start_diagnosis=diagnosis, goal=adjusted_goal,
+                          goal_diagnosis=goal_diagnosis)
     blocked, width, height = _build_blocked(grid, inflate_m, allow_unknown)
     sgx, sgy = grid.world_to_index(*start_xy)
+    if start_inflate_m:
+        from navigation_core.exploration_adapters import from_host_grid
+        from navigation_core.exploration_grid import start_bubble_mask
+        blocked = start_bubble_mask(from_host_grid(grid), blocked, (sgx, sgy),
+                                    start_inflate_m, inflate_m, start_exit_m,
+                                    allow_unknown=allow_unknown)
     ggx, ggy = grid.world_to_index(*goal_xy)
     for label, gx, gy in (("起点", sgx, sgy), ("目标点", ggx, ggy)):
         if not grid.contains_cell(gx, gy):
@@ -395,13 +481,35 @@ class PointNavigator:
         self._remaining_distance = 0.0
         self._grid: GridMap | None = None
         self._grid_signature = None
-        self._blocked = bytearray()
+        self._blocked = b""
         self._motion_pose: tuple[float, float, float] | None = None
         self._motion_time = 0.0
         self._tracking: dict = {}
         self._shared_grid = None
+        #: Straight-line escape from a blocked start: raw obstacle mask only.
+        self._escape = False
+        self._raw_signature = None
+        self._raw_blocked = b""
+        #: Start bubble: smaller self-inflation while still leaving the start.
+        self._start_pose: tuple[float, float, float] | None = None
+        self._start_inflate = 0.0
+        self._start_exit = 0.0
+        self._bubble_signature = None
+        self._bubble_blocked = b""
         self.diagnose_start = False
         self.last_start_diagnosis = None
+        self.last_goal_diagnosis = None
+        # Real-time obstacle layer + short-trajectory detour selection.
+        self._local_cost_enabled = bool(self.nav.get("local_cost_enabled", True))
+        self.local_cost = LocalCostMap(
+            resolution=float(self.nav.get("local_cost_resolution_m", .05)),
+            inflation_m=float(self.nav.get("local_cost_inflation_m",
+                                           self.nav.get("inflate_m", .30))),
+            default_ttl_s=float(self.nav.get("local_cost_ttl_s", 6.0)),
+            person_ttl_s=float(self.nav.get("person_ttl_s", 3.0)),
+            min_height_m=float(self.nav.get("local_cost_min_height_m", .12)))
+        self._blocked_since: float | None = None
+        self._person_hold_until = 0.0
 
     # ------------------------------------------------------------------ 参数
     def update_config(self, nav_cfg: dict, limits: dict) -> None:
@@ -413,21 +521,58 @@ class PointNavigator:
     def set_goal(self, x: float, y: float, yaw_deg: float | None,
                  grid: GridMap | None, pose: tuple[float, float, float],
                  now: float) -> tuple[bool, str]:
-        nav = self.nav
-        self.last_start_diagnosis = None
-        if not nav.get("enabled", True):
+        if not self.nav.get("enabled", True):
+            self.last_start_diagnosis = None
+            self.last_goal_diagnosis = None
             return False, "导航功能已在配置中禁用"
-        result = plan_path(grid, (pose[0], pose[1]), (float(x), float(y)),
+        result = self.plan_goal(x, y, grid, pose)
+        # A bounded goal tolerance may move the endpoint into the same arrival
+        # tolerance; track the point that was actually planned to, so arrival,
+        # replanning and path visibility all reason about the same cell.
+        goal_x, goal_y = result.goal or (x, y)
+        return self.accept_goal(goal_x, goal_y, yaw_deg, grid, pose, now, result)
+
+    def goal_snap_radius(self) -> float:
+        value = self.nav.get("goal_snap_radius_m", self.nav.get("tolerance_m", 0.30))
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            return 0.0
+        return min(1.0, max(0.0, value)) if math.isfinite(value) else 0.0
+
+    def plan_goal(self, x, y, grid, pose):
+        nav = self.nav
+        start_inflate = float(nav.get("start_inflate_m", 0.) or 0.)
+        start_exit = float(nav.get("start_exit_m", 0.) or 0.)
+        return plan_path(grid, (pose[0], pose[1]), (float(x), float(y)),
                            inflate_m=float(nav.get("inflate_m", 0.30)),
                            allow_unknown=bool(nav.get("allow_unknown", False)),
                            shared_core=bool(nav.get("shared_exploration_core_enabled", False)),
                            exploration_controller=nav.get("exploration_controller", "legacy"),
-                           diagnose_start=self.diagnose_start)
+                           diagnose_start=self.diagnose_start,
+                           start_inflate_m=start_inflate,
+                           start_exit_m=start_exit or None,
+                           goal_snap_m=self.goal_snap_radius(),
+                           allow_blocked_goal_snap=bool(
+                               nav.get("goal_snap_allow_blocked", False)))
+
+    def accept_goal(self, x, y, yaw_deg, grid, pose, now, result, *, reselect_on_block=False):
+        self.last_start_diagnosis = None
+        self.last_goal_diagnosis = None
+        if not self.nav.get("enabled", True):
+            return False, "导航功能已在配置中禁用"
+        start_inflate = float(self.nav.get("start_inflate_m", 0.) or 0.)
+        start_exit = float(self.nav.get("start_exit_m", 0.) or 0.)
         self.last_start_diagnosis = result.start_diagnosis
+        self.last_goal_diagnosis = result.goal_diagnosis
         if not result.ok:
             return False, result.reason
         with self._lock:
+            self._reselect_on_block = reselect_on_block
             self._goal = (float(x), float(y), yaw_deg)
+            self._start_pose = tuple(pose)
+            self._start_inflate = start_inflate
+            self._start_exit = start_exit or max(.5, 3. * start_inflate) if start_inflate else 0.
             self._path = result.path
             self._grid = grid
             self._state = "following"
@@ -442,7 +587,42 @@ class PointNavigator:
             self._motion_pose = tuple(pose)
             self._motion_time = now
             self._tracking = {}
+            self._escape = False
         return True, f"已规划 {len(result.path)} 个路径点"
+
+    def set_escape_goal(self, x: float, y: float, grid: GridMap | None,
+                        pose: tuple[float, float, float],
+                        now: float) -> tuple[bool, str]:
+        """直行脱离受阻起点：不做 A* 起点膨胀检查，跟踪改用原始障碍掩膜。
+
+        目标与直线由共享核心的 ``start_escape`` 选出，已在原始栅格上验证直线
+        无遮挡；距离由调用方限制（≤1.5 m）。安全门禁、限速和任务授权不变。
+        """
+        if not self.nav.get("enabled", True):
+            return False, "导航功能已在配置中禁用"
+        if grid is None or pose is None:
+            return False, "没有可用地图或定位"
+        with self._lock:
+            self._goal = (float(x), float(y), None)
+            self._path = [(float(pose[0]), float(pose[1])), (float(x), float(y))]
+            self._grid = grid
+            self._state = "following"
+            self._message = "起点脱离：直行至最近可行格"
+            self._planned_at = now
+            self._start_distance = _path_length(self._path)
+            self._remaining_distance = self._start_distance
+            self._distance = math.hypot(float(x) - pose[0], float(y) - pose[1])
+            self._last_progress_distance = self._start_distance
+            self._last_progress_time = now
+            self._last_heading_error = math.inf
+            self._motion_pose = tuple(pose)
+            self._motion_time = now
+            self._tracking = {}
+            self._escape = True
+            self._start_pose = tuple(pose)
+            self._start_inflate = 0.0
+            self._start_exit = 0.0
+        return True, "已提交起点脱离目标"
 
     def cancel(self, message: str = "导航已取消") -> None:
         with self._lock:
@@ -451,6 +631,9 @@ class PointNavigator:
             self._path = []
             self._distance = None
             self._message = message
+            self._escape = False
+            self._start_inflate = 0.0
+            self._start_exit = 0.0
 
     def finish(self, state: str, message: str) -> None:
         with self._lock:
@@ -459,9 +642,12 @@ class PointNavigator:
             self._distance = 0.0 if state == "arrived" else self._distance
             self._goal = None
             self._path = []
+            self._escape = False
+            self._start_inflate = 0.0
+            self._start_exit = 0.0
 
     # ------------------------------------------------------------------ 跟踪
-    def _blocked_for(self, grid: GridMap) -> bytearray:
+    def _blocked_for(self, grid: GridMap) -> bytes:
         common_geometry = (bool(self.nav.get("shared_exploration_core_enabled", False))
                            or self.nav.get("exploration_controller", "legacy") == "sim_ported")
         signature = (grid.width, grid.height, grid.resolution, grid.origin,
@@ -474,7 +660,8 @@ class PointNavigator:
                 from navigation_core.exploration_adapters import from_host_grid
                 from navigation_core.exploration_grid import blocked_mask
                 self._shared_grid = from_host_grid(grid)
-                self._blocked = blocked_mask(self._shared_grid, signature[5])
+                self._blocked = blocked_mask(self._shared_grid, signature[5],
+                                             allow_unknown=signature[6])
             else:
                 self._shared_grid = None
                 self._blocked, _, _ = _build_blocked(grid, signature[5], signature[6])
@@ -488,12 +675,158 @@ class PointNavigator:
             return line_clear(self._shared_grid, blocked, a, b)
         return _line_of_sight(grid, blocked, a, b)
 
+    def _raw_blocked_for(self, grid: GridMap) -> bytes:
+        """Obstacle-only (radius 0) mask used while leaving a blocked start."""
+        common_geometry = (bool(self.nav.get("shared_exploration_core_enabled", False))
+                           or self.nav.get("exploration_controller", "legacy") == "sim_ported")
+        allow_unknown = bool(self.nav.get("allow_unknown", False))
+        signature = (grid.width, grid.height, grid.resolution, grid.origin,
+                     bytes(grid.data), common_geometry, allow_unknown)
+        if signature != self._raw_signature:
+            if common_geometry:
+                from navigation_core.exploration_adapters import from_host_grid
+                from navigation_core.exploration_grid import blocked_mask
+                self._raw_blocked = blocked_mask(from_host_grid(grid), 0.0,
+                                                 allow_unknown=allow_unknown)
+            else:
+                self._raw_blocked, _, _ = _build_blocked(grid, 0.0, allow_unknown)
+            self._raw_signature = signature
+        return self._raw_blocked
+
+    def _start_bubbled(self, grid: GridMap, bubble: float) -> bytes:
+        """Strict mask with the smaller self-inflation inside the start bubble."""
+        if self._start_pose is None:
+            return self._blocked_for(grid)
+        radius = float(self.nav.get("inflate_m", .30))
+        signature = (grid.width, grid.height, grid.resolution, grid.origin,
+                     bytes(grid.data), radius, float(bubble),
+                     tuple(self._start_pose[:2]),
+                     bool(self.nav.get("allow_unknown", False)))
+        if signature != self._bubble_signature:
+            from navigation_core.exploration_adapters import from_host_grid
+            from navigation_core.exploration_grid import blocked_mask, start_bubble_mask
+            allow_unknown = bool(self.nav.get("allow_unknown", False))
+            canonical = from_host_grid(grid)
+            start = canonical.world_to_index(*self._start_pose[:2])
+            base = blocked_mask(canonical, radius, allow_unknown=allow_unknown)
+            self._bubble_blocked = start_bubble_mask(canonical, base, start, bubble, radius,
+                                                     self._start_exit or None,
+                                                     allow_unknown=allow_unknown)
+            self._bubble_signature = signature
+        return self._bubble_blocked
+
+    def ingest_obstacles(self, payload: dict | None, now: float | None = None) -> int:
+        """Feed real-time obstacle observations into the local cost map."""
+        if not self._local_cost_enabled:
+            return 0
+        return self.local_cost.ingest(payload, now)
+
+    def _avoid_with_local_cost(self, now, grid, blocked, pose, speed, angular,
+                               max_speed, max_yaw, target):
+        """Detour around observed obstacles; stop when no short arc is safe."""
+        if not self._local_cost_enabled or not self.local_cost.active(now):
+            self._blocked_since = None
+            self._person_hold_until = 0.0
+            self._tracking.pop("local_cost", None)
+            self._tracking.pop("person_hold", None)
+            return self._safe_command(grid, blocked, pose, speed, angular)
+        self._tracking["local_cost"] = self.local_cost.snapshot(now)
+        person = self.local_cost.person_near(
+            pose, now, float(self.nav.get("person_stop_radius_m", 1.2)),
+            float(self.nav.get("person_stop_forward_m", .6)))
+        if person is not None:
+            self._person_hold_until = now + float(self.nav.get("person_hold_s", 1.0))
+        if now < self._person_hold_until:
+            self._tracking["person_hold"] = True
+            self._message = "检测到人员，先停车观察"
+            self._blocked_since = None
+            return 0.0, 0.0
+        self._tracking["person_hold"] = False
+        best = None
+        for velocity, turn in self._detour_candidates(speed, angular, max_speed, max_yaw):
+            if not self._arc_clear(now, grid, blocked, pose, velocity, turn):
+                continue
+            score = self._candidate_score(velocity, turn, speed, angular)
+            if best is None or score > best[0]:
+                best = (score, velocity, turn)
+        if best is None:
+            if self._blocked_since is None:
+                self._blocked_since = now
+                self._message = "前方受阻，停车等待新观测"
+            elif now - self._blocked_since >= float(self.nav.get("blocked_wait_s", 3.0)):
+                self.finish("blocked", "持续受阻且没有安全绕行，切换下一个前沿")
+                return 0.0, 0.0
+            return 0.0, 0.0
+        self._blocked_since = None
+        _, velocity, turn = best
+        if abs(velocity - speed) > 1e-9 or abs(turn - angular) > 1e-9:
+            self._message = "局部绕行"
+        self._tracking["local_command"] = [velocity, turn]
+        return velocity, turn
+
+    def _detour_candidates(self, speed, angular, max_speed, max_yaw):
+        speeds = [speed]
+        for scale in (.75, .5, .35):
+            if speed * scale >= .03:
+                speeds.append(speed * scale)
+        offsets = (0., .18, -.18, .35, -.35, .55, -.55)
+        # Only translating arcs count as a detour; in-place turns are handled
+        # by the heading-error branch and never pretend to resolve a blockage.
+        return [(velocity, max(-max_yaw, min(max_yaw, angular + offset)))
+                for velocity in speeds for offset in offsets]
+
+    def _candidate_score(self, velocity, turn, speed, angular):
+        # Prefer keeping speed and the path-pursuit turn; penalise extra turning.
+        return velocity - .35 * abs(turn - angular) - .05 * abs(turn)
+
+    def _arc_clear(self, now, grid, blocked, pose, velocity, turn):
+        horizon = float(self.nav.get("detour_horizon_s", 3.0))
+        step_s = max(.02, float(self.nav.get("detour_step_s", .1)))
+        steps = max(1, int(math.ceil(horizon / step_s)))
+        x, y = float(pose[0]), float(pose[1])
+        yaw = math.radians(float(pose[2]))
+        for index in range(1, steps + 1):
+            elapsed = horizon * index / steps
+            if abs(turn) > 1e-9:
+                px = x + velocity / turn * (math.sin(yaw + turn * elapsed) - math.sin(yaw))
+                py = y - velocity / turn * (math.cos(yaw + turn * elapsed) - math.cos(yaw))
+            else:
+                px = x + velocity * elapsed * math.cos(yaw)
+                py = y + velocity * elapsed * math.sin(yaw)
+            if self.local_cost.blocked(px, py, now):
+                return False
+            cell = grid.world_to_index(px, py)
+            if not grid.contains_cell(*cell):
+                return False
+            if blocked[cell[1] * grid.width + cell[0]]:
+                return False
+        return True
+
     def _replan(self, now: float, pose: tuple[float, float, float], grid: GridMap) -> None:
+        if not self._escape and getattr(self, "_reselect_on_block", False):
+            self.finish("blocked", "探索路径受阻，已停车等待重新规划")
+            return
+        if self._escape:
+            # The escape line is fixed and was checked on the raw mask; a new
+            # obstruction aborts instead of planning through the start bubble.
+            self.finish("blocked", "起点脱离直线受阻，已停车")
+            return
+        start_inflate = 0.0
+        if (self._start_inflate and self._start_pose is not None
+                and math.dist(pose[:2], self._start_pose[:2])
+                <= self._start_exit + grid.resolution):
+            start_inflate = self._start_inflate
         result = plan_path(grid, pose[:2], self._goal[:2],
                            inflate_m=float(self.nav.get("inflate_m", 0.30)),
                            allow_unknown=bool(self.nav.get("allow_unknown", False)),
                            shared_core=bool(self.nav.get("shared_exploration_core_enabled", False)),
-                           exploration_controller=self.nav.get("exploration_controller", "legacy"))
+                           exploration_controller=self.nav.get("exploration_controller", "legacy"),
+                           start_inflate_m=start_inflate,
+                           start_exit_m=self._start_exit or None,
+                           # The accepted endpoint was already validated; a map
+                           # update that now blocks it must stop, not silently
+                           # walk the destination away from the operator's pick.
+                           goal_snap_m=None)
         if not result.ok:
             self.finish("blocked", "地图路径受阻，已停车：" + result.reason)
             return
@@ -504,7 +837,7 @@ class PointNavigator:
         self._last_heading_error = math.inf
         self._message = "地图路径变化，已停车并重新规划"
 
-    def _safe_command(self, grid: GridMap, blocked: bytearray,
+    def _safe_command(self, grid: GridMap, blocked: bytes,
                       pose: tuple[float, float, float], linear: float,
                       angular: float) -> tuple[float, float]:
         horizon = max(0.5, float(self.nav.get("collision_horizon_s", 1.0)))
@@ -553,6 +886,14 @@ class PointNavigator:
             if not all(math.isfinite(value) for value in pose):
                 self.finish("blocked", "定位坐标无效，已停车")
                 return 0.0, 0.0
+            max_speed = min(float(nav.get("max_speed_m_s", 0.18)),
+                            float(self.limits.get("max_forward_m_s", 0.3)))
+            max_yaw = min(float(nav.get("max_yaw_rad_s", 0.6)),
+                          float(self.limits.get("max_yaw_rad_s", 0.8)))
+            if max_speed == 0.0 and max_yaw == 0.0:
+                self._motion_time = self._last_progress_time = now
+                self._message = "导航速度上限为零，停车等待调整"
+                return 0.0, 0.0
             # 重规划改变路径和目标方位，不等于机器人实际移动。此看门狗
             # 独立于路径进度，防止重复重规划不断重置停车超时。
             previous = self._motion_pose
@@ -570,6 +911,12 @@ class PointNavigator:
                 return 0.0, 0.0
             self._grid = grid
             blocked = self._blocked_for(grid)
+            if self._escape:
+                blocked = self._raw_blocked_for(grid)
+            elif (self._start_inflate and self._start_pose is not None
+                    and math.dist((x, y), self._start_pose[:2])
+                    <= self._start_exit + grid.resolution):
+                blocked = self._start_bubbled(grid, self._start_inflate)
             self._path = _remaining_path(self._path, (x, y))
             check_path = [(x, y), *self._path]
             if not all(self._visible(grid, blocked, a, b)
@@ -581,10 +928,6 @@ class PointNavigator:
             distance = math.hypot(goal_x - x, goal_y - y)
             self._distance = distance
             self._tracking["goal_distance_m"] = distance
-            max_speed = min(float(nav.get("max_speed_m_s", 0.18)),
-                            float(self.limits.get("max_forward_m_s", 0.3)))
-            max_yaw = min(float(nav.get("max_yaw_rad_s", 0.6)),
-                          float(self.limits.get("max_yaw_rad_s", 0.8)))
             tolerance = float(nav.get("tolerance_m", 0.15))
             yaw_tolerance = math.radians(float(nav.get("yaw_tolerance_deg", 15.0)))
 
@@ -649,7 +992,8 @@ class PointNavigator:
                 self._tracking["controller_command"] = [0.0, angular]
                 return 0.0, angular
             self._message = "跟踪路径中"
-            safe_command = self._safe_command(grid, blocked, pose, speed, angular)
+            safe_command = self._avoid_with_local_cost(
+                now, grid, blocked, pose, speed, angular, max_speed, max_yaw, target)
             self._tracking["controller_command"] = [safe_command[0], safe_command[1]]
             self._tracking["collision_preview_limited"] = (
                 abs(safe_command[0] - speed) > 1e-9

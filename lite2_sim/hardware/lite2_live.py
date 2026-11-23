@@ -33,10 +33,15 @@ from vendor_protocol import decode_state, decode_command, velocity_packets
 from bridge_runtime import (ControlOwnerStore, OnboardCommandLease,
                             OnboardControlServer, OnboardStopFeedback, open_bridge_sockets)
 from execution_guard import (DEPTH_TIMEOUT_S, fresh, guarded_velocity, limit_acceleration,
-                             MAX_FORWARD_M_S, MAX_REVERSE_M_S, MAX_YAW_RAD_S,
-                             ONBOARD_MAX_FORWARD_M_S, ONBOARD_MAX_YAW_RAD_S,
-                             onboard_depth_time)
+                             MAX_FORWARD_ACCEL_M_S2, MAX_FORWARD_M_S, MAX_REVERSE_M_S,
+                             MAX_YAW_ACCEL_RAD_S2, MAX_YAW_RAD_S,
+                             ONBOARD_MAX_FORWARD_M_S, ONBOARD_MAX_REVERSE_M_S,
+                             ONBOARD_MAX_YAW_RAD_S, onboard_depth_time)
 from obstacle_guard import guard_velocity as obstacle_guard_velocity, decode_observation
+try:
+    from perception_config import load as load_perception_config
+except ImportError:
+    from lite2_sim.hardware.perception_config import load as load_perception_config
 
 #: 部署开关：代码默认保持失败关闭；现场由 run_bridge_service.sh 设置
 #: AIRACE_OBSTACLE_GATE=0 临时关闭障碍门禁，需要时改回 1 并重启桥接。
@@ -92,6 +97,10 @@ def bridge(control_socket_path=None):
     # a posture/prepare request, while ordinary control actions remain exclusive.
     operation_lock = threading.Lock()
     command = [0.0, 0.0, 0.0]
+    #: 每条 velocity 命令携带的加速度上限（UI → host limits → transport → 桥）。
+    #: None = 旧 host 没带该字段 → 回落硬常量，绝不再读标定文件的 accel 字段。
+    command_accel = [None, None]
+    accel_warned = [False]
     last_onboard_output = [0.0, 0.0, 0.0]
     state = {"received": 0.0, "basic": 0}
     last_basic = [None]
@@ -148,7 +157,7 @@ def bridge(control_socket_path=None):
         with lock:
             session["generation"] += 1
             control.update(armed=False, mode_confirmed=False,
-                           automatic_ack=0.0, requested_at=0.0)
+                           automatic_ack=0.0, requested_at=0.0, input_hold_since=None)
             command[:] = [0.0, 0.0, 0.0]
             last_onboard_output[:] = [0.0, 0.0, 0.0]
 
@@ -428,7 +437,7 @@ def bridge(control_socket_path=None):
                     return TriggerResponse(success=False, message="Onboard lease expired")
                 confirmed = (control["automatic_ack"] > 0.0
                              and control["automatic_ack"] >= control["requested_at"])
-                if confirmed:
+                if confirmed and (onboard_lease is None or onboard_ready(time.monotonic())):
                     control.update(armed=True, mode_confirmed=True)
                     if onboard_lease is not None:
                         command[:] = [0.0, 0.0, time.monotonic()]
@@ -511,7 +520,14 @@ def bridge(control_socket_path=None):
     # does not depend on a separate rosparam race.
     depth_topic = rospy.get_param(
         "~onboard_depth_topic",
-        os.environ.get("AIRACE_ONBOARD_DEPTH_TOPIC", ""),
+        os.environ.get("AIRACE_ONBOARD_DEPTH_TOPIC",
+                       load_perception_config().get(
+                           "depth_topic", "/camera/aligned_depth_to_color/image_raw")),
+    )
+    obstacle_topic = rospy.get_param(
+        "~obstacle_topic",
+        os.environ.get("AIRACE_OBSTACLE_TOPIC",
+                       load_perception_config().get("obstacle_topic", "/airace/obstacles")),
     )
     depth_input = {"last_stamp": None}
 
@@ -541,7 +557,7 @@ def bridge(control_socket_path=None):
                 obstacles.update(observation=observation, error="",
                                  last_source_time=observation["received"])
 
-    rospy.Subscriber("/airace/obstacles", String, obstacles_received, queue_size=1)
+    rospy.Subscriber(obstacle_topic, String, obstacles_received, queue_size=1)
     rospy.Service("/airace/acquire", Trigger, acquire_service)
     rospy.Service("/airace/prepare", Trigger, prepare)
     rospy.Service("/airace/disarm", Trigger, disarm)
@@ -553,37 +569,62 @@ def bridge(control_socket_path=None):
     rospy.Service("/airace/detach", Trigger, detach_service)
     rospy.Service("/airace/claim", Trigger, claim_service)
 
-    def stop_onboard_lease():
+    def stop_onboard_lease(reason):
+        stop_id = None
         with lock:
+            had_lease = onboard_lease.token is not None
+            if had_lease:
+                control["last_lease_release"] = reason
             onboard_lease.revoke()
             cancel_operations()
             if session["active"]:
                 send(0.0, 0.0)
                 stop_id = stop_feedback.sent(time.monotonic())
                 mode_packet(0x21010C02)
-                return stop_id
-            return None
+            if had_lease:
+                emit("onboard_lease_released", reason=reason, monotonic_s=time.monotonic(),
+                     basic=state.get("basic"))
+        return stop_id
+
+    def onboard_input_fault(now):
+        if state.get("basic") != 6:
+            return "motion_mode_not_ready"
+        if state.get("error_state"):
+            return "vendor_error"
+        if not fresh(state.get("received"), now, 0.3):
+            return "stale_state"
+        if not fresh(feedback.get("command_received"), now, 0.3):
+            return "stale_command_feedback"
+        if max(abs(value) for value in feedback.get("joystick", [1])) >= 0.03:
+            return "remote_takeover"
+        if not fresh(control["depth_time"], now, DEPTH_TIMEOUT_S):
+            return "stale_depth"
+        return ""
 
     def onboard_ready(now):
-        calibration = obstacle_calibration if isinstance(obstacle_calibration, dict) else {}
-        observation = obstacles["observation"]
-        timeout = calibration.get("sensor_timeout_s")
-        acceleration = (calibration.get("max_onboard_forward_accel_m_s2"),
-                        calibration.get("max_onboard_yaw_accel_rad_s2"))
-        guard_ready = True
-        if OBSTACLE_GATE_ENABLED:
-            guard_ready = (calibration.get("calibrated") is True
-                           and type(timeout) in (int, float) and 0 < timeout <= 0.5
-                           and all(type(value) in (int, float) and math.isfinite(value) and value > 0
-                                   for value in acceleration)
-                           and observation is not None
-                           and fresh(observation["received"], now, timeout))
-        return (guard_ready
-                and fresh(control["depth_time"], now, DEPTH_TIMEOUT_S)
-                and fresh(state.get("received"), now, 0.3)
-                and fresh(feedback.get("command_received"), now, 0.3)
-                and state.get("basic") == 6 and not state.get("error_state")
-                and max(abs(value) for value in feedback.get("joystick", [1])) < 0.03)
+        return not onboard_input_fault(now)
+
+    def onboard_lease_fault(now):
+        if onboard_lease.token is None:
+            return "onboard_control_unavailable"
+        if not onboard_lease.valid(now):
+            stop_onboard_lease("lease_expired")
+            return "onboard_control_unavailable"
+        fault = onboard_input_fault(now)
+        if not fault:
+            control["input_hold_since"] = None
+            return ""
+        if fault in ("stale_state", "stale_command_feedback", "stale_depth"):
+            started = control.get("input_hold_since")
+            if started is None:
+                control["input_hold_since"] = now
+                command[:] = [0.0, 0.0, now]
+                send(0.0, 0.0)
+                started = now
+            if now - started < 0.5:
+                return fault
+        stop_onboard_lease(fault)
+        return "onboard_control_unavailable"
 
     def onboard_prepare(token):
         try:
@@ -591,11 +632,11 @@ def bridge(control_socket_path=None):
             if not outcome.success:
                 with lock:
                     if onboard_lease.token == token:
-                        stop_onboard_lease()
+                        stop_onboard_lease("prepare_failed")
         except Exception as error:
             with lock:
                 if onboard_lease.token == token:
-                    stop_onboard_lease()
+                    stop_onboard_lease("prepare_exception")
             emit("onboard_prepare_failure", error=str(error))
         finally:
             operation_lock.release()
@@ -692,7 +733,7 @@ def bridge(control_socket_path=None):
                 velocity_body = state.get("velocity_body", [])
                 yaw = state.get("angular", [])
                 goal_velocity = feedback.get("goal_velocity", [])
-                if (onboard_lease.token is not None or control["armed"]
+                if (onboard_lease.token is not None or control["armed"] or operation_lock.locked()
                         or session["paused_reason"] not in ("", "release")
                         or not onboard_ready(now)
                         or len(velocity_body) < 2 or len(yaw) < 3 or len(goal_velocity) < 3
@@ -746,13 +787,30 @@ def bridge(control_socket_path=None):
             if action not in ("prepare", "velocity", "stop"):
                 raise ValueError("invalid_action")
             linear, angular = onboard_lease.velocity(request) if action == "velocity" else (0.0, 0.0)
+            if action == "velocity":
+                # UI 端到端可调：加速度来自命令本身，按桥侧硬上限钳制；缺失时
+                # 回落常量并只告警一次（便于现场识别未升级的 host）。
+                for index, key, bound in ((0, "max_accel_m_s2", MAX_FORWARD_ACCEL_M_S2),
+                                          (1, "max_yaw_accel_rad_s2", MAX_YAW_ACCEL_RAD_S2)):
+                    value = request.get(key)
+                    if (isinstance(value, (int, float)) and not isinstance(value, bool)
+                            and math.isfinite(value) and value > 0):
+                        command_accel[index] = min(float(value), bound)
+                    elif key not in request and not accel_warned[0]:
+                        accel_warned[0] = True
+                        emit("motion_accel_default",
+                             message="velocity 未携带加速度上限，桥回落硬常量",
+                             max_accel_m_s2=MAX_FORWARD_ACCEL_M_S2,
+                             max_yaw_accel_rad_s2=MAX_YAW_ACCEL_RAD_S2)
             if action == "velocity" and not fresh(request.get("created_monotonic_s"), now, 0.1):
                 raise ValueError("stale_local_command")
             onboard_lease.accept(request, now)
             if action == "stop":
-                return dict(ok=True, stop_id=stop_onboard_lease())
-            elif not onboard_ready(now):
-                stop_onboard_lease()
+                return dict(ok=True, stop_id=stop_onboard_lease("explicit_stop"))
+            input_fault = onboard_lease_fault(now)
+            if input_fault:
+                if action == "velocity" and onboard_lease.token is not None:
+                    return dict(ok=True, held=input_fault)
                 raise ValueError("onboard_inputs_invalid")
             elif action == "prepare":
                 if control["armed"] or not operation_lock.acquire(False):
@@ -800,17 +858,19 @@ def bridge(control_socket_path=None):
         last_reason = None
         try:
             while not rospy.is_shutdown():
-                now = time.monotonic()
                 with lock:
-                    if onboard_lease is not None and onboard_lease.token is not None and (
-                            not onboard_lease.valid(now) or not onboard_ready(now)):
-                        stop_onboard_lease()
+                    now = time.monotonic()
+                    if onboard_lease is not None:
+                        onboard_lease_fault(now)
                     request = list(command)
                     current = dict(state)
                     current.update(feedback)
                     takeover = (fresh(feedback.get("command_received"), now, 0.3)
                                 and max(abs(v) for v in feedback.get("joystick", [0.0])) >= 0.03)
                     if takeover and session["active"]:
+                        # Zero before releasing the session to close the
+                        # remote-takeover handover race.
+                        send(0.0, 0.0)
                         stop_session("remote_takeover")
                     if (control.get("stream_attached") and not fresh(
                             control.get("stream_received"), now, 0.35)):
@@ -828,10 +888,14 @@ def bridge(control_socket_path=None):
                     if onboard_lease is not None and reason == "enabled":
                         # An unusually long tick may not translate into a larger velocity step.
                         elapsed = min(0.04, max(0.0, now - last_onboard_output[2]))
+                        forward_accel = (command_accel[0] if command_accel[0] is not None
+                                         else MAX_FORWARD_ACCEL_M_S2)
+                        yaw_accel = (command_accel[1] if command_accel[1] is not None
+                                     else MAX_YAW_ACCEL_RAD_S2)
                         v = limit_acceleration(v, last_onboard_output[0],
-                            obstacle_calibration.get("max_onboard_forward_accel_m_s2", 0.2), elapsed)
+                                               forward_accel, elapsed)
                         w = limit_acceleration(w, last_onboard_output[1],
-                            obstacle_calibration.get("max_onboard_yaw_accel_rad_s2", 0.4), elapsed)
+                                               yaw_accel, elapsed)
                     generation = session["generation"]
                     observation = obstacles["observation"]
                     input_error = obstacles["error"]
@@ -845,7 +909,10 @@ def bridge(control_socket_path=None):
                 # Geometry never holds the heartbeat/control-cancellation lock.
                 obstacle_status = dict(reason="not_evaluated", input_error=input_error,
                                        calibrated=(isinstance(obstacle_calibration, dict)
-                                                   and obstacle_calibration.get("calibrated") is True))
+                                                   and obstacle_calibration.get("calibrated") is True),
+                                       mode="motion_guard" if OBSTACLE_GATE_ENABLED else "diagnostic_only",
+                                       velocity_guard_ready=False)
+                obstacle_status["source_missing"] = observation is None
                 motion_bounds = None
                 if reason == "enabled" and OBSTACLE_GATE_ENABLED:
                     variants, motion_bounds = motion_envelope(motion)
@@ -866,6 +933,8 @@ def bridge(control_socket_path=None):
                         reason = "obstacle_" + evaluated["reason"]
                 elif reason == "enabled":
                     obstacle_status["reason"] = "gate_disabled"
+                obstacle_status["velocity_guard_ready"] = bool(
+                    OBSTACLE_GATE_ENABLED and obstacle_status.get("reason") in ("clear", "stopped"))
                 with lock:
                     # Any cancellation, newer decision or changed actual motion
                     # invalidates work done outside the lock. Existing freshness
@@ -877,9 +946,9 @@ def bridge(control_socket_path=None):
                     check_v, check_w, check_reason = guarded_velocity(
                         latest_request, send_now, latest, control["armed"], control["mode_confirmed"],
                         control["depth_time"], velocity_limits)
-                    if onboard_lease is not None and (
-                            not onboard_lease.valid(send_now) or not onboard_ready(send_now)):
-                        v, w, reason = 0.0, 0.0, "onboard_control_unavailable"
+                    lease_fault = onboard_lease_fault(send_now) if onboard_lease is not None else ""
+                    if lease_fault:
+                        v, w, reason = 0.0, 0.0, lease_fault
                     elif session["generation"] != generation or latest_request[:2] != request[:2]:
                         v, w, reason = 0.0, 0.0, "decision_invalidated"
                     elif check_reason != "enabled":
@@ -903,8 +972,10 @@ def bridge(control_socket_path=None):
                         if not covered_motion:
                             v, w, reason = 0.0, 0.0, "obstacle_motion_outside_envelope"
                     if (onboard_lease is not None and onboard_lease.token is not None
-                            and control["armed"] and reason not in ("enabled", "decision_invalidated")):
-                        stop_onboard_lease()
+                            and control["armed"] and not lease_fault
+                            and reason not in ("enabled", "decision_invalidated", "command_timeout")
+                            and not str(reason).startswith("obstacle_")):
+                        stop_onboard_lease(reason)
                     # Do not let a velocity computed before release/estop be
                     # sent after that cancellation acquired the same lock.
                     if session["active"]:
@@ -961,13 +1032,8 @@ def bridge(control_socket_path=None):
         if not depth_topic:
             raise RuntimeError("Exclusive onboard control requires ~onboard_depth_topic")
         velocity_limits = dict(max_forward_m_s=ONBOARD_MAX_FORWARD_M_S,
-                               max_reverse_m_s=0.5,
+                               max_reverse_m_s=ONBOARD_MAX_REVERSE_M_S,
                                max_yaw_rad_s=ONBOARD_MAX_YAW_RAD_S)
-        # Field debug profile is explicit and reproducible; never infer a
-        # larger start speed from historical motion records.
-        if os.environ.get("AIRACE_DEBUG_PROFILE", "") == "first_motion":
-            velocity_limits = dict(max_forward_m_s=1.0, max_reverse_m_s=0.5,
-                                   max_yaw_rad_s=0.5)
         command_server = OnboardControlServer(control_socket_path, local_control)
         command_thread = threading.Thread(target=command_server.serve_forever, daemon=True)
         command_thread.start()
@@ -1018,7 +1084,7 @@ def bridge(control_socket_path=None):
             command_server.shutdown()
             command_thread.join()
             command_server.server_close()
-            stop_onboard_lease()
+            stop_onboard_lease("bridge_shutdown")
         else:
             detach_service(None)
         rospy.signal_shutdown("bridge exit")
@@ -1040,9 +1106,11 @@ class Inputs(object):
         self.lock = threading.Lock()
         self.camera = None
         self.color = None
+        depth_topic = os.environ.get(
+            "AIRACE_ONBOARD_DEPTH_TOPIC",
+            load_perception_config().get("depth_topic", "/camera/aligned_depth_to_color/image_raw"))
         rospy.Subscriber("/airace/state", String, self.on_state, queue_size=1)
-        rospy.Subscriber("/camera/aligned_depth_to_color/image_raw", Image,
-                         self.on_depth, queue_size=1)
+        rospy.Subscriber(depth_topic, Image, self.on_depth, queue_size=1)
         rospy.Subscriber("/camera/color/camera_info", CameraInfo,
                          self.on_camera, queue_size=1)
         rospy.Subscriber("/camera/color/image_raw", Image, self.on_color, queue_size=1)

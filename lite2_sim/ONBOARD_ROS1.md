@@ -4,8 +4,11 @@ The onboard runtime reuses `host_ui.app.node.HostNode`, `host_ui.app.nav.PointNa
 `navigation_core` (Frontier/A*/Pure Pursuit), and `OnboardNode` mission/safety state.
 It does not import or start FastAPI. ROS1 ingress remains a small native ROS process;
 the Python 3 controller runs separately and communicates over a permission-restricted
-Unix socket. The controller publishes no SDK command and no `/airace/cmd_vel` topic.
-`/airace/onboard/candidate` is a `std_msgs/String` diagnostic suggestion only.
+Unix socket. In shadow mode the controller publishes no SDK command and no
+`/airace/cmd_vel` topic; `/airace/onboard/candidate` is a `std_msgs/String`
+diagnostic suggestion only. In execute mode (deployed service: `--control-socket`
+/ `LITE2_MODE=execute`) it sends authorized velocities over the permission-restricted
+Unix socket to the vendor bridge, under the bridge lease and SafetyCore gates.
 
 ## ROS contract
 
@@ -22,8 +25,10 @@ Unix socket. The controller publishes no SDK command and no `/airace/cmd_vel` to
 - The ROS ingress process has a singleton lock; the Python controller and the existing
   onboard UI server share the same mission-ledger lock. Running a second controller
   against the same ledger fails closed. A Windows Host connected to the vendor bridge
-  is not fenced by this local lock; keep the current bridge owner in `host` mode and
-  treat this node as a shadow observer. No transition to motion authority is implemented.
+  is not fenced by this local lock; never run Host motion and onboard execute at the
+  same time — the bridge control-owner file/lease is the single motion authority. The
+  deployed service runs `--mode execute` (manual teleop hardware-verified 2026-11-21;
+  autonomous GOTO motion still pending S0 field acceptance).
 
 ## Xavier dependencies
 
@@ -66,7 +71,7 @@ is unverified. Keep the Lite2 bridge running and do not start another LiDAR driv
 
 ```bash
 cd /home/ysc/airace_p6_onboard/source
-python3 -m pip install -r lite2_sim/requirements-onboard.txt
+python3.10 -m pip install --require-hashes -r lite2_sim/requirements-onboard-lock.txt
 sudo systemctl start airace-onboard-ingress.service
 roslaunch lite2_sim onboard_navigation.launch \
   config:=/home/ysc/airace_p6_onboard/source/host_ui/config.json \

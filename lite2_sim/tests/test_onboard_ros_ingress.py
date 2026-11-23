@@ -98,30 +98,94 @@ def test_ros_shadow_topics_cannot_alias_sdk_velocity_topic():
     assert 'rospy.Publisher("/airace/cmd_vel"' not in SOURCE.read_text(encoding='utf-8')
 
 
-def test_localization_uses_cloud_stamp_and_reports_missing_original_map_correction(monkeypatch):
+def test_input_loop_advances_each_sensor_age_with_its_stream_limit(monkeypatch):
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.stop = Object(wait=Object())
+    waits = iter([False, True])
+    node.stop.wait = lambda timeout: next(waits)
+    node.lock = threading.RLock()
+    node.sensors = {
+        'depth': dict(age_s=.1, received_monotonic_s=10., valid=True),
+        'lidar': dict(age_s=.1, received_monotonic_s=10., valid=True),
+    }
+    node.candidate = dict(valid_until_monotonic_s=100.)
+    node.candidate_stopped = True
+    node.localization = lambda: pytest.fail("sensor freshness must not wait for TF")
+    node.age_limit = lambda name, default: {'depth_max_age': .5,
+                                            'lidar_max_age': .36}[name]
+    queued = []
+    node.enqueue = lambda kind, data: queued.append((kind, data))
+    node.write_status = lambda: pytest.fail("sensor freshness must not wait for ROS diagnostics")
+    monkeypatch.setattr(ingress, 'monotonic', lambda: 10.2)
+
+    node.input_loop()
+
+    assert queued and queued[0][0] == 'sensors'
+    assert queued[0][1]['depth']['current_age_s'] == pytest.approx(.3)
+    assert queued[0][1]['lidar']['current_age_s'] == pytest.approx(.3)
+
+
+def test_obstacle_preflight_does_not_treat_execution_diagnostic_as_observation(monkeypatch):
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.rospy = Object(get_published_topics=lambda: [])
+    node.args = Object(map_topic='/projected_map',
+                       depth_topic='/camera/aligned_depth_to_color/image_raw',
+                       lidar_topic='/rslidar_points',
+                       obstacle_topic='/airace/obstacles')
+    node.preflight_started = 19.9
+    node.preflight_timeout_s = 15.
+    node.sensors = {}
+    node.map_observed = False
+    node.execution_observed = True
+    node.map_metadata = None
+    node.obstacle_metadata = dict(reason='not_evaluated', source_missing=None)
+    monkeypatch.setattr(ingress, 'monotonic', lambda: 20.)
+
+    node.update_preflight()
+
+    assert node.preflight['topics']['obstacle']['state'] == 'publisher_missing'
+    assert node.preflight['topics']['obstacle']['observed'] is True
+
+
+@pytest.mark.parametrize(("age", "lookup_fails"), [(0.15, False), (0.45, False), (0.61, False), (0.45, True)])
+def test_localization_uses_cloud_stamp_with_its_own_deadline(monkeypatch, age, lookup_fails):
     node = ingress.RosIngress.__new__(ingress.RosIngress)
     node.lock = threading.RLock()
     node.args = Object(sensor_max_age=.36, map_correction_max_age=8.)
-    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: 123.15)))
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: 123. + age)))
     node.last_processed_cloud = None
     node.last_localization = None
     node.map_correction = None
-    node.stats = {'matched_clouds': 0}
+    node.stats = {'matched_clouds': 0, 'tf_rejections': 0}
     node.timing_samples = deque()
     stamp = Object(to_sec=lambda: 123., to_nsec=lambda: 123000000000)
-    node.pending_clouds = [(stamp, 'rslidar', {'received_monotonic_s': 10.1, 'age_s': .1})]
+    stale_stamp = Object(to_sec=lambda: 122., to_nsec=lambda: 122000000000)
+    node.pending_clouds = [(stale_stamp, 'rslidar', {'age_s': .1}),
+                           (stamp, 'rslidar', {'received_monotonic_s': 10.1, 'age_s': .1})]
     node.tf = Object(transformations=Object(euler_from_quaternion=lambda rotation: (0, 0, 0)))
+    node.tf.Exception = node.tf.LookupException = node.tf.ConnectivityException = node.tf.ExtrapolationException = RuntimeError
     lookups = []
 
     def lookup(target, source, requested_stamp):
         lookups.append((target, source, requested_stamp))
+        if lookup_fails:
+            raise RuntimeError("odom transform has not reached the cloud timestamp")
         return [1., 2., 0.], [0., 0., 0., 1.]
 
     node.transforms = Object(lookupTransform=lookup)
     messages = []
     node.enqueue = lambda kind, data: messages.append((kind, data))
-    monkeypatch.setattr(ingress, 'monotonic', lambda: 10.15)
+    monkeypatch.setattr(ingress, 'monotonic', lambda: 10. + age)
     node.localization()
+    if age > ingress.LOCALIZATION_MAX_AGE_S:
+        assert not lookups
+        assert messages[0][1]['exact_tf'] is False
+        assert messages[0][1]['detail'] == 'stale_or_future_lidar'
+        return
+    if lookup_fails:
+        assert messages[0][1]['detail'] == 'odom transform has not reached the cloud timestamp'
+        assert messages[0][1]['valid'] is False
+        return
     assert len(lookups) == 3
     assert all(requested is stamp for _, _, requested in lookups)
     assert messages[0][0] == 'localization'
@@ -129,6 +193,7 @@ def test_localization_uses_cloud_stamp_and_reports_missing_original_map_correcti
     assert result['exact_tf'] is True
     assert result['map_correction_valid'] is False
     assert result['pose_monotonic_s'] == pytest.approx(10.)
+    assert result['age_s'] == pytest.approx(age)
 
 
 def test_graph_activity_keeps_a_fresh_accepted_correction_valid_while_stationary():
@@ -147,21 +212,69 @@ def test_graph_activity_keeps_a_fresh_accepted_correction_valid_while_stationary
     assert result['graph_activity_age_s'] == pytest.approx(.2)
 
 
-def test_graph_activity_timeout_and_stale_initial_correction_fail_closed():
+def test_graph_activity_is_diagnostic_only_and_never_blocks_localization():
+    """Mapper input activity must not gate pose validity (2026-11-22 decision).
+
+    hdl_graph_slam publishes read_until on keyframes; a stationary robot can go
+    silent. The old code put graph_active into map_correction_valid, which
+    invalidated localization and locked motion.
+    """
     node = ingress.RosIngress.__new__(ingress.RosIngress)
     node.lock = threading.RLock()
-    node.args = Object(map_correction_max_age=8., sensor_max_age=.36)
+    node.args = Object(map_correction_max_age=8., sensor_max_age=.36,
+                       graph_activity_max_age=2., graph_activity_warn_age=10.)
     node.map_correction = dict(age_s=7.9, received_monotonic_s=10., source_stamp_s=123.,
                                accepted_at_receipt=True)
     node.graph_activity_received_monotonic_s = 30.
-    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: 151.27)))
-    assert node.correction_health(30.37)['map_correction_valid'] is False
+    ros_now = [153.4]
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: ros_now[0])))
+    result = node.correction_health(32.5)   # graph age 2.5 s > 2.0 s window
+    assert result['map_correction_valid'] is True
+    assert result['graph_active'] is False
+    assert result['graph_health'] == 'idle'
+    ros_now[0] += 12.5   # keep the ROS clock advancing with monotonic
+    result = node.correction_health(45.0)   # graph age 15 s > 10 s warn
+    assert result['map_correction_valid'] is True
+    assert result['graph_health'] == 'stale'
 
     node.map_correction['accepted_at_receipt'] = False
     node.graph_activity_received_monotonic_s = 30.3
     result = node.correction_health(30.4)
     assert result['map_correction_valid'] is False
     assert result['map_correction_reason'] == 'original_graph_correction_invalid_at_receipt'
+
+
+def test_graph_activity_accepts_self_filtered_frame_id():
+    """Field measurement 2026-11-22: read_until frame_id is self_filtered."""
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.lock = threading.RLock()
+    node.graph_activity_received_monotonic_s = None
+    node.graph_activity_received(Object(frame_id='/rslidar_points_self_filtered'))
+    assert node.graph_activity_received_monotonic_s is not None
+    node.graph_activity_received_monotonic_s = None
+    node.graph_activity_received(Object(frame_id='/unrelated'))
+    assert node.graph_activity_received_monotonic_s is None
+
+
+def test_map_correction_current_age_is_diagnostic_only():
+    """User decision A (2026-11-22): current correction age is a diagnostic,
+    not a validity input; a stationary robot keeps a valid pose."""
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    node.lock = threading.RLock()
+    node.args = Object(map_correction_max_age=8.)
+    node.map_correction = dict(age_s=1.0, received_monotonic_s=10., source_stamp_s=100.,
+                               accepted_at_receipt=True)
+    node.graph_activity_received_monotonic_s = None
+    ros_now = [101.5]
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: ros_now[0])))
+    result = node.correction_health(10.5)
+    assert result['map_correction_currently_fresh'] is True
+    assert result['map_correction_valid'] is True
+    ros_now[0] += 9.5
+    result = node.correction_health(20.0)   # correction age 11 s > 8 s
+    assert result['map_correction_currently_fresh'] is False
+    assert result['map_correction_valid'] is True
+    assert result['map_correction_current_max_age_s'] == pytest.approx(8.0)
 
 
 def test_graph_correction_expires_across_ros_clock_jump():

@@ -45,14 +45,15 @@
     button.addEventListener("click", () => switchWorkspace(button.dataset.workspace));
   });
 
-  // 只有“导航操控”工作区才响应移动键；姿态/使能进行中或只读时同样屏蔽
+  // 键盘操控走 app.js 的统一安全门禁。工作区切换只影响显示，不应让按键
+  // 在捕获阶段被静默吞掉，否则用户从传感器页按键时指令源会一直是待命。
   window.addEventListener("keydown", (event) => {
     const key = String(event.key || "").toLowerCase();
     const movementKeys = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
     if (!movementKeys.includes(key)) return;
     const ui = window.__ui;
     const locked = ui && typeof ui.movementLocked === "function" ? ui.movementLocked() : false;
-    if (locked || document.body.dataset.workspace !== "drive") {
+    if (locked) {
       event.stopImmediatePropagation();
     }
   }, true);

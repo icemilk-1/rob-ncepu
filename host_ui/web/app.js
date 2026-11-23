@@ -29,6 +29,19 @@
     no_operator: "无操控权",
     posture_busy: "姿态切换中",
     estop: "急停锁存",
+    // 机载执行/就绪原因码（/api/status 的 execution.reason、runtime.readiness）
+    onboard_control_unavailable: "机载控制租约未建立（未使能或心跳中断）",
+    operator_link_timeout: "操控租约超时（控制台心跳中断）",
+    control_lease_missing: "未持有执行控制租约",
+    execution_not_armed: "执行未使能",
+    execution_control_lost: "执行控制租约丢失",
+    local_ingress_unavailable: "机载数据入口不可用",
+    stale_lidar: "激光雷达数据过期",
+    stale_execution: "执行反馈过期",
+    localization_invalid: "定位无效或未对齐",
+    map_invalid: "实时地图无效或过期",
+    obstacle_input_error: "障碍源输入异常",
+    obstacle_calibration_missing: "障碍源未标定",
   };
   const ARM_STATE_TEXT = { armed: "已使能", disarmed: "未使能", pending: "请求中…", unknown: "未知" };
   const MOTION_TEXT = { 0: "基本运动", 1: "步态", 2: "跳舞" };
@@ -97,6 +110,34 @@
     "exploration_start", "exploration_paused", "exploration_complete",
     "exploration_cancel", "exploration_failed", "exploration_error",
   ]);
+  // 机载任务被安全预检拒绝时，把后端原因码翻译成现场可判断的中文提示；
+  // 未收录的原因码原样显示，避免把传感器问题误报成规划失败。
+  const TASK_ERROR_TEXT = {
+    stale_lidar: "雷达数据超时",
+    stale_depth: "深度数据超时",
+    stale_state: "机器人状态反馈超时",
+    stale_execution: "执行反馈超时",
+    localization_invalid: "定位无效",
+    map_invalid: "地图无效",
+    execution_not_armed: "机器狗尚未使能",
+    operator_link_timeout: "操控权心跳已超时",
+    obstacle_calibration_missing: "障碍物输入未标定",
+    obstacle_no_observation: "尚未收到障碍物观测",
+    obstacle_stale_observation: "障碍物观测已过期",
+    local_ingress_unavailable: "机载数据入口未就绪",
+    posture_active: "姿态切换进行中",
+    estop: "急停锁存中",
+  };
+  // 共享核心规划拒绝码（shared_core:<status>）。后端在状态码后附带中文
+  // 证据时优先显示该证据，避免把膨胀区拒绝误读成传感器或链路故障。
+  const SHARED_CORE_TEXT = {
+    goal_blocked: "目标点位于障碍或未知膨胀区内",
+    goal_out_of_map: "目标点在地图范围外",
+    start_blocked: "机器人当前位置在障碍或未知膨胀区内",
+    start_out_of_map: "机器人位置在地图范围外",
+    unreachable: "目标点与机器人之间没有可通行路径",
+    path_geometry_rejected: "路径贴合障碍，无法保证安全",
+  };
   const KIND_LABEL = { mock: "离线仿真", udp: "厂商 UDP", ros: "ROS1", ssh_ros: "机载 ROS" };
   const OPTION_LABEL = {
     host: "感知主机 IP",
@@ -147,7 +188,6 @@
     simLink: false,
     resetInterval: null,
     resetStart: 0,
-    limitTimer: null,
     pingTimer: null,
     rtt: null,
     lastStateAt: 0,
@@ -220,6 +260,13 @@
   let toastTimer = null;
   // 模块级标志：exploration_paused 每个暂停回合只 toast 一次，避免事件刷屏
   let explorationPauseToastShown = false;
+  // 后端原因码已有中文映射；把可选的量化细节（租约年龄、阈值）拼进提示。
+  function withDetail(text, detail) {
+    const base = String(text || "");
+    const extra = typeof detail === "string" ? detail.trim() : "";
+    if (!extra || extra === base) return base;
+    return base ? `${base}（${extra}）` : extra;
+  }
   function toast(message, level = "ok") {
     const node = $("toast");
     if (!node || !message) return;
@@ -277,7 +324,9 @@
     return headers;
   }
 
-  async function fetchJson(path, payload) {
+  async function fetchJson(path, payload, options = {}) {
+    // silent 只抑制业务结果提示；网络/传输错误仍然提示。
+    const silent = options && options.silent === true;
     try {
       const response = await fetch(path, {
         method: "POST",
@@ -290,11 +339,14 @@
         const text = response.status === 404
           ? `后端接口未就绪：${path}（等待后端联调）`
           : `请求失败（HTTP ${response.status}）`;
-        toast(text, "warn");
+        if (!silent) toast(text, "warn");
         return { ok: false, message: text };
       }
-      if (!data.ok) toast(data.message || "操作失败", "error");
-      else if (data.message) toast(data.message, "ok");
+      if (!data.ok) {
+        if (!silent) toast(data.message || "操作失败", "error");
+      } else if (data.message && !silent) {
+        toast(data.message, "ok");
+      }
       return data;
     } catch (error) {
       toast(`请求失败：${error}`, "error");
@@ -389,7 +441,7 @@
       }
       return;
     }
-    if (message.ok === false) toast(text || "操作失败", "error");
+    if (message.ok === false) toast(withDetail(text || "操作失败", message.detail), "error");
     else if (text) toast(text, "ok");
     if (state.lastCommandType && message.ok !== false) state.lastCommandType = null;
   }
@@ -503,8 +555,9 @@
     // 原 2 s 心跳会周期撞上旧的 1.5 s 超时，导致导航/探索被误取消（Lead 2026-11-14 发现并修复）。
     state.pingTimer = setInterval(() => {
       wsSend({ type: "ping", t: performance.now() });
-      // 后端未提供 client_id 时避免刷「未知消息类型」告警
-      if (state.contractMode && !state.noHeartbeat) {
+      // 只要 WebSocket 在线就续租操控权。旧后端会通过未知消息回执
+      // 设置 noHeartbeat，新后端则按连接分配的 client_id 校验操作者。
+      if (!state.noHeartbeat) {
         wsSend({ type: "heartbeat", t: Date.now(), client_id: state.clientId });
       }
     }, 1000);
@@ -598,7 +651,14 @@
   }
 
   function requestMapping(type) {
-    const reason = mappingControlReason();
+    const snapshot = state.snapshot || {};
+    const managed = snapshot.mapping?.mode === "system_managed";
+    const reason = type === "map_save" && managed
+      ? (state.readOnly ? "只读接收模式"
+        : (!canControl() || (state.contractMode && operatorMode() !== "mine")) ? "请先取得操控权"
+          : (!state.connected || !snapshot.link?.connected) ? "机器人链路未连接"
+            : !(snapshot.mapping?.map_loaded || snapshot.map?.loaded) ? "等待地图数据" : "")
+      : mappingControlReason();
     if (reason) {
       toast(reason, "warn");
       return;
@@ -608,6 +668,7 @@
 
   function renderMapping(snapshot) {
     const mapping = snapshot.mapping || {};
+    const managed = mapping.mode === "system_managed";
     const phase = mapping.state || "idle";
     const reason = mappingControlReason();
     const busy = phase === "starting" || phase === "stopping";
@@ -615,20 +676,55 @@
     const start = $("mapping-start");
     const stop = $("mapping-stop");
     const save = $("map-save");
-    start.disabled = !!reason || busy || running;
-    stop.disabled = !!reason || !running;
-    save.disabled = !!reason || busy || !snapshot.map?.loaded;
-    start.title = reason || (running ? "机载建图已运行" : "启动机载雷达建图");
-    stop.title = reason || "停止机载建图";
-    save.title = reason || (snapshot.map?.loaded ? "保存当前地图" : "等待地图数据");
-    const labels = {
-      idle: "建图待命", starting: "建图启动中…", running: "建图中",
-      stopping: "建图停止中…", failed: "建图失败",
-    };
-    const badge = $("mapping-state");
-    badge.textContent = labels[phase] || phase;
-    badge.className = `badge ${phase === "failed" ? "bad" : running ? "ok" : busy ? "warn" : "soft"}`;
-    badge.title = mapping.message || reason || "";
+    const managedHint = $("mapping-managed");
+    if (managed) {
+      // The onboard service starts and supervises mapping itself. The console
+      // only reports the map stream and offers a save of the current snapshot.
+      const autoState = mapping.auto_state
+        || (mapping.map_loaded || snapshot.map?.loaded ? "updating" : "waiting_for_first_map");
+      const autoLabels = {
+        waiting_for_first_map: "等待首张地图",
+        updating: "自动建图中",
+        stale: "地图更新超时",
+      };
+      if (start) start.classList.add("hidden");
+      if (stop) stop.classList.add("hidden");
+      if (managedHint) managedHint.classList.remove("hidden");
+      const mapLoaded = !!(mapping.map_loaded || snapshot.map?.loaded);
+      const hasControl = canControl() && !state.readOnly
+        && (!state.contractMode || operatorMode() === "mine");
+      const saveReason = state.readOnly ? "只读接收模式"
+        : !hasControl ? "请先取得操控权"
+          : (!state.connected || !snapshot.link?.connected) ? "机器人链路未连接"
+            : !mapLoaded ? "等待地图数据" : "";
+      save.disabled = !!saveReason;
+      save.textContent = autoState === "stale" ? "保存最后一张地图" : "保存地图";
+      save.title = saveReason || (autoState === "stale"
+        ? "当前地图已过期，保存最后一张快照" : "保存当前地图");
+      const badge = $("mapping-state");
+      badge.textContent = autoLabels[autoState] || "自动建图中";
+      badge.className = `badge ${autoState === "stale" ? "warn" : autoState === "updating" ? "ok" : "soft"}`;
+      badge.title = mapping.message || "";
+    } else {
+      if (start) start.classList.remove("hidden");
+      if (stop) stop.classList.remove("hidden");
+      if (managedHint) managedHint.classList.add("hidden");
+      start.disabled = !!reason || busy || running;
+      stop.disabled = !!reason || !running;
+      save.disabled = !!reason || busy || !snapshot.map?.loaded;
+      start.title = reason || (running ? "机载建图已运行" : "启动机载雷达建图");
+      stop.title = reason || "停止机载建图";
+      save.title = reason || (snapshot.map?.loaded ? "保存当前地图" : "等待地图数据");
+      save.textContent = "保存地图";
+      const labels = {
+        idle: "建图待命", starting: "建图启动中…", running: "建图中",
+        stopping: "建图停止中…", failed: "建图失败",
+      };
+      const badge = $("mapping-state");
+      badge.textContent = labels[phase] || phase;
+      badge.className = `badge ${phase === "failed" ? "bad" : running ? "ok" : busy ? "warn" : "soft"}`;
+      badge.title = mapping.message || reason || "";
+    }
 
     const localization = snapshot.localization;
     const poseBadge = $("map-localization");
@@ -671,6 +767,31 @@
     return `${Date.now()}-${++state.commandSequence}-${Math.random().toString(16).slice(2)}`;
   }
 
+  // 后端安全预检返回的是稳定的原因码（如 stale_lidar），不能用通用的
+  // “探索失败”覆盖，否则现场无法区分传感器问题与规划问题。
+  function taskErrorText(message, command = "") {
+    const reason = String(message || "");
+    let text = Object.prototype.hasOwnProperty.call(TASK_ERROR_TEXT, reason)
+      ? TASK_ERROR_TEXT[reason] : "";
+    if (!text && reason.startsWith("shared_core:")) {
+      // The backend appends the concrete evidence in full-width parentheses;
+      // show that instead of the bare status code when it exists.
+      const open = reason.indexOf("（");
+      if (open >= 0) {
+        const close = reason.lastIndexOf("）");
+        text = reason.slice(open + 1, close > open ? close : undefined);
+      } else {
+        text = SHARED_CORE_TEXT[reason.slice("shared_core:".length)] || "";
+      }
+    }
+    if (!text && reason.startsWith("obstacle_")) text = "障碍物安全门禁未通过";
+    if (!text) return reason;
+    const suffix = command === "START" ? "，无法开始自由探索"
+      : command === "GOTO" ? "，无法开始导航"
+      : command === "RESUME" ? "，无法继续任务" : "";
+    return text + suffix;
+  }
+
   async function submitOnboardTask(command, payload = {}, taskId = null) {
     if (state.onboardTaskSubmitting) return { ok: false, message: "任务指令正在提交" };
     const key = JSON.stringify([command, taskId, payload]);
@@ -681,9 +802,14 @@
     }
     state.onboardTaskSubmitting = true;
     try {
-      const result = await fetchJson("/api/tasks", request);
+      const result = await fetchJson("/api/tasks", request, { silent: true });
       if (!result.transport_error) state.onboardTaskRetries.delete(key);
-      return result;
+      const message = withDetail(taskErrorText(result.message, command), result.detail);
+      if (!result.transport_error) {
+        if (!result.ok) toast(message || "任务未获准", "error");
+        else if (message) toast(message, "ok");
+      }
+      return { ...result, message };
     } finally {
       state.onboardTaskSubmitting = false;
     }
@@ -723,6 +849,13 @@
     if (kind === "ssh_ros" && !snapshot.map_health?.valid) {
       return snapshot.map_health?.reason || "请等待新鲜地图";
     }
+    // 机载运行时同样要求实时地图与地图定位；提前禁用按钮，避免发出必然被拒的任务。
+    if (kind === "onboard" && !localizationValid) {
+      return "地图定位不可用或过期，请等待定位";
+    }
+    if (kind === "onboard" && !snapshot.map_health?.valid) {
+      return snapshot.map_health?.reason || "实时地图缺失或过期，请等待建图更新";
+    }
     // 后端 start_exploration 的前置检查还要求「已使能（自动模式）」，提前给出提示
     const execution = snapshot.execution || snapshot.control
       || (snapshot.link && snapshot.link.execution) || {};
@@ -730,6 +863,13 @@
     if (armSupported && execution.armed === false) return "请先站立并使能";
     if (!current) return "后端探索接口未就绪（等待联调）";
     return "";
+  }
+
+  let savingExplorationAlgorithm = false;
+
+  function explorationAlgorithmValue(algorithm) {
+    return algorithm === "sim_ported" ? "sim_ported"
+      : algorithm === "unified_frontier_v1" ? "shared" : "legacy";
   }
 
   function renderExploration(snapshot) {
@@ -745,9 +885,11 @@
     const stats = $("exploration-stats");
     const algorithm = $("exploration-algorithm");
     if (algorithm) {
-      algorithm.value = payload.algorithm === "sim_ported" ? "sim_ported"
-        : payload.algorithm === "unified_frontier_v1" ? "shared" : "legacy";
-      algorithm.disabled = phase === "active" || phase === "waiting_for_map_clearance" || !!snapshot.nav?.active;
+      if (!savingExplorationAlgorithm && payload.algorithm) {
+        algorithm.value = explorationAlgorithmValue(payload.algorithm);
+      }
+      algorithm.disabled = savingExplorationAlgorithm || ["active", "paused", "waiting_for_map_clearance"].includes(phase)
+        || !!snapshot.nav?.active || ["accepted", "running", "paused"].includes(task?.state);
     }
     const shadow = snapshot.navigation_shadow || {};
     mapView.setShadow(shadow.controllers || {});
@@ -771,10 +913,17 @@
     state.explorationLastPhase = phase;
 
     if (badge) {
-      badge.textContent = (payload.algorithm === "sim_ported" ? "仿真移植 · "
-        : payload.algorithm === "unified_frontier_v1" ? "统一 · " : "") + EXPLORATION_TEXT[phase];
+      const detail = payload.algorithm_detail || {};
+      const algoTag = payload.algorithm === "sim_ported" ? "仿真移植 · "
+        : payload.algorithm === "unified_frontier_v1" ? "统一前沿 · "
+        : payload.algorithm === "host_baseline" ? "基线 · " : "";
+      badge.textContent = algoTag + EXPLORATION_TEXT[phase];
       badge.className = `badge ${EXPLORATION_BADGE[phase]}`;
-      badge.title = payload.message || EXPLORATION_TEXT[phase];
+      const algorithmLine = detail.frontier
+        ? `算法：${detail.frontier} + ${detail.search} + ${detail.score}；规划 ${detail.planner}；跟踪 ${detail.tracker}`
+        : "";
+      badge.title = [payload.message || EXPLORATION_TEXT[phase], algorithmLine]
+        .filter(Boolean).join("\n");
       if (onboard) {
         const tasks = snapshot.onboard_tasks || snapshot.onboard || {};
         const latest = task || (tasks.tasks || []).at(-1);
@@ -783,7 +932,7 @@
             succeeded: "任务完成", cancelled: "任务已取消", failed: "任务失败",
             interrupted: "任务中断", rejected: "任务未获准"};
           badge.textContent = labels[latest.state] || latest.state;
-          badge.title = `${latest.task_id} · ${latest.result || latest.state}`;
+          badge.title = `${latest.task_id} · ${payload.message || latest.result || latest.state}`;
         }
       }
     }
@@ -840,7 +989,7 @@
     }
   }
 
-  function requestExploration(type) {
+  function requestExploration(type, finishRegion = null) {
     const snapshot = state.snapshot || {};
     const current = explorationStateOf(snapshot);
     const reason = type === "exploration_start"
@@ -852,10 +1001,11 @@
     }
     if (isOnboardTerminal(snapshot)) {
       const task = activeOnboardTask(snapshot);
+      if (finishRegion && task) return;
       const command = type === "exploration_start"
         ? (task?.state === "paused" ? "RESUME" : "START") : "PAUSE";
-      submitOnboardTask(command, {}, command === "START" ? null : task?.task_id);
-      return;
+      const payload = command === "START" && finishRegion ? { finish_region: finishRegion } : {};
+      return submitOnboardTask(command, payload, command === "START" ? null : task?.task_id);
     }
     if (!wsSend({ type })) {
       toast("与上位机服务断开，探索指令未发送", "error");
@@ -910,6 +1060,17 @@
       state.limits = data.snapshot.limits || null;
       applyLimitsToUi();
       updateAll(data.snapshot);
+    }
+    // Reconnecting a page creates a new WebSocket client id. When nobody owns
+    // the lease, reclaim it for this page so a task cannot start with a stale
+    // operator timestamp. A different live operator remains untouched.
+    if (state.contractMode && operatorMode() === "none") {
+      setTimeout(() => {
+        if (state.connected && state.ws?.readyState === WebSocket.OPEN
+            && operatorMode() === "none") {
+          wsCommand("claim_control", { client_id: state.clientId });
+        }
+      }, 0);
     }
     const align = data.snapshot?.map?.align || data.config?.map?.align || {};
     $("align-x").value = Number(align.x || 0).toFixed(2);
@@ -1286,6 +1447,7 @@
     setText("hard-reverse", `${fmt(limits.max_reverse_m_s, 2)} m/s`);
     setText("hard-yaw", `${fmt(limits.max_yaw_rad_s, 2)} rad/s`);
     setText("hard-accel", `${fmt(limits.max_accel_m_s2, 2)} m/s²`);
+    setText("hard-yaw-accel", `${fmt(limits.max_yaw_accel_rad_s2, 2)} rad/s²`);
     applyLimitsToUi();
 
     // 输出与拦截
@@ -1466,6 +1628,13 @@
       $("btn-go").disabled = true;
     }
     const task = isOnboardTerminal() ? activeOnboardTask() : null;
+    const exploreTo = $("btn-explore-to");
+    if (exploreTo) {
+      exploreTo.classList.toggle("hidden", !isOnboardTerminal());
+      const reason = explorationStartReason(state.snapshot || {}, explorationStateOf(state.snapshot));
+      exploreTo.disabled = !allowed || !pending || !!task || !!reason;
+      exploreTo.title = reason || "在地图上选点，探索至终点区域后停车";
+    }
     $("btn-nav-cancel").disabled = !(nav.active || task) || !allowed;
     $("btn-nav-cancel").textContent = isOnboardTerminal() ? "取消任务" : "取消导航";
     $("goal-hint").classList.toggle("hidden", !(state.goalPick && !pending && !nav.active));
@@ -1488,10 +1657,12 @@
   async function goToGoal() {
     if (!state.pendingGoal) return;
     const goal = state.pendingGoal;
-    const result = isOnboardTerminal()
+    const onboard = isOnboardTerminal();
+    const result = onboard
       ? await submitOnboardTask("GOTO", { x: goal.x, y: goal.y })
       : await fetchJson("/api/goal", { x: goal.x, y: goal.y });
-    if (!result.ok) {
+    // 机载任务由 submitOnboardTask 统一提示（含原因码翻译），避免重复 toast。
+    if (!result.ok && !onboard) {
       toast(result.message || "导航启动失败", "error");
     }
   }
@@ -1582,6 +1753,7 @@
       }
       setText("op-holder", "只读接收");
       setText("op-since", "--");
+      setText("op-lease", "--");
       setText("op-clients", String(state.snapshot?.counters?.clients ?? "--"));
       setText("op-self", state.clientId !== null ? `#${state.clientId}` : "--");
       const hint = $("op-hint");
@@ -1605,15 +1777,33 @@
       return "readonly";
     }
     const operator = effectiveOperator();
+    const leaseRaw = operator && operator.lease_age_s !== null
+      && operator.lease_age_s !== undefined ? Number(operator.lease_age_s) : NaN;
+    const leaseAge = Number.isFinite(leaseRaw) ? leaseRaw : null;
+    const timeoutRaw = Number(state.snapshot?.safety_config?.nav_operator_timeout_s);
+    const leaseTimeout = Number.isFinite(timeoutRaw) && timeoutRaw > 0 ? timeoutRaw : 1.5;
+    const leaseStale = leaseAge !== null && leaseAge > leaseTimeout;
+    const leaseText = leaseAge === null ? "--"
+      : `${leaseAge.toFixed(1)} s / 超时 ${leaseTimeout.toFixed(1)} s`;
+    setText("op-lease", leaseText);
+    const leaseNode = $("op-lease");
+    if (leaseNode) {
+      leaseNode.classList.toggle("low", leaseStale);
+      leaseNode.title = leaseAge === null ? "尚未收到操作者活动"
+        : leaseStale ? `已 ${leaseAge.toFixed(1)} s 没有心跳：使能/姿态/导航会被拒绝，急停与停车仍可用`
+          : "控制台每 1 s 心跳续租；页面被浏览器降频会停止续租";
+    }
+    const staleSuffix = leaseStale && (mode === "mine" || mode === "other") ? " · 租约超时" : "";
     const pill = $("control-pill");
     if (pill) {
-      pill.className = `pill control-pill ${mode}`;
-      setText("control-pill-text", { mine: "我", other: "他人", none: "无", unsupported: "未启用" }[mode]);
-      pill.title = mode === "unsupported"
+      pill.className = `pill control-pill ${mode}${leaseStale ? " stale" : ""}`;
+      setText("control-pill-text",
+        { mine: "我", other: "他人", none: "无", unsupported: "未启用" }[mode] + staleSuffix);
+      pill.title = (mode === "unsupported"
         ? "后端尚未提供操作权仲裁（hello.client_id / state.operator）"
         : mode === "mine" ? "你持有操控权：点击可释放"
           : mode === "other" ? "操控权被其他客户端持有：只读，仅可急停/停车"
-            : "当前无人持有操控权：点击申请";
+            : "当前无人持有操控权：点击申请") + `（操控租约 ${leaseText}）`;
     }
     const holder = operator && operator.id !== null && operator.id !== undefined
       ? `#${operator.id}` : "无";
@@ -1633,12 +1823,16 @@
     setText("op-self", state.clientId !== null ? `#${state.clientId}` : "--");
     const hint = $("op-hint");
     if (hint) {
-      hint.textContent = mode === "unsupported"
+      const base = mode === "unsupported"
         ? "后端未提供操作权仲裁字段（hello.client_id / state.operator），当前按单操作者兼容模式运行。"
         : mode === "other"
           ? "操控权由其他客户端持有：手动操控/使能/姿态/导航已置灰（只读），急停与立即停车始终可用。"
           : mode === "none" ? "当前无人持有操控权：申请或接管后可操控机器狗。"
             : "你持有操控权，可下发速度/使能/姿态/导航指令。";
+      hint.textContent = leaseStale && (mode === "mine" || mode === "other")
+        ? base + ` 注意：操控租约已 ${leaseAge.toFixed(1)} s 未刷新（超时 ${leaseTimeout.toFixed(1)} s）。`
+          + "把本页面切到前台保持心跳，否则使能/姿态/导航会被拒绝。"
+        : base;
     }
     const claim = $("op-claim");
     const takeover = $("op-takeover");
@@ -1972,6 +2166,22 @@
         ? "已使能"
         : (armed === false ? "未使能" : "未提供");
       executionReady.classList.toggle("low", armed === false);
+    }
+    const readiness = snapshot.runtime?.readiness || snapshot.readiness || {};
+    const armReady = $("health-arm-readiness");
+    if (armReady) {
+      armReady.textContent = readiness.arm_allowed === true ? "允许" :
+        (readiness.arm_blocking?.map(reasonCn).join("、") || "未提供");
+      armReady.classList.toggle("low", readiness.arm_allowed === false);
+    }
+    const velocityReady = $("health-velocity-readiness");
+    if (velocityReady) {
+      velocityReady.textContent = readiness.velocity_allowed === true ? "允许" :
+        (readiness.velocity_blocking?.map(reasonCn).join("、") || "未提供");
+      velocityReady.classList.toggle("low", readiness.velocity_allowed === false);
+      const guard = readiness.obstacle_guard || {};
+      velocityReady.title = `障碍模式：${guard.mode || "未提供"}；源：${
+        readiness.obstacle_source || "未提供"}；仅影响非零速度`;
     }
     setText("health-host-version", String(pickFirst(versions.host, versions.host_version,
       versions.host_ui, health.host_version, snapshot.version) ?? "--"));
@@ -2310,11 +2520,29 @@
     };
   }
 
+  function onboardTeleopBlocked() {
+    // 机载执行模式下，手动操控同样要经过安全核心：必须先站立并使能。
+    // 未使能时不发指令（避免每秒 20 条拒绝回执刷屏），只提示一次原因。
+    if (!isOnboardTerminal() || state.armed === true) return false;
+    const direction = activeDirection();
+    if (direction.forward || direction.back || direction.left || direction.right) {
+      const now = performance.now();
+      if (now - (state.teleopHintAt || 0) > 3000) {
+        state.teleopHintAt = now;
+        toast("请先站立并点击「使能」，再按住方向键手动操控", "warn");
+      }
+    }
+    return true;
+  }
+
   function teleopTick() {
-    if (isOnboardTerminal()) {
+    if (onboardTeleopBlocked()) {
+      if (state.movingSent) {
+        wsSend({ type: "teleop", linear: 0, angular: 0, deadman: false });
+        state.movingSent = false;
+      }
       state.keys.clear();
       state.pad.clear();
-      state.movingSent = false;
       return;
     }
     if (!state.connected) return;
@@ -2348,9 +2576,9 @@
       return;
     }
     const limits = state.limits || {};
-    const maxLinear = Number(limits.teleop_linear_m_s ?? 0.10);
-    const maxAngular = Number(limits.teleop_angular_rad_s ?? 0.35);
-    const maxReverse = Math.min(Number(limits.max_reverse_m_s ?? 0.08), maxLinear);
+    const maxLinear = Number(limits.teleop_linear_m_s ?? 1.0);
+    const maxAngular = Number(limits.teleop_angular_rad_s ?? 1.0);
+    const maxReverse = Math.min(Number(limits.max_reverse_m_s ?? 3.0), maxLinear);
     let linear = 0;
     if (direction.forward && !direction.back) linear = maxLinear;
     else if (direction.back && !direction.forward) linear = -maxReverse;
@@ -2446,33 +2674,33 @@
   }
 
   /* ------------------------------------------------------------------ 限幅与对齐 */
-  function applyLimitsToUi() {
-    const limits = state.limits;
-    if (!limits) return;
-    const linearSlider = $("limit-linear");
-    const angularSlider = $("limit-angular");
-    linearSlider.max = String(Number(limits.max_forward_m_s || 0.30));
-    angularSlider.max = String(Number(limits.max_yaw_rad_s || 0.80));
-    if (document.activeElement !== linearSlider) {
-      linearSlider.value = String(Number(limits.teleop_linear_m_s ?? 0.10));
-    }
-    if (document.activeElement !== angularSlider) {
-      angularSlider.value = String(Number(limits.teleop_angular_rad_s ?? 0.35));
-    }
-    setText("limit-linear-out", `${Number(linearSlider.value).toFixed(2)} m/s`);
-    setText("limit-angular-out", `${Number(angularSlider.value).toFixed(2)} rad/s`);
+  const speedSliders = [
+    { id: "limit-linear", cap: "max_forward_m_s", field: "teleop_linear_m_s", unit: "m/s" },
+    { id: "limit-angular", cap: "max_yaw_rad_s", field: "teleop_angular_rad_s", unit: "rad/s" },
+    { id: "limit-nav-linear", cap: "max_forward_m_s", field: "nav_max_speed_m_s", nav: "max_speed_m_s", unit: "m/s" },
+    { id: "limit-nav-angular", cap: "max_yaw_rad_s", field: "nav_max_yaw_rad_s", nav: "max_yaw_rad_s", unit: "rad/s" },
+    { id: "limit-accel", cap: "max_accel_m_s2", field: "max_accel_m_s2", unit: "m/s²" },
+    { id: "limit-yaw-accel", cap: "max_yaw_accel_rad_s2", field: "max_yaw_accel_rad_s2", unit: "rad/s²" },
+  ];
+  // 加速度的滑块量程固定 0–3；当前值只是 limits 里的设定值，不能拿它当滑块上限，
+  // 否则把加速度调低一次后就再也升不回去。
+  const sliderMax = (control) => (control.id === "limit-accel" || control.id === "limit-yaw-accel")
+    ? "3" : String(state.limits[control.cap] ?? 0);
+
+  function renderSpeedSlider(control, slider) {
+    setText(control.id + "-out", `${Number(slider.value).toFixed(2)} ${control.unit}`);
   }
 
-  function onLimitInput() {
-    setText("limit-linear-out", `${Number($("limit-linear").value).toFixed(2)} m/s`);
-    setText("limit-angular-out", `${Number($("limit-angular").value).toFixed(2)} rad/s`);
-    clearTimeout(state.limitTimer);
-    state.limitTimer = setTimeout(() => {
-      fetchJson("/api/limits", {
-        teleop_linear_m_s: Number($("limit-linear").value),
-        teleop_angular_rad_s: Number($("limit-angular").value),
-      });
-    }, 220);
+  function applyLimitsToUi() {
+    if (!state.limits) return;
+    const nav = state.snapshot?.nav_config || state.config?.nav || {};
+    for (const control of speedSliders) {
+      const slider = $(control.id);
+      slider.max = sliderMax(control);
+      const value = control.nav ? nav[control.nav] : state.limits[control.field];
+      if (value != null && document.activeElement !== slider) slider.value = String(value);
+      renderSpeedSlider(control, slider);
+    }
   }
 
   /* ------------------------------------------------------------------ 界面绑定 */
@@ -2546,8 +2774,17 @@
       });
     });
 
-    $("limit-linear").addEventListener("input", onLimitInput);
-    $("limit-angular").addEventListener("input", onLimitInput);
+    for (const control of speedSliders) {
+      const slider = $(control.id);
+      slider.addEventListener("input", () => renderSpeedSlider(control, slider));
+      slider.addEventListener("change", async () => {
+        const result = await fetchJson("/api/limits", { [control.field]: Number(slider.value) });
+        if (!result.ok) {
+          slider.blur();
+          applyLimitsToUi();
+        }
+      });
+    }
 
     $("btn-align").addEventListener("click", () => fetchJson("/api/map/align", {
       x: Number($("align-x").value || 0),
@@ -2588,11 +2825,18 @@
     $("exploration-start").addEventListener("click", () => requestExploration("exploration_start"));
     $("exploration-stop").addEventListener("click", () => requestExploration("exploration_stop"));
     $("exploration-algorithm").addEventListener("change", async (event) => {
+      const value = event.target.value;
+      savingExplorationAlgorithm = true;
+      renderExploration(state.snapshot);
       const result = await fetchJson("/api/config", {
-        explore: { exploration_controller: event.target.value === "sim_ported" ? "sim_ported" : "legacy",
-          shared_core_enabled: event.target.value === "shared" },
+        explore: { exploration_controller: value === "sim_ported" ? "sim_ported" : "legacy",
+          shared_core_enabled: value === "shared" },
       });
-      if (!result.ok) renderExploration(state.snapshot);
+      savingExplorationAlgorithm = false;
+      renderExploration(state.snapshot);
+      if (result.ok && result.algorithm) {
+        event.target.value = explorationAlgorithmValue(result.algorithm);
+      }
     });
     $("exploration-shadow").addEventListener("click", async (event) => {
       event.target.disabled = true;
@@ -2639,6 +2883,10 @@
     $("opt-grid").addEventListener("change", (event) => mapView.setOptions({ grid: event.target.checked }));
 
     $("btn-go").addEventListener("click", goToGoal);
+    $("btn-explore-to")?.addEventListener("click", () => {
+      const goal = state.pendingGoal;
+      if (goal && isOnboardTerminal()) requestExploration("exploration_start", { x: goal.x, y: goal.y });
+    });
     $("btn-nav-cancel").addEventListener("click", cancelNav);
 
     $("btn-sim-joystick").addEventListener("click", () => {

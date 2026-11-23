@@ -15,6 +15,7 @@ Environment=AIRACE_SOURCE_ROOT=@DEPLOY_ROOT@
 Environment=LITE2_WEB_HOST=0.0.0.0
 Environment=LITE2_WEB_PORT=8720
 Environment=LITE2_CONTROL_SOCKET=@CONTROL_SOCKET@
+Environment=LITE2_MODE=execute
 Environment=LITE2_REQUIRE_OBSTACLE_GUARD=0
 EnvironmentFile=-/etc/airace/nav.env
 Environment=LITE2_PYTHON=@LITE2_PYTHON@

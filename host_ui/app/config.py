@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import copy
 import json
+import sys
+import tempfile
 import math
 from pathlib import Path
 from typing import Any
@@ -25,15 +27,15 @@ DEFAULTS: dict[str, Any] = {
         },
     },
     "limits": {
-        # 硬件/安全层硬限幅，界面滑块不能超过它
-        "max_forward_m_s": 1.00,
-        "max_reverse_m_s": 1.00,
-        "max_yaw_rad_s": 1.00,
-        "max_accel_m_s2": 0.80,
+        # 硬件/安全层硬限幅，界面滑块不能超过它（2026-11-22 操作员决定：0–3 统一）
+        "max_forward_m_s": 3.00,
+        "max_reverse_m_s": 3.00,
+        "max_yaw_rad_s": 3.00,
+        "max_accel_m_s2": 3.00,
         "max_yaw_accel_rad_s2": 3.00,
-        # 默认手动点动速度
-        "teleop_linear_m_s": 0.50,
-        "teleop_angular_rad_s": 0.50,
+        # 默认手动点动速度（可调范围 0–3，默认按现场 1 m/s 起）
+        "teleop_linear_m_s": 1.00,
+        "teleop_angular_rad_s": 1.00,
     },
     "safety": {
         "command_timeout_s": 0.35,   # 浏览器心跳超时 -> 零速
@@ -44,6 +46,7 @@ DEFAULTS: dict[str, Any] = {
         "estop_reset_hold_s": 1.20,  # 界面长按复位时间（仅 UI 参考）
         "low_battery_percent": 20.0, # 低电量告警阈值
         "nav_operator_timeout_s": 2.50,  # 无操作者心跳时导航/探索自动取消（前端 1 s 心跳 + 1.5 s 容差）
+        "vendor_estop_on_estop": True,
         "require_operator": True,    # 是否强制"操作权"独占
     },
     "posture": {
@@ -52,7 +55,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "nav": {
         "enabled": True,
-        "max_speed_m_s": 0.50,
+        "max_speed_m_s": 1.00,
         "max_yaw_rad_s": 0.50,
         "tolerance_m": 0.30,
         "yaw_tolerance_deg": 15.0,
@@ -66,10 +69,42 @@ DEFAULTS: dict[str, Any] = {
         # clears walls with map/TF error margin.
         "inflate_m": 0.45,
         "allow_unknown": False,
+        # 共享核心落点容差：目标格被障碍/未知/残影遮挡时允许移到半径内
+        # 最近的已知空闲格（见 nav.plan_path）；allow_blocked 需显式开启。
+        "goal_snap_radius_m": 0.0,
+        "goal_snap_allow_blocked": False,
+        # 速度建议来源：custom=内置规划/纯追踪；nav2=Nav2 影子容器出口（默认关闭）
+        "motion_source": "custom",
+    },
+    "nav2_motion": {
+        "enabled": False,
+        "socket_path": "",
+        "stale_s": 0.3,
+        "fresh_s": 0.2,
+        "silence_reconnect_s": 0.0,
+        "result_actionable_s": 0.0,
+        # 目标启动宽限（0=自动 max(6.0, 连接宽限)）：Nav2 收目标后首帧实测 2–5 s。
+        "goal_grace_s": 0.0,
+    },
+    "first_motion": {
+        # 首次真机运动 profile：只收紧、不放宽。enabled=false 时完全不生效。
+        # 启用后 normalize() 把下列上限并入 limits/nav，现有钳制链
+        # （SafetyCore → PointNavigator → 执行传输 → 桥）自动生效。
+        "enabled": False,
+        "max_forward_m_s": 0.10,
+        "max_yaw_rad_s": 0.30,
+        "max_goto_distance_m": 2.0,
+        "min_battery_percent": 25.0,
+        "max_travel_m": 2.5,
     },
     "explore": {
         "exploration_controller": "legacy",
-        "shared_core_enabled": False,
+        "shared_core_enabled": True,
+        # 起点小气泡内的自膨胀半径（0 表示关闭；必须小于 nav.inflate_m）。
+        "start_inflate_m": 0.0,
+        "start_escape_autonomy": False,
+        # 起点脱离区半径（0 = 自动取 max(0.5, 3 * start_inflate_m)）。
+        "start_exit_m": 0.0,
         "risk_weight": 1.0,
         "goal_hold_s": 2.0,
         "switch_improvement": 0.25,
@@ -105,6 +140,18 @@ DEFAULTS: dict[str, Any] = {
         "enabled": False,
         "dir": "host_ui/sessions",
         "hz": 10.0,
+    },
+    "perception": {
+        "map_topic": "/projected_map",
+        "depth_topic": "/camera/aligned_depth_to_color/image_raw",
+        "lidar_topic": "/rslidar_points",
+        "obstacle_topic": "/airace/obstacles",
+        "depth_max_age_s": 0.5,
+        "lidar_max_age_s": 0.36,
+        "map_correction_max_age_s": 8.0,
+        "obstacle_max_age_s": 0.5,
+        "expected_depth_encodings": ["16UC1", "32FC1"],
+        "expected_depth_frame": None,
     },
 }
 
@@ -142,19 +189,19 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
     limits = data["limits"]
     original = dict(limits)
     limits["max_forward_m_s"] = _clamp(
-        _number(limits.get("max_forward_m_s"), 1.00), 0.01, 1.00)
+        _number(limits.get("max_forward_m_s"), 3.00), 0.0, 3.0)
     limits["max_reverse_m_s"] = _clamp(
-        _number(limits.get("max_reverse_m_s"), 1.00), 0.0, 1.00)
+        _number(limits.get("max_reverse_m_s"), 3.00), 0.0, 3.00)
     limits["max_yaw_rad_s"] = _clamp(
-        _number(limits.get("max_yaw_rad_s"), 1.00), 0.05, 2.00)
+        _number(limits.get("max_yaw_rad_s"), 3.00), 0.0, 3.0)
     limits["max_accel_m_s2"] = _clamp(
-        _number(limits.get("max_accel_m_s2"), 0.80), 0.05, 5.00)
+        _number(limits.get("max_accel_m_s2"), 3.00), 0.05, 3.00)
     limits["max_yaw_accel_rad_s2"] = _clamp(
-        _number(limits.get("max_yaw_accel_rad_s2"), 3.00), 0.10, 20.0)
+        _number(limits.get("max_yaw_accel_rad_s2"), 3.00), 0.10, 3.00)
     limits["teleop_linear_m_s"] = _clamp(
-        _number(limits.get("teleop_linear_m_s"), 0.50), 0.01, limits["max_forward_m_s"])
+        _number(limits.get("teleop_linear_m_s"), 1.00), 0.0, limits["max_forward_m_s"])
     limits["teleop_angular_rad_s"] = _clamp(
-        _number(limits.get("teleop_angular_rad_s"), 0.50), 0.01, limits["max_yaw_rad_s"])
+        _number(limits.get("teleop_angular_rad_s"), 1.00), 0.0, limits["max_yaw_rad_s"])
     if limits != original:
         warnings.append("速度限幅已收敛到安全范围")
 
@@ -191,9 +238,9 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
 
     nav = data["nav"]
     nav["max_speed_m_s"] = _clamp(
-        _number(nav.get("max_speed_m_s"), 0.50), 0.01, limits["max_forward_m_s"])
+        _number(nav.get("max_speed_m_s"), 1.00), 0.0, limits["max_forward_m_s"])
     nav["max_yaw_rad_s"] = _clamp(
-        _number(nav.get("max_yaw_rad_s"), 0.50), 0.05, limits["max_yaw_rad_s"])
+        _number(nav.get("max_yaw_rad_s"), 0.50), 0.0, limits["max_yaw_rad_s"])
     nav["tolerance_m"] = _clamp(_number(nav.get("tolerance_m"), 0.30), 0.05, 1.00)
     nav["yaw_tolerance_deg"] = _clamp(
         _number(nav.get("yaw_tolerance_deg"), 15.0), 2.0, 90.0)
@@ -208,11 +255,42 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
     nav["inflate_m"] = _clamp(_number(nav.get("inflate_m"), 0.45), 0.0, 1.00)
     nav["enabled"] = bool(nav.get("enabled", True))
     nav["allow_unknown"] = bool(nav.get("allow_unknown", False))
+    nav["goal_snap_radius_m"] = _clamp(
+        _number(nav.get("goal_snap_radius_m"), 0.0), 0.0, 1.00)
+    nav["goal_snap_allow_blocked"] = nav.get("goal_snap_allow_blocked", False) is True
+    if nav.get("motion_source") not in ("custom", "nav2"):
+        nav["motion_source"] = "custom"
+
+    nav2_motion = data["nav2_motion"]
+    nav2_motion["enabled"] = bool(nav2_motion.get("enabled", False))
+    nav2_motion["socket_path"] = str(nav2_motion.get("socket_path") or "")
+    _stale_raw = _number(nav2_motion.get("stale_s"), 0.3)
+    nav2_motion["stale_s"] = _clamp(_stale_raw, 0.1, 2.0)
+    if _stale_raw != nav2_motion["stale_s"]:
+        # 静默钳制曾把部署值 3.0 悄悄改成 2.0（2026-11-23 现场）；钳制保留，
+        # 但必须留痕。
+        sys.stderr.write(
+            "[config] nav2_motion.stale_s=%.3f 超出钳制区间 [0.1, 2.0]，"
+            "已改为 %.3f\n" % (_stale_raw, nav2_motion["stale_s"]))
+    nav2_motion["fresh_s"] = _clamp(
+        _number(nav2_motion.get("fresh_s"), 0.2), 0.05, nav2_motion["stale_s"])
+    nav2_motion["silence_reconnect_s"] = _clamp(
+        _number(nav2_motion.get("silence_reconnect_s"), 0.0), 0.0, 60.0)
+    nav2_motion["result_actionable_s"] = _clamp(
+        _number(nav2_motion.get("result_actionable_s"), 0.0), 0.0, 120.0)
+    # 目标启动宽限：0 = 自动（Nav2Suggestion 内默认 max(6.0, grace_s)）。
+    nav2_motion["goal_grace_s"] = _clamp(
+        _number(nav2_motion.get("goal_grace_s"), 0.0), 0.0, 10.0)
 
     explore = data["explore"]
     if explore.get("exploration_controller") not in ("legacy", "sim_ported"):
         explore["exploration_controller"] = "legacy"
     explore["shared_core_enabled"] = explore.get("shared_core_enabled", False) is True
+    explore["start_escape_autonomy"] = bool(explore.get("start_escape_autonomy", False))
+    explore["start_inflate_m"] = _clamp(
+        _number(explore.get("start_inflate_m"), 0.0), 0.0, 1.0)
+    explore["start_exit_m"] = _clamp(
+        _number(explore.get("start_exit_m"), 0.0), 0.0, 2.0)
     for key, default, upper in (("risk_weight", 1.0, 20.0), ("goal_hold_s", 2.0, 30.0),
                                 ("switch_improvement", 0.25, 10.0)):
         explore[key] = _clamp(_number(explore.get(key), default), 0.0, upper)
@@ -243,6 +321,36 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
     explore["start_clearance_max_attempts"] = int(_clamp(
         _number(explore.get("start_clearance_max_attempts"), 5), 1, 20))
 
+    first_motion = data["first_motion"]
+    first_motion["enabled"] = bool(first_motion.get("enabled", False))
+    first_motion["max_forward_m_s"] = _clamp(
+        _number(first_motion.get("max_forward_m_s"), 0.10), 0.02, 3.00)
+    first_motion["max_yaw_rad_s"] = _clamp(
+        _number(first_motion.get("max_yaw_rad_s"), 0.30), 0.05, 3.00)
+    first_motion["max_goto_distance_m"] = _clamp(
+        _number(first_motion.get("max_goto_distance_m"), 2.0), 0.0, 5.0)
+    first_motion["min_battery_percent"] = _clamp(
+        _number(first_motion.get("min_battery_percent"), 25.0), 0.0, 100.0)
+    first_motion["max_travel_m"] = _clamp(
+        _number(first_motion.get("max_travel_m"), 2.5), 0.0, 10.0)
+    if first_motion["enabled"]:
+        # 只做 min()：任何路径（含界面 set_limits 与持久化回读）都无法把
+        # 限幅抬回首动上限之上。
+        tightened = []
+        for section, key, cap in (
+                ("limits", "max_forward_m_s", first_motion["max_forward_m_s"]),
+                ("limits", "max_reverse_m_s", first_motion["max_forward_m_s"]),
+                ("limits", "max_yaw_rad_s", first_motion["max_yaw_rad_s"]),
+                ("limits", "teleop_linear_m_s", first_motion["max_forward_m_s"]),
+                ("limits", "teleop_angular_rad_s", first_motion["max_yaw_rad_s"]),
+                ("nav", "max_speed_m_s", first_motion["max_forward_m_s"]),
+                ("nav", "max_yaw_rad_s", first_motion["max_yaw_rad_s"])):
+            if data[section][key] > cap:
+                data[section][key] = cap
+                tightened.append("%s.%s" % (section, key))
+        if tightened:
+            warnings.append("首次运动 profile 已收紧速度限幅：" + "、".join(tightened))
+
     align = data["map"].setdefault("align", {})
     align["x"] = _number(align.get("x"), 0.0)
     align["y"] = _number(align.get("y"), 0.0)
@@ -263,6 +371,25 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
     data["record"]["hz"] = _clamp(_number(data["record"].get("hz"), 10.0), 1.0, 50.0)
     data["record"]["enabled"] = bool(data["record"].get("enabled", False))
     data["record"]["dir"] = str(data["record"].get("dir") or "host_ui/sessions")
+
+    perception = data["perception"]
+    for key, default in (("map_topic", "/projected_map"),
+                          ("depth_topic", "/camera/aligned_depth_to_color/image_raw"),
+                          ("lidar_topic", "/rslidar_points"),
+                          ("obstacle_topic", "/airace/obstacles")):
+        value = perception.get(key)
+        perception[key] = str(value).strip() if isinstance(value, str) and value.strip() else default
+    for key, default in (("depth_max_age_s", 0.5), ("lidar_max_age_s", 0.36),
+                         ("map_correction_max_age_s", 8.0), ("obstacle_max_age_s", 0.5)):
+        perception[key] = _clamp(_number(perception.get(key), default), 0.01, 30.0)
+    encodings = perception.get("expected_depth_encodings")
+    if not isinstance(encodings, list) or not encodings:
+        encodings = ["16UC1", "32FC1"]
+    perception["expected_depth_encodings"] = [str(item) for item in encodings if str(item).strip()]
+    if not perception["expected_depth_encodings"]:
+        perception["expected_depth_encodings"] = ["16UC1", "32FC1"]
+    frame = perception.get("expected_depth_frame")
+    perception["expected_depth_frame"] = str(frame).strip() if isinstance(frame, str) and frame.strip() else None
 
     kind = str(data["link"].get("kind") or "mock").strip().lower()
     if kind == "vendor":
@@ -335,7 +462,15 @@ class Config:
         if target is None:
             raise ValueError("未指定配置文件路径")
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(self.data, ensure_ascii=False, indent=2), encoding="utf-8")
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
+                                         prefix=f".{target.name}.", delete=False) as stream:
+            temporary = Path(stream.name)
+            try:
+                json.dump(self.data, stream, ensure_ascii=False, indent=2)
+                stream.close()
+                temporary.replace(target)
+            finally:
+                stream.close()
+                temporary.unlink(missing_ok=True)
         self.path = target
         return target

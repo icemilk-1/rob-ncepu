@@ -5,8 +5,12 @@ from types import SimpleNamespace
 from urllib.error import HTTPError
 from io import BytesIO
 
-import pywintypes
 import pytest
+
+if sys.platform != "win32":
+    pytest.skip("Windows Credential Manager integration", allow_module_level=True)
+
+import pywintypes
 
 from host_ui.desktop import (
     DesktopApi, _seed_desktop_link, maybe_auto_connect, DEFAULT_SSH_HOST, DEFAULT_SSH_USER,

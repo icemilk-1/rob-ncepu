@@ -68,8 +68,11 @@ class FakeTransport(Transport):
         return True, "厂商急停 0x21010C0E 已发送"
 
 
-def make_node() -> tuple[HostNode, FakeTransport]:
-    config = Config({"record": {"enabled": False}, "map": {"demo": True}})
+def make_node(shared_core: bool = False) -> tuple[HostNode, FakeTransport]:
+    # These cases exercise the legacy planner by default; the shared frontier
+    # core has its own suites and the runtime default may enable it.
+    config = Config({"record": {"enabled": False}, "map": {"demo": True},
+                     "explore": {"shared_core_enabled": bool(shared_core)}})
     node = HostNode(config)
     transport = FakeTransport()
     node.transport = transport
@@ -315,7 +318,7 @@ def test_battery_percent_normalization() -> None:
 # --------------------------------------------------------------------------- 自主探索
 def make_exploring_node() -> tuple[HostNode, FakeTransport]:
     """使能后、可开始探索的节点（FakeTransport 不声明 mapping 能力）。"""
-    node, transport = make_node()
+    node, transport = make_node(shared_core=False)
     transport.armed = True
     node.set_operator(7)
     node.tick()
@@ -521,6 +524,41 @@ def test_exploration_cancelled_by_estop_and_stop_all(monkeypatch) -> None:
     node.tick()
     assert node.exploration_state["state"] == "cancelled"
     assert "急停" in node.exploration_state["message"] or "停车" in node.exploration_state["message"]
+
+
+def test_stop_all_reports_the_actual_reason_not_operator(monkeypatch) -> None:
+    """A software fault must not be logged as an operator stop."""
+    node, _ = make_exploring_node()
+    monkeypatch.setattr(node.explorer, "next_goal", lambda grid, pose, now: (1.0, 1.0))
+    monkeypatch.setattr(node, "_submit_goal", lambda x, y, yaw, pose=None: (True, "ok"))
+    node.start_exploration()
+    node.stop_all("执行控制租约丢失（execution_control_lost）")
+    assert node.exploration_state["message"].startswith("执行控制租约丢失")
+    events = [event for event in node.events.recent(20)
+              if event["code"] == "exploration_cancel"]
+    assert events and "操作者" not in events[-1]["message"]
+
+
+def test_exploration_survives_a_transient_localization_gap(monkeypatch) -> None:
+    """One stale pose sample stops motion but must not cancel the mission."""
+    node, transport = make_exploring_node()
+    monkeypatch.setattr(node.explorer, "next_goal", lambda grid, pose, now: None)
+    monkeypatch.setattr(node, "_submit_goal", lambda x, y, yaw, pose=None: (True, "ok"))
+    node.start_exploration()
+    now = time.monotonic()
+    node.last_operator_activity = now
+    node._exploration_tick(now, None, transport.connected, transport.status())
+    assert node.exploration_state["state"] == "active"
+    assert "等待恢复" in node.exploration_state["message"]
+    node.last_operator_activity = now + .3
+    node._exploration_tick(now + .3, node.map_pose(), transport.connected, transport.status())
+    assert node.exploration_state["state"] == "active"
+    node.last_operator_activity = now + 1.6
+    node._exploration_tick(now + 1.6, None, transport.connected, transport.status())
+    node._exploration_tick(now + 2.7, None, transport.connected, transport.status())
+    assert node.exploration_state["state"] == "cancelled"
+    codes = [event["code"] for event in node.events.recent(20)]
+    assert "exploration_transient_fault" in codes
 
 
 def test_exploration_snapshot_fields() -> None:
@@ -732,3 +770,20 @@ def test_onboard_estop_latch_restores_reloaded_host_stop(monkeypatch):
     assert node.safety.estop
     assert transport.last_command == (0.0, 0.0)
     assert node.start_exploration()[0] is False
+
+def test_tracker_uses_start_exit_zone_to_leave_the_start():
+    from host_ui.app.nav import PointNavigator
+    grid = GridMap(21, 21, .1, (0., 0., 0.), data=bytes(441), name="map")
+    grid.set(6, 10, 100)          # 0.4 m behind the start: blocks the strict 0.45 mask
+    limits = {"max_forward_m_s": .3, "max_yaw_rad_s": .8}
+    plain = PointNavigator({"enabled": True, "shared_exploration_core_enabled": True,
+                            "inflate_m": .45, "max_speed_m_s": .18,
+                            "tolerance_m": .15}, limits)
+    assert plain.set_goal(1.85, 1.05, None, grid, (1.05, 1.05, 0.), 0.)[0] is False
+    nav = PointNavigator({"enabled": True, "shared_exploration_core_enabled": True,
+                          "inflate_m": .45, "start_inflate_m": .10,
+                          "max_speed_m_s": .18, "tolerance_m": .15,
+                          "stuck_timeout_s": 8.}, limits)
+    assert nav.set_goal(1.85, 1.05, None, grid, (1.05, 1.05, 0.), 0.)[0] is True
+    command = nav.update(.1, (1.05, 1.05, 0.), grid)
+    assert command is not None and command[0] > 0., command

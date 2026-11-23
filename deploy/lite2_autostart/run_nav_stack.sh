@@ -17,6 +17,7 @@ export ROS_MASTER_URI="${ROS_MASTER_URI:-http://127.0.0.1:11311}"
 export ROS_IP="${ROS_IP:-192.168.1.103}"
 export ROS_HOSTNAME="${ROS_HOSTNAME:-192.168.1.103}"
 export AIRACE_DEPLOY_ROOT="$ROOT"
+export AIRACE_SOURCE_ROOT="$ROOT"
 export PYTHONUNBUFFERED=1
 
 # Vendor video streaming competes with SLAM for CPU. The switch defaults on but
@@ -54,6 +55,14 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 launch="${LITE2_MAPPING_LAUNCH:-$ROOT/lite2_sim/hardware/navigation_mapping.launch}"
+# Robot self-filter: drop lidar returns inside the body/leg envelope before the
+# map, otherwise the dog maps itself as occupied and the planner cannot leave
+# the start cell. Set LITE2_SELF_FILTER=false to disable and re-map cleanly.
+self_filter="${LITE2_SELF_FILTER:-true}"
+occupancy_profile="${LITE2_OCCUPANCY_PROFILE:-baseline}"
+if [ "$occupancy_profile" != baseline ] && [ -n "${LITE2_OCTOMAP_SETUP:-}" ]; then
+    source "$LITE2_OCTOMAP_SETUP"
+fi
 start_lidar=false
 topic_info="$(timeout 5 rostopic info /rslidar_points 2>/dev/null || true)"
 if [ -z "$topic_info" ] || [[ "$topic_info" == *"Publishers: None"* ]]; then
@@ -72,10 +81,10 @@ for _ in $(seq 1 60); do
 done
 if [ "$master_up" = 1 ]; then
     echo "reusing existing ROS master (no second core/rosout)" >&2
-    roslaunch --wait "$launch" start_lidar_driver:="$start_lidar" &
+    roslaunch --wait "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" &
 else
     echo "no ROS master after 60s; roslaunch will start one" >&2
-    roslaunch "$launch" start_lidar_driver:="$start_lidar" &
+    roslaunch "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" &
 fi
 nav_pid=$!
 

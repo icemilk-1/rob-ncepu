@@ -31,6 +31,7 @@
 #define OCTOMAP_SERVER_OCTOMAPSERVER_H
 
 #include <ros/ros.h>
+#include <map>
 #include <visualization_msgs/MarkerArray.h>
 #include <nav_msgs/OccupancyGrid.h>
 #include <std_msgs/ColorRGBA.h>
@@ -248,6 +249,12 @@ protected:
   bool m_filterSpeckles;
 
   bool m_filterGroundPlane;
+  std::string m_sensorOriginFrame;
+  bool m_indoorGroundRays;
+  double m_indoorFloorZ;
+  void splitIndoorGround(const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
+                         const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
+                         PCLPointCloud& obstacles) const;
   double m_groundFilterDistance;
   double m_groundFilterAngle;
   double m_groundFilterPlaneDistance;
@@ -264,6 +271,32 @@ protected:
   octomap::OcTreeKey m_paddedMinKey;
   unsigned m_multires2DScale;
   bool m_projectCompleteMap;
+  // Incremental 2-D projection only rewrites the scan's update BBX.  A
+  // periodic complete rebuild guarantees that cells cleared in the 3-D octree
+  // but left outside every recent BBX do not stay occupied in /projected_map.
+  double m_fullReprojectInterval;
+  ros::WallTime m_lastFullReproject;
+  // Occupied-cell TTL（时间衰减）: the octree has no time decay — a voxel only
+  // clears when a free ray passes through it, so transient obstacles (people)
+  // leave occupied leaves that persist forever when no later ray covers those
+  // voxels (2026-11-23 field A/B: 99 ghost cells, zero decay in 30 s).  We
+  // remember the wall time of the last hit per leaf and periodically decay
+  // leaves older than the TTL to free, limited to cells within
+  // ttl_decay_range_m of the sensor so map memory outside the current
+  // visibility is retained.  occupied_ttl_s = 0 disables.
+  double m_occupiedTtlS;
+  double m_ttlDecayRangeM;
+  ros::WallTime m_lastTtlSweep;
+  octomap::point3d m_lastTtlOrigin;
+  struct TtlKeyLess {
+    bool operator()(const octomap::OcTreeKey& lhs, const octomap::OcTreeKey& rhs) const {
+      if (lhs[0] != rhs[0]) return lhs[0] < rhs[0];
+      if (lhs[1] != rhs[1]) return lhs[1] < rhs[1];
+      return lhs[2] < rhs[2];
+    }
+  };
+  std::map<octomap::OcTreeKey, double, TtlKeyLess> m_lastHit;
+  void decayStaleOccupiedLeaves();
   bool m_useColoredMap;
 };
 }

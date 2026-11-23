@@ -38,11 +38,60 @@ def refresh_robot(transport):
     }})
 
 
+def test_posture_releases_posture_lock_before_stop_all(localized_node, monkeypatch):
+    """与 set_mapping 同形的锁序约束：stop_all 不得在 _posture_lock 内调用。"""
+    node, transport = localized_node
+    observed = {"lock_free": False}
+
+    def fake_stop_all(*args, **kwargs):
+        def probe():
+            with node._posture_lock:
+                observed["lock_free"] = True
+        thread = threading.Thread(target=probe, daemon=True)
+        thread.start()
+        thread.join(timeout=0.5)
+        return True, "test stop"
+
+    monkeypatch.setattr(node, "stop_all", fake_stop_all)
+    monkeypatch.setattr(transport, "set_posture",
+                        lambda action, cancel=None, timeout_s=None: (True, "ok"))
+    ok, message = node.posture("lie")
+    assert ok, message
+    assert observed["lock_free"], "posture held _posture_lock while calling stop_all"
+    if node._posture_thread is not None:
+        node._posture_thread.join(timeout=2.0)
+
+
+def test_set_mapping_releases_node_lock_before_stop_all(localized_node, monkeypatch):
+    """ABBA 死锁回归：tick 的锁序是 _mission_lock → _lock，set_mapping 不得在
+    持有 _lock 时调用 stop_all（OnboardNode.stop_all 会取 _mission_lock）。"""
+    node, _transport = localized_node
+    observed = {"lock_free": False}
+
+    def fake_stop_all(*args, **kwargs):
+        def probe():
+            with node._lock:
+                observed["lock_free"] = True
+        thread = threading.Thread(target=probe, daemon=True)
+        thread.start()
+        thread.join(timeout=0.5)
+        return True, "test stop"
+
+    monkeypatch.setattr(node, "stop_all", fake_stop_all)
+    ok, message = node.set_mapping(False)
+    assert ok, message
+    assert observed["lock_free"], "set_mapping held self._lock while calling stop_all"
+    thread = node._mapping_thread
+    if thread is not None:
+        thread.join(timeout=2.0)
+
+
 @pytest.fixture
 def localized_node(navigation_clock):
     node = HostNode(Config({
         "link": {"kind": "ssh_ros"},
         "map": {"demo": False},
+        "explore": {"shared_core_enabled": False},
         "safety": {"require_operator": False},
     }))
     transport = SshRosTransport({}, node._callbacks)
@@ -226,6 +275,11 @@ def test_map_expiry_cancels_active_exploration_and_stops_motion(
     assert node.exploration_state["state"] == "active"
     assert transport.command[0] > 0
     navigation_clock(8.1)
+    refresh_robot(transport)
+    node.tick()
+    assert node.exploration_state["state"] == "active"
+    assert transport.command[:2] == (0.0, 0.0)
+    navigation_clock(1.1)
     refresh_robot(transport)
     node.tick()
     assert node.exploration_state["state"] == "cancelled"

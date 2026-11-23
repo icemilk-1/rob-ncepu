@@ -39,7 +39,7 @@ def is_significant_correction(
     cur_id = str(getattr(current, "map_identity", "") or "")
     if not cur_id and cur_rev <= 0:
         return False
-    identity_changed = bool(cur_id) and cur_id != prev_id
+    identity_changed = bool(cur_id) and bool(prev_id) and cur_id != prev_id
     revision_bumped = cur_rev > prev_rev
     shifted = (origin_shift_m(previous, current) >= origin_thresh_m
                or yaw_shift_deg(previous, current) >= yaw_thresh_deg)

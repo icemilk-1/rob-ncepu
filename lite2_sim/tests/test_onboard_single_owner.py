@@ -48,8 +48,9 @@ def test_gateway_lifespan_owns_one_runtime_and_reports_interrupted_restart(tmp_p
                 assert len(made) == 1
                 assert made[0].ledger.path == ledger_path
                 assert made[0]._latency
-                assert health["runtime"] == {"location": "onboard",
-                                              "motion_output_enabled": False}
+                assert health["runtime"]["location"] == "onboard"
+                assert health["runtime"]["motion_output_enabled"] is False
+                assert health["runtime"]["readiness"]["observer_only"] is True
                 task = next(row for row in tasks["tasks"]
                             if row["task_id"] == "persisted-task")
                 assert task["state"] == "interrupted"

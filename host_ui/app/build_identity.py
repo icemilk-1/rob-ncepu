@@ -29,6 +29,7 @@ IDENTITY_FILES = (
     "lite2_sim/controllers/sensor_capture/navigation_core/frontier_clusters.py",
     "lite2_sim/controllers/sensor_capture/navigation_core/exploration_grid.py",
     "lite2_sim/controllers/sensor_capture/navigation_core/unified_frontier.py",
+    "lite2_sim/controllers/sensor_capture/navigation_core/coverage_sweeps.py",
     "lite2_sim/controllers/sensor_capture/navigation_core/exploration_adapters.py",
     "lite2_sim/controllers/sensor_capture/navigation_core/contracts.py",
     "host_ui/app/transports/ssh_ros.py",

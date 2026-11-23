@@ -167,3 +167,27 @@ def test_trail_odometer_ignores_small_jitter() -> None:
     assert tracker.odometer_m == pytest.approx(0.0, abs=1e-9)
     tracker.update(0.1, 0.0)
     assert tracker.odometer_m == pytest.approx(0.1, abs=0.02)
+
+@pytest.mark.parametrize("source", ["teleop", "nav"])
+def test_selected_limits_cap_raw_commands_and_zero_during_slew(source) -> None:
+    hard = dict(LIMITS, max_forward_m_s=2., max_yaw_rad_s=2.,
+                teleop_linear_m_s=2., teleop_angular_rad_s=2.)
+    nav = dict(max_speed_m_s=2., max_yaw_rad_s=2.)
+    core = SafetyCore(hard, SAFETY, nav)
+    now = time.monotonic()
+    if source == "teleop":
+        core.set_teleop(3., -3., True, now=now)
+    else:
+        core.set_nav_command(3., -3., True)
+    for step in range(7):
+        stamp = now + .04 * step
+        output = core.tick(stamp, frame(stamp=stamp), link_up=True)
+    assert (output.linear_m_s, output.angular_rad_s) == (2., -2.)
+    if source == "teleop":
+        hard.update(teleop_linear_m_s=0., teleop_angular_rad_s=0.)
+    else:
+        nav.update(max_speed_m_s=0., max_yaw_rad_s=0.)
+    core.update_config(hard, SAFETY, nav)
+    stamp = now + .28
+    output = core.tick(stamp, frame(stamp=stamp), link_up=True)
+    assert (output.linear_m_s, output.angular_rad_s) == (0., 0.)

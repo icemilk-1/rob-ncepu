@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# -*- coding: utf-8 -*-
 """ROS Melodic ingress for the shared Python 3 navigation runtime.
 
 The ROS process owns sensor subscriptions and timestamped TF lookups. A local
@@ -21,6 +22,16 @@ import signal
 import socket
 import threading
 import time
+
+try:
+    from perception_config import LOCALIZATION_MAX_AGE_S, load as load_perception_config
+except ImportError:
+    from lite2_sim.hardware.perception_config import LOCALIZATION_MAX_AGE_S, load as load_perception_config
+
+try:
+    import pose_gate
+except ImportError:
+    from lite2_sim.hardware import pose_gate
 
 
 SCHEMA = 'lite2-onboard-ipc-v1'
@@ -65,7 +76,7 @@ def source_age(stamp, ros_now):
 class LatestSnapshots(object):
     """At most one pending message per stream, independent of producer rate."""
 
-    ORDER = ('task', 'heartbeat', 'detection', 'state', 'execution', 'localization', 'sensors', 'status', 'map')
+    ORDER = ('task', 'heartbeat', 'detection', 'state', 'execution', 'localization', 'sensors', 'status', 'map', 'local_map')
 
     def __init__(self):
         self.condition = threading.Condition()
@@ -204,6 +215,7 @@ class RosIngress(object):
         self.lock = threading.RLock()
         self.pending_clouds = deque(maxlen=20)
         self.pending_map = None
+        self.pending_local_map = None
         self.transforms = tf.TransformListener()
         self.sequence = 0
         self.session_id = '%d-%d' % (os.getpid(), int(monotonic()*1000))
@@ -211,6 +223,18 @@ class RosIngress(object):
         self.last_localization = None
         self.map_correction = None
         self.graph_activity_received_monotonic_s = None
+        # 位姿门禁（见 pose_gate.py）：默认 shadow 观测，仅当
+        # AIRACE_POSE_GATE=arm 时才把越界结果转成 localization.valid=False。
+        gate_mode = os.environ.get('AIRACE_POSE_GATE', 'shadow').strip().lower()
+        self.pose_gate_mode = 'off' if gate_mode == 'off' else (
+            'arm' if gate_mode == 'arm' else 'shadow')
+        gate_shadow = self.pose_gate_mode != 'arm'
+        self.correction_gate = pose_gate.CorrectionGate(shadow=gate_shadow)
+        self.pose_step_gate = pose_gate.PoseStepGate(shadow=gate_shadow)
+        self.map_odom_gate = pose_gate.MapOdomConsistencyGate(shadow=gate_shadow)
+        self.pose_gate_result = dict(mode=self.pose_gate_mode, accepted=True,
+                                     reason='', correction=None,
+                                     pose_step=None, map_odom=None)
         self.sensors = {}
         self.stats = dict(clouds=0, matched_clouds=0, tf_rejections=0,
                           map_replacements=0, map_errors=0, ipc_connections=0,
@@ -218,6 +242,13 @@ class RosIngress(object):
         self.timing_samples = deque(maxlen=2000)
         self.candidate = zero_candidate('runtime_disconnected', monotonic())
         self.candidate_stopped = True
+        self.preflight_started = monotonic()
+        self.preflight_timeout_s = 15.0
+        self.preflight = dict(state='pending', timeout_s=self.preflight_timeout_s)
+        self.map_observed = False
+        self.execution_observed = False
+        self.map_metadata = None
+        self.obstacle_metadata = None
         self.candidate_pub = rospy.Publisher(CANDIDATE_TOPIC, String, queue_size=1)
         self.status_pub = rospy.Publisher(STATUS_TOPIC, String, queue_size=1, latch=True)
         self.navigation_status_pub = rospy.Publisher('/airace/onboard/status', String, queue_size=1, latch=True)
@@ -230,7 +261,7 @@ class RosIngress(object):
             rospy.Subscriber('/rescue/detections', String, self.json_received, callback_args='detection', queue_size=1),
             rospy.Subscriber(args.map_topic, OccupancyGrid, self.map_received, queue_size=1,
                              buff_size=8*1024*1024, tcp_nodelay=True),
-            rospy.Subscriber('/rslidar_points', PointCloud2, self.cloud_received, queue_size=1,
+            rospy.Subscriber(args.lidar_topic, PointCloud2, self.cloud_received, queue_size=1,
                              buff_size=8*1024*1024, tcp_nodelay=True),
             rospy.Subscriber('/odom', Odometry, self.odom_received, queue_size=1, tcp_nodelay=True),
             rospy.Subscriber('/hdl_graph_slam/odom2pub', TransformStamped,
@@ -241,8 +272,13 @@ class RosIngress(object):
                              buff_size=8*1024*1024, tcp_nodelay=True),
         ]
         self.threads = []
+        if args.local_map_topic:
+            self.subscriptions.append(rospy.Subscriber(
+                args.local_map_topic, OccupancyGrid, self.local_map_received,
+                queue_size=1, buff_size=8*1024*1024, tcp_nodelay=True))
         for name, action in (('p6-ros-map', self.map_loop), ('p6-ros-input', self.input_loop),
-                             ('p6-local-ipc', self.ipc_loop)):
+                             ('p6-ros-localization', self.localization_loop),
+                             ('p6-ros-status', self.status_loop), ('p6-local-ipc', self.ipc_loop)):
             thread = threading.Thread(target=action, name=name)
             thread.daemon = True
             thread.start()
@@ -255,12 +291,28 @@ class RosIngress(object):
                             session_id=self.session_id, received_monotonic_s=monotonic())
         self.queue.put(kind, envelope)
 
+    def age_limit(self, name, default):
+        """Read new per-stream limits while accepting legacy test/launch args."""
+        value = getattr(self.args, name, None)
+        if value is None:
+            value = getattr(self.args, 'sensor_max_age', default)
+        return float(value)
+
     def json_received(self, message, kind):
         try:
             data = json.loads(message.data)
             if not isinstance(data, dict):
                 return
             data['received_monotonic_s'] = monotonic()
+            if kind == 'execution':
+                self.execution_observed = True
+                guard = data.get('obstacle_guard') or {}
+                self.obstacle_metadata = dict(
+                    received_monotonic_s=data['received_monotonic_s'],
+                    reason=guard.get('reason'),
+                    mode=guard.get('mode'),
+                    source_missing=guard.get('source_missing'),
+                    velocity_guard_ready=guard.get('velocity_guard_ready'))
             if kind == 'detection':
                 age = self.rospy.Time.now().to_sec() - float(data['timestamp_s'])
                 if not 0 <= age <= .5:
@@ -272,14 +324,34 @@ class RosIngress(object):
 
     def map_received(self, message):
         with self.lock:
+            self.map_observed = True
+            self.map_metadata = dict(width=int(message.info.width), height=int(message.info.height),
+                                     resolution=float(message.info.resolution),
+                                     frame=message.header.frame_id,
+                                     source_stamp_s=message.header.stamp.to_sec(),
+                                     received_monotonic_s=monotonic())
             if self.pending_map is not None:
                 self.stats['map_replacements'] += 1
             self.pending_map = (message, monotonic(), self.rospy.Time.now().to_sec())
+
+    def local_map_received(self, message):
+        with self.lock:
+            self.pending_local_map = (message, monotonic(), self.rospy.Time.now().to_sec())
 
     def map_loop(self):
         while not self.stop.wait(.025):
             with self.lock:
                 item, self.pending_map = self.pending_map, None
+                local, self.pending_local_map = self.pending_local_map, None
+            if local is not None:
+                try:
+                    payload = map_payload(*local)
+                    if payload['orientation_source'].startswith('vendor_'):
+                        raise ValueError('invalid_local_map_orientation')
+                    self.enqueue('local_map', payload)
+                except (ValueError, TypeError, OverflowError) as error:
+                    with self.lock:
+                        self.stats['last_local_map_error'] = str(error)
             if item is None:
                 continue
             try:
@@ -302,55 +374,152 @@ class RosIngress(object):
                     self.stats['map_errors'] += 1
                     self.stats['last_map_error'] = str(error)
 
-    def sensor_metadata(self, message):
+    def sensor_metadata(self, message, max_age):
         now, ros_now = monotonic(), self.rospy.Time.now().to_sec()
         stamp = message.header.stamp.to_sec()
         try:
             age = source_age(stamp, ros_now)
-            valid = 0 <= age <= self.args.sensor_max_age
+            valid = 0 <= age <= max_age
         except ValueError:
             age, valid = None, False
-        return dict(source_stamp_s=stamp, age_s=age, received_monotonic_s=now,
-                    frame=message.header.frame_id, valid=valid)
+        metadata = dict(source_stamp_s=stamp, age_s=age, received_monotonic_s=now,
+                        frame=message.header.frame_id, valid=valid)
+        for field in ('width', 'height', 'encoding', 'step'):
+            if hasattr(message, field):
+                metadata[field] = getattr(message, field)
+        return metadata
 
     def cloud_received(self, message):
-        metadata = self.sensor_metadata(message)
+        metadata = self.sensor_metadata(message, self.age_limit('lidar_max_age', .36))
         with self.lock:
             self.stats['clouds'] += 1
             self.pending_clouds.append((message.header.stamp, message.header.frame_id, metadata))
             self.sensors['lidar'] = metadata
 
     def depth_received(self, message):
+        metadata = self.sensor_metadata(message, self.age_limit('depth_max_age', .5))
+        encoding = str(getattr(message, 'encoding', ''))
+        frame = str(getattr(message.header, 'frame_id', ''))
+        metadata['encoding'] = encoding
+        metadata['encoding_valid'] = encoding in self.args.expected_depth_encodings
+        metadata['frame_valid'] = (not self.args.expected_depth_frame or
+                                   frame.lstrip('/') == self.args.expected_depth_frame.lstrip('/'))
+        metadata['valid'] = (metadata['valid'] and metadata['encoding_valid'] and
+                             metadata['frame_valid'])
         with self.lock:
-            self.sensors['depth'] = self.sensor_metadata(message)
+            self.sensors['depth'] = metadata
 
     def odom_received(self, message):
         with self.lock:
-            self.sensors['odometry'] = self.sensor_metadata(message)
+            self.sensors['odometry'] = self.sensor_metadata(message, self.age_limit('lidar_max_age', .36))
 
     def correction_received(self, message):
         """Observe the graph's original correction, before any TF re-stamping."""
-        metadata = self.sensor_metadata(message)
+        metadata = self.sensor_metadata(message, self.age_limit('map_correction_max_age', 8.0))
         metadata.update(parent=message.header.frame_id, child=message.child_frame_id)
+        transform = getattr(message, 'transform', None)
+        translation = rotation = None
+        if transform is not None:
+            translation = [transform.translation.x, transform.translation.y,
+                           transform.translation.z]
+            rotation = [transform.rotation.x, transform.rotation.y,
+                        transform.rotation.z, transform.rotation.w]
+        metadata.update(translation=translation, rotation=rotation)
         source_age_s = metadata['age_s']
         metadata['accepted_at_receipt'] = (
             metadata['parent'].lstrip('/') == 'map' and
             metadata['child'].lstrip('/') == 'odom' and
             source_age_s is not None and
-            0.0 <= source_age_s <= self.args.map_correction_max_age)
+            0.0 <= source_age_s <= self.age_limit('map_correction_max_age', 8.0))
         with self.lock:
             self.map_correction = metadata
+        if (translation is not None and rotation is not None
+                and metadata['parent'].lstrip('/') == 'map'
+                and metadata['child'].lstrip('/') == 'odom'):
+            verdict = self.correction_gate.observe(dict(
+                source_stamp_s=metadata['source_stamp_s'], xyz=translation,
+                quat=rotation, parent='map', child='odom',
+                clock_discontinuity=bool(metadata.get('clock_discontinuity')),
+                session_id=self.session_id))
+            with self.lock:
+                self.pose_gate_result['correction'] = verdict
 
     def graph_activity_received(self, message):
-        """Track mapper input activity using receipt time, never read_until's future stamp."""
-        if message.frame_id not in ('/rslidar_points', '/filtered_points'):
+        """Track mapper input activity using receipt time, never read_until's future stamp.
+
+        现场实测（2026-11-22）：read_until 的 frame_id 是
+        `/rslidar_points_self_filtered`（21.5–21.8 Hz）。白名单必须覆盖它，
+        否则活动时间戳永不更新（旧代码把这里串进 localization.valid，原地待命
+        会被判定位无效）。
+        """
+        if message.frame_id not in ('/rslidar_points', '/rslidar_points_self_filtered',
+                                    '/filtered_points'):
             return
         with self.lock:
             self.graph_activity_received_monotonic_s = monotonic()
 
-    def correction_health(self, now):
-        ros_now = self.rospy.Time.now().to_sec()
+    def evaluate_pose_gates(self, stamp_s, map_position, map_rotation, odom_position):
+        """Run the three pose gates and return a JSON-safe verdict bundle.
+
+        Shadow mode always keeps the pose valid; arm mode rejects only on
+        magnitude violations (reordered/invalid correction samples are not a
+        pose fault and never invalidate localization). Partially constructed
+        instances (diagnostic tests) degrade to mode='off'.
+        """
+        pose_step_gate = getattr(self, 'pose_step_gate', None)
+        map_odom_gate = getattr(self, 'map_odom_gate', None)
+        mode = getattr(self, 'pose_gate_mode', 'off')
+        if pose_step_gate is None or map_odom_gate is None:
+            return dict(mode='off', accepted=True, reason='', correction=None,
+                        pose_step=None, map_odom=None)
+        sample = dict(source_stamp_s=stamp_s, xyz=map_position, quat=map_rotation,
+                      session_id=getattr(self, 'session_id', None))
+        pose_verdict = pose_step_gate.observe(sample)
+        odom_verdict = map_odom_gate.observe(dict(
+            source_stamp_s=stamp_s, map_xyz=map_position, odom_xyz=odom_position,
+            session_id=getattr(self, 'session_id', None)))
         with self.lock:
+            correction_verdict = (getattr(self, 'pose_gate_result', None)
+                                  or {}).get('correction')
+        blocking = (pose_gate.REASON_STEP, pose_gate.REASON_RATE,
+                    pose_gate.REASON_SUSPECT, pose_gate.REASON_POSE_STEP,
+                    pose_gate.REASON_MAP_ODOM_DRIFT)
+        accepted = True
+        reason = ''
+        for verdict in (correction_verdict, pose_verdict, odom_verdict):
+            if verdict is None:
+                continue
+            if verdict.get('accepted') is not True and verdict.get('reason') in blocking:
+                accepted = False
+                reason = verdict.get('reason') or 'pose_gate_rejected'
+                break
+        result = dict(mode=self.pose_gate_mode, accepted=accepted, reason=reason,
+                      correction=correction_verdict, pose_step=pose_verdict,
+                      map_odom=odom_verdict)
+        with self.lock:
+            self.pose_gate_result.update(result)
+        return result
+
+    def pose_gate_status(self):
+        correction_gate = getattr(self, 'correction_gate', None)
+        pose_step_gate = getattr(self, 'pose_step_gate', None)
+        map_odom_gate = getattr(self, 'map_odom_gate', None)
+        if None in (correction_gate, pose_step_gate, map_odom_gate):
+            return dict(mode='off')
+        with self.lock:
+            result = dict(self.pose_gate_result)
+        return dict(mode=self.pose_gate_mode,
+                    accepted=result.get('accepted'),
+                    reason=result.get('reason'),
+                    correction_stats=correction_gate.stats(),
+                    pose_step_stats=pose_step_gate.stats(),
+                    map_odom_stats=map_odom_gate.stats())
+
+    def correction_health(self, now=None):
+        with self.lock:
+            if now is None:
+                now = monotonic()
+            ros_now = self.rospy.Time.now().to_sec()
             stored = self.map_correction
             if stored and stored.get('accepted_at_receipt') is True:
                 previous_mono = stored.get('clock_sample_monotonic_s',
@@ -359,7 +528,7 @@ class RosIngress(object):
                                           stored['source_stamp_s'] + stored['age_s'])
                 if now >= previous_mono:
                     elapsed_difference = (ros_now - previous_ros) - (now - previous_mono)
-                    if abs(elapsed_difference) > self.args.sensor_max_age:
+                    if abs(elapsed_difference) > self.age_limit('lidar_max_age', .36):
                         stored['clock_discontinuity'] = True
                     stored['clock_sample_monotonic_s'] = now
                     stored['clock_sample_ros_s'] = ros_now
@@ -371,37 +540,59 @@ class RosIngress(object):
         age = correction['age_s']
         age = None if age is None else age + now - correction['received_monotonic_s']
         graph_activity_age = None if graph_activity is None else now - graph_activity
+        # 建图输入活动（hdl_graph_slam read_until）是**慢诊断**：现场实测约
+        # 21.7 Hz 连续发布（静止亦然），本阈值只把年龄映射成 active/idle/stale
+        # 供运维观察；运动有效性只看校正样本自身质量（接收时新鲜、无 ROS 时钟
+        # 跳变），graph_active 不参与。
+        graph_limit = self.age_limit('graph_activity_max_age', 2.0)
+        graph_warn = self.age_limit('graph_activity_warn_age', 10.0)
         graph_active = (graph_activity_age is not None and
-                        0.0 <= graph_activity_age <= self.args.sensor_max_age)
+                        0.0 <= graph_activity_age <= graph_limit)
+        graph_health = ('active' if graph_active else
+                        'stale' if (graph_activity_age is None or
+                                    graph_activity_age > graph_warn) else 'idle')
         correction_was_fresh = correction.get('accepted_at_receipt') is True
         clock_discontinuity = correction.get('clock_discontinuity', False)
-        valid = correction_was_fresh and graph_active and not clock_discontinuity
-        reason = ('original_graph_correction_and_mapper_active' if valid else
+        # 诊断字段（用户 2026-11-22 选 A）：`map_correction_valid` 表达“到达时
+        # 新鲜”，本字段表达“现在是否仍在窗口内”。它**不参与 valid、不锁死
+        # 静止**（静止时 odom2pub 本来就可能长时间不更新），只供慢告警与排障。
+        current_limit = self.age_limit('map_correction_max_age', 8.0)
+        currently_fresh = (age is not None and age <= current_limit)
+        valid = correction_was_fresh and not clock_discontinuity
+        reason = ('original_graph_correction_valid' if valid else
                   'graph_correction_precedes_ros_clock_jump' if clock_discontinuity else
-                  'mapper_input_activity_stale' if correction_was_fresh else
                   'original_graph_correction_invalid_at_receipt')
         return dict(map_correction_valid=valid,
                     map_correction_reason=reason,
                     map_correction_source_stamp_s=correction['source_stamp_s'],
                     map_correction_age_s=age,
                     map_correction_accepted_at_receipt=correction_was_fresh,
+                    map_correction_currently_fresh=currently_fresh,
+                    map_correction_current_max_age_s=current_limit,
                     graph_activity_age_s=graph_activity_age,
+                    graph_activity_max_age_s=graph_limit,
+                    graph_health=graph_health,
                     graph_active=graph_active)
 
     def localization(self):
-        ros_now = self.rospy.Time.now().to_sec()
-        now = monotonic()
         with self.lock:
             pending = list(self.pending_clouds)
-        error = 'missing_lidar'
+            ros_now = self.rospy.Time.now().to_sec()
+            now = monotonic()
+        # TF is produced after the scan. The runtime independently checks that
+        # the latest raw lidar sample meets its tighter freshness limit.
+        error = None
+        sample_seen = False
         for stamp, frame, metadata in reversed(pending):
             age = ros_now - stamp.to_sec()
-            if not 0 <= age <= self.args.sensor_max_age:
-                error = 'stale_or_future_lidar'
+            received_age = metadata.get('age_s')
+            if (not 0 <= age <= LOCALIZATION_MAX_AGE_S or
+                    received_age is None or not finite(received_age) or received_age < 0):
                 continue
+            sample_seen = True
             key = stamp.to_nsec()
-            if key == self.last_processed_cloud:
-                return
+            if self.last_processed_cloud is not None and key <= self.last_processed_cloud:
+                continue
             try:
                 # Every lookup uses this scan's original acquisition stamp.
                 map_position, map_rotation = self.transforms.lookupTransform('map', 'base_link', stamp)
@@ -410,8 +601,8 @@ class RosIngress(object):
                 yaw = math.degrees(self.tf.transformations.euler_from_quaternion(map_rotation)[2])
                 finished = monotonic()
                 source_monotonic = metadata['received_monotonic_s'] - metadata['age_s']
-                if finished - source_monotonic > self.args.sensor_max_age:
-                    error = 'localization_processing_deadline'
+                if not 0 <= finished - source_monotonic <= LOCALIZATION_MAX_AGE_S:
+                    error = error or 'localization_processing_deadline'
                     continue
                 payload = dict(x=float(map_position[0]), y=float(map_position[1]), yaw_deg=yaw,
                                frame='map', valid=True, exact_tf=True, reason='matched_at_cloud_stamp',
@@ -422,7 +613,14 @@ class RosIngress(object):
                                odom_pose_xyz_m=list(odom_position), odom_pose_quat_xyzw=list(odom_rotation),
                                map_pose_xyz_m=list(map_position), map_pose_quat_xyzw=list(map_rotation),
                                source='exact_cloud_stamp_tf')
-                payload.update(self.correction_health(finished))
+                payload.update(self.correction_health())
+                gate_result = self.evaluate_pose_gates(
+                    stamp.to_sec(), map_position, map_rotation, odom_position)
+                payload['pose_gate'] = gate_result
+                if (getattr(self, 'pose_gate_mode', 'off') == 'arm'
+                        and gate_result.get('accepted') is not True):
+                    payload.update(valid=False,
+                                   reason=gate_result.get('reason') or 'pose_gate_rejected')
                 with self.lock:
                     self.last_processed_cloud = key
                     self.last_localization = payload
@@ -433,54 +631,70 @@ class RosIngress(object):
                 return
             except (self.tf.Exception, self.tf.LookupException, self.tf.ConnectivityException,
                     self.tf.ExtrapolationException) as failure:
-                error = str(failure)
+                error = error or str(failure)
         with self.lock:
             previous = self.last_localization
-            if previous and now - previous['pose_monotonic_s'] <= self.args.sensor_max_age:
+            if previous and 0 <= now - previous['pose_monotonic_s'] <= LOCALIZATION_MAX_AGE_S:
                 return
             self.stats['tf_rejections'] += 1
+        if error is None:
+            if not pending:
+                error = 'missing_lidar'
+            elif not sample_seen:
+                error = 'stale_or_future_lidar'
+            else:
+                error = 'no_new_timestamp_matched_tf'
         failure = dict(valid=False, exact_tf=False, frame='map',
                      reason='no_fresh_timestamp_matched_tf', detail=error,
                      received_monotonic_s=now)
-        failure.update(self.correction_health(now))
+        failure.update(self.correction_health())
         self.enqueue('localization', failure)
 
     def publish_candidate(self, data):
         # String diagnostics cannot be connected accidentally to Twist subscribers.
         self.candidate_pub.publish(self.String(data=json.dumps(data, allow_nan=False)))
 
-    def input_loop(self):
-        next_status = 0.
+    def localization_loop(self):
         while not self.stop.wait(.025):
             self.localization()
-            now = monotonic()
+
+    def status_loop(self):
+        while not self.stop.is_set():
+            self.write_status()
+            self.stop.wait(1.)
+
+    def input_loop(self):
+        while not self.stop.wait(.025):
             with self.lock:
+                now = monotonic()
                 sensors = dict((key, dict(value)) for key, value in self.sensors.items())
-                for item in sensors.values():
+                for key, item in sensors.items():
                     elapsed = now - item['received_monotonic_s']
                     # Keep the original age/receipt pair. The receiver advances
                     # that age on its own monotonic clock exactly once.
                     current_age = None if item['age_s'] is None else item['age_s'] + elapsed
                     item['current_age_s'] = current_age
+                    limit = (self.age_limit('depth_max_age', .5) if key == 'depth'
+                             else self.age_limit('lidar_max_age', .36))
                     item['valid'] = (item['valid'] and current_age is not None and
-                                     0 <= current_age <= self.args.sensor_max_age)
+                                     0 <= current_age <= limit)
                 candidate_expired = now > self.candidate.get('valid_until_monotonic_s', 0)
                 if candidate_expired and not self.candidate_stopped:
                     self.candidate_stopped = True
                     self.publish_candidate(zero_candidate('candidate_expired', now))
             self.enqueue('sensors', dict(sensors, received_monotonic_s=now))
-            if now >= next_status:
-                next_status = now + 1.
-                self.write_status()
 
     def write_status(self):
+        self.update_preflight()
         with self.lock:
             report = dict(self.stats)
             report.update(received_monotonic_s=monotonic(), queue_replacements=dict(self.queue.replaced),
                           motion_output_enabled=False, shadow=True, candidate_topic=CANDIDATE_TOPIC,
                           sdk_publishers_created=0, timing_samples=list(self.timing_samples),
-                          last_localization=self.last_localization)
-            report.update(self.correction_health(monotonic()))
+                          last_localization=self.last_localization,
+                          preflight=dict(self.preflight))
+            report.update(self.correction_health())
+            report['pose_gate'] = self.pose_gate_status()
         compact = dict(report)
         samples = compact.pop('timing_samples')
         compact.update(timing_sample_count=len(samples), recent_timing_samples=samples[-10:])
@@ -491,6 +705,67 @@ class RosIngress(object):
             with open(temporary, 'w') as output:
                 json.dump(report, output, allow_nan=False)
             os.rename(temporary, self.args.report)
+
+    def update_preflight(self):
+        """Collect a bounded, diagnostic-only perception startup report."""
+        now = monotonic()
+        topics = {}
+        try:
+            published = dict((name, types) for name, types in
+                             self.rospy.get_published_topics())
+        except Exception:
+            published = {}
+        checks = {
+            'depth': (self.args.depth_topic, 'depth' in self.sensors),
+            'lidar': (self.args.lidar_topic, 'lidar' in self.sensors),
+            'map': (self.args.map_topic, self.map_observed),
+            'obstacle': (self.args.obstacle_topic, self.execution_observed),
+        }
+        for name, (topic, observed) in checks.items():
+            sample = None
+            if name == 'depth':
+                sample = dict(self.sensors.get('depth') or {})
+            elif name == 'lidar':
+                sample = dict(self.sensors.get('lidar') or {})
+            elif name == 'map':
+                sample = dict(self.map_metadata or {})
+            elif name == 'obstacle':
+                sample = dict(self.obstacle_metadata or {})
+            if observed:
+                stale = (name in ('depth', 'lidar') and
+                         sample.get('valid') is False)
+                if name == 'obstacle':
+                    # An execution diagnostic is not itself an obstacle
+                    # observation.  Only a bridge report that explicitly
+                    # carries a present source can satisfy this check.
+                    obstacle_observed = sample.get('source_missing') is False
+                    stale = (not obstacle_observed or
+                             sample.get('reason') in ('stale_observation',
+                                                      'no_observation',
+                                                      'not_evaluated',
+                                                      'gate_disabled',
+                                                      'input_error'))
+                    if not obstacle_observed:
+                        state = ('publisher_without_data' if topic in published
+                                 else 'publisher_missing')
+                    else:
+                        state = 'stale_data' if stale else 'ok'
+                else:
+                    state = 'stale_data' if stale else 'ok'
+            elif topic in published:
+                state = 'publisher_without_data'
+            else:
+                state = 'publisher_missing'
+            topics[name] = dict(topic=topic, state=state, observed=bool(observed), sample=sample)
+        if all(item['state'] == 'ok' for item in topics.values()):
+            state = 'ready'
+        elif now - self.preflight_started >= self.preflight_timeout_s:
+            state = 'timeout'
+        else:
+            state = 'pending'
+        self.preflight = dict(state=state, started_monotonic_s=self.preflight_started,
+                              checked_monotonic_s=now, timeout_s=self.preflight_timeout_s,
+                              topics=topics)
 
     def ipc_loop(self):
         while not self.stop.is_set():
@@ -590,21 +865,101 @@ class RosIngress(object):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--socket', default='/tmp/airace-p6-ingress.sock')
-    parser.add_argument('--map-topic', default='/projected_map')
-    parser.add_argument('--depth-topic', default='/camera/depth/image_rect_raw')
-    parser.add_argument('--sensor-max-age', type=float, default=.36)
-    parser.add_argument('--map-correction-max-age', type=float, default=8.)
+    parser.add_argument('--map-topic')
+    parser.add_argument('--local-map-topic', default=os.environ.get('AIRACE_LOCAL_MAP_TOPIC', ''))
+    parser.add_argument('--depth-topic')
+    parser.add_argument('--lidar-topic')
+    parser.add_argument('--obstacle-topic')
+    parser.add_argument('--sensor-max-age', type=float,
+                        help='legacy override applied to depth and LiDAR')
+    parser.add_argument('--depth-max-age', type=float)
+    parser.add_argument('--lidar-max-age', type=float)
+    parser.add_argument('--map-correction-max-age', type=float)
+    parser.add_argument('--graph-activity-max-age', type=float,
+                        help='mapper input activity fresh window (diagnostic only)')
+    parser.add_argument('--graph-activity-warn-age', type=float,
+                        help='mapper input activity slow-warn age (diagnostic only)')
     parser.add_argument('--seconds', type=float, default=0.)
     parser.add_argument('--report')
     parser.add_argument('--lock-file', default='/tmp/airace-p6-ingress.lock')
     args = parser.parse_args()
-    if not finite(args.sensor_max_age) or args.sensor_max_age <= 0 or args.sensor_max_age > .5:
-        raise ValueError('sensor_max_age must be in (0, .5] seconds')
+    perception = load_perception_config()
+    # CLI > environment > shared JSON > built-in defaults.
+    args.map_topic = args.map_topic or os.environ.get('AIRACE_MAP_TOPIC') or perception.get('map_topic', '/projected_map')
+    args.depth_topic = args.depth_topic or os.environ.get('AIRACE_ONBOARD_DEPTH_TOPIC') or perception.get(
+        'depth_topic', '/camera/aligned_depth_to_color/image_raw')
+    args.lidar_topic = args.lidar_topic or os.environ.get('AIRACE_LIDAR_TOPIC') or perception.get('lidar_topic', '/rslidar_points')
+    args.obstacle_topic = args.obstacle_topic or os.environ.get('AIRACE_OBSTACLE_TOPIC') or perception.get('obstacle_topic', '/airace/obstacles')
+    legacy_age = args.sensor_max_age
+    args.depth_max_age = (legacy_age if legacy_age is not None else
+                          args.depth_max_age if args.depth_max_age is not None else
+                          float(os.environ.get('AIRACE_DEPTH_MAX_AGE_S',
+                                               perception.get('depth_max_age_s', .5))))
+    args.lidar_max_age = (legacy_age if legacy_age is not None else
+                          args.lidar_max_age if args.lidar_max_age is not None else
+                          float(os.environ.get('AIRACE_LIDAR_MAX_AGE_S',
+                                               perception.get('lidar_max_age_s', .36))))
+    args.map_correction_max_age = (
+        args.map_correction_max_age if args.map_correction_max_age is not None else
+        float(os.environ.get('AIRACE_MAP_CORRECTION_MAX_AGE_S',
+                            perception.get('map_correction_max_age_s', 8.))))
+    # Graph activity is a slow diagnostic and is deliberately NOT part of
+    # localization.valid. 现场实测（2026-11-22，静止 21 s）：read_until
+    # （frame_id=/rslidar_points_self_filtered）以 21.5–21.8 Hz 连续发布，
+    # 不是“关键帧才发”；此处阈值只决定诊断字段 fresh/idle/stale。
+    args.graph_activity_max_age = (
+        args.graph_activity_max_age if args.graph_activity_max_age is not None else
+        float(os.environ.get('AIRACE_GRAPH_ACTIVITY_MAX_AGE_S',
+                            perception.get('graph_activity_max_age_s', 2.0))))
+    args.graph_activity_warn_age = (
+        args.graph_activity_warn_age if args.graph_activity_warn_age is not None else
+        float(os.environ.get('AIRACE_GRAPH_ACTIVITY_WARN_AGE_S',
+                            perception.get('graph_activity_warn_age_s', 10.0))))
+    args.expected_depth_encodings = list(perception.get(
+        'expected_depth_encodings', ['16UC1', '32FC1']))
+    args.expected_depth_frame = perception.get('expected_depth_frame')
+    for name in ('depth_max_age', 'lidar_max_age'):
+        value = getattr(args, name)
+        if not finite(value) or value <= 0 or value > .5:
+            raise ValueError('%s must be in (0, .5] seconds' % name)
     if args.map_correction_max_age <= 0 or not finite(args.map_correction_max_age):
         raise ValueError('map_correction_max_age must be finite and positive')
+    for name in ('graph_activity_max_age', 'graph_activity_warn_age'):
+        value = getattr(args, name)
+        if not finite(value) or value <= 0 or value > 60:
+            raise ValueError('%s must be in (0, 60] seconds' % name)
+    if args.graph_activity_warn_age < args.graph_activity_max_age:
+        raise ValueError('graph_activity_warn_age must be >= graph_activity_max_age')
     process_lock = acquire_process_lock(args.lock_file)
     import rospy
     rospy.init_node('p6_onboard_ros_ingress', disable_signals=True)
+    # Private ROS parameters are the highest-priority deployment override.
+    args.map_topic = rospy.get_param('~map_topic', args.map_topic)
+    args.depth_topic = rospy.get_param('~depth_topic', args.depth_topic)
+    args.lidar_topic = rospy.get_param('~lidar_topic', args.lidar_topic)
+    args.obstacle_topic = rospy.get_param('~obstacle_topic', args.obstacle_topic)
+    args.expected_depth_frame = rospy.get_param(
+        '~expected_depth_frame', args.expected_depth_frame)
+    args.depth_max_age = rospy.get_param('~depth_max_age_s', args.depth_max_age)
+    args.lidar_max_age = rospy.get_param('~lidar_max_age_s', args.lidar_max_age)
+    args.map_correction_max_age = rospy.get_param(
+        '~map_correction_max_age_s', args.map_correction_max_age)
+    args.graph_activity_max_age = rospy.get_param(
+        '~graph_activity_max_age_s', args.graph_activity_max_age)
+    args.graph_activity_warn_age = rospy.get_param(
+        '~graph_activity_warn_age_s', args.graph_activity_warn_age)
+    for name in ('depth_max_age', 'lidar_max_age'):
+        value = getattr(args, name)
+        if not finite(value) or value <= 0 or value > .5:
+            raise ValueError('%s must be in (0, .5] seconds' % name)
+    if args.map_correction_max_age <= 0 or not finite(args.map_correction_max_age):
+        raise ValueError('map_correction_max_age must be finite and positive')
+    for name in ('graph_activity_max_age', 'graph_activity_warn_age'):
+        value = getattr(args, name)
+        if not finite(value) or value <= 0 or value > 60:
+            raise ValueError('%s must be in (0, 60] seconds' % name)
+    if args.graph_activity_warn_age < args.graph_activity_max_age:
+        raise ValueError('graph_activity_warn_age must be >= graph_activity_max_age')
     def stop_signal(signum, frame):
         rospy.signal_shutdown('process_signal_%s' % signum)
     signal.signal(signal.SIGINT, stop_signal)

@@ -35,7 +35,7 @@ from typing import Any
 
 from fastapi import (Body, FastAPI, File, HTTPException, Request, UploadFile,
                      WebSocket, WebSocketDisconnect)
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import Config
@@ -134,6 +134,7 @@ class WebSocketHub:
 
     def __init__(self, max_clients: int = 1, on_disconnect=None) -> None:
         self._clients: dict[int, WebSocket] = {}
+        self._ready: set[int] = set()
         self._lock = asyncio.Lock()
         self._send_lock = asyncio.Lock()
         self.max_clients = 1
@@ -147,12 +148,13 @@ class WebSocketHub:
         except Exception:
             LOGGER.debug("关闭客户端失败", exc_info=True)
 
-    async def add(self, websocket: WebSocket, on_replace=None) -> int:
+    async def add(self, websocket: WebSocket, on_replace=None, *, ready=True) -> int:
         async with self._lock:
             previous = list(self._clients.values())
             if previous and on_replace is not None:
                 on_replace()
             self._clients = {1: websocket}
+            self._ready = {1} if ready else set()
             self.session_token = uuid.uuid4().hex
         for old in previous:
             await self._close(old, code=4001, reason="新的客户端已连接")
@@ -167,6 +169,7 @@ class WebSocketHub:
             if self._clients.get(client_id) is not websocket:
                 return False
             self._clients.pop(client_id)
+            self._ready.discard(client_id)
             self.session_token = None
             callback = on_remove or self.on_disconnect
             if callback is not None:
@@ -197,10 +200,20 @@ class WebSocketHub:
         await self._close(websocket)
         return False
 
+    async def mark_ready(self, client_id: int, websocket: WebSocket) -> bool:
+        """Allow background state broadcasts only after the hello frame."""
+        async with self._lock:
+            if self._clients.get(client_id) is not websocket:
+                return False
+            self._ready.add(client_id)
+            return True
+
     async def broadcast(self, payloads: list[dict | str]) -> None:
         if not payloads:
             return
         for client_id, websocket in list(self._clients.items()):
+            if client_id not in self._ready:
+                continue
             await self.send(client_id, websocket, payloads)
 
 
@@ -355,6 +368,14 @@ def dispatch_client_message(node: HostNode, message: dict,
             if node.operator_id == client_id:
                 node.note_operator_activity()
             return None
+        if kind == "ping":
+            # Older consoles send the RTT ping but do not know the newer
+            # heartbeat message. Treat a ping from the current operator as
+            # lease activity so a live, already-authorized console does not
+            # cancel an active task during a frontend cache transition.
+            if node.operator_id == client_id:
+                node.note_operator_activity()
+            return {"type": "pong", "t": message.get("t"), "server_time": time.time()}
 
         # 急停类：任何客户端都可以触发，但复位需要操控权与长按
         if kind == "estop":
@@ -457,8 +478,6 @@ def dispatch_client_message(node: HostNode, message: dict,
             else:
                 ok, text = node.stop_recording()
             return _ok(text) if ok else _fail(text)
-        if kind == "ping":
-            return {"type": "pong", "t": message.get("t"), "server_time": time.time()}
     except (TypeError, ValueError) as error:
         return _fail(f"参数错误：{error}")
     return _fail(f"未知消息类型：{kind}")
@@ -664,6 +683,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
                                 "goal_id": (getattr(node, "ledger", None).task() or {}).get("task_id")
                                 if getattr(node, "ledger", None) else None},
                     safety=dict(safety, motion_enabled=motion_enabled, reasons=reasons),
+                    readiness=(snapshot.get("runtime") or {}).get("readiness"),
                     pose=pose_object,
                     topics={"map": bool(map_health.get("valid")),
                             "odom": bool(localization.get("valid")),
@@ -674,6 +694,13 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     def api_health():
         node: HostNode = app.state.node
         snapshot = node.snapshot()
+        runtime = {
+            "location": getattr(node, "runtime_location", "host"),
+            "motion_output_enabled": getattr(node, "motion_output_enabled", None),
+        }
+        readiness = (snapshot.get("runtime") or {}).get("readiness")
+        if readiness is not None:
+            runtime["readiness"] = readiness
         return {
             "version": snapshot["version"],
             "build_identity": snapshot.get("build_identity"),
@@ -688,11 +715,24 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
             "operator": snapshot["operator"],
             "capabilities": snapshot["capabilities"],
             "recording": snapshot["recording"],
-            "runtime": {
-                "location": getattr(node, "runtime_location", "host"),
-                "motion_output_enabled": getattr(node, "motion_output_enabled", None),
-            },
+            "runtime": runtime,
         }
+
+    @app.get("/api/metrics", response_class=PlainTextResponse)
+    def api_metrics():
+        snapshot = app.state.node.snapshot()
+        metrics = {
+            "uptime_seconds": snapshot["uptime_s"],
+            "link_connected": int(bool(snapshot["link"].get("connected"))),
+            "estop_engaged": int(bool(snapshot["safety"].get("estop"))),
+        }
+        frame_age = snapshot["link"].get("last_frame_age_s")
+        if frame_age is not None:
+            metrics["frame_age_seconds"] = frame_age
+        lines = []
+        for name, value in metrics.items():
+            lines.extend((f"# TYPE airace_{name} gauge", f"airace_{name} {value}"))
+        return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")
 
     @app.get("/api/sensors")
     def api_sensors():
@@ -716,36 +756,34 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
         node: HostNode = app.state.node
         if not isinstance(payload, dict):
             return _fail("配置格式错误")
-        explore_patch = payload.get("explore") or {}
-        previous_shared = bool(node.config.get("explore.shared_core_enabled", False))
-        requested_shared = (explore_patch.get("shared_core_enabled", previous_shared) is True
-                            if isinstance(explore_patch, dict) else previous_shared)
-        previous_controller = node.config.get("explore.exploration_controller", "legacy")
-        requested_controller = (explore_patch.get("exploration_controller", previous_controller)
-                                if isinstance(explore_patch, dict) else previous_controller)
-        if ((requested_shared != previous_shared or requested_controller != previous_controller) and
-                (node.nav.state in ("following", "aligning") or
-                 node.exploration_state.get("state") in ("active", "waiting_for_map_clearance"))):
-            return _fail("请先停止导航和探索，再切换探索算法")
-        warnings = node.config.update(payload)
-        node.safety.update_config(node.config.get("limits"), node.config.get("safety"))
-        node.nav.update_config(node._navigation_config(), node.config.get("limits"))
-        # Keep exploration planner in sync with live config edits.
-        explore_cfg = dict(node.config.get("explore") or {})
-        explore_cfg.setdefault(
-            "inflate_m", (node.config.get("nav") or {}).get("inflate_m", 0.30))
-        if (explore_cfg.get("shared_core_enabled", False) or
-                explore_cfg.get("exploration_controller") == "sim_ported"):
-            explore_cfg["inflate_m"] = node.config.get("nav.inflate_m", 0.45)
-            explore_cfg["arrival_tolerance_m"] = node.config.get("nav.tolerance_m", 0.30)
-        node.explorer = create_exploration_planner(explore_cfg)
-        if node.config.path:
+        # Serialize the change with onboard task admission and control ticks.
+        lock = getattr(node, "_mission_lock", node._lock)
+        with lock:
+            candidate = Config(node.config.to_dict(), path=node.config.path)
+            warnings = candidate.update(payload)
+            previous = node.config.get("explore")
+            requested = candidate.get("explore")
+            planner_changed = previous != requested or any(
+                node.config.get("nav." + field) != candidate.get("nav." + field)
+                for field in ("inflate_m", "tolerance_m"))
+            if (planner_changed and
+                    (node.nav.state in ("following", "aligning") or
+                     node.exploration_state.get("state") in (
+                         "active", "paused", "waiting_for_map_clearance"))):
+                return _fail("请先停止导航和探索，再修改探索配置")
             try:
-                node.config.save()
+                planner = (create_exploration_planner(node._explorer_config(candidate))
+                           if planner_changed else node.explorer)
+                if candidate.path:
+                    candidate.save()
             except Exception as error:
                 return _fail(f"配置保存失败：{error}")
+            node.config.update(payload)
+            node._refresh_motion_config()
+            node.explorer = planner
+            algorithm = node.exploration_snapshot()["algorithm"]
         node.add_event("info", "config", "配置已更新")
-        return _ok("配置已更新", warnings=warnings)
+        return _ok("配置已更新", warnings=warnings, algorithm=algorithm)
 
     @app.get("/api/kinds")
     def api_kinds():
@@ -883,11 +921,6 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
         if not gate:
             return _fail(why)
         ok, message = node.set_limits(payload)
-        if ok:
-            try:
-                node.config.save()
-            except Exception:
-                pass
         return _ok(message) if ok else _fail(message)
 
     # ------------------------------------------------------------------ 导航
@@ -1174,7 +1207,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
             node.stop_all("客户端切换，零速")
 
         try:
-            client_id = await app.state.hub.add(websocket, stop_previous_session)
+            client_id = await app.state.hub.add(websocket, stop_previous_session, ready=False)
         except RuntimeError as error:
             await websocket.close(code=1013, reason=str(error))
             return
@@ -1214,6 +1247,8 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
             hello["capabilities"] = dict(getattr(node.transport, "capabilities", {}) or {})
             if not await app.state.hub.send(client_id, websocket,
                                             [{"type": "hello", "data": hello}]):
+                return
+            if not await app.state.hub.mark_ready(client_id, websocket):
                 return
             while True:
                 text = await websocket.receive_text()

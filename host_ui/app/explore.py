@@ -449,14 +449,17 @@ class ExplorationPlanner:
         return False
 
     def _nav_blocked(self, grid, x: float, y: float) -> bool:
-        """按导航（``allow_unknown=False`` + 欧氏膨胀）的语义判断该点能否作为目标。
+        """按导航（欧氏膨胀）的语义判断该点能否作为目标。
 
-        与 ``nav._build_blocked`` 保持一致：未知格与占用格按栅格中心的欧氏距离
-        参与膨胀。地图外的目标不可用，地图内目标的膨胀只考虑地图内的格子。
+        与 ``nav._build_blocked`` 保持一致：占用格按栅格中心的欧氏距离参与
+        膨胀；未知格是否阻挡跟随 ``cfg['allow_unknown']``（三候选统一由
+        nav.allow_unknown 注入）。地图外的目标不可用，地图内目标的膨胀只
+        考虑地图内的格子。
         """
         gx, gy = grid.world_to_index(x, y)
         if not grid.contains_cell(gx, gy):
             return True
+        allow_unknown = bool(self.cfg.get("allow_unknown", False))
         inflate_m = self.cfg["inflate_m"]
         radius = inflate_m / grid.resolution
         pad = int(math.ceil(radius))
@@ -465,13 +468,13 @@ class ExplorationPlanner:
                 if (gx_cell - gx) ** 2 + (gy_cell - gy) ** 2 > radius * radius + 1e-9:
                     continue
                 value = grid.at(gx_cell, gy_cell)
-                if value < 0 or value >= 50:  # 未知格或占用格
+                if value >= 50 or (value < 0 and not allow_unknown):
                     return True
         return False
 
     def _backoff_goal(self, grid, centroid: tuple[float, float],
                       position: tuple[float, float],
-                      blocked: bytearray | None = None) -> tuple[float, float] | None:
+                      blocked: bytes | None = None) -> tuple[float, float] | None:
         """先沿「质心 → pose」回退，再在有界自由邻域搜索可规划点。
 
         质心本身可用则直接返回它（回退 0 m）。找不到可用回退点时返回 ``None``，
@@ -531,7 +534,7 @@ class ExplorationPlanner:
         return None
 
     def _path_distances(self, grid: GridMap, position: tuple[float, float],
-                        blocked: bytearray, targets: set[int]) -> dict[int, float]:
+                        blocked: bytes, targets: set[int]) -> dict[int, float]:
         """一次有界 Dijkstra 查找全部候选，步长和防切角规则与 A* 相同。"""
         sx, sy = grid.world_to_index(*position)
         width, height = grid.width, grid.height
@@ -605,7 +608,9 @@ class ExplorationPlanner:
         best_goal = None
         best_score = math.inf
         visited_candidate = False
-        blocked = _build_blocked(grid, self.cfg["inflate_m"], False)[0] if grid is not None else bytearray()
+        blocked = _build_blocked(grid, self.cfg["inflate_m"],
+                                 bool(self.cfg.get("allow_unknown", False)))[0] \
+            if grid is not None else b""
         candidates = []
         for frontier in frontiers:
             centroid_x, centroid_y = frontier.centroid

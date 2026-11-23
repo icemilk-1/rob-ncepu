@@ -1,0 +1,8 @@
+Airace repository licensing
+
+lite2_sim/package.xml declares the project code Proprietary. This repository
+contains no general open-source grant for project-owned code. Obtain permission
+from the relevant rights holders before redistributing project-owned material.
+
+Third-party components remain subject to their own licenses and notices.
+See THIRD_PARTY_NOTICES.md and the license files in the respective source trees.

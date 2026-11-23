@@ -8,7 +8,8 @@ from unittest import mock
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hardware"))
-from execution_guard import fresh, guarded_velocity
+from execution_guard import (ONBOARD_MAX_FORWARD_M_S, ONBOARD_MAX_YAW_RAD_S,
+                             fresh, guarded_velocity)
 from vendor_protocol import velocity_packets
 
 
@@ -60,12 +61,32 @@ class ExecutionGuardTests(unittest.TestCase):
 
     def test_valid_command_and_limits(self):
         self.assertEqual(self.command(), (0.02, 0.0, "enabled"))
-        self.assertEqual(self.command(linear=2, angular=-2), (1.0, -1.0, "enabled"))
+        # Operator decision 2026-11-22: default guard range is 0–3.
+        self.assertEqual(self.command(linear=2, angular=-2), (2.0, -2.0, "enabled"))
+        self.assertEqual(self.command(linear=5, angular=-5), (3.0, -3.0, "enabled"))
         self.assertEqual(self.command(linear=-0.1), (-0.1, 0.0, "enabled"))
+
+    def test_onboard_execution_caps_forward_and_both_yaw_directions(self):
+        # Operator decision 2026-11-22: navigation speed/yaw adjustable 0–3.
+        self.assertEqual(ONBOARD_MAX_FORWARD_M_S, 3.0)
+        self.assertEqual(ONBOARD_MAX_YAW_RAD_S, 3.0)
+        limits = dict(max_forward_m_s=ONBOARD_MAX_FORWARD_M_S,
+                      max_reverse_m_s=0.5, max_yaw_rad_s=ONBOARD_MAX_YAW_RAD_S)
+        cap = min(3.0, ONBOARD_MAX_FORWARD_M_S)
+        yaw_cap = min(3.0, ONBOARD_MAX_YAW_RAD_S)
+        for angular, expected in ((3.0, yaw_cap), (-3.0, -yaw_cap)):
+            command = [3.0, angular, 10.0]
+            self.assertEqual(guarded_velocity(command, 10.1, self.state,
+                                              True, True, 10.0, limits),
+                             (cap, expected, "enabled"))
+            self.assertEqual(guarded_velocity(command, 10.1, self.state,
+                                              False, True, 10.0, limits),
+                             (0.0, 0.0, "disarmed"))
 
     def test_reverse_command_preserves_sign_and_limits(self):
         self.assertEqual(self.command(linear=-0.02), (-0.02, 0.0, "enabled"))
-        self.assertEqual(self.command(linear=-2.0), (-1.0, 0.0, "enabled"))
+        self.assertEqual(self.command(linear=-2.0), (-2.0, 0.0, "enabled"))
+        self.assertEqual(self.command(linear=-5.0), (-3.0, 0.0, "enabled"))
         self.assertEqual(self.command(linear=0.0), (0.0, 0.0, "enabled"))
 
     def test_configured_limits_and_existing_gates(self):

@@ -76,10 +76,11 @@ class SafetyCore:
     FAULTS = ("estop", "state_timeout", "link_down", "mode_not_ready",
               "joystick_takeover")
 
-    def __init__(self, limits: dict, safety: dict) -> None:
+    def __init__(self, limits: dict, safety: dict, nav: dict | None = None) -> None:
         self._lock = threading.RLock()
         self.limits = dict(limits)
         self.safety = dict(safety)
+        self.nav_limits = dict(nav or {})
         self._estop = False
         self._estop_reason = ""
         self._estop_stamp = 0.0
@@ -100,10 +101,12 @@ class SafetyCore:
         self.counters = {"ticks": 0, "zero_outputs": 0, "clamped": 0}
 
     # ------------------------------------------------------------------ 参数
-    def update_config(self, limits: dict, safety: dict) -> None:
+    def update_config(self, limits: dict, safety: dict, nav: dict | None = None) -> None:
         with self._lock:
             self.limits = dict(limits)
             self.safety = dict(safety)
+            if nav is not None:
+                self.nav_limits = dict(nav)
 
     # ------------------------------------------------------------------ 急停
     def engage_estop(self, reason: str = "手动急停") -> None:
@@ -263,9 +266,19 @@ class SafetyCore:
                     reason = "no_input"
 
                 # 6) 硬限幅
-                max_forward = float(limits.get("max_forward_m_s", 0.3))
-                max_reverse = float(limits.get("max_reverse_m_s", 0.08))
-                max_yaw = float(limits.get("max_yaw_rad_s", 0.8))
+                max_forward = float(limits.get("max_forward_m_s", 3.0))
+                max_reverse = float(limits.get("max_reverse_m_s", 3.0))
+                max_yaw = float(limits.get("max_yaw_rad_s", 3.0))
+                if source == "teleop":
+                    manual_speed = float(limits.get("teleop_linear_m_s", max_forward))
+                    max_forward = min(max_forward, manual_speed)
+                    max_reverse = min(max_reverse, manual_speed)
+                    max_yaw = min(max_yaw, float(limits.get("teleop_angular_rad_s", max_yaw)))
+                elif source == "nav":
+                    nav_speed = float(self.nav_limits.get("max_speed_m_s", max_forward))
+                    max_forward = min(max_forward, nav_speed)
+                    max_reverse = min(max_reverse, nav_speed)
+                    max_yaw = min(max_yaw, float(self.nav_limits.get("max_yaw_rad_s", max_yaw)))
                 clamped_linear = clamp(linear, -max_reverse, max_forward)
                 clamped_angular = clamp(angular, -max_yaw, max_yaw)
                 if (abs(clamped_linear - linear) > 1e-9
@@ -279,7 +292,7 @@ class SafetyCore:
                     dt = clamp(now - self._last_output_stamp, 0.0, 0.30)
                 else:
                     dt = 0.04
-                max_accel = float(limits.get("max_accel_m_s2", 0.8))
+                max_accel = float(limits.get("max_accel_m_s2", 3.0))
                 max_yaw_accel = float(limits.get("max_yaw_accel_rad_s2", 3.0))
                 prev_linear, prev_angular = self._last_output
                 linear = prev_linear + clamp(linear - prev_linear, -max_accel * dt,
@@ -287,6 +300,9 @@ class SafetyCore:
                 angular = prev_angular + clamp(angular - prev_angular,
                                                -max_yaw_accel * dt, max_yaw_accel * dt)
 
+                # A reduced limit takes effect even while slewing from a higher command.
+                linear = clamp(linear, -max_reverse, max_forward)
+                angular = clamp(angular, -max_yaw, max_yaw)
                 self._last_output = (linear, angular)
                 self._last_output_stamp = now
 

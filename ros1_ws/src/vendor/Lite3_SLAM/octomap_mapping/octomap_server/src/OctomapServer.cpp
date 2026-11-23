@@ -28,6 +28,7 @@
  */
 
 #include <octomap_server/OctomapServer.h>
+#include <cmath>
 
 using namespace octomap;
 using octomap_msgs::Octomap;
@@ -70,7 +71,9 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_groundFilterDistance(0.04), m_groundFilterAngle(0.15), m_groundFilterPlaneDistance(0.07),
   m_compressMap(true),
   m_incrementalUpdate(false),
-  m_initConfig(true)
+  m_initConfig(true),
+  m_fullReprojectInterval(5.0),
+  m_occupiedTtlS(0.0), m_ttlDecayRangeM(8.0)
 {
   double probHit, probMiss, thresMin, thresMax;
 
@@ -93,6 +96,13 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
 
   m_nh_private.param("filter_speckles", m_filterSpeckles, m_filterSpeckles);
   m_nh_private.param("filter_ground", m_filterGroundPlane, m_filterGroundPlane);
+  m_nh_private.param<std::string>("sensor_origin_frame", m_sensorOriginFrame, "");
+  m_nh_private.param("indoor_ground_rays", m_indoorGroundRays, false);
+  m_nh_private.param("indoor_floor_z", m_indoorFloorZ, -0.371);
+  if (!m_sensorOriginFrame.empty()) {
+    ROS_INFO_STREAM("Occupancy rays use " << m_sensorOriginFrame
+                    << "; indoor ground segmentation=" << std::boolalpha << m_indoorGroundRays);
+  }
   // distance of points from plane for RANSAC
   m_nh_private.param("ground_filter/distance", m_groundFilterDistance, m_groundFilterDistance);
   // angular derivation of found plane:
@@ -110,6 +120,10 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_nh_private.param("sensor_model/max", thresMax, 0.97);
   m_nh_private.param("compress_map", m_compressMap, m_compressMap);
   m_nh_private.param("incremental_2D_projection", m_incrementalUpdate, m_incrementalUpdate);
+  m_nh_private.param("full_reproject_interval_s", m_fullReprojectInterval,
+                     m_fullReprojectInterval);
+  m_nh_private.param("occupied_ttl_s", m_occupiedTtlS, m_occupiedTtlS);
+  m_nh_private.param("ttl_decay_range_m", m_ttlDecayRangeM, m_ttlDecayRangeM);
 
   if (m_filterGroundPlane && (m_pointcloudMinZ > 0.0 || m_pointcloudMaxZ < 0.0)){
     ROS_WARN_STREAM("You enabled ground filtering but incoming pointclouds will be pre-filtered in ["
@@ -139,6 +153,7 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_treeDepth = m_octree->getTreeDepth();
   m_maxTreeDepth = m_treeDepth;
   m_gridmap.info.resolution = m_res;
+  m_gridmap.info.origin.orientation.w = 1.0;
 
   double r, g, b, a;
   m_nh_private.param("color/r", r, 0.0);
@@ -278,6 +293,27 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
     return;
   }
 
+  tf::Point rayOrigin = sensorToWorldTf.getOrigin();
+  Eigen::Matrix4f cloudToBase = Eigen::Matrix4f::Identity();
+  try {
+    tf::StampedTransform transform;
+    if (!m_sensorOriginFrame.empty()) {
+      m_tfListener.lookupTransform(m_worldFrameId, m_sensorOriginFrame, cloud->header.stamp, transform);
+      rayOrigin = transform.getOrigin();
+    }
+    if (m_indoorGroundRays && cloud->header.frame_id != m_baseFrameId) {
+      m_tfListener.lookupTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, transform);
+      pcl_ros::transformAsMatrix(transform, cloudToBase);
+    }
+  } catch (const tf::TransformException& error) {
+    ROS_WARN_STREAM_THROTTLE(2.0, "Skipping occupancy scan: " << error.what());
+    return;
+  }
+  if (!m_sensorOriginFrame.empty() && cloud->header.stamp.isZero()) {
+    ROS_WARN_THROTTLE(2.0, "Skipping occupancy scan with zero timestamp");
+    return;
+  }
+
   Eigen::Matrix4f sensorToWorld;
   pcl_ros::transformAsMatrix(sensorToWorldTf, sensorToWorld);
 
@@ -296,7 +332,9 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
   PCLPointCloud pc_ground; // segmented ground plane
   PCLPointCloud pc_nonground; // everything else
 
-  if (m_filterGroundPlane){
+  if (m_indoorGroundRays) {
+    splitIndoorGround(pc, cloudToBase, sensorToWorld, pc_ground, pc_nonground);
+  } else if (m_filterGroundPlane){
     tf::StampedTransform sensorToBaseTf, baseToWorldTf;
     try{
       m_tfListener.waitForTransform(m_baseFrameId, cloud->header.frame_id, cloud->header.stamp, ros::Duration(0.2));
@@ -346,7 +384,7 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
   }
 
 
-  insertScan(sensorToWorldTf.getOrigin(), pc_ground, pc_nonground);
+  insertScan(rayOrigin, pc_ground, pc_nonground);
 
   double total_elapsed = (ros::WallTime::now() - startTime).toSec();
   ROS_DEBUG("Pointcloud insertion in OctomapServer done (%zu+%zu pts (ground/nonground), %f sec)", pc_ground.size(), pc_nonground.size(), total_elapsed);
@@ -356,6 +394,8 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
 
 void OctomapServer::insertScan(const tf::Point& sensorOriginTf, const PCLPointCloud& ground, const PCLPointCloud& nonground){
   point3d sensorOrigin = pointTfToOctomap(sensorOriginTf);
+  if (m_occupiedTtlS > 0.0)
+    m_lastTtlOrigin = sensorOrigin;
 
   if (!m_octree->coordToKeyChecked(sensorOrigin, m_updateBBXMin)
     || !m_octree->coordToKeyChecked(sensorOrigin, m_updateBBXMax))
@@ -446,8 +486,13 @@ void OctomapServer::insertScan(const tf::Point& sensorOriginTf, const PCLPointCl
   }
 
   // now mark all occupied cells:
+  const double ttlNow = (m_occupiedTtlS > 0.0) ? ros::WallTime::now().toSec() : 0.0;
   for (KeySet::iterator it = occupied_cells.begin(), end=occupied_cells.end(); it!= end; it++) {
     m_octree->updateNode(*it, true);
+    // TTL 时间衰减的"最后命中"记录：只有真实命中才续命，残影随消
+    // （见 decayStaleOccupiedLeaves）。
+    if (m_occupiedTtlS > 0.0)
+      m_lastHit[*it] = ttlNow;
   }
 
   // TODO: eval lazy+updateInner vs. proper insertion
@@ -835,6 +880,61 @@ void OctomapServer::publishFullOctoMap(const ros::Time& rostime) const{
 }
 
 
+void OctomapServer::splitIndoorGround(
+    const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
+    const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
+    PCLPointCloud& obstacles) const {
+  PCLPointCloud::Ptr candidates(new PCLPointCloud);
+  for (const auto& point : cloud) {
+    if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
+    const Eigen::Vector4f base = cloudToBase * Eigen::Vector4f(point.x, point.y, point.z, 1.0f);
+    if (std::abs(base.z() - m_indoorFloorZ) > 0.10) continue;
+    PCLPoint sample = point;
+    sample.getVector3fMap() = base.head<3>();
+    candidates->push_back(sample);
+  }
+
+  pcl::PointIndices inliers;
+  pcl::ModelCoefficients plane;
+  if (candidates->size() >= 50) {
+    pcl::SACSegmentation<PCLPoint> fit;
+    fit.setOptimizeCoefficients(true);
+    fit.setModelType(pcl::SACMODEL_PERPENDICULAR_PLANE);
+    fit.setMethodType(pcl::SAC_RANSAC);
+    fit.setAxis(Eigen::Vector3f::UnitZ());
+    fit.setEpsAngle(0.15);
+    fit.setDistanceThreshold(0.03);
+    fit.setMaxIterations(100);
+    fit.setInputCloud(candidates);
+    fit.segment(inliers, plane);
+  }
+  const bool valid = plane.values.size() == 4 && inliers.indices.size() >= 50 &&
+      inliers.indices.size() * 5 >= candidates->size() &&
+      std::abs(plane.values[2]) >= std::cos(0.15) &&
+      std::abs(-plane.values[3] / plane.values[2] - m_indoorFloorZ) <= 0.08;
+  if (!valid) ROS_WARN_THROTTLE(2.0, "Indoor floor fit unavailable; using map-height occupancy filter");
+  for (const auto& point : cloud) {
+    if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
+    const auto base = (cloudToBase * Eigen::Vector4f(point.x, point.y, point.z, 1.0f)).eval();
+    PCLPoint worldPoint = point;
+    worldPoint.getVector3fMap() = (cloudToWorld * Eigen::Vector4f(point.x, point.y, point.z, 1.0f)).head<3>();
+    const float z = worldPoint.z;
+    if (worldPoint.x < m_pointcloudMinX || worldPoint.x > m_pointcloudMaxX ||
+        worldPoint.y < m_pointcloudMinY || worldPoint.y > m_pointcloudMaxY) continue;
+    if (valid) {
+      const double height = (plane.values[0]*base.x() + plane.values[1]*base.y() +
+          plane.values[2]*base.z() + plane.values[3]) / plane.values[2];
+      if (std::abs(height) <= 0.03) {
+        ground.push_back(worldPoint);
+      } else if (height >= 0.03 && height <= 1.5) {
+        obstacles.push_back(worldPoint);
+      }
+    } else if (z >= m_pointcloudMinZ && z <= m_pointcloudMaxZ) {
+      obstacles.push_back(worldPoint);
+    }
+  }
+}
+
 void OctomapServer::filterGroundPlane(const PCLPointCloud& pc, PCLPointCloud& ground, PCLPointCloud& nonground) const{
   ground.header = pc.header;
   nonground.header = pc.header;
@@ -944,6 +1044,52 @@ void OctomapServer::filterGroundPlane(const PCLPointCloud& pc, PCLPointCloud& gr
 
 }
 
+void OctomapServer::decayStaleOccupiedLeaves(){
+  if (m_occupiedTtlS <= 0.0)
+    return;
+  const double now = ros::WallTime::now().toSec();
+  const double ttl = m_occupiedTtlS;
+  const double maxRange = m_ttlDecayRangeM;
+  const double freeLogOdds = octomap::logodds(m_octree->getClampingThresMin());
+  size_t decayed = 0;
+  size_t pruned = 0;
+  for (std::map<octomap::OcTreeKey, double, TtlKeyLess>::iterator it = m_lastHit.begin();
+       it != m_lastHit.end();) {
+    const double age = now - it->second;
+    octomap::OcTreeNode* node = m_octree->search(it->first);
+    if (!node) {
+      it = m_lastHit.erase(it);
+      ++pruned;
+      continue;
+    }
+    if (age <= ttl) {
+      ++it;
+      continue;
+    }
+    const octomap::point3d p = m_octree->keyToCoord(it->first);
+    if (maxRange > 0.0) {
+      const double dx = p.x() - m_lastTtlOrigin.x();
+      const double dy = p.y() - m_lastTtlOrigin.y();
+      if (std::sqrt(dx*dx + dy*dy) > maxRange) {
+        ++it;  // 视野外的地图记忆保留，不做时间衰减
+        continue;
+      }
+    }
+    if (node->getLogOdds() > freeLogOdds)
+      ++decayed;
+    node->setLogOdds(freeLogOdds);
+    if (age > 2.0 * ttl) {
+      it = m_lastHit.erase(it);
+      ++pruned;
+      continue;
+    }
+    ++it;
+  }
+  if (decayed || pruned)
+    ROS_INFO("octomap TTL: decayed %zu stale occupied leaves (ttl=%.1fs, range=%.1fm), pruned %zu keys",
+             decayed, ttl, maxRange, pruned);
+}
+
 void OctomapServer::handlePreNodeTraversal(const ros::Time& rostime){
   if (m_publish2DMap){
     // init projected 2D map:
@@ -1010,6 +1156,39 @@ void OctomapServer::handlePreNodeTraversal(const ros::Time& rostime){
     // force re-building complete map
     if (m_maxTreeDepth < m_treeDepth)
       m_projectCompleteMap = true;
+
+    // TTL 时间衰减：与周期全量重投影同节拍做占占据叶清扫，随后强制一次
+    // 全量重建让 2D 立即反映（残影格在 TTL+interval 内消失）。
+    if (m_occupiedTtlS > 0.0) {
+      const ros::WallTime nowTtl = ros::WallTime::now();
+      const double sweepInterval = (m_fullReprojectInterval > 0.0)
+          ? m_fullReprojectInterval : 1.0;
+      if (m_lastTtlSweep.toSec() == 0.0 ||
+          (nowTtl - m_lastTtlSweep).toSec() >= sweepInterval) {
+        decayStaleOccupiedLeaves();
+        m_lastTtlSweep = nowTtl;
+        if (!m_projectCompleteMap) {
+          m_projectCompleteMap = true;
+          ROS_DEBUG("TTL decay ran; forcing complete 2-D reprojection");
+        }
+      }
+    }
+
+    // Incremental updates only rewrite the current scan's bounding box.  A
+    // cell that the 3-D octree cleared but that no recent scan's BBX covered
+    // can otherwise stay 100 in the published 2-D grid forever.  Rebuild the
+    // whole projection periodically so /projected_map always reflects the
+    // octree within one interval.  0 disables the periodic rebuild.
+    if (!m_projectCompleteMap && m_fullReprojectInterval > 0.0) {
+      const ros::WallTime now = ros::WallTime::now();
+      if (m_lastFullReproject.toSec() == 0.0 ||
+          (now - m_lastFullReproject).toSec() >= m_fullReprojectInterval) {
+        m_projectCompleteMap = true;
+      }
+    }
+    if (m_projectCompleteMap) {
+      m_lastFullReproject = ros::WallTime::now();
+    }
 
 
     if(m_projectCompleteMap){
@@ -1146,6 +1325,9 @@ void OctomapServer::reconfigureCallback(octomap_server::OctomapServerConfig& con
     m_filterGroundPlane         = config.filter_ground;
     m_compressMap               = config.compress_map;
     m_incrementalUpdate         = config.incremental_2D_projection;
+    m_fullReprojectInterval     = config.full_reproject_interval_s;
+    m_occupiedTtlS              = config.occupied_ttl_s;
+    m_ttlDecayRangeM            = config.ttl_decay_range_m;
 
     // Parameters with a namespace require an special treatment at the beginning, as dynamic reconfigure
     // will overwrite them because the server is not able to match parameters' names.
@@ -1169,6 +1351,12 @@ void OctomapServer::reconfigureCallback(octomap_server::OctomapServerConfig& con
           config.sensor_model_min = m_octree->getClampingThresMin();
 		if(!is_equal(m_octree->getClampingThresMax(), 0.97))
           config.sensor_model_max = m_octree->getClampingThresMax();
+        if(!is_equal(m_fullReprojectInterval, 5.0))
+          config.full_reproject_interval_s = m_fullReprojectInterval;
+        if(!is_equal(m_occupiedTtlS, 0.0))
+          config.occupied_ttl_s = m_occupiedTtlS;
+        if(!is_equal(m_ttlDecayRangeM, 8.0))
+          config.ttl_decay_range_m = m_ttlDecayRangeM;
         m_initConfig = false;
 
 	    boost::recursive_mutex::scoped_lock reconf_lock(m_config_mutex);

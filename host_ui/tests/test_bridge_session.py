@@ -11,6 +11,7 @@ import pytest
 
 from lite2_sim.hardware.execution_guard import (
     DEPTH_TIMEOUT_S, fresh, guarded_velocity, limit_acceleration, onboard_depth_time,
+    MAX_FORWARD_ACCEL_M_S2, MAX_YAW_ACCEL_RAD_S2, ONBOARD_MAX_REVERSE_M_S,
 )
 from lite2_sim.hardware.bridge_runtime import OnboardCommandLease, OnboardStopFeedback
 from lite2_sim.hardware.vendor_protocol import velocity_packets
@@ -70,6 +71,7 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
                  lock=threading.RLock(), operation_lock=threading.Lock(),
                  command=world.command, state=world.state, feedback=world.feedback,
                  session=world.session, control=world.control,
+                 command_accel=[None, None], accel_warned=[False],
                  owner_store=owner_store,
                  velocity_limits={},
                  obstacles=dict(observation=None, last_source_time=None, error="no_observation"),
@@ -102,7 +104,10 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
                  ACQUIRE_MAX_GOAL_M_S=0.02,
                  subprocess=SimpleNamespace(
                      run=lambda *a, **k: SimpleNamespace(returncode=0, stderr=b"")),
-                 MAX_FORWARD_M_S=0.05, MAX_REVERSE_M_S=0.05, MAX_YAW_RAD_S=0.1)
+                 MAX_FORWARD_M_S=0.05, MAX_REVERSE_M_S=0.05, MAX_YAW_RAD_S=0.1,
+                 MAX_FORWARD_ACCEL_M_S2=MAX_FORWARD_ACCEL_M_S2,
+                 MAX_YAW_ACCEL_RAD_S2=MAX_YAW_ACCEL_RAD_S2,
+                 ONBOARD_MAX_REVERSE_M_S=0.05)
     exec(compile(ast.Module(body=definitions, type_ignores=[]), str(BRIDGE), "exec"), scope)
     world.scope = scope
     world.codes = lambda: [item[0] for item in world.packets]
@@ -170,6 +175,55 @@ def test_exclusive_local_lease_rejects_host_and_stops_on_timeout():
     assert lease.token is None and not world.control["armed"]
     assert world.command[:2] == [0, 0]
     assert world.diagnostics[0]["sent"] == [0, 0]
+
+
+def test_expired_velocity_stops_without_releasing_fresh_lease():
+    world = bridge_session(on_sleep=lambda w, _: setattr(w, "shutdown", True))
+    lease = world.scope["onboard_lease"] = OnboardCommandLease()
+    token = lease.acquire(world.clock.now)
+    world.session["active"] = True
+    world.state.update(basic=6, rpy_deg=[0.0, 0.0, 0.0])
+    world.control.update(armed=True, mode_confirmed=True)
+    world.command[:] = [0.05, 0.0, world.clock.now - 0.26]
+    world.scope["watchdog"]()
+    assert world.diagnostics[0]["reason"] == "command_timeout"
+    assert world.diagnostics[0]["sent"] == [0.0, 0.0]
+    assert lease.token == token and world.control["armed"]
+
+
+def test_depth_gap_holds_zero_then_recovers_or_releases():
+    world = bridge_session()
+    lease = world.scope["onboard_lease"] = OnboardCommandLease()
+    token = lease.acquire(world.clock.now)
+    world.session["active"] = True
+    world.state.update(basic=6, rpy_deg=[0.0, 0.0, 0.0])
+    world.control.update(armed=True, mode_confirmed=True)
+    dispatch = world.scope["local_control"]
+
+    def send(sequence):
+        return dispatch(dict(action="velocity", token=token, sequence=sequence,
+                             created_monotonic_s=world.clock.now,
+                             linear_m_s=0.05, angular_rad_s=0.0))
+
+    assert send(1)["ok"]
+    assert world.command[:2] == [0.05, 0.0]
+    world.control["depth_time"] = 0.0
+    assert send(2)["held"] == "stale_depth"
+    assert world.command[:2] == [0.0, 0.0]
+    assert lease.token == token and world.control["armed"]
+    world.control["depth_time"] = world.clock.now
+    assert world.scope["onboard_lease_fault"](world.clock.now) == ""
+    assert world.command[:2] == [0.0, 0.0]
+    assert send(3)["ok"]
+    world.control["depth_time"] = 0.0
+    assert send(4)["held"] == "stale_depth"
+    world.clock.now += 0.51
+    world.state["received"] = world.feedback["command_received"] = world.clock.now
+    with pytest.raises(ValueError, match="onboard_inputs_invalid"):
+        send(5)
+    assert lease.token is None
+    assert not world.control["armed"]
+    assert world.control["last_lease_release"] == "stale_depth"
 
 
 def test_connection_acquires_heartbeat_without_arming_or_posture():

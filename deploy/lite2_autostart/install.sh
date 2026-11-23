@@ -5,6 +5,7 @@
 set -euo pipefail
 
 ROOT="${AIRACE_SOURCE_ROOT:-}"
+RENDER_DIR=""
 DEPLOY_USER="${AIRACE_DEPLOY_USER:-ysc}"
 TOKEN_FILE=/etc/airace/web.env
 BRIDGE_UNIT=/etc/systemd/system/airace-vendor-bridge.service
@@ -13,13 +14,14 @@ DROPIN="$DROPIN_DIR/onboard-control.conf"
 DEPTH_TOPIC="${AIRACE_ONBOARD_DEPTH_TOPIC:-/camera/aligned_depth_to_color/image_raw}"
 
 usage() {
-    sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    echo "Usage: $0 [--deploy-root ROOT] [--user USER] [--render-dir DIR]"
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --deploy-root) ROOT="${2:-}"; shift 2 ;;
         --user) DEPLOY_USER="${2:-}"; shift 2 ;;
+        --render-dir) RENDER_DIR="${2:?missing render directory}"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
@@ -67,9 +69,18 @@ if [ -z "$VENV" ]; then
     done
 fi
 [ -n "$VENV" ] || {
-    echo "no python with fastapi/uvicorn found; install lite2_sim/requirements-onboard.txt first" >&2
+    echo "no python with fastapi/uvicorn found; install lite2_sim/requirements-onboard-lock.txt first" >&2
     exit 2
 }
+
+if [ -n "$RENDER_DIR" ]; then
+    mkdir -p "$RENDER_DIR"
+    render "$ROOT/lite2_sim/hardware/airace-vendor-bridge.service" > "$RENDER_DIR/airace-vendor-bridge.service"
+    for unit in airace-nav-stack airace-web-console airace-vendor-perception-off; do
+        render "$ROOT/deploy/lite2_autostart/$unit.service" > "$RENDER_DIR/$unit.service"
+    done
+    exit 0
+fi
 
 # Enabling the onboard lease is an explicit handoff from the Host controller.
 # Convert only the normal Host state; preserve estop and remote-takeover

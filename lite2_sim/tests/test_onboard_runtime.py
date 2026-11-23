@@ -1,7 +1,9 @@
 """Targeted onboard migration tests without ROS, SDK sockets or simulator scenes."""
+from concurrent.futures import Future
 import json
 import math
 from pathlib import Path
+import threading
 import time
 
 import pytest
@@ -13,6 +15,27 @@ from host_ui.app.types import Frame, GridMap
 from lite2_sim.onboard.missions import MissionLedger
 from lite2_sim.onboard.runtime import OnboardNode
 from lite2_sim.onboard.transport import OnboardExecutionTransport, ShadowRosTransport, sample_age
+
+
+@pytest.fixture(autouse=True)
+def deterministic_exploration_jobs(monkeypatch, request):
+    """Run state-machine tests without depending on child startup timing."""
+    if request.node.name.startswith("test_spawned_planner"):
+        return
+
+    class ImmediateExecutor:
+        def __init__(self, **kwargs):
+            pass
+
+        def submit(self, work, *args):
+            future = Future()
+            future.set_result(work(*args))
+            return future
+
+        def shutdown(self, **kwargs):
+            pass
+
+    monkeypatch.setattr("lite2_sim.onboard.runtime.ProcessPoolExecutor", ImmediateExecutor)
 
 
 @pytest.mark.parametrize(("unknown_x", "expected_speed"), [(.4, .25), (.1, 0.)])
@@ -126,7 +149,7 @@ def test_offline_closed_loop_map_pose_to_shadow_velocity_candidate(tmp_path):
 
 
 @pytest.mark.parametrize("failure", ["cancel", "operator", "stale_localization", "bridge_failure"])
-def test_live_goto_only_sends_with_lease_and_revokes_on_stop(tmp_path, monkeypatch, failure):
+def test_live_goto_only_sends_with_lease_and_keeps_it_until_disarm(tmp_path, monkeypatch, failure):
     now = 100.0
     monkeypatch.setattr(time, "monotonic", lambda: now)
     node = OnboardNode(config(), tmp_path / "online-tasks.json", control_socket="/fake/control.sock")
@@ -160,7 +183,8 @@ def test_live_goto_only_sends_with_lease_and_revokes_on_stop(tmp_path, monkeypat
     assert node.submit_task(command())["ok"]
     now += 0.04
     node.tick()
-    assert any(action == "velocity" and 0 < data["linear_m_s"] <= 0.05 for action, data in calls)
+    assert any(action == "velocity" and 0 < data["linear_m_s"] <= 0.12 + 1e-6
+                   for action, data in calls)
     if failure == "cancel":
         assert node.submit_task(command("CANCEL", command_id="cancel"))["ok"]
     elif failure == "operator":
@@ -169,14 +193,583 @@ def test_live_goto_only_sends_with_lease_and_revokes_on_stop(tmp_path, monkeypat
         transport._data["localization"]["valid"] = False
         now += 0.04
         node.tick()
+        assert node.ledger.task("task-one")["state"] == "running"
+        assert calls[-1][1]["linear_m_s"] == calls[-1][1]["angular_rad_s"] == 0.
+        now += 1.01
+        refresh(node)
+        transport._data["execution"]["command_source"] = "onboard_local"
+        transport._data["localization"]["valid"] = False
+        node.tick()
     else:
         now += 0.04
         node.tick()
-    assert calls[-1][0] == "stop"
-    assert not transport.owns_control()
     assert node.ledger.task("task-one")["state"] != "running"
     assert not node.last_stop["sdk_stop_confirmed"]
+    if failure == "bridge_failure":
+        assert not transport.owns_control()
+        assert calls[-1][0] == "stop"
+    else:
+        # Sticky arming: task stops and sensor faults keep the bridge lease.
+        # Only an explicit disarm releases it.
+        assert transport.owns_control()
+        assert node.last_stop["acknowledgement_scope"] == "local_bridge_lease_kept"
+        assert node.disarm()[0]
+        assert calls[-1][0] == "stop"
+        assert not transport.owns_control()
     node.shutdown()
+
+
+def live_node(tmp_path, monkeypatch, settings=None, options=None):
+    """Build an execute-mode node whose bridge requests are captured, not sent."""
+    clock = {"now": 100.0}
+    monkeypatch.setattr(time, "monotonic", lambda: clock["now"])
+    node = OnboardNode(settings if settings is not None else config(),
+                       tmp_path / "live-tasks.json", control_socket="/fake/control.sock")
+    transport = OnboardExecutionTransport(
+        dict({"limits": node.config.get("limits")}, **(options or {})),
+        node._callbacks, node.control_socket)
+    node.transport = transport
+    transport.authorization = node._can_execute_navigation
+    calls = []
+
+    def bridge_request(action, **kwargs):
+        calls.append((action, kwargs))
+        if action == "acquire":
+            return {"ok": True, "token": "a" * 48}
+        return {"ok": True}
+
+    monkeypatch.setattr(transport, "_request", bridge_request)
+    monkeypatch.setattr(transport, "publish_diagnostic", lambda *args: None)
+    node.load_map(GridMap(60, 40, .1, (-3., -2., 0.), data=bytes(2400), name="map"))
+    for y in range(node.map.height):
+        for x in range(48, node.map.width):
+            node.map.set(x, y, 255)
+    refresh(node, clock["now"])
+    transport._data["execution"]["command_source"] = "onboard_local"
+    node.set_operator(1)
+    assert node.arm()[0]
+    return node, transport, calls, clock
+
+
+def test_live_start_exploration_uses_shared_navigation_and_execution_path(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        response = node.submit_task(command("START", task_id="explore", command_id="start"))
+        assert response["ok"] is True, response
+        assert response["state"] == "running"
+        assert response["message"] != "实机执行入口当前仅支持点目标 GOTO"
+        assert node.ledger.task("explore")["kind"] == "START"
+        assert node.ledger.task("explore")["state"] == "running"
+        assert node.exploration_state["state"] == "active"
+        assert node._can_execute_navigation() is True
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.nav.state in ("following", "aligning")
+        assert any(action == "velocity" and 0 < data["linear_m_s"] <= 0.12 + 1e-6
+                   for action, data in calls), calls
+        assert transport.owns_control()
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize("kind", ["START", "GOTO"])
+def test_live_motion_task_kinds_are_authorized(tmp_path, monkeypatch, kind):
+    node, _, _, _ = live_node(tmp_path, monkeypatch)
+    task_id = "task-" + kind.lower()
+    try:
+        response = node.submit_task(command(kind, task_id=task_id,
+                                            command_id="start-" + kind.lower()))
+        assert response["ok"] is True, response
+        assert node.ledger.task(task_id)["state"] == "running"
+        assert node._can_execute_navigation() is True
+    finally:
+        node.shutdown()
+
+
+def test_only_running_motion_tasks_authorize_the_bridge(tmp_path, monkeypatch):
+    node, transport, _, _ = live_node(tmp_path, monkeypatch)
+    try:
+        assert node._can_execute_navigation() is False
+        assert node.submit_task(command("START", task_id="start", command_id="c-start"))["ok"]
+        assert node._can_execute_navigation() is True
+        assert node.submit_task(command("PAUSE", task_id="start",
+                                        command_id="c-pause"))["state"] == "paused"
+        assert node._can_execute_navigation() is False
+        # Sticky arming: pausing keeps the bridge lease, so RESUME needs no re-arm.
+        assert transport.owns_control()
+        assert node.submit_task(command("RESUME", task_id="start",
+                                        command_id="c-resume"))["state"] == "running"
+        assert node._can_execute_navigation() is True
+        assert node.submit_task(command("CANCEL", task_id="start",
+                                        command_id="c-cancel"))["state"] == "cancelled"
+        assert node._can_execute_navigation() is False
+        for kind in ("PAUSE", "RESUME", "CANCEL", "RETURN", "ABORT", "UNKNOWN"):
+            node.ledger.put_task("fake-" + kind, kind, {}, "running")
+            assert node._can_execute_navigation() is False
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize(("fault", "damage", "expected"), [
+    ("stale_lidar",
+     lambda transport: transport._data["sensors"]["lidar"].update(age_s=10.),
+     "stale_lidar"),
+    ("stale_depth",
+     lambda transport: transport._data["sensors"]["depth"].update(age_s=10.),
+     "stale_depth"),
+    ("estop", lambda transport: None, "estop"),
+    ("operator_link_timeout", lambda transport: None, "operator_link_timeout"),
+])
+def test_live_start_is_rejected_by_safety_preflight(tmp_path, monkeypatch, fault, damage,
+                                                    expected):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        damage(transport)
+        if fault == "estop":
+            node.safety.engage_estop("test")
+        elif fault == "operator_link_timeout":
+            node.last_operator_activity = clock["now"] - 10.
+        task_id = "rejected-" + fault
+        response = node.submit_task(command("START", task_id=task_id,
+                                            command_id="start-" + fault))
+        assert response["ok"] is False
+        assert response["state"] == "rejected"
+        assert response["message"] == expected
+        assert node.ledger.task(task_id)["state"] == "rejected"
+        assert node.exploration_state["state"] == "idle"
+        assert node.ledger.snapshot()["active_task_id"] is None
+        assert not any(action == "velocity" and data.get("linear_m_s")
+                       for action, data in calls)
+    finally:
+        node.shutdown()
+
+
+def test_live_start_rejection_keeps_code_and_adds_lease_detail(tmp_path, monkeypatch):
+    """原因码保持契约不变，detail 给出可读的租约年龄与阈值。"""
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        node.last_operator_activity = clock["now"] - 10.
+        response = node.submit_task(command("START", task_id="detail-reject",
+                                            command_id="start-detail"))
+        assert response["ok"] is False
+        assert response["message"] == "operator_link_timeout"
+        assert response["state"] == "rejected"
+        assert "已 10.0 s 未收到控制台心跳" in response["detail"]
+        assert "2.5" in response["detail"]
+        assert node.ledger.task("detail-reject")["state"] == "rejected"
+        assert not any(action == "velocity" and data.get("linear_m_s")
+                       for action, data in calls)
+    finally:
+        node.shutdown()
+
+
+def test_lease_keepalive_holds_control_through_slow_ticks(monkeypatch):
+    """A slow planner tick refreshes ownership with zero instead of old motion."""
+    clock = {"now": 100.0}
+    monkeypatch.setattr(time, "monotonic", lambda: clock["now"])
+    transport = OnboardExecutionTransport({"limits": {}}, lambda *args, **kwargs: None,
+                                           "/fake/control.sock")
+    transport._keepalive_stop.set()      # drive the keepalive deterministically
+    calls = []
+
+    def bridge_request(action, **kwargs):
+        calls.append((action, dict(kwargs)))
+        if action == "acquire":
+            return {"ok": True, "token": "a" * 48}
+        return {"ok": True}
+
+    monkeypatch.setattr(transport, "_request", bridge_request)
+    assert transport.arm()[0]
+    assert transport.owns_control()
+    clock["now"] += 0.05
+    count = len(calls)
+    transport._keepalive_once()
+    assert len(calls) == count                     # fresh command: nothing to do
+    clock["now"] += 0.60                           # one exploration planning tick
+    transport._keepalive_once()
+    action, payload = calls[-1]
+    assert action == "velocity"
+    assert payload["linear_m_s"] == 0.
+    assert payload["angular_rad_s"] == 0.
+    assert transport.owns_control()                # lease survived the stall
+    clock["now"] += 3.0                            # control loop presumed dead
+    count = len(calls)
+    transport._keepalive_once()
+    assert len(calls) == count                     # keepalive must not mask a hang
+    transport.revoke()
+    assert not transport.owns_control()
+    clock["now"] += 1.0
+    count = len(calls)
+    transport._keepalive_once()
+    assert len(calls) == count                     # released: no keepalive traffic
+
+
+@pytest.mark.parametrize("failure", [TimeoutError("timed out"), ValueError("stale_local_command")])
+def test_transient_velocity_failure_retries_with_fresh_zero(tmp_path, monkeypatch, failure):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    request = transport._request
+    motion_sequences = []
+
+    def fail_once(action, **kwargs):
+        if action == "velocity" and kwargs["linear_m_s"] > 0:
+            motion_sequences.append(kwargs["sequence"])
+            clock["now"] += .04
+            raise failure
+        return request(action, **kwargs)
+
+    monkeypatch.setattr(transport, "_request", fail_once)
+    try:
+        transport._send_control_velocity(.05, .01, clock["now"])
+        assert len(motion_sequences) == 1
+        assert calls[-1][0] == "velocity"
+        zero = calls[-1][1]
+        assert (zero["linear_m_s"], zero["angular_rad_s"]) == (0., 0.)
+        assert zero["created_monotonic_s"] == clock["now"]
+        assert zero["sequence"] > motion_sequences[0]
+        assert transport.owns_control()
+    finally:
+        node.shutdown()
+
+
+def test_software_fault_keeps_lease_but_disarm_releases(tmp_path, monkeypatch):
+    """Only a human disarm/e-stop drops the bridge lease; faults keep it armed."""
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        assert transport.owns_control()
+        node._halt("stale_lidar", "paused")
+        assert transport.owns_control()
+        assert node.last_stop["acknowledgement_scope"] == "local_bridge_lease_kept"
+        assert node.disarm()[0]
+        assert not transport.owns_control()
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize("local_token_retained", [False, True])
+def test_lease_loss_auto_rearms_but_requires_explicit_resume(tmp_path, monkeypatch,
+                                                            local_token_retained):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        base = sum(action == "prepare" for action, _ in calls)
+        if not local_token_retained:
+            transport._token = None
+        transport._data["execution"]["control"].update(armed=False, mode_confirmed=False)
+        node.tick(clock["now"])
+        assert node.ledger.task()["state"] == "paused"
+        assert node.last_stop["reason"] == "execution_control_lost"
+        assert not transport.owns_control()
+        clock["now"] += 12.
+        refresh(node)
+        transport._data["execution"]["command_source"] = "onboard_local"
+        deadline = time.time() + 2.0
+        while not transport.owns_control() and time.time() < deadline:
+            node.tick(clock["now"])
+            time.sleep(.02)
+        # Unintended loss is re-armed automatically, but the task still needs RESUME.
+        assert transport.owns_control()
+        assert sum(action == "prepare" for action, _ in calls) == base + 1
+        assert node.ledger.task()["state"] == "paused"
+        resumed = node.submit_task(command("RESUME", command_id="resume-after-rearm"))
+        assert resumed["state"] == "running"
+    finally:
+        node.shutdown()
+
+
+def test_transient_localization_fault_keeps_task_running(tmp_path, monkeypatch):
+    """One stale pose sample zeroes motion but must not pause the mission."""
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        transport._data["localization"]["valid"] = False
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("task-one")["state"] == "running"
+        assert any(event["code"] == "input_fault_transient"
+                   for event in node.events.recent(20))
+        transport._data["localization"]["valid"] = True
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("task-one")["state"] == "running"
+        assert any(event["code"] == "input_fault_recovered"
+                   for event in node.events.recent(20))
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize("recovers", [True, False])
+def test_goto_keeps_goal_at_zero_during_localization_grace(tmp_path, monkeypatch, recovers):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command())["ok"]
+        updates = []
+        update = node.nav.update
+        def track_update(*args, **kwargs):
+            updates.append(args[0])
+            return update(*args, **kwargs)
+        monkeypatch.setattr(node.nav, "update", track_update)
+        transport._data["localization"]["valid"] = False
+        tick = node.tick(clock["now"])
+        assert tick["decision"].linear_m_s == tick["decision"].angular_rad_s == 0.
+        assert updates == []
+        assert node.nav.state == "following"
+        assert node.ledger.task()["state"] == "running"
+        clock["now"] += .25 if recovers else 1.1
+        refresh(node)
+        transport._data["execution"]["command_source"] = "onboard_local"
+        if not recovers:
+            transport._data["localization"]["valid"] = False
+        node.tick(clock["now"])
+        assert node.ledger.task("task-one")["state"] == ("running" if recovers else "paused")
+        assert bool(updates) == recovers
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize(("behind_value", "label"), [(100, "占用格"), (-1, "未知格")])
+def test_blocked_start_with_open_space_ahead_reports_rear_cell_and_holds(
+        tmp_path, monkeypatch, behind_value, label):
+    settings = Config({"explore": {"exploration_controller": "legacy",
+                                   "shared_core_enabled": True,
+                                   "start_escape_autonomy": True}})
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch, settings)
+    try:
+        start = node.map.world_to_index(0., 0.)
+        node.map.set(start[0] - 3, start[1], behind_value)
+        assert all(node.map.is_free(start[0] + offset, start[1]) for offset in range(9))
+        assert node.submit_task(command("START"))["ok"]
+        for _ in range(3):
+            clock["now"] += 1.
+            refresh(node)
+            transport._data["execution"]["command_source"] = "onboard_local"
+            node.tick(clock["now"])
+        assert node.exploration_state["state"] == "waiting_for_map_clearance"
+        assert node.nav.state in ("idle", "cancelled")
+        assert transport.owns_control()
+        assert not any(action == "velocity" and (data["linear_m_s"] or data["angular_rad_s"])
+                       for action, data in calls)
+        events = [event for event in node.events.recent(20)
+                  if event["code"] == "shared_frontier_start_blocked"]
+        assert len(events) == 1
+        assert "膨胀半径 0.45 m" in events[0]["message"]
+        assert "最近%s距起点格中心 0.30 m" % label in events[0]["message"]
+    finally:
+        node.shutdown()
+
+
+def test_exploration_rechecks_start_after_clearance_retry_limit(tmp_path, monkeypatch):
+    settings = Config({"explore": {"exploration_controller": "legacy",
+                                   "shared_core_enabled": True}})
+    node, transport, _, clock = live_node(tmp_path, monkeypatch, settings)
+    try:
+        obstacle = node.map.world_to_index(-.25, .05)
+        node.map.set(*obstacle, 100)
+        assert node.submit_task(command("START"))["ok"]
+        for _ in range(7):
+            clock["now"] += 4.
+            refresh(node)
+            transport._data["execution"]["command_source"] = "onboard_local"
+            node.tick(clock["now"])
+        assert node._start_clearance_attempts == 5
+        assert node.exploration_state["state"] == "waiting_for_map_clearance"
+        assert node.ledger.task()["state"] == "running"
+
+        node.map.set(*obstacle, 0)
+        clock["now"] += 4.
+        refresh(node)
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.tick(clock["now"])
+        assert node.exploration_state["state"] == "active"
+        assert node.nav.state == "following"
+    finally:
+        node.shutdown()
+
+
+def test_lie_while_armed_auto_disarms_first(tmp_path, monkeypatch):
+    """Clicking lie while enabled releases the execution lease, then lies down."""
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        assert transport.owns_control()
+        posted = []
+        monkeypatch.setattr(transport, "set_posture",
+                            lambda action: posted.append(action) or (True, "ok"))
+        ok, message = node.posture("lie")
+        assert ok is True, message
+        assert not transport.owns_control()
+        assert any(action == "stop" for action, _ in calls)
+        deadline = time.time() + 2.0
+        while not posted and time.time() < deadline:
+            time.sleep(.01)
+        assert posted == ["lie"]
+    finally:
+        node.shutdown()
+
+
+def test_manual_disarm_keeps_task_paused_without_another_enable_request(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        node.disarm()
+        clock["now"] += 12.
+        refresh(node)
+        node.tick(clock["now"])
+        assert node.ledger.task()["state"] == "paused"
+        assert not transport.owns_control()
+        assert sum(action == "prepare" for action, _ in calls) == 1
+    finally:
+        node.shutdown()
+
+
+def test_config_api_switches_and_persists_onboard_algorithms(tmp_path):
+    from host_ui.app.server import create_app
+    settings = Config({"map": {"demo": False},
+                       "record": {"enabled": False},
+                       "explore": {"exploration_controller": "legacy",
+                                   "shared_core_enabled": True}})
+    settings.path = tmp_path / "config.json"
+    node = OnboardNode(settings, tmp_path / "config-tasks.json")
+    app = create_app(Config({"map": {"demo": False}, "record": {"enabled": False}}),
+                     auto_connect=False)
+    app.state.node = node
+    endpoint = next(route.endpoint for route in app.routes
+                    if getattr(route, "path", "") == "/api/config"
+                    and "POST" in getattr(route, "methods", set()))
+    try:
+        from lite2_sim.onboard.__main__ import load_onboard_config
+
+        for controller, shared, expected in (
+                ("sim_ported", False, "sim_ported"), ("legacy", False, "host_baseline"),
+                ("legacy", True, "unified_frontier_v1")):
+            result = endpoint({"explore": {"exploration_controller": controller,
+                                           "shared_core_enabled": shared}})
+            assert result["ok"] and result["algorithm"] == expected
+            assert load_onboard_config(settings.path).get("explore.exploration_controller") == controller
+            assert load_onboard_config(settings.path).get("explore.shared_core_enabled") is shared
+            assert node.nav.nav["exploration_controller"] == "legacy"
+            assert node.nav.nav["shared_exploration_core_enabled"] is True
+
+        node._set_exploration("paused", "")
+        assert not endpoint({"explore": {"shared_core_enabled": False}})["ok"]
+        assert node.exploration_snapshot()["algorithm"] == "unified_frontier_v1"
+    finally:
+        node.shutdown()
+
+
+def test_live_start_is_not_gated_by_obstacle_state(tmp_path, monkeypatch):
+    """Obstacle protection belongs to nonzero velocity, not task admission."""
+    node, transport, calls, _ = live_node(
+        tmp_path, monkeypatch, options={"require_obstacle_guard": True})
+    try:
+        transport._data["execution"]["obstacle_guard"] = {"calibrated": False}
+        accepted = node.submit_task(command("START", task_id="uncalibrated",
+                                            command_id="start-uncalibrated"))
+        assert accepted["ok"] is True, accepted
+        assert node.ledger.task("uncalibrated")["state"] == "running"
+        assert node.exploration_state["state"] == "active"
+        assert node._can_execute_navigation() is True
+        transport.send_velocity(.3, 0.)
+        candidate = transport.candidate
+        assert candidate["linear_m_s"] == 0.
+        assert candidate["zero_reason"] == "obstacle_calibration_missing"
+        assert transport.owns_control() is True
+        assert node.ledger.task("uncalibrated")["state"] == "running"
+
+        # GOTO follows the same rule.
+        assert node.submit_task(command("CANCEL", task_id="uncalibrated",
+                                        command_id="cancel-uncalibrated"))["state"] == "cancelled"
+        assert transport.owns_control()
+        goto = node.submit_task(command("GOTO", task_id="goto-uncalibrated",
+                                        command_id="goto-uncalibrated"))
+        assert goto["ok"] is True, goto
+        transport.send_velocity(.3, 0.)
+        assert transport.candidate["zero_reason"] == "obstacle_calibration_missing"
+        assert node.submit_task(command("CANCEL", task_id="goto-uncalibrated",
+                                        command_id="cancel-goto"))["state"] == "cancelled"
+
+        # Missing/stale observations only zero the nonzero command; the task,
+        # arm and lease stay and motion resumes when observations return.
+        assert transport.owns_control()
+        transport._data["execution"]["obstacle_guard"] = {"calibrated": True,
+                                                           "reason": "stale_observation"}
+        started = node.submit_task(command("START", task_id="stale-observation",
+                                           command_id="start-stale-observation"))
+        assert started["ok"] is True, started
+        assert node.ledger.task("stale-observation")["state"] == "running"
+        assert node._can_execute_navigation() is True
+        transport.send_velocity(.3, 0.)
+        assert transport.candidate["linear_m_s"] == 0.
+        assert transport.candidate["zero_reason"] == "obstacle_stale_observation"
+        assert transport.owns_control() is True
+    finally:
+        node.shutdown()
+
+
+def test_live_arm_is_not_blocked_by_obstacle_state(tmp_path, monkeypatch):
+    """Enabling has no obstacle gate; the guard only applies to motion."""
+    node, transport, calls, _ = live_node(
+        tmp_path, monkeypatch, options={"require_obstacle_guard": True})
+    try:
+        assert node.disarm()[0]
+        transport._data["execution"]["obstacle_guard"] = {"calibrated": False,
+                                                           "reason": "no_observation"}
+        assert node.arm()[0]
+        assert transport.owns_control() is True
+    finally:
+        node.shutdown()
+
+
+def test_live_bridge_keeps_signed_manual_reverse_and_clamps_navigation_reverse(tmp_path, monkeypatch):
+    node, transport, calls, _ = live_node(tmp_path, monkeypatch)
+    try:
+        transport.authorization = lambda: True
+        transport.options["limits"]["max_reverse_m_s"] = .5
+        transport.send_velocity(-.8, 0.)
+        assert calls[-1][0] == "velocity"
+        assert calls[-1][1]["linear_m_s"] == 0.
+
+        transport.reverse_authorization = lambda: True
+        transport.send_velocity(-.8, 0.)
+        assert calls[-1][1]["linear_m_s"] == -.5
+
+        transport.authorization = lambda: False
+        transport.send_velocity(-.2, 0.)
+        assert calls[-1][1]["linear_m_s"] == 0.
+    finally:
+        node.shutdown()
+
+
+def test_shadow_start_stays_available_without_obstacle_calibration(tmp_path):
+    """Shadow mode has no motion output, so only its candidate must stay zeroed."""
+    node = prepared_node(tmp_path)
+    node.transport.options["require_obstacle_guard"] = True
+    node.transport._data["execution"]["obstacle_guard"] = {"calibrated": False}
+    try:
+        assert node.submit_task(command("START"))["ok"] is True
+        assert node.exploration_state["state"] == "active"
+        node.transport.send_velocity(.3, 0.)
+        candidate = node.transport.candidate
+        assert candidate["linear_m_s"] == 0.
+        assert candidate["zero_reason"] == "obstacle_calibration_missing"
+        assert candidate["motion_output_enabled"] is False
+    finally:
+        node.shutdown()
+
+
+def test_ros_task_ingress_accepts_start_and_activates_exploration(tmp_path):
+    node = prepared_node(tmp_path)
+    try:
+        node.transport.task_callback = node.submit_task
+        payload = command("START", task_id="shadow-start", command_id="shadow-start-command")
+        node.transport.ingest(dict(schema="lite2-onboard-ipc-v1", type="task", data=payload,
+                                   sequence=100, session_id="test",
+                                   received_monotonic_s=time.monotonic()))
+        assert node.ledger.task("shadow-start")["kind"] == "START"
+        assert node.ledger.task("shadow-start")["state"] == "running"
+        assert node.exploration_state["state"] == "active"
+    finally:
+        node.shutdown()
 
 
 def test_ros_task_ingress_dispatches_to_shared_mission_state_machine(tmp_path):
@@ -292,7 +885,7 @@ def test_ros_detection_ingress_confirms_and_records_rescue_target(
         node.nav.state, node.transport.candidate, node.ledger.task("rescue-task")["state"])
     assert distance > 0.
     arrival_s = now
-    # Fresh closed-map observations let Frontier decide the task is finished.
+    # Closed-map confirmation preserves a running mission and its rescue records.
     for row in range(grid.height):
         for column in range(grid.width):
             edge = column in (0, grid.width - 1) or row in (0, grid.height - 1)
@@ -306,13 +899,14 @@ def test_ros_detection_ingress_confirms_and_records_rescue_target(
             refresh(node, now)
             node.transport._data["localization"].update(x=x, y=y, yaw_deg=math.degrees(heading))
             node.tick(now)
-        if node.ledger.task("rescue-task")["state"] == "succeeded":
+        if node.exploration_state["shared_core"]["status"] == "map_complete":
             break
     assert node.exploration_state["shared_core"]["status"] == "map_complete"
     assert node.exploration_state["goals_visited"] == 1
-    assert node.rescue_mission.state == "completed"
+    assert node.ledger.task("rescue-task")["state"] == "running"
+    assert node.submit_task(command("CANCEL", task_id="rescue-task", command_id="rescue-stop"))["ok"]
     reopened = MissionLedger(tmp_path / "tasks.json")
-    assert reopened.task("rescue-task")["state"] == "succeeded"
+    assert reopened.task("rescue-task")["state"] == "cancelled"
     assert reopened.target_records("rescue-task") == target_records
     record_property("rescue_replay_result", json.dumps(dict(
         rgb_source=payload["source"], map_depth_tf_and_motion="synthetic",
@@ -591,6 +1185,42 @@ def test_paused_exploration_keeps_memory_during_sensor_fault(tmp_path):
     assert node.explorer.suppressed == memory
 
 
+def test_operator_lease_expiry_and_recovery_are_logged_once(tmp_path):
+    node = prepared_node(tmp_path)
+    node.operator_id = 1
+    node.last_operator_activity = time.monotonic() - 10.
+    node.tick()
+    expired = [e for e in node.events.recent(50) if e["code"] == "operator_lease_expired"]
+    assert len(expired) == 1
+    assert "已 10.0 s 未收到控制台心跳" in expired[0]["message"]
+    assert "operator_link_timeout" in expired[0]["message"]
+    assert expired[0]["detail"]["timeout_s"] == 2.5
+    assert expired[0]["detail"]["operator_id"] == 1
+    node.tick()
+    assert len([e for e in node.events.recent(50)
+                if e["code"] == "operator_lease_expired"]) == 1
+    node.note_operator_activity()
+    node.tick()
+    restored = [e for e in node.events.recent(50) if e["code"] == "operator_lease_restored"]
+    assert len(restored) == 1
+    assert "操控租约恢复" in restored[0]["message"]
+
+
+def test_operator_timeout_stop_event_is_readable(tmp_path):
+    node = prepared_node(tmp_path)
+    assert node.submit_task(command("START"))["ok"]
+    node.last_operator_activity = time.monotonic() - 10.
+    node.tick()
+    assert node.last_stop["reason"] == "operator_link_timeout"
+    assert "操控租约超时" in node.last_stop["reason_text"]
+    assert "10.0 s" in node.last_stop["reason_text"]
+    stops = [e for e in node.events.recent(50) if e["code"] == "stop"]
+    assert stops
+    assert "操控租约超时" in stops[-1]["message"]
+    assert "已 10.0 s 未收到控制台心跳" in stops[-1]["message"]
+    assert "operator_link_timeout" in stops[-1]["message"]
+
+
 def test_network_timeout_stops_even_when_require_operator_is_disabled(tmp_path):
     node = prepared_node(tmp_path)
     assert node.submit_task(command())["ok"]
@@ -606,6 +1236,116 @@ def test_network_timeout_stops_even_when_require_operator_is_disabled(tmp_path):
     assert node.nav.state == "cancelled"
 
 
+def test_operator_lease_newer_than_tick_clock_is_not_stale():
+    """A lease refreshed after the caller sampled its clock is fresher, not stale.
+
+    The control tick samples `now` before it acquires the mission lock; the
+    START handler refreshes the lease while holding that lock. Comparing the two
+    yields a negative age, which used to be reported as operator_link_timeout.
+    """
+    node = object.__new__(OnboardNode)
+    node.motion_output_enabled = True
+    node.operator_id = 1
+    node.config = Config({"safety": {"nav_operator_timeout_s": 1.5}})
+    node.last_operator_activity = 100.5
+    assert node._operator_stale(100.46) is False   # clock sampled 40 ms earlier
+    assert node._operator_stale(101.0) is False    # 0.5 s of activity
+    assert node._operator_stale(102.5) is True     # 2.0 s without activity
+    node.last_operator_activity = 0.0
+    assert node._operator_stale(102.5) is True     # never refreshed
+    node.last_operator_activity = 100.5
+    node.operator_id = None
+    assert node._operator_stale(100.5) is True     # execute mode needs an operator
+
+
+def test_control_tick_samples_clock_only_after_mission_lock(tmp_path):
+    """START holding the lock and refreshing the lease must not trip a timeout."""
+    node = prepared_node(tmp_path)
+    assert node.submit_task(command("START"))["ok"]
+    node.last_operator_activity = time.monotonic() - 10.
+    holding, release = threading.Event(), threading.Event()
+
+    def hold_lock_then_refresh():
+        with node._mission_lock:
+            holding.set()
+            assert release.wait(5.)
+            node.note_operator_activity()
+
+    worker = threading.Thread(target=hold_lock_then_refresh, daemon=True)
+    worker.start()
+    assert holding.wait(5.)
+    tick = threading.Thread(target=node.tick, daemon=True)
+    tick.start()
+    time.sleep(.1)          # the tick is now blocked on the mission lock
+    release.set()
+    tick.join(5.)
+    worker.join(5.)
+    try:
+        assert node.last_stop.get("reason") != "operator_link_timeout"
+        assert node.ledger.task("task-one")["state"] in ("accepted", "running")
+    finally:
+        node.shutdown()
+
+
+def test_running_exploration_waits_and_recovers_after_stale_lidar(tmp_path, monkeypatch):
+    node = prepared_node(tmp_path)
+    for y in range(node.map.height):
+        for x in range(48, node.map.width):
+            node.map.set(x, y, 255)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        now = time.monotonic()
+        refresh(node, now)
+        node.tick(now + .04)
+        assert node.nav.state in ("following", "aligning")
+        node.transport._data["sensors"]["lidar"]["age_s"] = 10.
+        node.tick(now + .08)
+        assert node.ledger.task("task-one")["state"] == "running"
+        assert node.exploration_state["state"] == "active"
+        assert "stale_lidar" in node.exploration_state["message"]
+        candidate = node.transport.candidate
+        assert candidate["linear_m_s"] == candidate["angular_rad_s"] == 0.
+        now += 12.
+        monkeypatch.setattr(time, "monotonic", lambda: now)
+        refresh(node, now)
+        node.tick(now)
+        assert node.ledger.task("task-one")["state"] == "running"
+        assert node.nav.state in ("following", "aligning")
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize(("fault", "expected_task", "expected_exploration"), [
+    ("estop", "paused", "paused"),
+    ("link", "running", "active"),
+    ("operator_link_timeout", "paused", "paused"),
+])
+def test_running_exploration_stops_on_safety_fault(tmp_path, fault, expected_task,
+                                                   expected_exploration):
+    node = prepared_node(tmp_path)
+    for y in range(node.map.height):
+        for x in range(48, node.map.width):
+            node.map.set(x, y, 255)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        now = time.monotonic()
+        refresh(node, now)
+        node.tick(now + .04)
+        if fault == "estop":
+            node.safety.engage_estop("test")
+        elif fault == "link":
+            node.transport._connected = False
+        else:
+            node.last_operator_activity = now - 10.
+        node.tick(now + .08)
+        assert node.ledger.task("task-one")["state"] == expected_task
+        assert node.exploration_state["state"] == expected_exploration
+        candidate = node.transport.candidate
+        assert candidate["linear_m_s"] == candidate["angular_rad_s"] == 0.
+    finally:
+        node.shutdown()
+
+
 @pytest.mark.parametrize("fault", ["stale_lidar", "stale_depth", "stale_execution", "stale_correction"])
 def test_fresh_vendor_state_cannot_bypass_other_input_freshness(tmp_path, fault):
     node = prepared_node(tmp_path)
@@ -614,7 +1354,7 @@ def test_fresh_vendor_state_cannot_bypass_other_input_freshness(tmp_path, fault)
     elif fault == "stale_execution":
         node.transport._data["execution"]["received_monotonic_s"] -= 10.
     else:
-        node.transport._data["localization"]["graph_active"] = False
+        node.transport._data["localization"]["map_correction_valid"] = False
     node.transport.send_velocity(.3, .1)
     candidate = node.transport.candidate
     assert candidate["linear_m_s"] == candidate["angular_rad_s"] == 0.
@@ -684,12 +1424,12 @@ def test_goto_arrival_does_not_establish_race_stage_completion(tmp_path):
     assert observer["state"] != "complete"
 
 
-def test_closed_map_revisions_finish_frontier_rescue_and_ledger(tmp_path, monkeypatch):
+def test_closed_map_revisions_keep_frontier_task_waiting(tmp_path, monkeypatch):
     from lite2_sim.onboard.runtime_node import load_onboard_config
 
     config_path = tmp_path / "host-config.json"
-    config_path.write_text(json.dumps({"explore": {"exploration_controller": "sim_ported",
-                                                  "shared_core_enabled": False}}), encoding="utf-8")
+    config_path.write_text(json.dumps({"explore": {"exploration_controller": "legacy",
+                                                  "shared_core_enabled": True}}), encoding="utf-8")
     settings = load_onboard_config(config_path)
     node = prepared_node(tmp_path, settings)
     grid = node.map
@@ -712,23 +1452,50 @@ def test_closed_map_revisions_finish_frontier_rescue_and_ledger(tmp_path, monkey
         if revision < 102.:
             assert node.ledger.task("task-one")["state"] == "running"
     assert node.exploration_state.get("shared_core", {}).get("status") == "map_complete", node.exploration_state
-    assert node.rescue_mission.state == "completed"
-    assert node.ledger.task("task-one")["state"] == "succeeded"
+    assert node.rescue_mission.state == "perceiving"
+    assert node.ledger.task("task-one")["state"] == "running"
     assert node.transport.candidate["linear_m_s"] == node.transport.candidate["angular_rad_s"] == 0.
 
 
-def test_frontier_completion_signal_finishes_rescue_and_ledger_in_same_tick(tmp_path):
-    node = prepared_node(tmp_path)
-    assert node.submit_task(command("START"))["ok"]
-    node.rescue_mission.select_goal((1., 0.))
-    node.nav.finish("arrived", "fixture arrival")
-    node._set_exploration("completed", "fixture: no remaining frontier")
-    now = time.monotonic()
-    refresh(node, now)
-    node.tick(now + .04)
-    assert node.rescue_mission.state == "completed"
-    assert node.ledger.task("task-one")["state"] == "succeeded"
-    assert node.transport.candidate["linear_m_s"] == node.transport.candidate["angular_rad_s"] == 0.
+def test_explores_until_region_is_reachable_then_stops_only_with_valid_pose(tmp_path, monkeypatch):
+    node = prepared_node(tmp_path, Config({"explore": {"shared_core_enabled": True}}))
+    grid = node.map
+    for y in range(grid.height):
+        for x in range(48, grid.width):
+            grid.set(x, y, -1)
+    try:
+        now = time.monotonic()
+        refresh(node, now)
+        result = node.submit_task(command("START", finish_region={"x": 2.1, "y": 0.}))
+        assert result["ok"]
+        node.tick(now)
+        assert node.nav.snapshot().goal[:2] != [2.1, 0.]
+        for y in range(grid.height):
+            for x in range(48, grid.width):
+                grid.set(x, y, 0)
+        node.nav.cancel("fixture frontier finished")
+        now += 4.
+        monkeypatch.setattr(time, "monotonic", lambda: now)
+        refresh(node, now)
+        node.tick(now)
+        assert node.nav.snapshot().goal[:2] == [2.1, 0.]
+        assert node.ledger.task("task-one")["state"] == "running"
+
+        now += .1
+        refresh(node, now)
+        node.transport._data["localization"].update(x=1.7, y=0., valid=False)
+        node.tick(now)
+        assert node.ledger.task("task-one")["state"] == "running"
+        now += .1
+        refresh(node, now)
+        node.transport._data["localization"].update(x=1.7, y=0.)
+        node.tick(now)
+        assert node.rescue_mission.state == "completed"
+        assert node.ledger.task("task-one")["result"] == "finish_region_reached"
+        assert node.ledger.task("task-one")["state"] == "succeeded"
+        assert node.transport.candidate["linear_m_s"] == node.transport.candidate["angular_rad_s"] == 0.
+    finally:
+        node.shutdown()
 
 
 def test_blocked_goto_has_final_failure_result(tmp_path):
@@ -738,3 +1505,248 @@ def test_blocked_goto_has_final_failure_result(tmp_path):
     node.tick()
     assert node.ledger.task("task-one")["state"] == "failed"
     assert node.ledger.task("task-one")["result"] == "blocked"
+
+def test_autonomous_start_escape_is_bounded_and_safety_gated(tmp_path, monkeypatch):
+    settings = Config({"map": {"demo": False},
+                       "explore": {"exploration_controller": "legacy",
+                                   "shared_core_enabled": True,
+                                   "start_escape_autonomy": True}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        node.motion_output_enabled = True
+        now = time.monotonic()
+        node.operator_id = 1
+        node.last_operator_activity = now
+        calls = []
+        monkeypatch.setattr(node.nav, "set_escape_goal",
+                            lambda x, y, grid, pose, now: calls.append((x, y)) or (True, "ok"))
+        node._maybe_start_escape(now, (0., 0., 0.),
+                                 dict(x=1.2, y=0.4, distance_m=0.6, relative_deg=12.0))
+        assert calls == [(1.2, 0.4)]
+        assert node._start_escape is not None
+        assert any(event["code"] == "start_escape_begin"
+                   for event in node.events.recent(20))
+        node.nav._state = "arrived"
+        node._tick_start_escape(now + .5, (0., 0., 0.))
+        assert node._start_escape is None
+        assert node._start_escape_attempts == 1
+        node.safety.engage_estop("test")
+        node._maybe_start_escape(now + 1., (0., 0., 0.),
+                                 dict(x=1.2, y=0.4, distance_m=0.6))
+        assert calls == [(1.2, 0.4)]
+    finally:
+        node.shutdown()
+
+
+def test_start_escape_gives_up_after_three_attempts(tmp_path, monkeypatch):
+    settings = Config({"map": {"demo": False},
+                       "explore": {"exploration_controller": "legacy",
+                                   "shared_core_enabled": True,
+                                   "start_escape_autonomy": True}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        node.motion_output_enabled = True
+        now = time.monotonic()
+        node.operator_id = 1
+        node.last_operator_activity = now
+        calls = []
+        monkeypatch.setattr(node.nav, "set_escape_goal",
+                            lambda x, y, grid, pose, now: calls.append((x, y)) or (True, "ok"))
+        node._start_escape_attempts = 3
+        node._maybe_start_escape(now, (0., 0., 0.),
+                                 dict(x=1.2, y=0.4, distance_m=0.6))
+        assert calls == []
+        assert any(event["code"] == "start_escape_giveup"
+                   for event in node.events.recent(20))
+    finally:
+        node.shutdown()
+
+def test_onboard_snapshot_reports_system_managed_mapping(tmp_path):
+    node = prepared_node(tmp_path)
+    try:
+        mapping = node.snapshot()["mapping"]
+        assert mapping["mode"] == "system_managed"
+        assert mapping["map_loaded"] is True
+        assert mapping["auto_state"] == "updating"
+        node.transport._data["map"]["received_monotonic_s"] = time.monotonic() - 20.
+        mapping = node.snapshot()["mapping"]
+        assert mapping["auto_state"] == "stale"
+        node.map = None
+        mapping = node.snapshot()["mapping"]
+        assert mapping["auto_state"] == "waiting_for_first_map"
+        assert mapping["map_loaded"] is False
+    finally:
+        node.shutdown()
+
+def test_manual_disarm_sets_the_latch(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        assert node.disarm()[0]
+        assert node._manual_disarm is True
+        assert not transport.owns_control()
+    finally:
+        node.shutdown()
+
+
+def test_unintended_lease_loss_is_rearmed(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        transport._token = None
+        attempts = []
+        monkeypatch.setattr(node, "arm", lambda automatic=False:
+                            attempts.append(automatic) or (True, "已恢复"))
+        node._restore_execution_lease(clock["now"])
+        deadline = time.time() + 2.0
+        while not attempts and time.time() < deadline:
+            time.sleep(.01)
+        assert attempts == [True]
+    finally:
+        node.shutdown()
+
+
+def test_manual_disarm_latches_automatic_rearm_off(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        node.disarm()
+        transport._token = None
+        attempts = []
+        monkeypatch.setattr(node, "arm", lambda automatic=False:
+                            attempts.append(automatic) or (True, "已恢复"))
+        node._restore_execution_lease(clock["now"])
+        time.sleep(.1)
+        assert attempts == []
+    finally:
+        node.shutdown()
+
+
+def test_estop_latches_automatic_rearm_off(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        node.safety.engage_estop("test")
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node._manual_disarm is True
+        transport._token = None
+        attempts = []
+        monkeypatch.setattr(node, "arm", lambda automatic=False: attempts.append(automatic))
+        node._restore_execution_lease(clock["now"] + .1)
+        time.sleep(.1)
+        assert attempts == []
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize(("controller", "shared"), [
+    ("legacy", False), ("legacy", True), ("sim_ported", False)])
+def test_spawned_planner_routes_each_onboard_controller(tmp_path, controller, shared):
+    from lite2_sim.onboard.runtime import EXPLORATION_PLAN_PENDING
+
+    settings = Config({"explore": {"exploration_controller": controller,
+                                  "shared_core_enabled": shared}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        grid = node.map
+        for y in range(grid.height):
+            for x in range(48, grid.width):
+                grid.set(x, y, -1)
+        assert node.submit_task(command("START"))["ok"]
+        pose = (0., 0., 0.)
+        now = time.monotonic()
+        assert node._exploration_plan(grid, pose, now, shared) is EXPLORATION_PLAN_PENDING
+        # The production child imports and unpickles the actual planner.
+        node._pending_plan[0].result(timeout=15)
+        decision = node._exploration_plan(grid, pose, now + 0.1, shared)
+        target = decision.get("goal") if shared else decision
+        assert target is not None
+        assert node._submit_exploration_goal(target, pose)[0]
+        assert node.nav.state == "following"
+    finally:
+        node.shutdown()
+
+
+def test_pending_exploration_keeps_zero_and_cancel_drops_stale_plan(tmp_path, monkeypatch):
+    class DeferredExecutor:
+        def __init__(self, **kwargs):
+            self.future = Future()
+
+        def submit(self, work, *args):
+            self.work = work
+            self.args = args
+            return self.future
+
+        def shutdown(self, **kwargs):
+            pass
+
+    monkeypatch.setattr("lite2_sim.onboard.runtime.ProcessPoolExecutor", DeferredExecutor)
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        for _ in range(4):
+            clock["now"] += 0.04
+            node.tick()
+        pool = node._planner_pool
+        assert not pool.future.done()
+        assert node.nav.state == "idle"
+        assert not any(data.get("linear_m_s") or data.get("angular_rad_s")
+                       for action, data in calls if action == "velocity")
+        assert node.submit_task(command("CANCEL", command_id="cancel"))["ok"]
+        pool.future.set_result(pool.work(*pool.args))
+        node.tick()
+        assert node.ledger.task("task-one")["state"] == "cancelled"
+        assert node.nav.state not in ("following", "aligning")
+    finally:
+        node.shutdown()
+
+
+def test_transport_measures_freshness_after_taking_snapshot_lock(monkeypatch):
+    from types import SimpleNamespace
+
+    transport = ShadowRosTransport({}, SimpleNamespace())
+    clock = {"now": 9.99}
+
+    class UpdateBeforeLock:
+        def __enter__(self):
+            clock["now"] = 10.01
+            transport._data["sensors"] = {
+                "lidar": {"received_monotonic_s": 10., "age_s": .02, "valid": True}
+            }
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(time, "monotonic", lambda: clock["now"])
+    transport._lock = UpdateBeforeLock()
+    lidar = transport.status()["sensors"]["lidar"]
+    assert lidar["valid"] is True
+    assert lidar["age_s"] == pytest.approx(.03)
+
+
+@pytest.mark.parametrize(("controller", "shared"), [
+    ("legacy", False), ("legacy", True), ("sim_ported", False)])
+def test_first_blocked_frontier_replans_same_goal_without_suppressing(
+        tmp_path, monkeypatch, controller, shared):
+    settings = Config({"explore": {"exploration_controller": controller,
+                                  "shared_core_enabled": shared}})
+    node, transport, _, clock = live_node(tmp_path, monkeypatch, settings)
+    try:
+        assert node.submit_task(command("START"))["ok"]
+        clock["now"] += .04
+        node.tick()
+        goal = node._exploration_goal
+        assert goal is not None
+        node.nav.finish("blocked", "new map temporarily obstructed the path")
+        clock["now"] += 1.1
+        refresh(node)
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.tick()
+        assert node._exploration_goal == goal
+        assert node.nav.state == "following"
+        assert not node.explorer.stats().get("blacklisted")
+    finally:
+        node.shutdown()

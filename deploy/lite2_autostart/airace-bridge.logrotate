@@ -1,0 +1,10 @@
+/tmp/airace_bridge.log {
+    su root root
+    daily
+    maxsize 10M
+    rotate 5
+    missingok
+    notifempty
+    compress
+    copytruncate
+}

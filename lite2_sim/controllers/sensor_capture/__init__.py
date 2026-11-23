@@ -1,0 +1,1 @@
+"""Sensor capture workspace hosting the shared navigation core."""

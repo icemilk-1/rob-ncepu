@@ -92,7 +92,7 @@ def test_navigation_clearance_covers_lite2_body_corners() -> None:
     config = Config({})
     assert config.get("nav.inflate_m") == 0.45
     assert config.get("nav.inflate_m") > math.hypot(0.30, 0.22)
-    assert config.get("nav.max_speed_m_s") == 0.50
+    assert config.get("nav.max_speed_m_s") == 1.00
     assert config.get("nav.tolerance_m") == 0.30
     assert config.get("nav.collision_horizon_s") == 2.0
 

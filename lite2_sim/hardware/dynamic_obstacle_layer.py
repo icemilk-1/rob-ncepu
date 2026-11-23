@@ -53,8 +53,8 @@ class DynamicObstacleLayer:
                 y0 += sy
 
     def _cell(self, point, origin, resolution):
-        return (math.floor((point[0] - origin[0]) / resolution),
-                math.floor((point[1] - origin[1]) / resolution))
+        return (int(math.floor((point[0] - origin[0]) / resolution)),
+                int(math.floor((point[1] - origin[1]) / resolution)))
 
     def observe(self, stamp, received_at, sensor_xy, endpoints_xy,
                 width, height, resolution, origin_xy, base_data=None):

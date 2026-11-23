@@ -64,6 +64,10 @@ class Transport:
         """下发速度指令（已由安全层限幅）。必须是非阻塞的。"""
         raise NotImplementedError
 
+    def set_motion_limits(self, limits: dict) -> None:
+        """接收当前限幅；执行传输把它随速度帧一起下发给桥。"""
+        return None
+
     # ------------------------------------------------------------------ 能力面（默认不支持，子类按需覆盖）
     def arm(self, timeout_s: float = 8.0) -> tuple[bool, str]:
         """请求机载执行层进入自动模式（armed + mode_confirmed）。"""

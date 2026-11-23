@@ -23,3 +23,17 @@ def data_root(*, desktop: bool = False) -> Path:
         base = Path(local) if local else Path.home() / "AppData" / "Local"
         return (base / "Lite2HostUI").resolve()
     return resource_root()
+
+
+def resolve_path(value, root=None):
+    """Resolve a possibly-relative path against the workspace root.
+
+    ``value`` may be ``None`` (returns ``None``). Relative paths resolve against
+    ``root`` when given, otherwise against :func:`data_root`.
+    """
+    if not value:
+        return None
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = (Path(root) if root is not None else data_root()) / path
+    return path

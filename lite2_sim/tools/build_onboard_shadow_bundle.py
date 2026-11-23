@@ -10,18 +10,22 @@ from datetime import datetime, timezone
 import ast
 import hashlib
 import json
+import os
 from pathlib import Path
 import stat
+import sys
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
 CORE_ROOT = Path("lite2_sim/controllers/sensor_capture/navigation_core")
-PY36_EXPORT = (
-    "__init__.py", "contracts.py", "control.py", "grid.py", "planner.py",
-    "session.py", "terrain.py", "course.py", "evaluation.py",
-    "execution_adapters/__init__.py", "execution_adapters/ros1_twist.py",
-)
+
+# Support direct execution: resolve bundle_closure next to this script.
+_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+from bundle_closure import navigation_core_closure  # noqa: E402
 
 
 def sha256(path):
@@ -37,17 +41,14 @@ def selected_files():
     fixed = (
         "lite2_sim/package.xml",
         "lite2_sim/requirements-onboard.txt",
+        "lite2_sim/requirements-onboard-lock.txt",
         "lite2_sim/config/onboard_shadow_wsl.example.json",
-        "lite2_sim/onboard/__init__.py",
-        "lite2_sim/onboard/__main__.py",
-        "lite2_sim/onboard/runtime_node.py",
-        "lite2_sim/onboard/runtime.py",
-        "lite2_sim/onboard/transport.py",
-        "lite2_sim/onboard/missions.py",
-        "lite2_sim/onboard/recorder.py",
-        "lite2_sim/onboard/rescue_observation.py",
-        "lite2_sim/onboard/shadow_config.py",
+        "lite2_sim/__main__.py",
+        "lite2_sim/config/perception.json",
+        "host_ui/THIRD_PARTY_NOTICES.md",
         "lite2_sim/hardware/execution_guard.py",
+        "lite2_sim/hardware/perception_config.py",
+        "lite2_sim/hardware/pose_gate.py",
         "lite2_sim/hardware/onboard_ros_ingress.py",
         "lite2_sim/hardware/run_onboard_navigation.sh",
         "lite2_sim/hardware/run_onboard_ros_ingress.sh",
@@ -57,12 +58,18 @@ def selected_files():
         "lite2_sim/scripts/run_onboard_navigation.py",
     )
     files.update(Path(name) for name in fixed)
-    for base in (Path("host_ui/app"), Path("host_ui/web"), CORE_ROOT):
+    # The onboard runtime and host UI are collected by directory, so a new
+    # module (nav2_suggestion.py, local_cost.py, ...) cannot be forgotten by a
+    # hand-maintained tuple again.
+    for base in (Path("host_ui/app"), Path("host_ui/web"), Path("lite2_sim/onboard"),
+                 CORE_ROOT):
         files.update(path.relative_to(ROOT) for path in (ROOT / base).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts
                      and path.suffix not in (".pyc", ".pyo"))
     files.update((Path("host_ui/__init__.py"), Path("host_ui/app/__init__.py"),
-                  Path("host_ui/app/transports/__init__.py")))
+                  Path("host_ui/app/transports/__init__.py"),
+                  Path("lite2_sim/__init__.py"),
+                  Path("lite2_sim/hardware/__init__.py")))
     return sorted(files, key=lambda path: path.as_posix())
 
 
@@ -76,7 +83,7 @@ def build(output_dir):
         raise FileNotFoundError("required bundle source is missing: " + ", ".join(missing))
 
     py36_checked = []
-    for relative_text in PY36_EXPORT:
+    for relative_text in navigation_core_closure(ROOT / CORE_ROOT):
         relative = CORE_ROOT / relative_text
         source = ROOT / relative
         ast.parse(source.read_text(encoding="utf-8"), filename=relative.as_posix(),
@@ -121,6 +128,10 @@ def build(output_dir):
         "xavier_aarch64_validated": False,
         "motion_output_enabled": False,
         "portable_navigation_core_python36_ast_files": py36_checked,
+        # The directory ships every navigation_core module (including optional
+        # competition/rescue modules), but only this eager subset is claimed as
+        # Python 3.6 compatible; the onboard runtime itself requires 3.10.
+        "python36_scope": "eager portable subset only; onboard runtime requires >=3.10",
         "files_sha256": hashes,
     }
     manifest_path = stage / "MANIFEST.json"

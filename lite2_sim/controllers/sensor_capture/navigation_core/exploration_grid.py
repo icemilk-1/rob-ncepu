@@ -6,7 +6,34 @@ clearing, snapping, radius reduction or map mutation is permitted here.
 import hashlib
 import heapq
 import math
+import threading
+from collections import OrderedDict
+from concurrent.futures import Future
 import numpy as np
+
+
+#: uint8 occupancy byte -> 1 when the cell blocks inflation. ``255`` is the
+#: unknown cell; >=50 is occupied. Unknown may follow the caller's policy.
+_BLOCK_UNKNOWN = bytes(
+    1 if ((byte - 256 if byte > 127 else byte) < 0
+          or (byte - 256 if byte > 127 else byte) >= 50) else 0
+    for byte in range(256))
+_BLOCK_KNOWN = bytes(
+    1 if (byte - 256 if byte > 127 else byte) >= 50 else 0
+    for byte in range(256))
+
+
+def obstacle_bits(data, unknown_blocks=True):
+    """Map a uint8 occupancy raster to a read-only 0/1 obstacle raster."""
+    return bytes(data).translate(_BLOCK_UNKNOWN if unknown_blocks else _BLOCK_KNOWN)
+
+
+#: Process-wide inflation cache: the same map snapshot and radius is inflated
+#: once, no matter which consumer (explorer, planner, navigator) asks first.
+INFLATION_CACHE_SIZE = 4
+_INFLATION_CACHE = OrderedDict()
+_INFLATION_INFLIGHT = {}
+_INFLATION_LOCK = threading.Lock()
 
 
 class ExplorationGrid(object):
@@ -67,23 +94,105 @@ def _squared_distances(values):
     return result
 
 
-def blocked_mask(grid,radius_m):
+def _inflate_bits(width, height, radius_cells, bits):
+    """Dilate a 0/1 obstacle raster by the exact Euclidean radius.
+
+    Vectorised with numpy on purpose: the previous pure-Python transform held
+    the GIL for ~0.6 s on a live 250x250 map, which starved the bridge lease
+    keepalive thread and dropped control every time the mask was recomputed.
+    """
+    if radius_cells <= 0.:
+        return bits
+    obstacles = np.frombuffer(bits, dtype=np.uint8).reshape(height, width) != 0
+    columns = np.arange(width, dtype=np.int64)
+    far = width + height + 1
+    left = np.where(obstacles, columns, -far)
+    np.maximum.accumulate(left, axis=1, out=left)
+    left_distance = np.where(left >= 0, columns - left, far)
+    right = np.where(obstacles, columns, far)
+    right = np.minimum.accumulate(right[:, ::-1], axis=1)[:, ::-1]
+    right_distance = np.where(right <= width, right - columns, far)
+    horizontal = np.minimum(left_distance, right_distance).astype(np.int64)
+    horizontal *= horizontal
+    # Separable transform: min over rows of (horizontal + dy^2). Offsets beyond
+    # the radius cannot change the mask, so the vertical search is bounded.
+    limit = int(math.ceil(radius_cells)) + 1
+    limit_squared = radius_cells * radius_cells + 1e-9
+    best = np.full((height, width), np.inf)
+    for offset in range(-limit, limit + 1):
+        candidate = np.full((height, width), np.inf)
+        if offset > 0:
+            candidate[offset:, :] = horizontal[:height - offset, :]
+        elif offset < 0:
+            candidate[:height + offset, :] = horizontal[-offset:, :]
+        else:
+            candidate[:, :] = horizontal
+        candidate += float(offset * offset)
+        np.minimum(best, candidate, out=best)
+    return (best <= limit_squared).astype(np.uint8).tobytes()
+
+
+def shared_inflation(width, height, resolution, radius_m, obstacle_raster,
+                     unknown_blocks=True):
+    """Return the inflated 0/1 mask for one grid snapshot (process-wide cache).
+
+    The key is the geometry, the radius, the unknown-region policy and the full
+    obstacle raster, so a republished or timestamp-only map hits the cache while
+    an in-place obstacle change misses immediately. A concurrent cold request
+    for the same key waits for the single computing thread; hits for other keys
+    keep working meanwhile.
+    """
+    width, height = int(width), int(height)
+    resolution, radius_m = float(resolution), float(radius_m)
+    if min(width, height) <= 0 or not math.isfinite(resolution) or resolution <= 0:
+        raise ValueError('Invalid map geometry')
+    if not math.isfinite(radius_m) or radius_m < 0:
+        raise ValueError('Invalid inflation radius')
+    bits = bytes(obstacle_raster)
+    if len(bits) != width * height:
+        raise ValueError('Obstacle raster does not match its dimensions')
+    key = (width, height, resolution, radius_m, bool(unknown_blocks), bits)
+    with _INFLATION_LOCK:
+        cached = _INFLATION_CACHE.get(key)
+        if cached is not None:
+            _INFLATION_CACHE.move_to_end(key)
+            return cached
+        inflight = _INFLATION_INFLIGHT.get(key)
+        if inflight is None:
+            inflight = Future()
+            _INFLATION_INFLIGHT[key] = inflight
+            owner = True
+        else:
+            owner = False
+    if not owner:
+        return inflight.result()
+    try:
+        result = _inflate_bits(width, height, radius_m / resolution, bits)
+        with _INFLATION_LOCK:
+            _INFLATION_CACHE[key] = result
+            _INFLATION_CACHE.move_to_end(key)
+            while len(_INFLATION_CACHE) > INFLATION_CACHE_SIZE:
+                _INFLATION_CACHE.popitem(last=False)
+        inflight.set_result(result)
+        return result
+    except BaseException as error:
+        inflight.set_exception(error)
+        raise
+    finally:
+        with _INFLATION_LOCK:
+            _INFLATION_INFLIGHT.pop(key, None)
+
+
+def blocked_mask(grid,radius_m,allow_unknown=False):
     radius_m=float(radius_m)
     if not math.isfinite(radius_m) or radius_m<0:raise ValueError('Invalid inflation radius')
-    if radius_m in grid._blocked_cache:return grid._blocked_cache[radius_m]
-    width,height=grid.width,grid.height
-    initial=[grid.at(x,y)<0 or grid.at(x,y)>=50 for y in range(height) for x in range(width)]
-    horizontal=[]
-    for row in range(height):
-        horizontal.extend(_squared_distances([0. if value else math.inf for value in initial[row*width:(row+1)*width]]))
-    result=bytearray(width*height);radius2=(radius_m/grid.resolution)**2
-    for col in range(width):
-        distances=_squared_distances([horizontal[row*width+col] for row in range(height)])
-        for row,value in enumerate(distances):result[row*width+col]=value<=radius2+1e-9
+    key=(radius_m,bool(allow_unknown))
+    if key in grid._blocked_cache:return grid._blocked_cache[key]
+    result=shared_inflation(grid.width,grid.height,grid.resolution,radius_m,
+                            obstacle_bits(grid.data,unknown_blocks=not allow_unknown),True)
     if grid.native_blocked is not None:
-        result=bytearray(a or bool(b) for a,b in zip(result,grid.native_blocked.ravel()))
-    result=bytes(result)
-    grid._blocked_cache[radius_m]=result
+        result=bytes(a or bool(b) for a,b in zip(result,grid.native_blocked.ravel()))
+    grid._blocked_cache[key]=result
     return result
 
 
@@ -156,8 +265,46 @@ def line_clear(grid,blocked,a,b):
     return (x,y)==(ex,ey)
 
 
-def plan_path(grid,start_xy,goal_xy,radius_m, diagnose_start=False):
-    blocked=blocked_mask(grid,radius_m);start=grid.world_to_index(*start_xy);goal=grid.world_to_index(*goal_xy)
+def start_bubble_mask(grid, blocked, start, start_inflate_m, radius_m, start_exit_m=None,
+                      allow_unknown=False):
+    """Reapply a smaller self-inflation inside the robot's start-exit zone.
+
+    The robot physically occupies this zone, so ``start_inflate_m`` applies
+    there (radius 0 = raw obstacle mask); every cell outside keeps the strict
+    ``radius_m`` inflation. ``start_exit_m`` is the zone radius and defaults to
+    ``max(0.5, 3 * start_inflate_m)``. The shared strict mask is never mutated.
+    """
+    try:
+        bubble = float(start_inflate_m or 0.)
+        radius_m = float(radius_m)
+    except (TypeError, ValueError):
+        return blocked
+    if not (0. < bubble < radius_m):
+        return blocked
+    try:
+        region = float(start_exit_m) if start_exit_m else max(.5, 3. * bubble)
+    except (TypeError, ValueError):
+        region = max(.5, 3. * bubble)
+    region = max(region, bubble)
+    if not grid.contains_cell(*start):
+        return blocked
+    if not blocked[start[1] * grid.width + start[0]]:
+        return blocked
+    inner = blocked_mask(grid, bubble, allow_unknown=allow_unknown)
+    cells = int(math.ceil(region / grid.resolution))
+    adjusted = bytearray(blocked)
+    for y in range(max(0, start[1] - cells), min(grid.height, start[1] + cells + 1)):
+        for x in range(max(0, start[0] - cells), min(grid.width, start[0] + cells + 1)):
+            if (x - start[0]) ** 2 + (y - start[1]) ** 2 <= cells * cells:
+                adjusted[y * grid.width + x] = inner[y * grid.width + x]
+    return bytes(adjusted)
+
+
+def plan_path(grid,start_xy,goal_xy,radius_m, diagnose_start=False, start_inflate_m=0.,
+              start_exit_m=None, allow_unknown=False):
+    blocked=blocked_mask(grid,radius_m,allow_unknown=allow_unknown);start=grid.world_to_index(*start_xy);goal=grid.world_to_index(*goal_xy)
+    blocked=start_bubble_mask(grid,blocked,start,start_inflate_m,radius_m,start_exit_m,
+                              allow_unknown=allow_unknown)
     for label,cell in [('start',start),('goal',goal)]:
         if not grid.contains_cell(*cell):return dict(status=label+'_out_of_map',path=[])
         if blocked[cell[1]*grid.width+cell[0]]:
@@ -165,6 +312,13 @@ def plan_path(grid,start_xy,goal_xy,radius_m, diagnose_start=False):
             if label == 'start' and diagnose_start:
                 result['start_diagnosis'] = start_diagnosis(
                     grid, start_xy, radii=(radius_m,), precomputed={radius_m: blocked})
+            elif label == 'goal':
+                # Same evidence as a blocked start, recorded for the requested
+                # goal so an operator can see which occupied/unknown cells and
+                # which inflation radius caused the refusal.  The mask and the
+                # map are read-only here; nothing is cleared or shrunk.
+                result['goal_diagnosis'] = goal_diagnosis(
+                    grid, goal_xy, radius_m, precomputed={radius_m: blocked})
             return result
     costs,parents=search(grid,start,blocked,goal=goal)
     if goal not in costs:return dict(status='unreachable',path=[])
@@ -201,6 +355,9 @@ def start_diagnosis(grid,pose,radii=(.30,.45),precomputed=None,tf_valid=None,
         map_identity=grid.identity,revision=grid.revision,physical_source='unconfirmed')
     if not grid.contains_cell(*cell):result['status']='start_out_of_map';return result
     causes={}
+    inflation_sources = {}
+    radius_cells = max(float(r) for r in radii) / grid.resolution
+    radius_squared = radius_cells * radius_cells + 1e-9
     for kind,predicate in [('occupied',lambda v:v>=50),('unknown',lambda v:v<0)]:
         matches=[]
         pad=int(math.ceil(max(radii)/grid.resolution))+2
@@ -212,8 +369,14 @@ def start_diagnosis(grid,pose,radii=(.30,.45),precomputed=None,tf_valid=None,
                         center_distance_m=math.hypot(center[0]-pose[0],center[1]-pose[1]),
                         grid_center_distance_m=math.hypot(x-cell[0],y-cell[1])*grid.resolution))
         causes[kind]=sorted(matches,key=lambda r:(r['center_distance_m'],r['cell']))[:30]
+        if matches:
+            nearest = min(matches, key=lambda item: item['grid_center_distance_m'])
+            x, y = nearest['cell']
+            if (x - cell[0]) ** 2 + (y - cell[1]) ** 2 <= radius_squared:
+                inflation_sources[kind] = nearest
     precomputed=precomputed or {}
     result['nearby_sources']=causes
+    result['inflation_sources'] = inflation_sources
     result['inflation']={str(r):bool((precomputed[r] if r in precomputed else blocked_mask(grid,r))[cell[1]*grid.width+cell[0]]) for r in radii}
     result['status']='start_blocked' if any(result['inflation'].values()) else 'start_free'
     result['tf_valid']=tf_valid
@@ -246,4 +409,25 @@ def start_diagnosis(grid,pose,radii=(.30,.45),precomputed=None,tf_valid=None,
             # dynamic, or self-reflection.
             result['diagnosis_code']='START_BLOCKED_UNKNOWN_SOURCE'
     result['footprint']='circle configuration; body envelope and self returns require physical evidence'
+    return result
+
+
+def goal_diagnosis(grid,goal_xy,radius_m,precomputed=None):
+    """Evidence for a refused goal: which cells inside the inflation radius block it.
+
+    Reuses the start-side diagnosis (cell, raw value, nearest occupied/unknown
+    centres, inflation sources) with goal wording, so field logs answer "why was
+    this point rejected" without re-deriving the mask.  It never alters the goal,
+    the map or the radius.
+    """
+    result = start_diagnosis(grid, goal_xy, radii=(radius_m,),
+                             precomputed=precomputed)
+    result['role'] = 'goal'
+    if result.get('status') == 'start_blocked':
+        result['status'] = 'goal_blocked'
+    elif result.get('status') == 'start_free':
+        result['status'] = 'goal_free'
+    code = result.get('diagnosis_code')
+    if isinstance(code, str) and code.startswith('START_'):
+        result['diagnosis_code'] = 'GOAL_' + code[len('START_'):]
     return result

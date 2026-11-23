@@ -66,6 +66,7 @@
     <div class="kv-grid compact">
       <div><span>当前持有者</span><b id="op-holder">--</b></div>
       <div><span>持有时长</span><b id="op-since">--</b></div>
+      <div><span>操控租约</span><b id="op-lease">--</b></div>
       <div><span>在线客户端</span><b id="op-clients">--</b></div>
       <div><span>我的客户端</span><b id="op-self">--</b></div>
     </div>
@@ -147,19 +148,40 @@
         <div class="card-body">
           <div class="slider-row">
             <label for="limit-linear">手动线速度上限</label>
-            <input type="range" id="limit-linear" min="0.02" max="0.30" step="0.01">
-            <output id="limit-linear-out">0.10 m/s</output>
+            <input type="range" id="limit-linear" min="0" max="3" step="0.01">
+            <output id="limit-linear-out">1.00 m/s</output>
           </div>
           <div class="slider-row">
             <label for="limit-angular">手动角速度上限</label>
-            <input type="range" id="limit-angular" min="0.05" max="0.80" step="0.05">
-            <output id="limit-angular-out">0.35 rad/s</output>
+            <input type="range" id="limit-angular" min="0" max="3" step="0.01">
+            <output id="limit-angular-out">1.00 rad/s</output>
+          </div>
+          <div class="slider-row">
+            <label for="limit-nav-linear">导航线速度上限</label>
+            <input type="range" id="limit-nav-linear" min="0" max="3" step="0.01">
+            <output id="limit-nav-linear-out">--</output>
+          </div>
+          <div class="slider-row">
+            <label for="limit-nav-angular">导航角速度上限</label>
+            <input type="range" id="limit-nav-angular" min="0" max="3" step="0.01">
+            <output id="limit-nav-angular-out">--</output>
+          </div>
+          <div class="slider-row">
+            <label for="limit-accel">加速度上限</label>
+            <input type="range" id="limit-accel" min="0.05" max="3" step="0.01">
+            <output id="limit-accel-out">0.60 m/s²</output>
+          </div>
+          <div class="slider-row">
+            <label for="limit-yaw-accel">角加速度上限</label>
+            <input type="range" id="limit-yaw-accel" min="0.10" max="3" step="0.01">
+            <output id="limit-yaw-accel-out">1.00 rad/s²</output>
           </div>
           <div class="kv-grid">
             <div><span>硬限幅 前进</span><b id="hard-forward">--</b></div>
             <div><span>硬限幅 后退</span><b id="hard-reverse">--</b></div>
             <div><span>硬限幅 偏航</span><b id="hard-yaw">--</b></div>
             <div><span>加速度上限</span><b id="hard-accel">--</b></div>
+            <div><span>角加速度上限</span><b id="hard-yaw-accel">--</b></div>
           </div>
         </div>
       </section>
@@ -234,6 +256,8 @@
             <div><span>深度门禁（桥接判定）</span><b id="health-depth">--</b></div>
             <div><span>相机帧龄</span><b id="health-depth-camera">--</b></div>
             <div><span>执行就绪</span><b id="health-execution">--</b></div>
+            <div><span>Arm 条件</span><b id="health-arm-readiness">--</b></div>
+            <div><span>非零速度保护</span><b id="health-velocity-readiness">--</b></div>
             <div><span>主机版本</span><b id="health-host-version">--</b></div>
             <div><span>机载版本</span><b id="health-onboard-version">--</b></div>
             <div><span>重连次数</span><b id="health-reconnect">--</b></div>
@@ -278,12 +302,13 @@
             <button class="tool" id="mapping-start" type="button" disabled>开始建图</button>
             <button class="tool" id="mapping-stop" type="button" disabled>停止建图</button>
             <button class="tool" id="map-save" type="button" disabled>保存地图</button>
+            <span class="hint hidden" id="mapping-managed">由机载服务自动管理</span>
             <button class="tool" id="exploration-start" type="button" disabled>开始探索</button>
             <button class="tool" id="exploration-stop" type="button" disabled>停止探索</button>
-            <select class="tool" id="exploration-algorithm" title="停止导航和探索后可切换；不改变安全距离">
-              <option value="legacy">探索基线</option>
-              <option value="sim_ported">仿真移植候选</option>
-              <option value="shared">前轮统一候选</option>
+            <select class="tool" id="exploration-algorithm" title="停止导航和探索后可切换；不改变安全距离。各候选具体算法：基线=前沿聚簇+Dijkstra评分+八方向A*；统一前沿v1=前沿聚簇+增益/风险评分+共享A*（往复覆盖机载生效）；仿真移植=plan_grid视点+原生A*（机载仅视点排序）。跟踪均为纯跟踪。">
+              <option value="legacy">探索基线 · A* + Dijkstra 评分</option>
+              <option value="sim_ported">仿真移植 · plan_grid 视点（机载仅视点）</option>
+              <option value="shared">统一前沿 v1 · 增益/风险评分 + 共享 A*</option>
             </select>
             <button class="tool" id="exploration-shadow" type="button" title="只计算目标、路径与安全裁决，不发送运动指令">影子规划</button>
             <span class="map-meta" id="shadow-status">影子未运行</span>
@@ -330,6 +355,7 @@
             <span class="goal-label">目标点</span>
             <b id="goal-text">未设置</b>
             <button id="btn-go" class="btn primary small" type="button" disabled>前往目标</button>
+            <button id="btn-explore-to" class="btn ghost small hidden" type="button" disabled>探索至此区域</button>
             <button id="btn-nav-cancel" class="btn ghost small" type="button" disabled>取消导航</button>
           </div>
           <div class="map-legend">

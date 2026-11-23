@@ -13,13 +13,17 @@ from pathlib import Path
 from host_ui.app.transports.base import Transport
 from host_ui.app.transports.ros1 import frame_from_state_payload
 from host_ui.app.types import GridMap
+from lite2_sim.hardware.perception_config import LOCALIZATION_MAX_AGE_S
 from lite2_sim.hardware.execution_guard import (
+    MAX_FORWARD_ACCEL_M_S2, MAX_YAW_ACCEL_RAD_S2,
     ONBOARD_MAX_FORWARD_M_S, ONBOARD_MAX_YAW_RAD_S, guarded_velocity,
 )
 
 
 IPC_SCHEMA = "lite2-onboard-ipc-v1"
 MAX_LINE_BYTES = 25 * 1024 * 1024
+# Every input fault holds zero velocity while retaining the operator's control
+# lease; only a human disarm or e-stop releases it.
 
 
 def sample_age(sample, now):
@@ -109,10 +113,10 @@ class ShadowRosTransport(Transport):
             except socket.timeout:
                 continue
             except OSError:
-                if self._stop.is_set():
-                    return
-                time.sleep(.1)
-                continue
+                # A closed listener is a terminal transport condition.  The
+                # shutdown path already sets _stop; returning here also keeps
+                # a failed/replaced Unix socket from spinning forever.
+                return
             peer.settimeout(.2)
             with self._lock:
                 self._generation += 1
@@ -234,8 +238,9 @@ class ShadowRosTransport(Transport):
                     self.input_error = str(error)
 
     def status(self):
-        now = time.monotonic()
         with self._lock:
+            # Read time after locking so a new sample cannot be newer than now.
+            now = time.monotonic()
             # Never copy large grid bytes on a control tick.
             localization = copy.deepcopy(self._data.get("localization", {}))
             sensors = copy.deepcopy(self._data.get("sensors", {}))
@@ -255,17 +260,26 @@ class ShadowRosTransport(Transport):
         else:
             correction_age = math.inf
         localization["map_correction_age_s"] = correction_age
-        localization["valid"] = (localization.get("valid") is True and localization.get("exact_tf") is True
-                                  and localization.get("map_correction_valid") is True
-                                  and localization.get("graph_active") is True
-                                  and localization["age_s"] <= float(
-                                      self.options.get("localization_max_age_s", 0.6)))
-        if not localization["valid"]:
-            localization.setdefault("reason", "stale_or_unmatched_pose")
+        if localization.get("valid") is not True or localization.get("exact_tf") is not True:
+            localization["valid"] = False
+            localization.setdefault("reason", "no_fresh_timestamp_matched_tf")
+        elif localization.get("map_correction_valid") is not True:
+            # 位姿有效性只看这一份 map→odom 校正样本自身的质量（接收时新鲜、
+            # 无 ROS 时钟跳变）与 TF 年龄。`graph_active` 是建图输入活动的慢
+            # 诊断：旧白名单不含现场 frame_id 时它恒为 False，曾被串进 valid，
+            # 相当于把定位/运动绑在一个未校准的诊断信号上；现已解耦。
+            localization["valid"] = False
+            localization["reason"] = localization.get("map_correction_reason") or "map_correction_invalid"
+        elif localization["age_s"] > float(
+                self.options.get("localization_max_age_s", LOCALIZATION_MAX_AGE_S)):
+            localization["valid"] = False
+            localization["reason"] = "matched_pose_expired"
         for name in ("lidar", "depth"):
             sample = sensors.setdefault(name, {})
             sample["age_s"] = sample_age(sample, now)
-            sample["valid"] = sample.get("valid", True) is True and sample["age_s"] <= (.36 if name == "lidar" else .5)
+            default_age = .36 if name == "lidar" else .5
+            age_limit = float(self.options.get(name + "_max_age_s", default_age))
+            sample["valid"] = sample.get("valid", True) is True and sample["age_s"] <= age_limit
         map_valid = map_age <= float(self.options.get("map_timeout_s", 8.)) and bool(grid)
         return finite_payload(dict(kind=self.kind, label=self.label, connected=connected,
             detail="机载 ROS 数据" if connected else "等待新鲜机载状态", last_frame_age_s=state_age,
@@ -274,7 +288,7 @@ class ShadowRosTransport(Transport):
             sensors=sensors, execution=execution, ingress=status, input_error=error,
             candidate=candidate, motion_output_enabled=False, authority="shadow_no_sdk"))
 
-    def input_fault(self, status=None):
+    def input_fault(self, status=None, include_motion_guard=False):
         status = status or self.status()
         if not status["connected"]:
             return "stale_state"
@@ -285,7 +299,7 @@ class ShadowRosTransport(Transport):
         received = status["execution"].get("received_monotonic_s")
         if not isinstance(received, (int, float)) or not 0 <= time.monotonic() - received <= .5:
             return "stale_execution"
-        if self.options.get("require_obstacle_guard"):
+        if include_motion_guard and self.options.get("require_obstacle_guard"):
             guard = status["execution"].get("obstacle_guard") or {}
             if guard.get("calibrated") is not True:
                 return "obstacle_calibration_missing"
@@ -311,7 +325,8 @@ class ShadowRosTransport(Transport):
         linear, angular, bridge_reason = guarded_velocity((linear_m_s, angular_rad_s, now), now,
             execution.get("state", {}), control.get("armed") is True,
             control.get("mode_confirmed") is True, depth_time, self.options.get("limits"))
-        reason = self.input_fault(status)
+        nonzero_request = abs(float(linear_m_s)) > 1e-9 or abs(float(angular_rad_s)) > 1e-9
+        reason = self.input_fault(status, include_motion_guard=nonzero_request)
         if reason:
             linear = angular = 0.
         elif bridge_reason != "enabled":
@@ -405,10 +420,49 @@ class OnboardExecutionTransport(ShadowRosTransport):
         self.last_stop_id = None
         self.control_error = ""
         self.authorization = lambda: False
+        self.reverse_authorization = lambda: False
+        self._last_request_s = 0.0
+        self._last_loop_request_s = 0.0
+        # UI 端到端可调的加速度上限：随每条 velocity 帧下发给桥，桥侧再按硬
+        # 上限钳制。默认取桥的硬常量，保证旧行为不变。
+        self._motion_limits = {"max_accel_m_s2": float(MAX_FORWARD_ACCEL_M_S2),
+                               "max_yaw_accel_rad_s2": float(MAX_YAW_ACCEL_RAD_S2)}
+        self._keepalive_stop = threading.Event()
+        threading.Thread(target=self._keepalive_loop, name="onboard-lease-keepalive",
+                         daemon=True).start()
+
+    #: The bridge holds a 0.75 s control lease and drops back to manual mode when
+    #: it expires. A control tick can take longer than that while the exploration
+    #: planner recomputes a large map, so a keepalive thread refreshes the lease
+    #: with a zero command instead of letting the bridge revoke control. Zero is
+    #: also the fail-safe value: it replaces the bridge's stored command, so a
+    #: stalled control loop stops the robot instead of leaving the last velocity
+    #: running.
+    KEEPALIVE_PERIOD_S = 0.05
+    KEEPALIVE_GAP_S = 0.12
+    #: A keepalive only covers a slow tick, never a dead control loop: once the
+    #: loop has been silent for this long the lease is left to expire so the
+    #: bridge still drops to manual mode on a real loss of control.
+    KEEPALIVE_MAX_HOLD_S = 2.0
+
+    def _keepalive_loop(self):
+        while not self._keepalive_stop.wait(self.KEEPALIVE_PERIOD_S):
+            self._keepalive_once()
+
+    def _keepalive_once(self):
+        with self._control_lock:
+            if self._token is None:
+                return
+            now = time.monotonic()
+            if now - self._last_loop_request_s > self.KEEPALIVE_MAX_HOLD_S:
+                return
+            if now - self._last_request_s < self.KEEPALIVE_GAP_S:
+                return
+            self._send_control_velocity(0.0, 0.0, now, keepalive=True)
 
     #: Control-plane actions may take milliseconds to seconds (disk persistence,
     #: mode handshakes, recovery kickoff). Only velocity keeps the 35 ms budget.
-    _CONTROL_TIMEOUTS = {"estop": .5, "reset_estop": 5., "posture": 5.,
+    _CONTROL_TIMEOUTS = {"estop": .5, "reset_estop": 5., "posture": 25.,
                          "recover_motion_host": 5., "status": 1.,
                          "acquire": 2., "prepare": 2., "stop": 1.}
 
@@ -427,9 +481,62 @@ class OnboardExecutionTransport(ShadowRosTransport):
                                  or "bridge_rejected"))
         return reply
 
-    def _authorized_request(self, action, **payload):
+    def _authorized_request(self, action, keepalive=False, **payload):
         self._sequence += 1
-        return self._request(action, token=self._token, sequence=self._sequence, **payload)
+        reply = self._request(action, token=self._token, sequence=self._sequence, **payload)
+        now = time.monotonic()
+        self._last_request_s = now
+        if not keepalive:
+            self._last_loop_request_s = now
+        return reply
+
+    def set_motion_limits(self, limits):
+        """Accept host-configured acceleration limits for the next velocity frames.
+
+        Values are clamped to the bridge's hard range; non-finite or non-positive
+        input keeps the previous value (never widens a limit by accident).
+        """
+        def number(value):
+            return (isinstance(value, (int, float)) and not isinstance(value, bool)
+                    and math.isfinite(value))
+        with self._control_lock:
+            forward = limits.get("max_accel_m_s2", None) if isinstance(limits, dict) else None
+            yaw = (limits.get("max_yaw_accel_rad_s2", None)
+                   if isinstance(limits, dict) else None)
+            if number(forward) and forward > 0:
+                self._motion_limits["max_accel_m_s2"] = min(
+                    max(float(forward), 0.05), float(MAX_FORWARD_ACCEL_M_S2))
+            if number(yaw) and yaw > 0:
+                self._motion_limits["max_yaw_accel_rad_s2"] = min(
+                    max(float(yaw), 0.10), float(MAX_YAW_ACCEL_RAD_S2))
+            return dict(self._motion_limits)
+
+    def _send_control_velocity(self, linear, angular, created, *, keepalive=False):
+        def send(v, w, stamp):
+            return self._authorized_request("velocity", keepalive=keepalive,
+                                            created_monotonic_s=stamp,
+                                            linear_m_s=v, angular_rad_s=w,
+                                            max_accel_m_s2=self._motion_limits["max_accel_m_s2"],
+                                            max_yaw_accel_rad_s2=self._motion_limits[
+                                                "max_yaw_accel_rad_s2"])
+
+        try:
+            send(linear, angular, created)
+            return
+        except (OSError, ValueError) as error:
+            detail = str(error)
+            if isinstance(error, TimeoutError) or detail == "stale_local_command":
+                try:
+                    # The first command might have arrived despite the missing
+                    # ACK. Supersede it with fresh zero, never replay motion.
+                    send(0.0, 0.0, time.monotonic())
+                except (OSError, ValueError) as retry_error:
+                    detail += "; zero retry: " + str(retry_error)
+                else:
+                    self.control_error = "velocity_zero_recovered: " + detail
+                    return
+        self.revoke()
+        self.control_error = ("lease_keepalive: " if keepalive else "velocity: ") + detail
 
     def arm(self, timeout_s=None):
         with self._control_lock:
@@ -531,20 +638,23 @@ class OnboardExecutionTransport(ShadowRosTransport):
             if self._token is None:
                 return
             status = self.status()
-            if self.input_fault(status):
-                self.revoke()
-                return
             candidate = status["candidate"]
+            nonzero_request = (abs(float(candidate.get("linear_m_s", 0.0))) > 1e-9 or
+                               abs(float(candidate.get("angular_rad_s", 0.0))) > 1e-9)
+            input_reason = self.input_fault(status, include_motion_guard=nonzero_request)
+            if input_reason:
+                # Sticky arming: any input fault zeroes the command but keeps
+                # the control lease. Only a human disarm or e-stop releases it;
+                # the bridge still fails closed on its own inputs, and the
+                # task/operator gates above decide whether motion may resume.
+                candidate = dict(candidate, linear_m_s=0.0, angular_rad_s=0.0)
             can_move = self.authorization() and self.bridge_armed(status)
-            linear = max(0.0, min(ONBOARD_MAX_FORWARD_M_S, candidate["linear_m_s"])) if can_move else 0.0
+            linear = min(ONBOARD_MAX_FORWARD_M_S, candidate["linear_m_s"]) if can_move else 0.0
+            if linear < 0.0 and not self.reverse_authorization():
+                linear = 0.0
             angular = max(-ONBOARD_MAX_YAW_RAD_S, min(ONBOARD_MAX_YAW_RAD_S,
                 candidate["angular_rad_s"])) if can_move else 0.0
-            try:
-                self._authorized_request("velocity", created_monotonic_s=candidate["created_monotonic_s"],
-                                         linear_m_s=linear, angular_rad_s=angular)
-            except (OSError, ValueError) as error:
-                self.revoke()
-                self.control_error = str(error)
+            self._send_control_velocity(linear, angular, candidate["created_monotonic_s"])
 
     def stop(self):
         self.revoke()

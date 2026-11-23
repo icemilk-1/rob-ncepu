@@ -13,6 +13,7 @@ export ROS_MASTER_URI="${ROS_MASTER_URI:-http://127.0.0.1:11311}"
 export ROS_IP="${ROS_IP:-192.168.1.103}"
 export ROS_HOSTNAME="${ROS_HOSTNAME:-192.168.1.103}"
 export PYTHONUNBUFFERED=1
+export AIRACE_SOURCE_ROOT="$source_root"
 mkdir -p "$evidence_root"
 exec /usr/bin/python "$source_root/lite2_sim/hardware/onboard_ros_ingress.py" \
   --socket /tmp/airace-p6-ingress.sock \

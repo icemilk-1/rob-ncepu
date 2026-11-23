@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STREAM = ROOT / "host_ui" / "app" / "transports" / "ssh_ros_stream.py"
 BRIDGE = ROOT / "lite2_sim" / "hardware" / "lite2_live.py"
 LAUNCH = ROOT / "lite2_sim" / "hardware" / "navigation_mapping.launch"
+OCTOMAP = ROOT / "ros1_ws" / "src" / "vendor" / "Lite3_SLAM" / "octomap_mapping" / "octomap_server"
 
 
 def read(path: Path) -> str:
@@ -178,6 +179,23 @@ def test_mapping_launch_is_self_contained_v2() -> None:
                 if node.get("name") == "floor_detection_nodelet"]
 
 
+def test_octomap_periodic_full_reprojection_is_wired() -> None:
+    """Incremental 2-D projection must periodically rebuild the whole grid.
+
+    Without it, a cell cleared in the 3-D octree but outside every recent
+    scan's update BBX can stay occupied in /projected_map indefinitely.
+    """
+    source = read(OCTOMAP / "src" / "OctomapServer.cpp")
+    header = read(OCTOMAP / "include" / "octomap_server" / "OctomapServer.h")
+    config = read(OCTOMAP / "cfg" / "OctomapServer.cfg")
+    for token in ("full_reproject_interval_s", "m_fullReprojectInterval",
+                  "m_lastFullReproject", "m_projectCompleteMap = true"):
+        assert token in source, token
+    assert "m_fullReprojectInterval" in header
+    assert "m_lastFullReproject" in header
+    assert "full_reproject_interval_s" in config
+
+
 def test_mapping_launch_projects_sensor_origin_free_rays() -> None:
     source = read(LAUNCH)
     for token in ('pkg="octomap_server"',
@@ -185,6 +203,7 @@ def test_mapping_launch_projects_sensor_origin_free_rays() -> None:
                   'name="resolution" value="0.05"',
                   'name="latch" value="true"',
                   'name="sensor_model/max_range" value="12.0"',
+                  'name="sensor_model_max_range" value="12.0"',
                   'name="sensor_model_hit" value="0.7"',
                   'name="sensor_model_miss" value="0.2"',
                   'name="sensor_model_min" value="0.12"',
@@ -194,8 +213,10 @@ def test_mapping_launch_projects_sensor_origin_free_rays() -> None:
                   'name="incremental_2D_projection" value="true"',
                   'name="pointcloud_min_z" value="0.15"',
                   'name="pointcloud_max_z" value="1.5"',
-                  'name="occupancy_min_z" value="0.0"',
-                  'name="occupancy_max_z" value="1.5"',
+                  'name="occupancy_min_z" value="$(eval -1.0 if arg(',
+                  "'indoor_ground' else 0.0)",
+                  'name="occupancy_max_z" value="$(eval float(arg(',
+                  "'navigation_height' else 1.5)",
                   'from="cloud_in" to="/filtered_points"'):
         assert token in source, token
 

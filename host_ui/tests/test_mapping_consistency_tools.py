@@ -153,3 +153,19 @@ def test_fastlio_gate_passes_complete_metadata():
     })
     assert report["failed_checks"] == []
     assert report["fastlio_comparison_authorized"] is True
+
+
+def test_indoor_candidates_keep_the_same_cloud_and_map_contract(tmp_path):
+    from xml.etree import ElementTree
+    from host_ui.tools.build_mapping_replay import SOURCE, build
+
+    for profile in ("baseline", "ray_origin", "indoor_ground", "navigation_height"):
+        output = tmp_path / (profile + ".launch")
+        build(SOURCE, output, profile)
+        root = ElementTree.parse(output).getroot()
+        assert root.find("arg[@name='occupancy_profile']").get("default") == profile
+        octomap = root.find("node[@name='octomap_server']")
+        assert octomap.find("remap[@from='cloud_in']").get("to") == "/filtered_points"
+        assert octomap.find("param[@name='sensor_origin_frame']") is not None
+        assert octomap.find("param[@name='indoor_ground_rays']") is not None
+        assert root.find("param[@name='/use_sim_time']").get("value") == "true"

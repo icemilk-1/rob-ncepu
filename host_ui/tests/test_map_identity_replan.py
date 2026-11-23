@@ -37,3 +37,34 @@ def test_ordinary_octomap_growth_does_not_cancel():
     assert node.nav.state == "following"
     codes = [event["code"] for event in node.events.recent(20)]
     assert "map_correction_replan" not in codes
+
+
+def test_live_map_without_identity_gets_stable_fallback():
+    """The live octomap sets no identity; a stable fallback must not look like a rebuild."""
+    node = _node_with_map()
+    node.map.map_identity = ""
+    node.nav._state = "following"
+    node.nav._message = "跟踪中"
+    grown = GridMap(21, 21, 0.05, origin=(0.0, 0.0, 0.0), name="map")
+    node._on_map(grown)
+    assert node.map.map_identity == "projected_map"
+    assert node.nav.state == "following"
+
+
+def test_single_cell_growth_is_not_announced():
+    node = _node_with_map()
+    node.map.map_identity = "projected_map"
+
+    def announced():
+        return len([event for event in node.events.recent(50)
+                    if event["code"] == "map_loaded"])
+
+    before = announced()
+    small = GridMap(21, 21, 0.05, origin=(0.0, 0.0, 0.0), name="map")
+    attach_identity(small, map_identity="projected_map")
+    node._on_map(small)
+    assert announced() == before
+    big = GridMap(40, 40, 0.05, origin=(0.0, 0.0, 0.0), name="map")
+    attach_identity(big, map_identity="projected_map")
+    node._on_map(big)
+    assert announced() == before + 1

@@ -13,7 +13,8 @@ from host_ui.tests.test_node import FakeTransport
 
 def prepared_node():
     config = Config({"record": {"enabled": False}, "map": {"demo": False},
-                     "safety": {"require_operator": False}})
+                     "safety": {"require_operator": False},
+                     "explore": {"shared_core_enabled": False}})
     node = HostNode(config)
     transport = FakeTransport()
     transport.armed = True

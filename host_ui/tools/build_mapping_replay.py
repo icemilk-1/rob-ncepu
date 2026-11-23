@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "lite2_sim/hardware/navigation_mapping.launch"
-PROFILES = ("baseline", "turns", "ground")
+PROFILES = ("baseline", "turns", "ground", "ray_origin", "indoor_ground", "navigation_height")
 OBSTACLE_NODE = ROOT / "lite2_sim/hardware/obstacle_cloud_node.py"
 
 
@@ -38,7 +38,7 @@ def _set_remap(node: ET.Element, frm: str, to: str, changes: list) -> None:
 
 def build(source: Path, output: Path, profile: str) -> dict:
     if profile not in PROFILES:
-        raise ValueError("profile must be baseline, turns, or ground")
+        raise ValueError(f"unsupported replay profile: {profile}")
     if source.resolve() == output.resolve():
         raise ValueError("output must differ from source")
     raw = source.read_bytes()
@@ -49,6 +49,9 @@ def build(source: Path, output: Path, profile: str) -> dict:
     for include in list(root.findall("include")):
         root.remove(include)
     changes = []
+    if profile in ("ray_origin", "indoor_ground", "navigation_height"):
+        root.find("arg[@name='occupancy_profile']").set("default", profile)
+        changes.append({"parameter": "occupancy_profile", "before": "baseline", "after": profile})
     if profile == "turns":
         # Frontend uses acos(q.w), backend uses AngleAxis.angle upstream.
         # Both correspond to about 17.2 degrees of physical rotation here.

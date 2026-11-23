@@ -11,6 +11,7 @@ def main():
     from nav_msgs.msg import OccupancyGrid
     from sensor_msgs.msg import PointCloud2
     from sensor_msgs import point_cloud2
+    from std_msgs.msg import Header
 
     try:
         from dynamic_obstacle_layer import DynamicObstacleLayer, _finite
@@ -69,7 +70,10 @@ def main():
         # This grid adapter intentionally supports only axis-aligned 2-D maps.
         yaw = math.atan2(2*(qmap.w*qmap.z + qmap.x*qmap.y),
                          1 - 2*(qmap.y*qmap.y + qmap.z*qmap.z)) if norm > 1e-9 else float("nan")
-        if not _finite(yaw) or abs(norm - 1.0) > 1e-3 or abs(yaw) > 1e-4:
+        vendor_axis_aligned = (map_topic == "/projected_map" and norm == 0.0
+                               and grid.header.frame_id.lstrip("/") == "map")
+        if not vendor_axis_aligned and (
+                not _finite(yaw) or abs(norm - 1.0) > 1e-3 or abs(yaw) > 1e-4):
             rospy.logerr_throttle(5.0, "P5 dynamic layer requires a valid axis-aligned OccupancyGrid origin")
             return
         result = layer.observe(
@@ -82,8 +86,12 @@ def main():
         if not result["accepted"]:
             return
         output = OccupancyGrid()
-        output.header = grid.header
+        output.header = Header(stamp=message.header.stamp, frame_id=grid.header.frame_id)
         output.info = grid.info
+        if vendor_axis_aligned:
+            import copy
+            output.info = copy.deepcopy(grid.info)
+            output.info.origin.orientation.w = 1.0
         output.data = layer.merge(grid.data, now=rospy.Time.now().to_sec())
         publisher.publish(output)
 

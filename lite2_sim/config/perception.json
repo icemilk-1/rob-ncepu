@@ -1,0 +1,12 @@
+{
+  "map_topic": "/projected_map",
+  "depth_topic": "/camera/aligned_depth_to_color/image_raw",
+  "lidar_topic": "/rslidar_points",
+  "obstacle_topic": "/airace/obstacles",
+  "depth_max_age_s": 0.5,
+  "lidar_max_age_s": 0.36,
+  "map_correction_max_age_s": 8.0,
+  "obstacle_max_age_s": 0.5,
+  "expected_depth_encodings": ["16UC1", "32FC1"],
+  "expected_depth_frame": null
+}

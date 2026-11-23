@@ -20,14 +20,21 @@ from .config import Config
 from .explore import ExplorationPlanner, create_exploration_planner
 from .exploration_completion import CompletionEvidence
 from .nav import PointNavigator
-from .paths import data_root
+from .exploration_control import ExplorationControl
+from .mapping_control import MappingControl
+from .paths import data_root, resolve_path
+from .operator_lease import OperatorLease
+from .posture_control import PostureControl
+from .recording_control import RecordingControl, TickRecordContext
+from .safety_gate import SafetyGate
+from .telemetry import Telemetry
 from .recorder import Recorder
 from .state import EventLog, RateMeter, SafetyCore, TrailTracker, transform_pose
 from .transports import (KINDS, NullTransport, Transport, TransportCallbacks,
                          available_kinds, create_transport)
 from .transports.base import TransportError
 from .build_identity import source_fingerprint
-from .types import Frame, GridMap
+from .types import Frame, GridMap, wrap_deg
 
 REPO_ROOT = data_root()
 HOST_UI_VERSION = "1.4.1"
@@ -35,16 +42,30 @@ HOST_UI_VERSION = "1.4.1"
 
 def _resolve_path(value: str | Path | None) -> Path | None:
     """相对路径按仓库根目录解析，避免受启动目录影响。"""
-    if not value:
-        return None
-    path = Path(value).expanduser()
-    if not path.is_absolute():
-        path = REPO_ROOT / path
-    return path
+    return resolve_path(value, REPO_ROOT)
+
+
+def _bearing_label(degrees: float) -> str:
+    """Human label for a body-relative bearing (0° ahead, positive = left)."""
+    value = float(degrees)
+    if abs(value) <= 22.5:
+        return "前方"
+    if abs(value) <= 67.5:
+        return "左前" if value > 0 else "右前"
+    if abs(value) <= 112.5:
+        return "左侧" if value > 0 else "右侧"
+    if abs(value) <= 157.5:
+        return "左后" if value > 0 else "右后"
+    return "后方"
+
+
+EXPLORATION_PLAN_PENDING = object()
 
 
 class HostNode:
     """一个上位机实例（单机单机器人）。"""
+
+    complete_exploration_on_map_closure = True
 
     def __init__(self, config: Config) -> None:
         self.config = config
@@ -52,7 +73,7 @@ class HostNode:
         self._connection_lock = threading.RLock()
         self.started_at = time.monotonic()
         self._last_control_tick_time = None
-        self.safety = SafetyCore(config.get("limits"), config.get("safety"))
+        self.safety = SafetyCore(config.get("limits"), config.get("safety"), config.get("nav"))
         self.nav = PointNavigator(self._navigation_config(), config.get("limits"))
         from navigation_core import pure_pursuit as pursuit_module
         self.navigation_source_identity = {
@@ -71,13 +92,8 @@ class HostNode:
         self.frame: Frame | None = None
         self.frame_count = 0
         self.last_frame_wall = 0.0
-        self.map: GridMap | None = None
-        self.map_revision = 0
-        self._map_session = 0
-        #: 地图 payload 与 WS 消息在加载时预编码，避免广播环里对大图做 base64/JSON
-        self._map_payload_cache: dict | None = None
-        self._map_message_json: str | None = None
-        self._map_cache_revision = -1
+        # 地图、预编码缓存与建图线程（Phase 1 起由 MappingControl 持有）
+        self._mapping = MappingControl(self)
         self.scan: list[tuple[float, float]] = []
         self.scan_stamp = 0.0
         self.trail = TrailTracker()
@@ -87,46 +103,35 @@ class HostNode:
         self.link_error = ""
         self.clients = 0
         self._last_nav_state = "idle"
+        # Nav2 速度出口：适配器由 OnboardNode 在 execute 模式按配置创建；
+        # 这里只持有引用与诊断状态。
+        self.nav2_source = None
+        self._nav2_stale = False
+        self._nav2_last_active = False
         self._nav_message_time = 0.0
         self._last_mode: int | None = None
         self._takeover_reported = False
         self._state_missing_reported = False
-        self._last_row_time = 0.0
-        self._last_recorded_nav_path_version = None
+        # 录制启停与 tick 行（Phase 1 起由 RecordingControl 持有）
+        self._recording = RecordingControl(self)
+        # 遥测快照（Phase 1 起由 Telemetry 持有）
+        self._telemetry = Telemetry(self)
         self._closed = False
         self._boot_message = ""
-        # 操作权 / 操作者心跳（导航与使能都依赖它）
-        self.operator_id: int | None = None
-        self.operator_since: float | None = None
-        self.last_operator_activity = 0.0
-        # 姿态切换状态机
-        self.posture_state: dict[str, Any] = {"state": "idle", "action": None,
-                                              "message": "", "since": 0.0}
-        self._posture_cancel = threading.Event()
-        self._estop_recovery_lock = threading.Lock()
-        self._estop_recovery_cancel = threading.Event()
-        self._posture_thread: threading.Thread | None = None
-        self._posture_lock = threading.Lock()
+        # 操作权 / 操作者心跳（Phase 1 起由 OperatorLease 持有，HostNode 保留同名属性）
+        self._operator = OperatorLease(self)
+        # 姿态切换状态机（Phase 1 起由 PostureControl 持有，HostNode 保留同名属性）
+        self._posture = PostureControl(self)
+        # 使能/解除/急停与恢复取消（Phase 1 起由 SafetyGate 持有）
+        self._safety_gate = SafetyGate(self)
         self.version = HOST_UI_VERSION
         self.build_identity = source_fingerprint()
-        self._mapping_thread: threading.Thread | None = None
-        self._mapping_request: dict = {}
-        self._saved_map = None
         self.robot_version = ""
         # 自主探索（前沿探索建图）：只负责选目标，速度仍由 nav + SafetyCore 下发
-        explore_cfg = dict(config.get("explore") or {})
-        # 膨胀半径与导航保持一致（配置只维护 nav.inflate_m 一份）
-        explore_cfg.setdefault("inflate_m", (config.get("nav") or {}).get("inflate_m", 0.30))
-        if (explore_cfg.get("shared_core_enabled", False) or
-                explore_cfg.get("exploration_controller") == "sim_ported"):
-            explore_cfg["inflate_m"] = config.get("nav.inflate_m", 0.45)
-            explore_cfg["arrival_tolerance_m"] = config.get("nav.tolerance_m", 0.30)
+        explore_cfg = self._explorer_config(self.config)
         self.explorer = create_exploration_planner(explore_cfg)
-        self.exploration_state: dict[str, Any] = {
-            "state": "idle", "message": "", "since": time.monotonic(),
-            "frontiers": 0, "goals_visited": 0, "blacklisted": 0,
-            "consecutive_failures": 0, "last_goal": None,
-        }
+        # 探索状态容器（Phase 1 起由 ExplorationControl 持有；tick 编排仍在 Host）
+        self._exploration_ctl = ExplorationControl(self)
         self._exploration_preview: list[list[float]] = []
         self._exploration_preview_time = 0.0
         self.navigation_shadow: dict = {}
@@ -135,6 +140,7 @@ class HostNode:
         self._exploration_failures = 0
         self._exploration_retry_at = 0.0
         self._exploration_observe_until = 0.0
+        self._exploration_fault_since: float | None = None
         self._exploration_wait_started: float | None = None
         self._exploration_wait_signature = None
         self._exploration_wait_message = ""
@@ -143,6 +149,8 @@ class HostNode:
         self._exploration_no_progress_arrivals = 0
         self._start_clearance_revision = None
         self._start_clearance_attempts = 0
+        self._start_escape: dict | None = None
+        self._start_escape_attempts = 0
 
         callbacks = TransportCallbacks(
             on_frame=self._on_frame,
@@ -153,6 +161,8 @@ class HostNode:
         self._transport_token = None
         self._callbacks = callbacks
         self.transport: Transport = NullTransport(None, callbacks)
+        # v4：先把 limits（含加速度）推给执行传输，再允许 arm/发速度。
+        self._refresh_motion_config()
 
         self.add_event("info", "host_start",
                        f"上位机启动，链路={self.link_kind}，配置={config.path or '默认'}")
@@ -172,10 +182,26 @@ class HostNode:
     def _on_event(self, level: str, code: str, message: str) -> None:
         self.add_event(level, code, message)
 
+    @staticmethod
+    def _explorer_config(config):
+        explore_cfg = dict(config.get("explore") or {})
+        # 膨胀半径与导航保持一致（配置只维护 nav.inflate_m 一份）
+        explore_cfg.setdefault("inflate_m", (config.get("nav") or {}).get("inflate_m", 0.30))
+        if (explore_cfg.get("shared_core_enabled", False) or
+                explore_cfg.get("exploration_controller") == "sim_ported"):
+            explore_cfg["inflate_m"] = config.get("nav.inflate_m", 0.45)
+            explore_cfg["arrival_tolerance_m"] = config.get("nav.tolerance_m", 0.30)
+        # 未知区可通行语义跟随 nav 唯一开关，三候选（legacy/shared/sim_ported）
+        # 的选点与规划据此统一；未接线前 legacy 选点与 nav 规划语义分裂。
+        explore_cfg["allow_unknown"] = bool(config.get("nav.allow_unknown", False))
+        return explore_cfg
+
     def _navigation_config(self) -> dict:
         nav = dict(self.config.get("nav") or {})
-        nav["shared_exploration_core_enabled"] = bool(self.config.get("explore.shared_core_enabled", False))
+        nav["shared_exploration_core_enabled"] = bool(self.config.get("explore.shared_core_enabled", True))
         nav["exploration_controller"] = self.config.get("explore.exploration_controller", "legacy")
+        nav["start_inflate_m"] = float(self.config.get("explore.start_inflate_m", 0.0) or 0.0)
+        nav["start_exit_m"] = float(self.config.get("explore.start_exit_m", 0.0) or 0.0)
         return nav
 
     def _on_frame(self, frame: Frame) -> None:
@@ -206,41 +232,7 @@ class HostNode:
         self.frame_rate.tick(now)
 
     def _on_map(self, grid: GridMap) -> None:
-        from .map_identity import attach_identity, is_significant_correction
-
-        with self._lock:
-            previous = self.map
-            attach_identity(grid, session_id=self._map_session,
-                            content_revision=getattr(grid, "content_revision", 0),
-                            map_identity=getattr(grid, "map_identity", "") or None)
-            corrected = is_significant_correction(previous, grid)
-            # Live octomap refreshes every ~1 s; only announce meaningful changes.
-            announce = previous is None
-            if previous is not None:
-                announce = (
-                    previous.width != grid.width
-                    or previous.height != grid.height
-                    or abs(previous.origin[0] - grid.origin[0]) > 1e-3
-                    or abs(previous.origin[1] - grid.origin[1]) > 1e-3
-                    or abs(previous.resolution - grid.resolution) > 1e-9
-                    or (str(getattr(grid, "map_identity", "") or "")
-                        and str(getattr(grid, "map_identity", ""))
-                        != str(getattr(previous, "map_identity", "") or ""))
-                )
-            self.map = grid
-            self.map_revision += 1
-        self._refresh_map_cache()
-        if corrected and self.nav.state in ("following", "aligning"):
-            self.cancel_nav("地图回环/重建校正，已停车等待重规划")
-            self.add_event("warn", "map_correction_replan",
-                           f"地图身份变化：{getattr(grid, 'map_identity', '')} "
-                           f"rev={getattr(grid, 'content_revision', 0)}")
-        if announce:
-            self.add_event("info", "map_loaded",
-                           f"地图已加载：{grid.name} {grid.width}x{grid.height} "
-                           f"@{grid.resolution}m/格 "
-                           f"id={getattr(grid, 'map_identity', '') or '-'} "
-                           f"rev={getattr(grid, 'content_revision', 0)}")
+        self._mapping_control().on_map(grid)
 
     def _on_scan(self, points: list[tuple[float, float]]) -> None:
         with self._lock:
@@ -262,97 +254,117 @@ class HostNode:
             on_scan=guarded(self._on_scan),
         )
 
-    # ------------------------------------------------------------------ 地图
-    def _load_initial_map(self) -> None:
-        path = self.config.get("map.file")
-        if path:
-            self.load_map_file(str(path))
-            return
-        if self.config.get("map.demo", True):
-            try:
-                from .mapstore import demo_map
+    @property
+    def workspace_root(self) -> Path:
+        """工作区根目录；运行期读取模块级 ``REPO_ROOT``，测试可据此重定向。"""
+        return REPO_ROOT
 
-                grid = demo_map()
-                with self._lock:
-                    self.map = grid
-                    self.map_revision += 1
-                self._refresh_map_cache()
-                self.add_event("info", "map_demo",
-                               f"已加载示例地图 {grid.width}x{grid.height}", )
-            except Exception as error:  # 地图模块缺失时不影响启动
-                self.add_event("warn", "map_unavailable", f"示例地图加载失败：{error}")
+    # ------------------------------------------------------------------ 地图
+    # Phase 1：地图状态、预编码缓存与建图线程归 MappingControl；HostNode 保留
+    # 同名可读写属性与门面方法，server / runtime / tick / exploration / 测试的
+    # 调用点零改动。
+    def _mapping_control(self) -> MappingControl:
+        mapping = getattr(self, "_mapping", None)
+        if mapping is None:
+            mapping = MappingControl(self)
+            self._mapping = mapping
+        return mapping
+
+    @property
+    def map(self) -> GridMap | None:
+        return self._mapping_control().grid
+
+    @map.setter
+    def map(self, value: GridMap | None) -> None:
+        self._mapping_control().grid = value
+
+    @property
+    def map_revision(self) -> int:
+        return self._mapping_control().revision
+
+    @map_revision.setter
+    def map_revision(self, value: int) -> None:
+        self._mapping_control().revision = value
+
+    @property
+    def _map_session(self) -> int:
+        return self._mapping_control().session
+
+    @_map_session.setter
+    def _map_session(self, value: int) -> None:
+        self._mapping_control().session = value
+
+    @property
+    def _map_payload_cache(self) -> dict | None:
+        return self._mapping_control().payload_cache
+
+    @_map_payload_cache.setter
+    def _map_payload_cache(self, value: dict | None) -> None:
+        self._mapping_control().payload_cache = value
+
+    @property
+    def _map_message_json(self) -> str | None:
+        return self._mapping_control().message_text
+
+    @_map_message_json.setter
+    def _map_message_json(self, value: str | None) -> None:
+        self._mapping_control().message_text = value
+
+    @property
+    def _map_cache_revision(self) -> int:
+        return self._mapping_control().cache_revision
+
+    @_map_cache_revision.setter
+    def _map_cache_revision(self, value: int) -> None:
+        self._mapping_control().cache_revision = value
+
+    @property
+    def _mapping_thread(self) -> threading.Thread | None:
+        return self._mapping_control().thread
+
+    @_mapping_thread.setter
+    def _mapping_thread(self, value: threading.Thread | None) -> None:
+        self._mapping_control().thread = value
+
+    @property
+    def _mapping_request(self) -> dict:
+        return self._mapping_control().request
+
+    @_mapping_request.setter
+    def _mapping_request(self, value: dict) -> None:
+        self._mapping_control().request = value
+
+    @property
+    def _saved_map(self):
+        return self._mapping_control().saved
+
+    @_saved_map.setter
+    def _saved_map(self, value) -> None:
+        self._mapping_control().saved = value
+
+    def _load_initial_map(self) -> None:
+        self._mapping_control().load_initial()
 
     def load_map(self, grid: GridMap, source: str = "手动导入") -> None:
-        self.stop_all()
-        self._completion_evidence.reset()
-        with self._lock:
-            self._map_session += 1
-            grid.session_id = self._map_session
-            self.map = grid
-            self.map_revision += 1
-            self.trail.reset()
-        self._refresh_map_cache()
-        self.add_event("info", "map_loaded",
-                       f"{source}：{grid.name} {grid.width}x{grid.height} "
-                       f"@{grid.resolution}m/格")
+        self._mapping_control().load(grid, source)
 
     def load_map_file(self, path: str) -> tuple[bool, str]:
-        target = _resolve_path(path)
-        try:
-            from .mapstore import load_map_file
-
-            grid = load_map_file(str(target))
-        except Exception as error:
-            self.add_event("error", "map_error", f"地图加载失败：{error}")
-            return False, str(error)
-        self.load_map(grid, source=f"地图文件 {Path(target).name}")
-        return True, f"已加载地图 {grid.name}"
+        return self._mapping_control().load_file(path)
 
     def set_map_align(self, align: dict) -> None:
-        self.config.update({"map": {"align": align}})
-        with self._lock:
-            self.trail.reset()
-        self.add_event("info", "map_align",
-                       f"地图对齐已更新：x={align.get('x', 0):.2f} y={align.get('y', 0):.2f} "
-                       f"yaw={align.get('yaw_deg', 0):.1f}°")
+        self._mapping_control().set_align(align)
 
     def _refresh_map_cache(self) -> None:
-        """在加载线程里预编码地图（base64 + JSON），广播环只做发送。"""
-        with self._lock:
-            grid = self.map
-            revision = self.map_revision
-        payload = None
-        message = None
-        if grid is not None:
-            payload = grid.to_payload()
-            message = ('{"type":"map","data":'
-                       + json.dumps(payload, ensure_ascii=False,
-                                    separators=(",", ":")) + "}")
-        with self._lock:
-            if revision == self.map_revision:
-                self._map_payload_cache = payload
-                self._map_message_json = message
-                self._map_cache_revision = revision
+        self._mapping_control().refresh_cache()
 
     def map_payload(self) -> dict | None:
-        with self._lock:
-            if (self._map_cache_revision == self.map_revision
-                    and self._map_payload_cache is not None):
-                return self._map_payload_cache
-            return self.map.to_payload() if self.map is not None else None
+        return self._mapping_control().payload()
 
     def map_message_json(self) -> str | None:
-        """返回预编码的 ``{"type":"map","data":...}``，无地图时返回 None。"""
-        with self._lock:
-            if self._map_cache_revision == self.map_revision:
-                return self._map_message_json
-        self._refresh_map_cache()
-        with self._lock:
-            return self._map_message_json
+        return self._mapping_control().message_json()
 
     def map_describe(self) -> dict | None:
-        with self._lock:
-            return self.map.describe() if self.map is not None else None
+        return self._mapping_control().describe()
 
     # ------------------------------------------------------------------ 链路管理
     def connect(self, kind: str | None = None, options: dict | None = None) -> tuple[bool, str]:
@@ -427,6 +439,8 @@ class HostNode:
                 self.map = None
                 self.map_revision += 1
         self.config.update({"link": {"kind": kind, "options": merged_options}})
+        # 新传输对象需要立即收到当前 limits，否则 arm 后首帧会用默认加速度。
+        self._refresh_motion_config()
         self.add_event("info", "link_up", f"已连接链路：{transport.label}")
         return True, f"已连接 {transport.label}"
 
@@ -462,39 +476,51 @@ class HostNode:
         return bool(status.get("connected"))
 
     # ------------------------------------------------------------------ 操作权 / 操作者心跳
+    # Phase 1：租约状态与心跳归 OperatorLease；HostNode 保留读写同义属性，
+    # runtime.py / server.py / 测试的调用点零改动。
+    def _operator_lease(self) -> OperatorLease:
+        """Lazily create the lease for tests that build the node via __new__."""
+        lease = getattr(self, "_operator", None)
+        if lease is None:
+            lease = OperatorLease(self)
+            self._operator = lease
+        return lease
+
+    @property
+    def operator_id(self) -> int | None:
+        return self._operator_lease().id
+
+    @operator_id.setter
+    def operator_id(self, value: int | None) -> None:
+        self._operator_lease().id = value
+
+    @property
+    def operator_since(self) -> float | None:
+        return self._operator_lease().since
+
+    @operator_since.setter
+    def operator_since(self, value: float | None) -> None:
+        self._operator_lease().since = value
+
+    @property
+    def last_operator_activity(self) -> float:
+        return self._operator_lease().last_activity
+
+    @last_operator_activity.setter
+    def last_operator_activity(self, value: float) -> None:
+        self._operator_lease().last_activity = value
+
     def set_operator(self, client_id: int | None) -> None:
-        with self._lock:
-            self.operator_id = client_id
-            self.operator_since = time.monotonic() if client_id is not None else None
-        if client_id is not None:
-            self.last_operator_activity = time.monotonic()
-            self.add_event("info", "operator_claim",
-                           f"客户端 {client_id} 取得操控权（接管需在界面确认）")
+        self._operator_lease().acquire(client_id)
 
     def release_operator(self, client_id: int | None = None) -> tuple[bool, str]:
-        with self._lock:
-            if self.operator_id is None:
-                return True, "当前没有操控者"
-            if client_id is not None and self.operator_id != client_id:
-                return False, "不是当前操控者"
-            previous = self.operator_id
-            self.operator_id = None
-            self.operator_since = None
-        self.stop_all("操控者已离开，自动任务已停止")
-        self.add_event("info", "operator_release", f"客户端 {previous} 释放操控权")
-        return True, "操控权已释放"
+        return self._operator_lease().release(client_id)
 
     def operator_snapshot(self) -> dict:
-        with self._lock:
-            lease_age = (time.monotonic() - self.last_operator_activity
-                         if self.last_operator_activity else None)
-            return {"id": self.operator_id,
-                    "since": self.operator_since,
-                    "clients": self.clients,
-                    "lease_age_s": round(lease_age, 2) if lease_age is not None else None}
+        return self._operator_lease().snapshot()
 
     def note_operator_activity(self) -> None:
-        self.last_operator_activity = time.monotonic()
+        self._operator_lease().note_activity()
 
     def _capability(self, name: str) -> bool:
         try:
@@ -509,219 +535,86 @@ class HostNode:
         except Exception:
             return {"connected": False}
 
+    def _safety_gate_control(self) -> SafetyGate:
+        gate = getattr(self, "_safety_gate", None)
+        if gate is None:
+            gate = SafetyGate(self)
+            self._safety_gate = gate
+        return gate
+
+    @property
+    def _estop_recovery_lock(self):
+        return self._safety_gate_control().estop_recovery_lock
+
+    @property
+    def _estop_recovery_cancel(self):
+        return self._safety_gate_control().estop_recovery_cancel
+
     def arm(self) -> tuple[bool, str]:
-        """请求机载执行层进入自动模式（armed + mode_confirmed）。"""
-        if self.safety.estop:
-            return False, "急停锁存中，先复位急停"
-        status = self._link_status()
-        if not status.get("connected"):
-            return False, "链路未连接，无法使能"
-        if not self._capability("arm"):
-            return False, "当前链路不支持使能；请使用「机载 ROS · SSH」或机载 ROS1"
-        if self.safety.posture_active:
-            return False, "姿态切换进行中，等待完成后再使能"
-        with self._lock:
-            frame = self.frame
-        ready_basic = int(self.config.get("safety.ready_basic", 6))
-        state_timeout = float(self.config.get("safety.state_timeout_s", 0.8))
-        if frame is None or (time.monotonic() - frame.stamp) > state_timeout:
-            return False, "没有新鲜状态反馈，无法使能"
-        if int(frame.basic) != ready_basic:
-            return False, f"机器人当前 basic={frame.basic}，请先站立到力控站立({ready_basic})"
-        self.stop_all("使能前停车")
-        self.note_operator_activity()
-        self.add_event("info", "arm_request", "请求使能：切换到自动模式")
-        timeout = float(self.config.get("posture.timeout_s", 20.0))
-        try:
-            ok, message = self.transport.arm(timeout_s=timeout)
-        except Exception as error:
-            ok, message = False, f"使能异常：{error}"
-        self.add_event("info" if ok else "error", "arm", message)
-        return ok, message
+        return self._safety_gate_control().arm()
 
     def disarm(self) -> tuple[bool, str]:
-        """退出自动模式并请求零速（任何时候都允许）。"""
-        if not self._capability("arm"):
-            return True, "当前链路无自动模式，无需解除"
-        self.stop_all("解除前停车")
-        try:
-            ok, message = self.transport.disarm()
-        except Exception as error:
-            ok, message = False, f"解除异常：{error}"
-        self.add_event("info" if ok else "warn", "disarm", message)
-        return ok, message
+        return self._safety_gate_control().disarm()
 
     # ------------------------------------------------------------------ 姿态切换（纳入安全核心）
+    # Phase 1：状态机、取消事件与线程归 PostureControl；HostNode 保留同名门面与
+    # property，server / OnboardNode / 测试的调用点零改动。
+    @property
+    def posture_state(self) -> dict:
+        return self._posture.state
+
+    @posture_state.setter
+    def posture_state(self, value: dict) -> None:
+        self._posture.state = value
+
+    @property
+    def _posture_cancel(self) -> threading.Event:
+        return self._posture.cancel_event
+
+    @property
+    def _posture_thread(self) -> threading.Thread | None:
+        return self._posture.thread
+
+    @_posture_thread.setter
+    def _posture_thread(self, value: threading.Thread | None) -> None:
+        self._posture.thread = value
+
+    @property
+    def _posture_lock(self):
+        return self._posture.lock
+
     def posture(self, action: str) -> tuple[bool, str]:
-        if action not in ("stand", "lie"):
-            return False, "姿态必须是 stand 或 lie"
-        if self.safety.estop:
-            return False, "急停锁存中，禁止姿态切换"
-        if not self._capability("posture"):
-            return False, "当前链路不支持姿态切换"
-        if not self._link_status().get("connected"):
-            return False, "链路未连接，无法切换姿态"
-        with self._lock:
-            frame = self.frame
-        if frame is None or (time.monotonic() - frame.stamp) > \
-                float(self.config.get("safety.state_timeout_s", 0.8)):
-            return False, "没有新鲜状态反馈，无法切换姿态"
-        if action == "stand" and int(frame.basic) != 1:
-            return False, f"只有趴下状态(basic=1)才能起立，当前 basic={frame.basic}"
-        if action == "lie" and int(frame.basic) != 6:
-            return False, f"只有站立状态(basic=6)才能趴下，当前 basic={frame.basic}"
-        with self._posture_lock:
-            if self.posture_state.get("state") == "pending":
-                return False, "已有姿态切换正在进行"
-            self.stop_all("姿态切换前停车")
-            self.nav.cancel("姿态切换，导航取消")
-            self.safety.begin_posture(action)
-            self._posture_cancel.clear()
-            self.posture_state = {"state": "pending", "action": action,
-                                  "message": "正在切换，请勿操作", "since": time.monotonic()}
-            self.note_operator_activity()
-            self._posture_thread = threading.Thread(
-                target=self._run_posture, args=(action,), daemon=True)
-            self._posture_thread.start()
-        self.add_event("info", "posture_request",
-                       f"请求{'起立' if action == 'stand' else '趴下'}，运动已锁定")
-        return True, f"正在{'起立' if action == 'stand' else '趴下'}…"
+        return self._posture.request(action)
 
     def _run_posture(self, action: str) -> None:
-        timeout = float(self.config.get("posture.timeout_s", 20.0))
-        try:
-            ok, message = self.transport.set_posture(
-                action, cancel=self._posture_cancel, timeout_s=timeout)
-        except Exception as error:
-            ok, message = False, f"姿态切换异常：{error}"
-        cancelled = self._posture_cancel.is_set()
-        self.safety.end_posture()
-        with self._posture_lock:
-            if cancelled:
-                self.posture_state = {"state": "cancelled", "action": action,
-                                      "message": "姿态切换已取消", "since": time.monotonic()}
-            elif ok:
-                self.posture_state = {"state": "ok", "action": action,
-                                      "message": message, "since": time.monotonic()}
-            else:
-                self.posture_state = {"state": "failed", "action": action,
-                                      "message": message, "since": time.monotonic()}
-        level = "info" if ok and not cancelled else ("warn" if cancelled else "error")
-        self.add_event(level, "posture", message)
+        self._posture.run(action)
 
     def cancel_posture(self, reason: str = "操作者取消姿态切换") -> tuple[bool, str]:
-        with self._posture_lock:
-            if self.posture_state.get("state") != "pending":
-                return True, "没有进行中的姿态切换"
-            self._posture_cancel.set()
-            self.posture_state["message"] = "已请求取消，等待机载姿态动作结束；运动保持锁定"
-        self.add_event("warn", "posture_cancel", reason)
-        return True, "已请求取消，等待机载动作结束"
+        return self._posture.cancel(reason)
 
     # ------------------------------------------------------------------ 急停
     def engage_estop(self, reason: str = "手动急停") -> tuple[bool, str]:
-        with self._lock:
-            self._estop_recovery_cancel.set()
-            self._posture_cancel.set()
-            self.safety.engage_estop(reason)
-        self.nav.cancel("急停触发，导航取消")
-        self.stop_all("急停：零速")
-        detail = ""
-        if (self._capability("vendor_estop")
-                and bool(self.config.get("safety.vendor_estop_on_estop", True))):
-            try:
-                ok, detail = self.transport.emergency_stop()
-                if not ok:
-                    detail = f"厂商急停未确认：{detail}"
-            except Exception as error:
-                detail = f"厂商急停发送异常：{error}"
-        message = "急停已锁存，所有运动指令被拦截"
-        if detail:
-            message += f"；{detail}"
-        self.add_event("error", "estop", f"急停已触发：{reason}｜{detail or '仅软件零速'}")
-        return True, message
+        return self._safety_gate_control().engage_estop(reason)
 
     def reset_estop(self, hold_s: float | None = None,
                     recover_protection: bool = False) -> tuple[bool, str]:
-        required = float(self.config.get("safety.estop_reset_hold_s", 1.2))
-        try:
-            held = float(hold_s)
-        except (TypeError, ValueError):
-            held = 0.0
-        if not math.isfinite(held) or held < required:
-            return False, f"急停复位需长按至少 {required:.1f} 秒"
-        # A reloaded UI may have lost its local latch while the bridge retains it.
-        # Onboard transport can clear the bridge latch, so do not short-circuit
-        # just because the local SafetyCore latch is already clear.
-        reset_transport_probe = getattr(self.transport, "reset_estop", None)
-        if (not self.safety.estop and self.link_kind != "ssh_ros"
-                and not callable(reset_transport_probe)):
-            return True, "急停未锁存"
-        if not self._estop_recovery_lock.acquire(False):
-            return False, "急停恢复正在进行"
-        try:
-            with self._lock:
-                self._estop_recovery_cancel.clear()
-                if self.link_kind == "ssh_ros" and not self.safety.estop:
-                    self.safety.engage_estop("机载急停恢复中")
-                transport = self.transport
-            self.stop_all("急停恢复前停车，取消旧任务")
-            reset_transport = getattr(transport, "reset_estop", None)
-            message = "急停已复位，需重新按住方向键才可运动"
-            if self.link_kind == "ssh_ros" and not callable(reset_transport):
-                return False, "当前链路缺少机载急停恢复接口，请更新后重试"
-            if callable(reset_transport):
-                try:
-                    result = (reset_transport(recover_protection=recover_protection,
-                                              cancel=self._estop_recovery_cancel)
-                              if self.link_kind == "ssh_ros" else reset_transport())
-                    if isinstance(result, tuple):
-                        ok, message = result
-                        if not ok:
-                            self.add_event("error", "estop_reset_failed", message)
-                            return False, message
-                    elif self.link_kind == "ssh_ros":
-                        return False, "缺少机载恢复确认，急停保持锁存"
-                except Exception as error:
-                    message = f"机载急停恢复失败，急停保持锁存。{error}"
-                    self.add_event("error", "estop_reset_failed", message)
-                    return False, message
-            with self._lock:
-                if self._estop_recovery_cancel.is_set() or self.transport is not transport:
-                    return False, "恢复已被新的急停取消"
-                self.safety.reset_estop()
-            self.add_event("info", "estop_reset", message)
-            return True, message
-        finally:
-            self._estop_recovery_lock.release()
+        return self._safety_gate_control().reset_estop(hold_s, recover_protection)
 
     def set_teleop(self, linear: float, angular: float, deadman: bool) -> tuple[bool, str]:
-        if self.safety.estop:
-            return False, "急停锁存中，先复位急停"
-        if self.safety.posture_active:
-            return False, "姿态切换进行中，禁止手动操控"
-        self.note_operator_activity()
-        self.safety.set_teleop(linear, angular, deadman)
-        if deadman and (abs(linear) > 1e-6 or abs(angular) > 1e-6):
-            if self.nav.state in ("following", "aligning"):
-                self.nav.cancel("手动接管，导航取消")
-                self.add_event("info", "nav_cancel", "手动接管，导航已取消")
-            if self.exploration_state.get("state") == "active":
-                self._exploration_goal = None
-                self._set_exploration("paused", "手动接管，探索暂停", time.monotonic())
-                self.add_event("warn", "exploration_paused",
-                               "手动接管，自主探索已暂停（可点「继续探索」恢复）")
-        return True, ""
+        return self._safety_gate_control().teleop(linear, angular, deadman)
 
     def stop_all(self, reason: str = "操作者立即停车") -> tuple[bool, str]:
         self.safety.release_teleop()
         self.safety.clear_nav()
         if self.nav.state in ("following", "aligning"):
-            self.nav.cancel("操作者立即停车")
+            self.nav.cancel(reason)
         if self.exploration_state.get("state") in ("active", "paused"):
-            self._set_exploration("cancelled", "操作者立即停车，探索已取消", time.monotonic())
+            # Use the caller's reason: a software fault must not be reported as
+            # an operator stop, or the field log blames the operator for it.
+            message = reason + "，探索已取消"
+            self._set_exploration("cancelled", message, time.monotonic())
             self._exploration_preview = []
-            self.add_event("warn", "exploration_cancel", "操作者立即停车，探索已取消")
+            self.add_event("warn", "exploration_cancel", message)
         self.add_event("warn", "stop", reason)
         return True, "已发送零速指令"
 
@@ -730,21 +623,43 @@ class HostNode:
             self.trail.reset()
         self.add_event("info", "trail_clear", "轨迹已清除")
 
+    def _refresh_motion_config(self):
+        limits = self.config.get("limits")
+        self.safety.update_config(limits, self.config.get("safety"), self.config.get("nav"))
+        self.nav.update_config(self._navigation_config(), limits)
+        # v4：加速度以 limits.* 为唯一来源。执行传输把该值随速度帧送到桥；
+        # 其他传输不支持时保持原行为。
+        setter = getattr(self.transport, "set_motion_limits", None)
+        if callable(setter):
+            setter(limits)
+
     def set_limits(self, patch: dict) -> tuple[bool, str]:
         if not isinstance(patch, dict):
             return False, "参数格式错误"
         allowed = {"max_forward_m_s", "max_reverse_m_s", "max_yaw_rad_s",
+                   "max_accel_m_s2", "max_yaw_accel_rad_s2",
                    "teleop_linear_m_s", "teleop_angular_rad_s"}
-        limits_patch = {key: value for key, value in patch.items() if key in allowed}
-        if not limits_patch:
+        nav_fields = {"nav_max_speed_m_s": "max_speed_m_s", "nav_max_yaw_rad_s": "max_yaw_rad_s"}
+        update = {
+            "limits": {key: value for key, value in patch.items() if key in allowed},
+            "nav": {nav_fields[key]: value for key, value in patch.items() if key in nav_fields},
+        }
+        if not any(update.values()):
             return False, "没有可更新的限幅字段"
-        warnings = self.config.update({"limits": limits_patch})
-        self.safety.update_config(self.config.get("limits"), self.config.get("safety"))
-        self.nav.update_config(self._navigation_config(), self.config.get("limits"))
+        with getattr(self, "_mission_lock", self._lock):
+            candidate = Config(self.config.to_dict(), path=self.config.path)
+            warnings = candidate.update(update)
+            if candidate.path:
+                try:
+                    candidate.save()
+                except OSError as error:
+                    return False, f"限幅保存失败：{error}"
+            self.config.update(update)
+            self._refresh_motion_config()
         message = "限幅已更新"
         if warnings:
             message += "（" + "；".join(warnings) + "）"
-        self.add_event("info", "limits", message + f"：{limits_patch}")
+        self.add_event("info", "limits", message, limits=update["limits"], nav=update["nav"])
         return True, message
 
     # ------------------------------------------------------------------ 导航
@@ -759,63 +674,14 @@ class HostNode:
                     patch[key] = value
         if patch:
             self.config.update({"limits": patch})
-            self.safety.update_config(self.config.get("limits"), self.config.get("safety"))
-            self.nav.update_config(self._navigation_config(), self.config.get("limits"))
+            self._refresh_motion_config()
             self.add_event("info", "execution_limits", "速度已按机载执行限幅同步", limits=patch)
 
     def set_mapping(self, running: bool) -> tuple[bool, str]:
-        if not self._capability("mapping"):
-            return False, "当前链路不支持机载建图控制"
-        with self._lock:
-            if self._mapping_thread is not None and self._mapping_thread.is_alive():
-                return False, "建图操作正在执行"
-            self.stop_all()
-            self._completion_evidence.reset()
-            if running:
-                self._map_session += 1
-            self._mapping_request = {"state": "starting" if running else "stopping",
-                                     "message": "正在启动建图" if running else "正在停止建图"}
-            transport = self.transport
-
-            def run():
-                try:
-                    ok, message = transport.set_mapping(running)
-                except Exception as error:
-                    ok, message = False, str(error)
-                with self._lock:
-                    self._mapping_request = {} if ok else {"state": "failed", "message": message}
-                self.add_event("info" if ok else "error", "mapping", message)
-
-            self._mapping_thread = threading.Thread(target=run, name="mapping-control", daemon=True)
-            self._mapping_thread.start()
-        return True, "建图请求已提交"
+        return self._mapping_control().set_mapping(running)
 
     def save_map(self) -> tuple[bool, str]:
-        from .mapstore import save_map_bundle
-
-        with self._lock:
-            if self.map is None:
-                return False, "没有地图可以保存"
-            grid = GridMap.from_payload(self.map.to_payload())
-            provenance = {
-                "source_stamp": getattr(self.map, "source_stamp", None),
-                "map_session": getattr(self.map, "session_id", self._map_session),
-                "source_frame": self.map.name,
-                "map_revision": self.map_revision,
-                "host_ui_version": self.version,
-                "link_kind": self.link_kind,
-            }
-        directory = REPO_ROOT / "host_ui/maps" / (time.strftime("mapped_%Y%m%d_%H%M%S")
-                                                 + "_" + uuid.uuid4().hex[:6])
-        try:
-            target = save_map_bundle(grid, directory, provenance)
-        except (OSError, ValueError, TypeError) as error:
-            message = f"地图保存失败：{error}"
-            self.add_event("error", "map_save_failed", message)
-            return False, message
-        self._saved_map = str(target)
-        self.add_event("info", "map_saved", f"地图已保存：{target}")
-        return True, str(target)
+        return self._mapping_control().save_map()
 
     def map_pose(self, link_status: dict | None = None) -> tuple[float, float, float] | None:
         if self.link_kind == "ssh_ros":
@@ -838,6 +704,10 @@ class HostNode:
             return transform_pose(self.frame.position[0], self.frame.position[1],
                                   self.frame.yaw_deg, align)
 
+    def _nav2_active(self) -> bool:
+        """Nav2 速度出口是否接管本周期的速度建议（默认关闭）。"""
+        return False
+
     def set_goal(self, x: float, y: float, yaw_deg: float | None = None) -> tuple[bool, str]:
         if self.safety.estop:
             return False, "急停锁存中，无法启动导航"
@@ -854,10 +724,27 @@ class HostNode:
         ok, message = self._submit_goal(float(x), float(y), yaw_deg, pose)
         if ok:
             self.note_operator_activity()
+            # Nav2 模式下，同一目标也下发给容器内 Nav2（动作服务器）。
+            # 此时任务刚被准入、尚未变成 running，不能复用 _nav2_active()。
+            source = getattr(self, "nav2_source", None)
+            if (source is not None and getattr(self, "motion_output_enabled", False)
+                    and self.config.get("nav.motion_source") == "nav2"):
+                source.discard_result()  # 新目标丢弃上一目标的残留结果
+                if source.send_goal(float(x), float(y), yaw_deg):
+                    message = "nav2:" + message
+                else:
+                    self.add_event("warn", "nav2_send_failed",
+                                   "Nav2 目标下发失败（relay 未连接），仍按本机规划跟踪")
+            # The planner may have moved the endpoint inside the arrival
+            # tolerance; record what is actually being tracked.
+            effective = self.nav.snapshot().goal
             self.add_event("info", "nav_start",
-                           f"导航目标 ({x:.2f}, {y:.2f})：{message}")
+                           f"导航目标 ({x:.2f}, {y:.2f})：{message}",
+                           effective_goal=effective)
         else:
-            self.add_event("warn", "nav_error", f"导航规划失败：{message}")
+            self.add_event("warn", "nav_error", f"导航规划失败：{message}",
+                           goal_diagnosis=self.nav.last_goal_diagnosis,
+                           start_diagnosis=self.nav.last_start_diagnosis)
         return ok, message
 
     def _submit_goal(self, x: float, y: float, yaw_deg: float | None,
@@ -886,13 +773,23 @@ class HostNode:
         return [[round(px, 3), round(py, 3)] for px, py in self.nav.snapshot().path]
 
     # ------------------------------------------------------------------ 自主探索
+    def _exploration_state_machine(self) -> ExplorationControl:
+        control = getattr(self, "_exploration_ctl", None)
+        if control is None:
+            control = ExplorationControl(self)
+            self._exploration_ctl = control
+        return control
+
+    @property
+    def exploration_state(self) -> dict:
+        return self._exploration_state_machine().state
+
+    @exploration_state.setter
+    def exploration_state(self, value: dict) -> None:
+        self._exploration_state_machine().state = value
+
     def _set_exploration(self, state: str, message: str, now: float | None = None) -> None:
-        with self._lock:
-            self.exploration_state.update(
-                state=state, message=str(message),
-                since=time.monotonic() if now is None else float(now))
-            if state in ("idle", "completed", "failed", "cancelled"):
-                self._exploration_goal = None
+        self._exploration_state_machine().set_state(state, message, now)
 
     def _mapping_unavailable(self, status: dict | None = None) -> bool:
         """建图/定位是否不可用（只对声明了 mapping 能力的链路生效）。"""
@@ -919,15 +816,7 @@ class HostNode:
         return bool((status.get("map_health") or {}).get("valid"))
 
     def exploration_snapshot(self) -> dict:
-        with self._lock:
-            payload = dict(self.exploration_state)
-            payload["frontiers_preview"] = [list(point) for point in self._exploration_preview]
-        payload["since"] = round(payload.get("since") or 0.0, 3)
-        payload["algorithm"] = ("sim_ported" if self.config.get("explore.exploration_controller") == "sim_ported"
-                                else "unified_frontier_v1" if hasattr(self.explorer, "core") else "host_baseline")
-        if payload.get("last_goal"):
-            payload["last_goal"] = [round(float(v), 3) for v in payload["last_goal"]]
-        return payload
+        return self._exploration_state_machine().snapshot()
 
     def evaluate_navigation_shadow(self) -> dict:
         """Compare planners on copied live inputs; never enter the execution chain."""
@@ -970,93 +859,30 @@ class HostNode:
 
     def start_exploration(self) -> tuple[bool, str]:
         """开始/继续自主探索：由前沿算法选目标，导航链路自动前往。"""
-        if not bool(self.config.get("explore.enabled", True)):
-            return False, "配置已禁用自主探索"
-        if self.safety.estop:
-            return False, "急停锁存中，无法开始探索"
-        if self.safety.posture_active or self.posture_state.get("state") == "pending":
-            return False, "姿态切换进行中，等待完成后再探索"
-        if not self.link_up():
-            return False, "链路未连接，无法开始探索"
-        with self._lock:
-            grid = self.map
-        if grid is None:
-            return False, "没有地图，无法探索；请先启动建图"
-        status = self._link_status()
-        if self._mapping_unavailable(status):
-            return False, "建图未运行且定位无效，请先启动建图"
-        if not self._navigation_map_ready(status):
-            return False, "实时地图缺失或过期，请等待建图更新"
-        pose = self.map_pose()
-        if pose is None:
-            return False, "地图定位不可用或过期，请先启动建图并等待定位"
-        execution = self._execution_summary(status)
-        if execution.get("armed") is not True or execution.get("mode_confirmed") is not True:
-            return False, "未使能（自动模式），请先站立并点击「使能」"
-        state = self.exploration_state.get("state")
-        resume = state == "paused"
-        if not resume:
-            self.explorer.reset()
-            self._exploration_failures = 0
-            with self._lock:
-                self.exploration_state.update(
-                    goals_visited=0, blacklisted=0, consecutive_failures=0,
-                    last_goal=None, frontiers=0)
-            self._exploration_preview = []
-            self._exploration_last_arrival_pose = None
-            self._exploration_no_progress_arrivals = 0
-        self._exploration_goal = None
-        self._exploration_retry_at = 0.0
-        self._exploration_observe_until = 0.0
-        self._exploration_wait_started = None
-        self._exploration_wait_signature = None
-        self._start_clearance_revision = None
-        self._start_clearance_attempts = 0
-        self._completion_evidence.reset()
-        self._set_exploration("active", "继续探索中" if resume else "探索中")
-        self.note_operator_activity()
-        self.add_event("info", "exploration_start",
-                       "继续自主探索" if resume else "开始自主探索建图")
-        return True, "继续探索" if resume else "已开始自主探索"
+        return self._exploration_state_machine().start()
 
     def stop_exploration(self, reason: str = "操作者停止探索") -> tuple[bool, str]:
-        state = self.exploration_state.get("state")
-        if state not in ("active", "paused", "waiting_for_map_clearance"):
-            return True, "当前没有进行中的探索"
-        self.nav.cancel(reason)
-        self.safety.clear_nav()
-        self._set_exploration("cancelled", reason)
-        self._exploration_preview = []
-        self.add_event("warn", "exploration_cancel", reason)
-        return True, reason
+        return self._exploration_state_machine().stop(reason)
 
     def _emit_exploration_error(self, message: str) -> None:
         """前沿计算异常限频上报（1 次 / 5 s）。"""
-        now = time.monotonic()
-        if now - getattr(self, "_exploration_error_time", 0.0) < 5.0:
-            return
-        self._exploration_error_time = now
-        self.add_event("warn", "exploration_error", message)
+        self._exploration_state_machine().emit_error(message)
 
     def _refresh_exploration_preview(self, now: float, force: bool = False) -> None:
         """前沿预览 1 Hz 刷新（避免每次 tick 都做全图扫描）。"""
-        if not force and now - self._exploration_preview_time < 1.0:
-            return
-        self._exploration_preview_time = now
-        with self._lock:
-            grid = self.map
-        if grid is None:
-            self._exploration_preview = []
-            return
-        try:
-            self._exploration_preview = self.explorer.frontiers_preview(grid, 200)
-            stats = self.explorer.stats()
-        except Exception as error:  # 算法异常不能拖死控制环
-            self._emit_exploration_error(f"前沿计算失败：{error}")
-            return
-        with self._lock:
-            self.exploration_state["frontiers"] = int(stats.get("frontiers") or 0)
-            self.exploration_state["blacklisted"] = int(stats.get("blacklisted") or 0)
+        self._exploration_state_machine().refresh_preview(now, force)
+
+    def _exploration_plan(self, grid, pose, now, shared=False):
+        if shared:
+            return self.explorer.step(grid, pose, now)
+        xy = pose if self.config.get("explore.exploration_controller") == "sim_ported" else pose[:2]
+        return self.explorer.next_goal(grid, xy, now)
+
+    def _submit_exploration_goal(self, target, pose):
+        return self._submit_goal(target[0], target[1], None, pose)
+
+    def _defer_frontier_failure(self, goal, now):
+        return False
 
     def _exploration_tick(self, now: float, pose: tuple[float, float, float] | None,
                           link_up: bool, status: dict) -> None:
@@ -1065,6 +891,7 @@ class HostNode:
         if state not in ("active", "paused", "waiting_for_map_clearance"):
             return
         reason = ""
+        transient = ""
         if self.safety.estop:
             reason = "急停锁存，探索已取消"
         elif self.safety.posture_active:
@@ -1072,14 +899,36 @@ class HostNode:
         elif not link_up:
             reason = "链路断开，探索已取消"
         elif pose is None:
-            reason = "地图定位失效，探索已取消"
+            transient = "地图定位失效"
         elif self._operator_stale(now):
             reason = "操作者心跳超时，探索已取消"
         elif self._mapping_unavailable(status):
             reason = "建图已停止且定位无效，探索已取消"
         elif not self._navigation_map_ready(status):
-            reason = "实时地图过期，探索已取消"
+            transient = "实时地图过期"
+        if not reason and transient:
+            # A single stale pose/map sample must not kill the mission: stop
+            # motion at once, but keep the exploration through a short grace
+            # window and only cancel if the fault persists.
+            if self._exploration_fault_since is None:
+                self._exploration_fault_since = now
+                self.add_event("warn", "exploration_transient_fault",
+                               transient + "（短暂，等待恢复）",
+                               link_connected=status.get("connected"),
+                               state_age_s=status.get("last_frame_age_s"),
+                               localization=dict(status.get("localization") or {}),
+                               map_health=dict(status.get("map_health") or {}))
+            if now - self._exploration_fault_since < 1.0:
+                self.nav.cancel(transient + "，导航暂停等待恢复")
+                self.safety.clear_nav()
+                self.exploration_state["message"] = transient + "，等待恢复"
+                return
+            reason = transient + "，探索已取消"
+        elif not reason and self._exploration_fault_since is not None:
+            self._exploration_fault_since = None
+            self.add_event("info", "exploration_fault_recovered", "定位或地图输入恢复，探索继续")
         if reason:
+            self._exploration_fault_since = None
             self.nav.cancel(reason)
             self.safety.clear_nav()
             self._set_exploration("cancelled", reason, now)
@@ -1149,6 +998,9 @@ class HostNode:
                                self.exploration_state["message"])
                 return
         elif goal is not None and nav_state in ("blocked", "stuck"):
+            if self._defer_frontier_failure(goal, now):
+                self._exploration_goal = None
+                return
             self.explorer.blacklist(goal[0], goal[1], nav_state, now)
             self._exploration_goal = None
             self._exploration_failures += 1
@@ -1184,9 +1036,10 @@ class HostNode:
                 self.add_event("error", "exploration_failed", "地图不可用，探索中止")
                 return
             try:
-                explorer_pose = (pose if self.config.get("explore.exploration_controller") == "sim_ported"
-                                 else pose_xy)
-                target = self.explorer.next_goal(grid, explorer_pose, now)
+                target = self._exploration_plan(grid, pose, now)
+                if target is EXPLORATION_PLAN_PENDING:
+                    self._exploration_retry_at = now
+                    return
             except Exception as error:  # 算法异常不能拖死控制环
                 self._set_exploration("failed", f"前沿计算失败：{error}", now)
                 self.add_event("error", "exploration_failed", f"前沿计算失败：{error}")
@@ -1212,13 +1065,19 @@ class HostNode:
                              if why == "no_frontiers" and has_free_space and not open_edge else False)
                 if why != "no_frontiers" or not has_free_space or open_edge:
                     self._completion_evidence.reset()
-                if why == "no_frontiers" and confirmed:
+                if why == "no_frontiers" and confirmed and self.complete_exploration_on_map_closure:
                     message = "当前地图已无未知边界，探索完成"
                     self._set_exploration("completed", message, now)
                     self._exploration_preview = []
                     self.add_event("info", "exploration_complete", message)
                 else:
                     messages = {
+                        "start_blocked":
+                            "机器人起点被占据或进入障碍膨胀区；停车等待地图清障",
+                        "start_out_of_map":
+                            "机器人定位在地图范围外；停车等待定位和地图更新",
+                        "invalid_pose":
+                            "定位无效；停车等待定位恢复",
                         "no_candidates":
                             "仍有未知边界，但当前没有安全候选；保持探索并等待地图更新",
                         "waiting_for_map":
@@ -1228,17 +1087,23 @@ class HostNode:
                     }
                     message = messages.get(
                         why, "暂无可执行前沿；保持探索并等待地图更新")
+                    planning_status = stats.get("planning_status")
+                    if why == "start_blocked" and planning_status == "insufficient_observations":
+                        message = "机器人起点尚未观测为空闲；停车等待地图更新"
+                    elif why == "start_blocked" and planning_status == "start_out_of_map":
+                        message = messages["start_out_of_map"]
                     self.exploration_state["message"] = message
                     if self._exploration_wait_message != message:
                         self._exploration_wait_message = message
                         self.add_event("info", "exploration_waiting", message,
-                                       reason=why, elapsed_s=round(elapsed, 1))
+                                       reason=why, planning_status=planning_status,
+                                       elapsed_s=round(elapsed, 1))
                 return
             self._exploration_wait_started = None
             self._exploration_wait_signature = None
             self._exploration_wait_message = ""
             self._completion_evidence.reset()
-            ok, message = self._submit_goal(target[0], target[1], None, pose)
+            ok, message = self._submit_exploration_goal(target, pose)
             if ok:
                 self._exploration_goal = (float(target[0]), float(target[1]))
                 with self._lock:
@@ -1247,6 +1112,8 @@ class HostNode:
                 self.add_event("info", "exploration_goal",
                                f"探索目标 ({target[0]:.2f}, {target[1]:.2f})：{message}")
             else:
+                if self._defer_frontier_failure(target, now):
+                    return
                 self.explorer.blacklist(target[0], target[1], "plan_failed", now)
                 self._exploration_failures += 1
                 with self._lock:
@@ -1265,45 +1132,34 @@ class HostNode:
         self._refresh_exploration_preview(now)
 
     # ------------------------------------------------------------------ 录制
+    def _recording_control(self) -> RecordingControl:
+        recording = getattr(self, "_recording", None)
+        if recording is None:
+            recording = RecordingControl(self)
+            self._recording = recording
+        return recording
+
+    @property
+    def _last_recorded_nav_path_version(self):
+        return self._recording_control().last_nav_path_version
+
+    @_last_recorded_nav_path_version.setter
+    def _last_recorded_nav_path_version(self, value) -> None:
+        self._recording_control().last_nav_path_version = value
+
+    @property
+    def _last_row_time(self):
+        return self._recording_control().last_row_time
+
+    @_last_row_time.setter
+    def _last_row_time(self, value) -> None:
+        self._recording_control().last_row_time = value
+
     def start_recording(self, prefix: str = "session") -> tuple[bool, str]:
-        if self.recorder.active:
-            return True, "录制已在进行"
-        metadata = {
-            "link": self.link_kind,
-            "host_ui_version": self.version,
-            "host_build_identity": self.build_identity,
-            "limits": self.config.get("limits"),
-            "safety": self.config.get("safety"),
-            "map": self.map_describe(),
-            "map_align": self.config.get("map.align"),
-            "navigation_config": self.config.get("nav"),
-            "navigation_source_identity": self.navigation_source_identity,
-            "navigation_units": {"distance": "m", "host_yaw": "deg", "time": "s"},
-            "pose_frame_convention": {"odometry": "odom", "localized_pose": "map"},
-            "navigation_trace": {
-                "file": "navigation.jsonl",
-                "schema": "lite2-navigation-tick-v1",
-                "sampling": "each host control tick while navigation is active",
-                "clock_domains": ["host_wall", "host_monotonic", "robot_ros_time"],
-                "imu_capture": "latest available sensor_msgs/Imu samples with source stamps",
-            },
-        }
-        try:
-            directory = self.recorder.start(metadata, prefix=prefix)
-        except Exception as error:
-            self.add_event("error", "record_error", f"录制启动失败：{error}")
-            return False, str(error)
-        self._last_recorded_nav_path_version = None
-        self.add_event("info", "record_start", f"开始录制：{directory.name}")
-        return True, f"开始录制 {directory}"
+        return self._recording_control().start(prefix)
 
     def stop_recording(self) -> tuple[bool, str]:
-        if not self.recorder.active:
-            return True, "当前没有录制任务"
-        directory = self.recorder.stop()
-        self._last_recorded_nav_path_version = None
-        self.add_event("info", "record_stop", f"录制结束：{directory}")
-        return True, f"录制已停止：{directory}"
+        return self._recording_control().stop()
 
     # ------------------------------------------------------------------ 仿真调试
     def simulate(self, joystick: Any = None, link: Any = None) -> tuple[bool, str]:
@@ -1325,26 +1181,29 @@ class HostNode:
 
     def _operator_stale(self, now: float) -> bool:
         """操作者心跳超时（导航/自动运动的安全前提）。"""
-        if not bool(self.config.get("safety.require_operator", True)):
-            return False
-        timeout = float(self.config.get("safety.nav_operator_timeout_s", 2.5))
-        if self.last_operator_activity <= 0:
-            return True
-        return (now - self.last_operator_activity) > timeout
+        return self._operator_lease().stale(
+            now,
+            bool(self.config.get("safety.require_operator", True)),
+            float(self.config.get("safety.nav_operator_timeout_s", 2.5)))
 
     # ------------------------------------------------------------------ 控制 tick
     def _shared_frontier_tick(self, now, pose):
         """Execution glue only; shared core owns selection and failure memory."""
+        if self._start_escape is not None:
+            self._tick_start_escape(now, pose)
+            return
         waiting_clearance = self.exploration_state.get("state") == "waiting_for_map_clearance"
         with self._lock:
             grid = self.map
             map_revision = self.map_revision
+        max_attempts = int(self.config.get("explore.start_clearance_max_attempts", 5))
         if waiting_clearance:
-            max_attempts = int(self.config.get("explore.start_clearance_max_attempts", 5))
             changed = map_revision != self._start_clearance_revision
-            if not changed and (self._start_clearance_attempts >= max_attempts or
-                                now < self._exploration_retry_at):
-                if self._start_clearance_attempts >= max_attempts:
+            retry_exhausted = self._start_clearance_attempts >= max_attempts
+            continuous = not self.complete_exploration_on_map_closure
+            if ((not changed or retry_exhausted) and now < self._exploration_retry_at
+                    or (retry_exhausted and not continuous)):
+                if retry_exhausted and not continuous:
                     self.exploration_state["message"] = (
                         "起点清障重试达到上限；保持停止，等待人工继续或处置")
                 self.safety.clear_nav()
@@ -1352,12 +1211,7 @@ class HostNode:
                 return
             if changed:
                 self._start_clearance_revision = map_revision
-            if self._start_clearance_attempts >= max_attempts:
-                self.exploration_state["message"] = (
-                    "起点清障重试达到上限；保持停止，等待人工继续或处置")
-                self.safety.clear_nav()
-                return
-            self._start_clearance_attempts += 1
+            self._start_clearance_attempts = min(max_attempts, self._start_clearance_attempts + 1)
             self._exploration_retry_at = now + float(
                 self.config.get("explore.start_clearance_retry_s", 1.0))
         elif now < self._exploration_retry_at:
@@ -1372,8 +1226,10 @@ class HostNode:
                 self._exploration_goal = None
                 self._exploration_observe_until = now + float(self.config.get("explore.observation_wait_s", 3.0))
             elif self.nav.state in ("blocked", "stuck"):
+                goal, self._exploration_goal = self._exploration_goal, None
+                if self._defer_frontier_failure(goal, now):
+                    return
                 event = "failed" if self.nav.state == "blocked" else "stalled"
-                self._exploration_goal = None
         if event is not None:
             # Consume transition once, before a stationary observation dwell.
             self.explorer.core.suppress(self.explorer.core.goal,
@@ -1389,7 +1245,10 @@ class HostNode:
             # PointNavigator still checks updated map geometry every tick and
             # reports blocked/stuck, which triggers the failure branch above.
             return
-        decision = self.explorer.step(grid, pose, now)
+        decision = self._exploration_plan(grid, pose, now, shared=True)
+        if decision is EXPLORATION_PLAN_PENDING:
+            self._exploration_retry_at = now
+            return
         self.exploration_state.update(frontiers=int(decision.get("raw_frontiers", 0)),
                                       blacklisted=decision.get("suppressed", 0),
                                       shared_core=decision)
@@ -1400,18 +1259,52 @@ class HostNode:
             self._exploration_goal = None
             self.exploration_state["message"] = "共享探索：" + decision["reason"]
             if decision["status"] == "map_complete":
-                self._set_exploration("completed", "共享探索：闭合已知地图经多次新地图确认")
+                if self.complete_exploration_on_map_closure:
+                    self._set_exploration("completed", "共享探索：闭合已知地图经多次新地图确认")
+                else:
+                    self._set_exploration("active", "当前地图暂无可达前沿，停车等待新观测", now)
+                    self._exploration_retry_at = now + 3.0
+                return
             if decision["status"] == "start_blocked":
                 self.nav.cancel("起点安全检查失败，等待地图清障")
                 self.safety.clear_nav()
                 self._start_clearance_revision = map_revision
                 self._start_clearance_attempts = max(1, self._start_clearance_attempts)
-                self._exploration_retry_at = now + float(
-                    self.config.get("explore.start_clearance_retry_s", 1.0))
-                self._set_exploration("waiting_for_map_clearance",
-                                      "起点受阻，机器人保持停止；等待新地图并重新核验完整膨胀区")
-                self.add_event("warn", "shared_frontier_start_blocked", "共享探索起点受阻，保持停止并等待地图证据",
-                               diagnosis=decision.get("start_diagnosis"))
+                retry_s = float(self.config.get("explore.start_clearance_retry_s", 1.0))
+                if (not self.complete_exploration_on_map_closure
+                        and self._start_clearance_attempts >= max_attempts):
+                    retry_s = max(retry_s, 3.)
+                self._exploration_retry_at = now + retry_s
+                escape = decision.get("start_escape") or {}
+                diagnosis = decision.get("start_diagnosis") or {}
+                sources = diagnosis.get("inflation_sources") or {}
+                source_details = []
+                for kind, label in (("occupied", "最近占用格"), ("unknown", "最近未知格")):
+                    source = sources.get(kind)
+                    if source is None:
+                        continue
+                    distance = source["grid_center_distance_m"]
+                    description = "%s距起点格中心 %.2f m" % (label, distance)
+                    if distance > 0:
+                        x, y = source["center"]
+                        bearing = math.degrees(math.atan2(y - pose[1], x - pose[0]))
+                        description += "（机体方位 %+.0f°）" % wrap_deg(bearing - pose[2])
+                    source_details.append(description)
+                detail = "共享探索起点受阻（膨胀半径 %.2f m" % self.explorer.core.cfg["inflate_m"]
+                if source_details:
+                    detail += "，" + "、".join(source_details)
+                detail += "），保持停止并等待地图证据"
+                if escape:
+                    detail += "。附近未膨胀格在机体方位 %+.0f°、%.1f m 处" % (
+                        float(escape.get("relative_deg", 0.0)),
+                        float(escape.get("distance_m", 0.0)))
+                if waiting_clearance:
+                    self.exploration_state["message"] = detail
+                else:
+                    self._set_exploration("waiting_for_map_clearance", detail, now)
+                    self.add_event("warn", "shared_frontier_start_blocked", detail,
+                                   diagnosis=diagnosis, start_escape=escape)
+                    self._maybe_start_escape(now, pose, escape)
             elif waiting_clearance:
                 self._set_exploration("active", "起点已通过安全检查，继续等待可达前沿", now)
                 self._start_clearance_attempts = 0
@@ -1430,15 +1323,93 @@ class HostNode:
             if self._exploration_goal is not None:
                 self.nav.cancel("共享核心切换目标")
                 self.safety.clear_nav()
-            ok, message = self._submit_goal(target[0], target[1], None, pose)
+            ok, message = self._submit_exploration_goal(target, pose)
             if ok:
                 self._exploration_goal = selected
                 self.exploration_state["message"] = "共享核心探索目标已规划"
             else:
-                self.explorer.core.suppress(selected, message, now)
                 self._exploration_goal = None
+                if not self._defer_frontier_failure(selected, now):
+                    self.explorer.core.suppress(selected, message, now)
 
-    def tick(self, now: float | None = None) -> dict:
+    def _maybe_start_escape(self, now, pose, escape):
+        """Drive autonomously to the nearest clear cell when the start is blocked.
+
+        Safety-gated and bounded: onboard execute mode only, explicitly enabled,
+        START running, operator present, no e-stop/posture, short straight move
+        on the raw obstacle mask, at most three attempts.
+        """
+        if not bool(self.config.get("explore.start_escape_autonomy", False)):
+            return
+        if getattr(self, "runtime_location", "host") != "onboard":
+            return
+        if not getattr(self, "motion_output_enabled", False):
+            return
+        if self._start_escape is not None or pose is None or not escape:
+            return
+        if self._start_escape_attempts >= 3:
+            if self._start_escape_attempts == 3:
+                self._start_escape_attempts += 1
+                self.add_event("warn", "start_escape_giveup",
+                               "自主挪车已尝试 3 次仍无法开始探索；请手动遥控到空旷区域")
+            return
+        distance = float(escape.get("distance_m") or 0.0)
+        if not 0.12 <= distance <= 1.5:
+            return
+        if self.safety.estop or self.safety.posture_active or self._operator_stale(now):
+            return
+        ledger = getattr(self, "ledger", None)
+        if ledger is not None:
+            task = ledger.task()
+            if not task or task["kind"] != "START" or task["state"] != "running":
+                return
+        with self._lock:
+            grid = self.map
+        ok, message = self.nav.set_escape_goal(
+            float(escape["x"]), float(escape["y"]), grid, pose, now)
+        if not ok:
+            self.add_event("warn", "start_escape_failed",
+                           "自主挪车目标未获准：" + str(message))
+            return
+        self._start_escape = dict(target=(float(escape["x"]), float(escape["y"])),
+                                  started=now, distance_m=distance)
+        self.exploration_state["message"] = "起点受阻，自主挪向最近可行区（%.1f m）" % distance
+        self.add_event("info", "start_escape_begin",
+                       "起点受阻，自主挪向最近可行区：机体方位 %+.0f°（%s）、%.1f m" % (
+                           float(escape.get("relative_deg", 0.0)),
+                           _bearing_label(escape.get("relative_deg", 0.0)), distance),
+                       target=list(self._start_escape["target"]))
+
+    def _tick_start_escape(self, now, pose):
+        escape = self._start_escape
+        if (self.safety.estop or self.safety.posture_active or pose is None
+                or self._operator_stale(now)):
+            self.nav.cancel("自主挪车中止")
+            self.safety.clear_nav()
+            self._start_escape = None
+            self.add_event("warn", "start_escape_aborted",
+                           "自主挪车中止：安全前提不满足，请手动遥控")
+            return
+        if now - float(escape.get("started") or now) > 15.0:
+            self.nav.cancel("自主挪车超时")
+            self.safety.clear_nav()
+            self._start_escape = None
+            self.add_event("warn", "start_escape_failed", "自主挪车超时，请手动遥控挪车")
+            return
+        state = self.nav.state
+        if state == "arrived":
+            self._start_escape = None
+            self._start_escape_attempts += 1
+            self._start_clearance_revision = None
+            self._exploration_retry_at = 0.0
+            self.exploration_state["message"] = "已自主挪到最近可行区，重新核验起点"
+            self.add_event("info", "start_escape_arrived", "已自主挪到最近可行区，重新核验起点")
+        elif state in ("blocked", "stuck", "failed", "cancelled"):
+            self._start_escape = None
+            self.add_event("warn", "start_escape_failed",
+                           "自主挪车未完成（%s），请手动遥控挪车" % state)
+
+    def tick(self, now: float | None = None, *, status=None, hold_navigation=False) -> dict:
         tick_started_perf = time.perf_counter()
         now = time.monotonic() if now is None else now
         tick_interval = (None if self._last_control_tick_time is None
@@ -1446,12 +1417,12 @@ class HostNode:
         self._last_control_tick_time = now
         self.control_rate.tick(now)
         frame = self.frame
-        status = {}
-        try:
-            status = self.transport.status()
-        except Exception:
-            status = {"connected": False}
+        if status is None:
+            status = self._link_status()
         link_up = bool(status.get("connected"))
+        obstacles = status.get("obstacles")
+        if isinstance(obstacles, dict):
+            self.nav.ingest_obstacles(obstacles, now)
         self._apply_execution_limits(status)
         session = ((status.get("control") or {}).get("control_session")
                    or (status.get("execution") or {}).get("control_session") or {})
@@ -1459,6 +1430,13 @@ class HostNode:
             self.safety.engage_estop("机载急停仍锁存，请完成机载复位")
 
         # 导航更新（必须在安全闸门之前，让本周期指令进入 safety）
+        nav2_source = getattr(self, "nav2_source", None)
+        if nav2_source is not None:
+            # 静默看门狗只在 Nav2 实际接管时计时，避免 idle 期重连风暴。
+            nav2_source.set_active(self._nav2_active())
+            # 任务被 stale 暂停后 poll() 不再执行；tick 主动重连（1 s 节流），
+            # 保证 relay 重启/僵尸接管后连接最终恢复。
+            nav2_source.ensure_connected()
         nav_active = self.nav.state in ("following", "aligning")
         navigation_requested = nav_active
         navigation_suggestion = None
@@ -1472,18 +1450,20 @@ class HostNode:
             self.add_event("warn", "nav_operator_timeout",
                            "超过操作者心跳时限，自主导航已取消并零速")
         pose = self.map_pose(status)
-        if nav_active and pose is None:
+        if nav_active and hold_navigation:
+            self.safety.clear_nav()
+        elif nav_active and pose is None:
             self.nav.cancel("地图定位失效，导航取消")
             self.safety.clear_nav()
             nav_active = False
-        if nav_active and not self._navigation_map_ready(status):
+        if nav_active and not hold_navigation and not self._navigation_map_ready(status):
             self.nav.cancel("实时地图过期，导航取消")
             self.safety.clear_nav()
             nav_active = False
         # 自主探索状态机：先处理上一个目标的结果，再选下一个前沿目标
         self._exploration_tick(now, pose, link_up, status)
         nav_active = self.nav.state in ("following", "aligning")
-        if nav_active and not self.safety.estop and pose is not None:
+        if nav_active and not hold_navigation and not self.safety.estop and pose is not None:
             with self._lock:
                 grid = self.map
             speed_feedback = None
@@ -1495,12 +1475,48 @@ class HostNode:
             navigation_started = time.perf_counter()
             command = self.nav.update(now, pose, grid, linear_speed_m_s=speed_feedback)
             navigation_compute_s = time.perf_counter() - navigation_started
-            if command is not None:
+            if self._nav2_active() and getattr(self, "nav2_source", None) is not None:
+                if not self._nav2_last_active:
+                    self._nav2_last_active = True
+                    self.add_event("info", "nav2_control_source",
+                                   "速度建议来源切换为 nav2（SafetyCore/租约门禁不变）")
+                # 状态机仍由 nav.update 驱动（到达/卡死判定照旧），但输出
+                # 指令改用 Nav2 建议；过期时回零并交给 _fault 暂停任务。
+                suggestion = self.nav2_source.poll()
+                if suggestion is not None and suggestion.get("waiting"):
+                    # 重连后首帧未到：回零但不判 stale，遥测也不记为
+                    # "Nav2 建议=0"（navigation_suggestion 保持 None）。
+                    self._nav2_stale = False
+                    navigation_suggestion = None
+                    self.safety.set_nav_command(0.0, 0.0, True)
+                else:
+                    self._nav2_stale = suggestion is None
+                    if suggestion is not None:
+                        navigation_suggestion = [float(suggestion["linear"]),
+                                                 float(suggestion["angular"])]
+                        self.safety.set_nav_command(navigation_suggestion[0],
+                                                    navigation_suggestion[1], True)
+                    else:
+                        self.safety.set_nav_command(0.0, 0.0, False)
+            elif command is not None:
+                if self._nav2_last_active:
+                    self._nav2_last_active = False
+                    self.add_event("info", "nav2_control_source",
+                                   "速度建议来源切换为 custom")
                 navigation_suggestion = [float(command[0]), float(command[1])]
                 self.safety.set_nav_command(command[0], command[1], True)
             else:
+                if self._nav2_last_active:
+                    self._nav2_last_active = False
+                    self.add_event("info", "nav2_control_source",
+                                   "速度建议来源切换为 custom（本拍无建议）")
                 self.safety.set_nav_command(0.0, 0.0, False)
         elif not nav_active:
+            if self._nav2_last_active:
+                self._nav2_last_active = False
+                self.add_event("info", "nav2_control_source",
+                               "速度建议来源切换为 custom（导航结束）")
+            self._nav2_stale = False
             self.safety.set_nav_command(0.0, 0.0, False)
 
         decision = self.safety.tick(now, frame, link_up)
@@ -1552,187 +1568,19 @@ class HostNode:
                                 link_status: dict, navigation_suggestion,
                                 decision, cycle_timing=None) -> None:
         """Write low-volume, per-control-cycle diagnostics during navigation."""
-        if not self.recorder.active or not navigation_requested:
-            return
-        nav_snapshot = self.nav.snapshot().as_dict()
-        with self._lock:
-            grid = self.map
-        link_status = link_status or {}
-        localization = dict(link_status.get("localization") or {})
-        path_version = nav_snapshot.get("planned_at")
-        include_path = path_version != self._last_recorded_nav_path_version
-        if include_path:
-            self._last_recorded_nav_path_version = path_version
-        raw = (frame.raw or {}) if frame is not None else {}
-        onboard_execution = dict(link_status.get("execution") or {})
-        row = {
-            "schema": "lite2-navigation-tick-v1",
-            "host_wall_time_s": round(time.time(), 6),
-            "host_monotonic_time_s": round(now, 6),
-            "elapsed_session_s": round(now - self.started_at, 6),
-            "clock_domains": {
-                "host_wall": "host wall clock",
-                "host_monotonic": "host monotonic clock",
-                "localization_source": ("robot_ros_time" if self.link_kind == "ssh_ros"
-                                         else "transport_frame_clock"),
-                "localization_source_stamp_s": localization.get("odom_stamp_s"),
-                "imu_source": "robot_ros_time" if self.link_kind == "ssh_ros" else None,
-            },
-            "control_timing": dict(cycle_timing or {}),
-            "pose_map": (None if pose is None else
-                         [round(float(pose[0]), 7), round(float(pose[1]), 7),
-                          round(float(pose[2]), 9)]),
-            "pose_frame_id": grid.name if pose is not None and grid is not None else None,
-            "pose_valid": pose is not None,
-            "pose_source_stamp_s": (localization.get("odom_stamp_s")
-                                    if self.link_kind == "ssh_ros" else
-                                    (None if frame is None else frame.stamp)),
-            "pose_source_age_s": (localization.get("age_s")
-                                  if self.link_kind == "ssh_ros" else
-                                  (None if frame is None else max(0.0, now - frame.stamp))),
-            "pose_transport_receive_monotonic_s": localization.get("received"),
-            "robot_localization": localization,
-            "imu_samples": dict(link_status.get("imu_samples") or {}),
-            "map_to_odom_age_s": localization.get("transform_age_s"),
-            "map_to_odom_source_stamp_s": localization.get("transform_stamp_s"),
-            "map_version": (None if grid is None else {
-                "session_id": grid.session_id,
-                "content_revision": grid.content_revision,
-                "map_identity": grid.map_identity,
-                "source_stamp": grid.source_stamp,
-                "frame_id": grid.name,
-            }),
-            "path_version": path_version,
-            "path_frame_id": grid.name if grid is not None and nav_snapshot.get("path") else None,
-            "path": nav_snapshot.get("path") if include_path else None,
-            "goal": nav_snapshot.get("goal"),
-            "navigation_state": nav_snapshot.get("state"),
-            "navigation_progress": nav_snapshot.get("progress"),
-            "controller_tracking": dict(nav_snapshot.get("tracking") or {}),
-            "navigation_suggestion": (None if navigation_suggestion is None else
-                                      [float(value) for value in navigation_suggestion]),
-            "safety_output": [float(decision.linear_m_s), float(decision.angular_rad_s)],
-            "safety_source": decision.source,
-            "safety_zero_reason": decision.zero_reason,
-            "safety_estop": self.safety.estop,
-            "robot_feedback": (None if frame is None else {
-                "source": frame.source,
-                "receive_monotonic_s": frame.stamp,
-                "basic": frame.basic,
-                "rpy_deg": list(frame.rpy_deg),
-                "angular_raw": raw.get("angular"),
-                "position": list(frame.position),
-                "velocity_body": list(frame.velocity_body),
-                "velocity_world": list(frame.velocity_world),
-                "goal_velocity": list(frame.goal_velocity),
-                "motion": frame.motion,
-            }),
-            "execution_summary": self._execution_summary(link_status),
-            "onboard_execution": onboard_execution,
-        }
-        self.recorder.write_navigation_row(row)
+        self._recording_control().record_navigation(TickRecordContext(
+            now=now, decision=decision,
+            navigation_suggestion=navigation_suggestion, pose=pose, frame=frame,
+            link_status=link_status, cycle_timing=cycle_timing,
+            navigation_requested=navigation_requested))
 
     def _record_tick(self, now: float, decision, navigation_suggestion=None,
                      pose: tuple[float, float, float] | None = None, frame=None,
                      link_status: dict | None = None, cycle_timing=None) -> None:
-        if not self.recorder.active:
-            return
-        hz = float(self.config.get("record.hz", 10.0))
-        if now - self._last_row_time < 1.0 / max(hz, 1.0):
-            return
-        self._last_row_time = now
-        with self._lock:
-            grid = self.map
-            scan = list(self.scan)
-            scan_received_monotonic = self.scan_stamp or None
-            frame_received_wall = self.last_frame_wall or None
-        map_reference = self.recorder.write_map_snapshot(grid)
-        nav_snapshot = self.nav.snapshot().as_dict()
-        recorded_link = dict(link_status or {})
-        recorded_link.setdefault("kind", self.link_kind)
-        localization = recorded_link.get("localization") or {}
-        execution = self._execution_summary(recorded_link)
-        if self.link_kind == "ssh_ros":
-            pose_timestamp = localization.get("odom_stamp_s")
-            pose_timestamp_source = "robot_ros_odom_header"
-            pose_age = localization.get("age_s")
-        else:
-            pose_timestamp = None if frame is None else frame.stamp
-            pose_timestamp_source = None if frame is None else frame.source
-            pose_age = (None if frame is None else max(0.0, now - frame.stamp))
-        row = {
-            "t": round(now - self.started_at, 3),
-            "ts": round(time.time(), 3),
-            "pose": None if pose is None else [round(pose[0], 4), round(pose[1], 4),
-                                               round(pose[2], 2)],
-            "pose_frame_id": None if pose is None else (grid.name if grid is not None else "map"),
-            "pose_valid": pose is not None,
-            "pose_timestamp_s": pose_timestamp,
-            "pose_timestamp_source": pose_timestamp_source,
-            "pose_receive_timestamp_wall_s": (
-                time.time() if self.link_kind == "ssh_ros" and pose is not None
-                else frame_received_wall),
-            "pose_receive_timestamp_monotonic_s": localization.get("received"),
-            "pose_frame_age_s": pose_age,
-            "imu_samples": dict(recorded_link.get("imu_samples") or {}),
-            "pose_odom": (None if frame is None else [round(frame.position[0], 4),
-                                                       round(frame.position[1], 4),
-                                                       round(frame.yaw_deg, 3)]),
-            "velocity_body": None if frame is None
-            else [round(v, 4) for v in frame.velocity_body],
-            "velocity_world": None if frame is None
-            else [round(v, 4) for v in frame.velocity_world],
-            "rpy_deg": None if frame is None
-            else [round(v, 4) for v in frame.rpy_deg],
-            "angular_raw": None if frame is None else (frame.raw or {}).get("angular"),
-            "command": [round(decision.linear_m_s, 4), round(decision.angular_rad_s, 4)],
-            "navigation_suggestion": (None if navigation_suggestion is None else
-                                      [round(value, 6) for value in navigation_suggestion]),
-            "safety_output": [round(decision.linear_m_s, 6),
-                              round(decision.angular_rad_s, 6)],
-            "source": decision.source,
-            "zero_reason": decision.zero_reason,
-            "execution_feedback_body": (None if frame is None else
-                                        [round(value, 6) for value in frame.velocity_body]),
-            "basic": None if frame is None else frame.basic,
-            "estop": self.safety.estop,
-            "nav": self.nav.state,
-            "link": self.link_kind,
-            "battery_percent": self._battery_percent(frame),
-            "armed": execution["armed"],
-            "execution_reason": execution["reason"],
-            "posture": self.posture_state.get("state"),
-            "exploration": self.exploration_state.get("state"),
-            "map_reference": map_reference,
-            "map_version": None if grid is None else {
-                "session_id": grid.session_id,
-                "content_revision": grid.content_revision,
-                "map_identity": grid.map_identity,
-                "source_stamp": grid.source_stamp,
-                "frame_id": grid.name,
-            },
-            "map_align": self.config.get("map.align"),
-            "nav_goal": nav_snapshot.get("goal"),
-            "nav_path": nav_snapshot.get("path"),
-            "nav_state": nav_snapshot.get("state"),
-            "nav_path_frame_id": grid.name if grid is not None and nav_snapshot.get("path") else None,
-            "nav_path_version": nav_snapshot.get("planned_at"),
-            "nav_tracking": nav_snapshot.get("tracking"),
-            "control_timing": dict(cycle_timing or {}),
-            "robot_localization": dict(recorded_link.get("localization") or {}),
-            "onboard_execution": dict(recorded_link.get("execution") or {}),
-            "sensor_observation": {
-                "frame_id": "odom" if self.link_kind in ("ros1", "mock") else None,
-                "timestamp_s": None,
-                "timestamp_source": "unavailable_from_transport_callback",
-                "receive_monotonic_s": scan_received_monotonic,
-                "age_s": (None if scan_received_monotonic is None else
-                          round(now - scan_received_monotonic, 4)),
-                "valid": bool(scan),
-                "points_odom": scan,
-            },
-        }
-        self.recorder.write_row(row)
+        self._recording_control().record_tick(TickRecordContext(
+            now=now, decision=decision,
+            navigation_suggestion=navigation_suggestion, pose=pose, frame=frame,
+            link_status=link_status, cycle_timing=cycle_timing))
 
     # ------------------------------------------------------------------ 快照
     @staticmethod
@@ -1782,195 +1630,19 @@ class HostNode:
             "last_error": control.get("last_error") or "",
         }
 
+    def _telemetry_control(self) -> Telemetry:
+        telemetry = getattr(self, "_telemetry", None)
+        if telemetry is None:
+            telemetry = Telemetry(self)
+            self._telemetry = telemetry
+        return telemetry
+
     def snapshot(self, now: float | None = None) -> dict:
-        now = time.monotonic() if now is None else now
-        with self._lock:
-            frame = self.frame
-            scan = list(self.scan)
-            grid = self.map
-            frame_count = self.frame_count
-        safety_core = self.safety.snapshot()
-        safety_payload = {
-            "estop": safety_core["estop"],
-            "estop_reason": safety_core["estop_reason"],
-            "estop_engages": safety_core["estop_engages"],
-            "output": safety_core["output"],
-            "teleop": safety_core["teleop"],
-            "nav_active": safety_core["nav_active"],
-            "counters": safety_core["counters"],
-        }
-        nav = self.nav.snapshot().as_dict()
-        align = self.config.get("map.align") or {}
-        pose = None
-        frame_payload = None
-        map_pose = None
-        if frame is not None:
-            age = max(0.0, now - frame.stamp)
-            frame_payload = {
-                "source": frame.source,
-                "battery_level_raw": frame.raw.get("battery_level_raw"),
-                "age_s": round(age, 3),
-                "position": [round(v, 4) for v in frame.position],
-                "rpy_deg": [round(v, 3) for v in frame.rpy_deg],
-                "velocity_body": [round(v, 4) for v in frame.velocity_body],
-                "velocity_world": [round(v, 4) for v in frame.velocity_world],
-                "basic": frame.basic,
-                "gait": frame.gait,
-                "motion": frame.motion,
-                "joystick": [round(v, 4) for v in frame.joystick],
-                "goal_velocity": [round(v, 4) for v in frame.goal_velocity],
-                "mode_ready": frame.mode_ready(int(self.config.get("safety.ready_basic", 6))),
-                "takeover": frame.joystick_active(
-                    float(self.config.get("safety.joystick_threshold", 0.03))),
-                "battery_percent": self._battery_percent(frame),
-                "error_state": frame.raw.get("error_state"),
-                "is_charging": frame.raw.get("is_charging"),
-                "motion_state": frame.raw.get("motion_state"),
-                "zero_position_flag": frame.raw.get("zero_position_flag"),
-            }
-            map_x, map_y, map_yaw = transform_pose(
-                frame.position[0], frame.position[1], frame.yaw_deg, align)
-            map_pose = {"x": round(map_x, 4), "y": round(map_y, 4),
-                        "yaw_deg": round(map_yaw, 3)}
-            pose = [round(map_x, 4), round(map_y, 4), round(map_yaw, 3)]
-        try:
-            link = self.transport.status()
-        except Exception:
-            link = {"connected": False, "kind": self.link_kind}
-        link.setdefault("kind", self.link_kind)
-        localized = self.map_pose()
-        if localized is not None:
-            pose = [round(value, 4) for value in localized]
-            map_pose = dict(zip(("x", "y", "yaw_deg"), pose))
-        elif self.link_kind == "ssh_ros":
-            pose = None
-            map_pose = None
-        link.setdefault("connected", False)
-        link["frames"] = frame_count
-        link["last_frame_age_s"] = (
-            round(now - frame.stamp, 3) if frame is not None else None)
-
-        execution = self._execution_summary(link)
-        battery_percent = self._battery_percent(frame)
-        low_battery = (battery_percent is not None and
-                       battery_percent <= float(self.config.get(
-                           "safety.low_battery_percent", 20.0)))
-        state_timeout = float(self.config.get("safety.state_timeout_s", 0.8))
-        frame_age = None if frame is None else max(0.0, now - frame.stamp)
-        with self._posture_lock:
-            posture = dict(self.posture_state)
-        if posture.get("since"):
-            posture["age_s"] = round(now - posture["since"], 1)
-        capabilities = dict(getattr(self.transport, "capabilities", {}) or {})
-        link_health = link.get("health") or {}
-        link_system = link.get("system") or {}
-        link_control = link.get("control") or {}
-        link_execution = link.get("execution") or {}
-        control_session = (link_control.get("control_session")
-                           or link_execution.get("control_session") or {})
-        temperature_c = link_health.get("max_c")
-        temperature_source = "joint" if temperature_c is not None else None
-        if temperature_c is None:
-            temperature_c = link_health.get("temperature_c")
-            temperature_source = (link_health.get("temperature_source")
-                                  or "board") if temperature_c is not None else None
-        joint_temperature_c = link_health.get("joint_temperature_c")
-        robot_version = self.robot_version or ""
-        if not robot_version and link_system:
-            robot_version = "@".join(
-                str(part) for part in (link_system.get("rosdistro"),
-                                       link_system.get("hostname")) if part)
-        health = {
-            "execution_reason": execution["reason"],
-            "armed": execution["armed"],
-            "mode_confirmed": execution["mode_confirmed"],
-            "depth_age_s": execution["depth_age_s"],
-            "bridge_depth_age_s": (link_control.get("bridge_depth_age_s")
-                                   if link_control.get("bridge_depth_age_s") is not None
-                                   else execution["depth_age_s"]),
-            "camera_depth_age_s": (link_control.get("camera_depth_age_s")
-                                   if link_control.get("camera_depth_age_s") is not None
-                                   else execution["depth_age_s"]),
-            "depth_fresh": (link_control.get("depth_fresh")
-                            if link_control.get("depth_fresh") is not None
-                            else execution.get("depth_fresh")),
-            "control_session": control_session,
-            "error_state": None if frame is None else frame.raw.get("error_state"),
-            "battery_percent": battery_percent,
-            "low_battery": low_battery,
-            "temperature_c": temperature_c,
-            "temperature_source": temperature_source,
-            "joint_temperature_c": joint_temperature_c,
-            "reconnect_attempts": (link.get("reconnect") or {}).get("attempts", 0),
-            "bridge_ok": bool(link.get("connected")) and frame_age is not None
-            and frame_age <= state_timeout,
-            "versions": {"host_ui": self.version,
-                         "robot": robot_version or None},
-            "system": link_system,
-        }
-
-        return {
-            "server_time": round(time.time(), 3),
-            "uptime_s": round(now - self.started_at, 1),
-            "link": link,
-            "mapping": dict(link.get("mapping") or {}, **self._mapping_request,
-                            map_saved=self._saved_map),
-            "localization": link.get("localization") or {},
-            "map_health": link.get("map_health") or {},
-            "frame": frame_payload,
-            "pose": pose,
-            "map_pose": map_pose,
-            "map": {
-                "loaded": grid is not None,
-                "describe": grid.describe() if grid is not None else None,
-                "align": align,
-            },
-            "safety": safety_payload,
-            "battery": {
-                "percent": battery_percent,
-                "low": low_battery,
-                "charging": None if frame is None else frame.raw.get("is_charging"),
-            },
-            "health": health,
-            "execution": execution,
-            "posture": posture,
-            "exploration": self.exploration_snapshot(),
-            "navigation_shadow": self.navigation_shadow,
-            "operator": self.operator_snapshot(),
-            "capabilities": capabilities,
-            "version": self.version,
-            "build_identity": self.build_identity,
-            "nav": nav,
-            "limits": self.config.get("limits"),
-            "nav_config": self.config.get("nav"),
-            "safety_config": self.config.get("safety"),
-            "counters": {
-                "frames": frame_count,
-                "frame_hz": round(self.frame_rate.hz, 1),
-                "control_hz": round(self.control_rate.hz, 1),
-                "broadcast_hz": round(self.broadcast_rate.hz, 1),
-                "odometer_m": round(self.trail.odometer_m, 2),
-                "trail_points": len(self.trail.points),
-                "scan_points": len(scan),
-                "clients": self.clients,
-            },
-            "recording": self.recorder.status(),
-            "simulation": getattr(self.transport, "kind", "") == "mock",
-            "events": self.events.recent(1),
-        }
+        return self._telemetry_control().snapshot(now)
 
     def hello(self) -> dict:
         """WebSocket 建连时的完整初始化数据。"""
-        return {
-            "snapshot": self.snapshot(),
-            "map": self.map_payload(),
-            "trail": [[round(x, 3), round(y, 3)] for x, y in self.trail.all_points()[-4000:]],
-            "events": self.events.recent(120),
-            "config": self.config.public(),
-            "kinds": list(available_kinds()),
-            "kind_labels": dict(KINDS),
-            "nav_path": self.plan_preview(),
-        }
+        return self._telemetry_control().hello()
 
     # ------------------------------------------------------------------ 关闭
     def shutdown(self) -> None:

@@ -29,6 +29,21 @@ def test_requested_speed_limits_survive_normalization_and_reload(tmp_path) -> No
     assert reloaded.get("nav.max_speed_m_s") == 0.5
 
 
+def test_navigation_and_manual_speed_settings_accept_both_endpoints(tmp_path) -> None:
+    config = Config({"limits": {"max_forward_m_s": 2., "max_yaw_rad_s": 2.}},
+                    path=tmp_path / "limits.json")
+    node = HostNode(config)
+    for bound in (2., 0.):
+        ok, message = node.set_limits(dict(nav_max_speed_m_s=bound, nav_max_yaw_rad_s=bound,
+                                          teleop_linear_m_s=bound, teleop_angular_rad_s=bound))
+        assert ok, message
+        saved = Config.load(config.path)
+        assert saved.get("limits.teleop_linear_m_s") == bound
+        assert saved.get("limits.teleop_angular_rad_s") == bound
+        assert saved.get("nav.max_speed_m_s") == bound
+        assert saved.get("nav.max_yaw_rad_s") == bound
+
+
 def test_map_payload_is_cached_until_reload() -> None:
     node = make_node()
     first = node.map_payload()

@@ -1,0 +1,25 @@
+[project]
+name = "airace-lite2"
+version = "0.1.0"
+description = "Lite2 host, onboard runtime and navigation simulation"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "lite2_sim/controllers/sensor_capture"]
+testpaths = ["host_ui/tests", "lite2_sim/tests"]
+markers = ["performance: timing-sensitive tests run without coverage instrumentation"]
+
+[tool.coverage.run]
+source = ["host_ui/app", "lite2_sim/onboard", "lite2_sim/controllers/sensor_capture/navigation_core"]
+
+[tool.coverage.report]
+fail_under = 60
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+target-version = "py310"
+src = ["host_ui", "lite2_sim", "scripts"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

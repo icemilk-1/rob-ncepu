@@ -88,7 +88,13 @@ def test_shared_blocked_start_retry_budget_is_bounded_across_map_revisions():
 
 def test_shared_exploration_stops_on_localization_loss():
     node,transport,_=make_shared();assert node.start_exploration()[0];node.tick()
-    node.frame=None;node.tick()
+    base=time.monotonic()
+    node.frame=None
+    node.tick(base)
+    # A single stale pose stops motion but holds the mission for the grace window.
+    assert node.exploration_state['state']=='active'
+    assert transport.last_command==(0.,0.)
+    node.tick(base+1.1)
     assert node.exploration_state['state']=='cancelled'
     assert transport.last_command==(0.,0.)
 

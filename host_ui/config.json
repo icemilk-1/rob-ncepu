@@ -22,11 +22,11 @@
     }
   },
   "limits": {
-    "max_forward_m_s": 1.0,
-    "max_reverse_m_s": 0.5,
-    "max_yaw_rad_s": 0.5,
-    "max_accel_m_s2": 0.8,
-    "max_yaw_accel_rad_s2": 3.0,
+    "max_forward_m_s": 3.0,
+    "max_reverse_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_accel_m_s2": 0.6,
+    "max_yaw_accel_rad_s2": 1.0,
     "teleop_linear_m_s": 0.5,
     "teleop_angular_rad_s": 0.5
   },
@@ -39,8 +39,8 @@
     "estop_reset_hold_s": 1.2,
     "low_battery_percent": 20.0,
     "nav_operator_timeout_s": 1.5,
-    "require_operator": true,
-    "vendor_estop_on_estop": true
+    "vendor_estop_on_estop": true,
+    "require_operator": true
   },
   "posture": {
     "timeout_s": 10.0,
@@ -49,20 +49,40 @@
   "nav": {
     "enabled": true,
     "max_speed_m_s": 0.5,
-    "max_yaw_rad_s": 0.5,
+    "max_yaw_rad_s": 0.4,
     "tolerance_m": 0.3,
     "yaw_tolerance_deg": 15.0,
-    "lookahead_m": 0.45,
-    "adaptive_lookahead_enabled": false,
-    "adaptive_lookahead_min_m": 0.2,
+    "lookahead_m": 0.6,
+    "adaptive_lookahead_enabled": true,
+    "adaptive_lookahead_min_m": 0.3,
     "adaptive_lookahead_time_s": 0.8,
     "collision_horizon_s": 2.0,
     "inflate_m": 0.45,
-    "allow_unknown": false
+    "allow_unknown": true,
+    "goal_snap_radius_m": 0.0,
+    "goal_snap_allow_blocked": false,
+    "motion_source": "custom"
+  },
+  "nav2_motion": {
+    "enabled": false,
+    "socket_path": "",
+    "stale_s": 0.3,
+    "fresh_s": 0.2,
+    "silence_reconnect_s": 0.0,
+    "result_actionable_s": 0.0,
+    "goal_grace_s": 0.0
+  },
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_goto_distance_m": 0.0,
+    "min_battery_percent": 0.0,
+    "max_travel_m": 0.0
   },
   "explore": {
     "exploration_controller": "legacy",
-    "shared_core_enabled": false,
+    "shared_core_enabled": true,
     "risk_weight": 1.0,
     "goal_hold_s": 2.0,
     "switch_improvement": 0.25,
@@ -77,6 +97,9 @@
     "blacklist_ttl_s": 30.0,
     "observation_wait_s": 3.0,
     "observation_timeout_s": 15.0,
+    "start_inflate_m": 0.1,
+    "start_escape_autonomy": false,
+    "start_exit_m": 0.0,
     "start_clearance_retry_s": 1.0,
     "start_clearance_max_attempts": 5
   },
@@ -101,5 +124,20 @@
     "enabled": false,
     "dir": "host_ui/sessions",
     "hz": 10.0
+  },
+  "perception": {
+    "map_topic": "/projected_map",
+    "depth_topic": "/camera/aligned_depth_to_color/image_raw",
+    "lidar_topic": "/rslidar_points",
+    "obstacle_topic": "/airace/obstacles",
+    "depth_max_age_s": 0.5,
+    "lidar_max_age_s": 0.36,
+    "map_correction_max_age_s": 8.0,
+    "obstacle_max_age_s": 0.5,
+    "expected_depth_encodings": [
+      "16UC1",
+      "32FC1"
+    ],
+    "expected_depth_frame": null
   }
 }

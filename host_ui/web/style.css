@@ -965,6 +965,9 @@ input[type="range"]::-webkit-slider-thumb {
 .control-pill.none { border-color: rgba(255, 77, 95, 0.4); color: var(--red); }
 .control-pill.none b { color: var(--red); }
 .control-pill.unsupported b { color: var(--muted); }
+.control-pill.stale, .control-pill.stale b { color: var(--amber); }
+.control-pill.stale { border-color: rgba(255, 184, 77, 0.55); }
+.popover .kv-grid b.low { color: var(--amber); }
 
 /* ---------------------------------------------------------------- 弹层 */
 .popover {

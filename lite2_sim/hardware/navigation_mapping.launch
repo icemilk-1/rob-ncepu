@@ -49,6 +49,9 @@
   <arg name="enable_imu_acc" default="false" />
   <arg name="enable_imu_ori" default="false" />
   <arg name="enable_self_filter" default="false" />
+  <!-- Candidate profiles require the rebuilt vendored octomap_server. -->
+  <arg name="occupancy_profile" default="baseline" />
+  <arg name="navigation_max_z" default="0.85" />
   <!-- Candidate temporal map layer is opt-in; requires lite2_dynamic_mapping catkin package. -->
   <arg name="enable_dynamic_map_layer" default="false" />
   <param name="/host_ui/map_topic" value="$(eval '/p5_dynamic_map' if arg('enable_dynamic_map_layer') else '/projected_map')" />
@@ -74,8 +77,13 @@
   <node pkg="nodelet" type="nodelet" name="$(arg nodelet_manager)" args="manager" output="screen"/>
 
   <!-- prefiltering_nodelet -->
+  <!-- Feed every other 10 Hz scan to SLAM so scan matching can keep up on
+       Xavier. Paired cloud/odometry consumers see the same scan stamps.
+       Raw lidar remains available at full rate to ingress and obstacle checks. -->
+  <node pkg="topic_tools" type="drop" name="slam_cloud_decimator"
+        args="$(arg points_topic) 1 2 /airace/slam_points" required="true" />
   <node pkg="nodelet" type="nodelet" name="prefiltering_nodelet" args="load hdl_graph_slam/PrefilteringNodelet $(arg nodelet_manager)">
-    <remap from="/velodyne_points" to="$(arg points_topic)" />
+    <remap from="/velodyne_points" to="/airace/slam_points" />
     <!-- in case base_link_frame is blank, mapping will be performed in the lidar frame -->
     <param name="base_link_frame" value="base_link" />
     <!-- distance filter -->
@@ -84,7 +92,7 @@
     <param name="distance_far_thresh" value="100.0" />
     <!-- NONE, VOXELGRID, or APPROX_VOXELGRID -->
     <param name="downsample_method" value="VOXELGRID" />
-    <param name="downsample_resolution" value="0.1" />
+    <param name="downsample_resolution" value="0.15" />
     <!-- NONE, RADIUS, or STATISTICAL -->
     <param name="outlier_removal_method" value="RADIUS" />
     <param name="statistical_mean_k" value="30" />
@@ -200,8 +208,14 @@
   <node pkg="octomap_server" type="octomap_server_node" name="octomap_server" output="screen">
     <param name="frame_id" value="map" />
     <param name="resolution" value="0.05" />
+    <param name="base_frame_id" value="base_link" />
+    <param name="sensor_origin_frame" type="str" value="$(eval 'rslidar' if arg('occupancy_profile') in ['ray_origin', 'indoor_ground'] else '')" />
+    <param name="indoor_ground_rays" value="$(eval arg('occupancy_profile') == 'indoor_ground')" />
+    <param name="indoor_floor_z" value="-0.371" />
     <param name="latch" value="true" />
+    <!-- Set both spellings for the vendor dynamic reconfigure and upstream ROS1. -->
     <param name="sensor_model/max_range" value="12.0" />
+    <param name="sensor_model_max_range" value="12.0" />
     <!-- Clear transient returns using observed free rays rather than allowing
          occupied confidence to saturate for many scans. A hit still marks an
          obstacle immediately; occluded/unobserved cells are never timed free. -->
@@ -219,13 +233,20 @@
          clearing is unchanged. Periodic full rebuild is still available by
          restarting mapping if a stale 2-D cell is suspected. -->
     <param name="incremental_2D_projection" value="true" />
+    <!-- Periodic complete 2-D reprojection clears stale cells. -->
+    <param name="full_reproject_interval_s" value="5.0" />
+    <!-- Occupied-cell TTL 时间衰减（2026-11-23 现场 A/B：99 格残影簇 30 s 零射线清除，
+         只有时间衰减能清）：超过 5 s 未被真实命中、且位于传感器 8 m 内的占据叶
+         衰减为自由；视野外地图记忆保留。需配套 octomap_server 的 TTL 补丁二进制。 -->
+    <param name="occupied_ttl_s" value="5.0" />
+    <param name="ttl_decay_range_m" value="8.0" />
     <param name="pointcloud_min_z" value="0.15" />
     <param name="pointcloud_max_z" value="1.5" />
     <!-- Include low free ray cells around the sensor origin in the projection.
          Keeping pointcloud_min_z=0.15 still excludes low returns from insertion.
          The 2026-11-15 live A/B found min_z=0.15 leaves the robot start unknown. -->
-    <param name="occupancy_min_z" value="0.0" />
-    <param name="occupancy_max_z" value="1.5" />
+    <param name="occupancy_min_z" value="$(eval -1.0 if arg('occupancy_profile') == 'indoor_ground' else 0.0)" />
+    <param name="occupancy_max_z" value="$(eval float(arg('navigation_max_z')) if arg('occupancy_profile') == 'navigation_height' else 1.5)" />
     <remap from="cloud_in" to="/filtered_points" />
   </node>
 
