@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lite2 TEB 迁移架构对比</title>
+<style>
+  :root{--bg:#0d151b;--panel:#14232c;--panel2:#102029;--text:#eaf4f7;--muted:#9eb4bd;--line:#38515d;--green:#54d6a0;--blue:#62b7ff;--orange:#ffbe68;--red:#ff7878;--purple:#c49cff}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 10% 0%,#1c3542 0,#0d151b 42%,#091015 100%);color:var(--text);font:15px/1.55 Inter,"Microsoft YaHei",sans-serif}
+  .wrap{max-width:1500px;margin:auto;padding:32px 28px 48px}.eyebrow{color:var(--green);font:12px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}.title{font-size:34px;font-weight:800;margin:6px 0}.sub{color:var(--muted);max-width:900px;margin:0 0 26px}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:15px 0 24px;color:var(--muted);font-size:13px}.legend span{display:flex;align-items:center;gap:7px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.grid{display:grid;grid-template-columns:1fr 90px 1fr;gap:14px;align-items:stretch}.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 30px #0004}.card h2{font-size:21px;margin:0 0 4px}.card small{color:var(--muted)}.stack{display:grid;gap:10px;margin-top:18px}.node{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#112832;position:relative}.node b{display:block;font-size:15px}.node code{display:block;color:var(--muted);font-size:12px;margin-top:3px}.node.sensor{border-color:#3f6c7c}.node.plan{border-color:var(--purple)}.node.control{border-color:var(--orange)}.node.safety{border-color:var(--red)}.node.exec{border-color:var(--green)}.arrow{display:flex;align-items:center;justify-content:center;font-size:35px;color:var(--orange)}.arrow small{display:block;font-size:11px;color:var(--muted);text-align:center}.change{margin-top:24px;border-left:4px solid var(--orange);background:#1d2a30;border-radius:10px;padding:14px 16px}.change b{color:var(--orange)}.flow{margin-top:24px;background:#0c1b22;border:1px solid var(--line);border-radius:16px;padding:20px}.flow h2{margin:0 0 14px}.rail{display:flex;gap:0;align-items:stretch;overflow-x:auto}.step{min-width:155px;flex:1;background:#132b35;border:1px solid var(--line);padding:13px;border-radius:10px}.step strong{display:block}.step em{font-style:normal;color:var(--muted);font-size:12px}.chev{display:flex;align-items:center;padding:0 8px;color:var(--green);font-size:24px}.new{box-shadow:0 0 0 2px #ffbe6844,0 0 20px #ffbe6822}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.note{background:#13222a;border:1px solid var(--line);border-radius:12px;padding:14px}.note h3{font-size:15px;margin:0 0 6px}.note p{margin:0;color:var(--muted);font-size:13px}@media(max-width:900px){.grid{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:48px}.notes{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="wrap">
+  <div class="eyebrow">Lite2 · Navigation Framework Migration · 2026-11-25</div>
+  <div class="title">从自研 Pure Pursuit 迁移到 TEB</div>
+  <p class="sub">TEB 只替换局部规划器。地图、定位、租约、安全门和厂商 SDK 继续保留，新增速度适配器把 ROS 的 <code>/cmd_vel</code> 接入现有执行链。</p>
+  <div class="legend"><span><i class="dot" style="background:var(--blue)"></i>传感器与地图</span><span><i class="dot" style="background:var(--purple)"></i>规划</span><span><i class="dot" style="background:var(--orange)"></i>新增加模块</span><span><i class="dot" style="background:var(--red)"></i>安全门</span><span><i class="dot" style="background:var(--green)"></i>执行与反馈</span></div>
+  <section class="grid">
+    <article class="card"><h2>当前运行架构</h2><small>实机已验证的控制链</small><div class="stack">
+      <div class="node sensor"><b>LiDAR / RealSense / IMU</b><code>/rslidar_points · /odom · depth</code></div>
+      <div class="node sensor"><b>HDL Graph SLAM + OctoMap</b><code>/projected_map · TF</code></div>
+      <div class="node plan"><b>Onboard Runtime</b><code>PointNavigator + Pure Pursuit</code></div>
+      <div class="node control"><b>速度平滑与限幅</b><code>accel 0.4 · yaw accel 0.6</code></div>
+      <div class="node safety"><b>租约 / SafetyCore</b><code>状态、急停、时效、障碍门</code></div>
+      <div class="node exec"><b>控制 socket → 厂商桥</b><code>lite2_live.py → SDK UDP</code></div>
+    </div><div class="change"><b>当前问题</b><br>局部跟踪由运行时直接计算速度，ROS 中没有活动的 move_base/TEB 控制链。</div></article>
+    <div class="arrow">→<small>迁移</small></div>
+    <article class="card"><h2>目标 TEB 架构</h2><small>TEB 负责局部轨迹，安全链保持独立</small><div class="stack">
+      <div class="node sensor"><b>LiDAR / RealSense / IMU</b><code>/rslidar_points · /odom · depth</code></div>
+      <div class="node sensor"><b>HDL Graph SLAM + OctoMap</b><code>Static Map + Local Dynamic Layer</code></div>
+      <div class="node plan"><b>GlobalPlanner</b><code>move_base global planner</code></div>
+      <div class="node plan new"><b>TEB Local Planner</b><code>trajectory optimization → /cmd_vel</code></div>
+      <div class="node control new"><b>TEB cmd_vel Adapter</b><code>/cmd_vel → onboard control socket</code></div>
+      <div class="node safety"><b>Safety Supervisor + Bridge Guard</b><code>租约、时效、障碍、急停、限幅</code></div>
+      <div class="node exec"><b>厂商桥 → SDK</b><code>实际速度 / 停止确认回传</code></div>
+    </div><div class="change"><b>新增重点</b><br>TEB 输出必须先经过速度适配器和现有安全门，不能直接绕过 Onboard Runtime。</div></article>
+  </section>
+  <section class="flow"><h2>一次 GOTO 的新数据流</h2><div class="rail">
+    <div class="step"><strong>网页 / 任务</strong><em>GOTO 或 frontier</em></div><div class="chev">›</div>
+    <div class="step"><strong>move_base</strong><em>接收 PoseStamped</em></div><div class="chev">›</div>
+    <div class="step"><strong>GlobalPlanner</strong><em>静态地图规划全局路径</em></div><div class="chev">›</div>
+    <div class="step new"><strong>TEB</strong><em>局部轨迹优化与避障</em></div><div class="chev">›</div>
+    <div class="step new"><strong>cmd_vel Adapter</strong><em>时间戳、限幅、过期检查</em></div><div class="chev">›</div>
+    <div class="step"><strong>SafetyCore</strong><em>允许、降速或零速</em></div><div class="chev">›</div>
+    <div class="step"><strong>厂商 SDK</strong><em>执行并反馈速度</em></div>
+  </div></section>
+  <section class="notes"><div class="note"><h3>需要替换</h3><p>PointNavigator 的真机局部速度输出改为 move_base goal，Pure Pursuit 作为仿真和回退控制器保留。</p></div><div class="note"><h3>需要新增</h3><p>TEB launch、TEB 参数、cmd_vel 适配器、目标桥接、执行反馈和超时停车。</p></div><div class="note"><h3>继续保留</h3><p>HDL Graph SLAM、OctoMap 置信度锁、静态/动态地图分层、租约、安全门、厂商桥和 Web 控制台。</p></div></section>
+</main></body></html>

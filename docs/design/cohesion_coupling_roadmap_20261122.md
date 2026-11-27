@@ -2,7 +2,7 @@
 
 - 制定日期：2026-11-22
 - 状态：长期目标。分阶段执行，任何阶段都不得改变现有安全门禁与证据口径。
-- 关联文档：[架构审计（2026-11-19 现状）](architecture_audit.md) · [工程约定](../../CLAUDE.md) · [验收状态矩阵](../audit/验收状态矩阵_20261118.md) · [Nav2 影子轨道](nav2_shadow_track.md)
+- 关联文档：[架构审计（2026-11-19 现状）](architecture_audit.md) · [工程约定](../../CLAUDE.md) · [验收状态矩阵](../audit/验收状态矩阵_20261118.md)
 - 本文回答两件事：**现在哪里违反高内聚低耦合**、**按什么顺序、用什么验收标准长期治理**。
 
 ## 0. 判定口径
@@ -30,7 +30,7 @@
 | `navigation_core` | 28 py / 5.6k 行 | 25 个模块，仅 9 个在产品路径；其余为工具/基准/测试使用 | **入口过宽**：`__init__` 急切导入全部 | 包内分组；`__init__` 只导出契约 |
 | `lite2_sim/onboard` | 10 py / 2.7k 行 | 机载运行时、任务账本、IPC 传输 | **继承 UI 的上帝对象** | 组合替代继承 |
 | `lite2_sim/hardware` | 24 py / 5.4k 行 | ROS 节点、厂商桥、安全 guard、离线诊断四类混放 | 低内聚 | 子目录拆分 |
-| `lite2_sim/nav2` | 11 文件，**0 个已入 git** | ROS2 影子轨道：第三套前沿探索 + 速度中继 | 实验轨道，未登记 | 明确“实验/不接运动”边界，纳入索引 |
+| `lite2_sim/nav2` | 已下线（2026-11-25 删除 11 文件） | ROS2 影子轨道：第三套前沿探索 + 速度中继 | 已移除 | 文档归档 `F:\airace_archive\20261125_nav2_removed\` |
 | `lite2_sim/tools` | 11 py / 1.1k 行 | 打包导出、视觉训练、回放、环境收集 | 用途混杂 | 按用途拆分 |
 | `lite2_sim/config` + `launch` | 5 + 2 文件 | 配置与启动 | 配置来源多 | 收敛默认值来源 |
 | `navigation_benchmark` | 35 py / 4.3k 行 | 33 个平铺脚本 + 结果目录 | 裸 import（8 处）、产物入库 | 包化导入；结果外置 |
@@ -57,7 +57,7 @@
 
 | 能力 | 份数 | 位置 | 风险 |
 |---|---:|---|---|
-| 前沿探索 | 3 | `host_ui/app/explore.py`；`navigation_core/unified_frontier.py`（+`sim_frontier_port`）；`lite2_sim/nav2/frontier_explorer.py` | 阈值/失败记忆语义漂移 |
+| 前沿探索 | 2 | `host_ui/app/explore.py`；`navigation_core/unified_frontier.py`（+`sim_frontier_port`） | 阈值/失败记忆语义漂移 |
 | A* 规划 | 2 | `host_ui/app/nav.py`；`navigation_core/planner.py` | 两套 `PlanResult` 同名不同义 |
 | 位姿合成 | 3 | `ssh_ros_stream.py`；`onboard_ros_ingress.py`；`ros1.py` 回退 | 完整性规则不一致 |
 | 厂商协议 | 2 | `host_ui/app/protocol.py`；`lite2_sim/hardware/vendor_protocol.py` | 逐字节手工同步 |
@@ -71,7 +71,7 @@
 
 - 30 个文件 / 36 处 `sys.path.insert`；其中 `nav.py` 在库模块导入时修改全局解释器状态。
 - `lite2_sim/` 与 `lite2_sim/hardware/` 无 `__init__.py`；同一文件存在包名与裸名两种导入身份（`execution_guard`、`vendor_protocol`、`obstacle_guard`）。
-- `lite2_sim/nav2` 尚未入 git（Phase 0 收尾时纳入）；`lite2_console` 与 `onboard_lite` 已于 2026-11-23 移出工作区。
+- `lite2_sim/nav2` 已于 2026-11-25 移出工作区；`lite2_console` 与 `onboard_lite` 已于 2026-11-23 移出工作区。
 
 ### 2.4 打包与产物
 
@@ -159,7 +159,7 @@
 - **Step 6 完成（2026-11-22）**：`snapshot` / `hello` 抽到 `host_ui/app/telemetry.py`；签名与返回键集合保持不变（门面契约测试新增 29 个键的守卫），只沿用原 `_lock`/`_posture_lock` 短临界区，未新增锁；`runtime.readiness`、`first_motion`/`nav2` 字段生成位置未动，Telemetry 只读已算好的值。`_on_frame/_on_scan/clear_trail` 属状态输入，仍留 HostNode。单点 canonical：host_ui 827 / lite2_sim 372 / 覆盖率 75% / 退出 0。
 - **Step 7a 完成（2026-11-22）**：探索状态字典、`_set_exploration` 与 `exploration_snapshot` 抽到 `host_ui/app/exploration_control.py`；`exploration_state` 保持同键、锁外可写，HostNode 保留可读写 property 与同名门面方法；`_exploration_tick` 签名与 tick 调用顺序未动。单点 canonical：host_ui 827 / lite2_sim 372 / 覆盖率 75% / 退出 0。
 - **Step 7b-1 完成（2026-11-22）**：`start_exploration/stop_exploration/_emit_exploration_error/_refresh_exploration_preview` 迁入 `exploration_control.py`；Host 保留同名薄委托，Onboard 覆盖点的 `super()` 链不变；`_exploration_tick` 签名与 tick 调用顺序未动。单点 canonical：host_ui 827 / lite2_sim 372 / 覆盖率 75% / 退出 0。
-- Step 7b-2（`_exploration_tick/_shared_frontier_tick/_maybe_start_escape/_tick_start_escape` 约 600 行迁入，保留 Host 薄适配器与 5 个 Onboard 覆盖点的门面分派）待下一窗口单独做；这是 Phase 1 唯一剩余项。
+- **Step 7b-2 完成（2026-11-25）**：`_exploration_tick/_shared_frontier_tick/_maybe_start_escape/_tick_start_escape` 等约 470 行方法体迁入 `host_ui/app/exploration_control.py`（172→666 行），HostNode 保留同名薄适配器与 5 个 Onboard 覆盖点门面分派；node.py 1629→1196 行（非空 1475→1052）。事件码/故障码/snapshot 键集合未动，锁与 `stop_all` 顺序未动。单点 canonical：host_ui **842 passed / 1 skipped**、lite2_sim **446 passed / 9 skipped**、performance 1 passed、前端 .cjs 全过、ruff 全绿、覆盖率 **76%**、退出 0。**Phase 1 至此完成**（探索实现二选一与位姿门禁接入仍按原计划另行推进）。
 - 已知下手点（Step 6 快照一致性）：`MappingControl.save_map` 在 `_lock` 内做整图 `GridMap.from_payload(self.grid.to_payload())` 复制，大地图会占用 25 Hz 控制环；届时把导出移到锁外或基于不可变快照。
 
 ### Phase 2 — 包内重组（约 1–2 月）
@@ -174,7 +174,7 @@
 
 ### Phase 3 — 归位与决策（持续）
 
-1. **导航栈决策**：Nav2 与自研导航只能有一个运动权威；与 [Nav2 影子轨道](nav2_shadow_track.md) 对齐，另一条明确标为回退/实验并冻结新功能。
+1. **导航栈决策（2026-11-25 已定）**：Nav2 影子轨道按用户决定下线（`lite2_sim/nav2/`、`nav2_motion`、运行时 nav2 分支与测试已删除，文档归档于 `F:\airace_archive\20261125_nav2_removed\`）。当前并存两条轨道：`custom`（自研规划，默认）与 `teb`（ROS1 move_base+TEB，迁移目标）；建议通道客户端统一为 `lite2_sim/onboard/planner_suggestion.py`。
 2. 配置 schema 化：按子系统给出类型与范围，未知键可见；前沿参数单一来源。
 3. `lite2_sim/tools` 按“打包/视觉/回放/环境”拆分；视觉训练工具与研究材料归位。
 4. 厂商 C++ 补丁：生成 patch 文件、记录上游版本、魔法数移到 launch/param。

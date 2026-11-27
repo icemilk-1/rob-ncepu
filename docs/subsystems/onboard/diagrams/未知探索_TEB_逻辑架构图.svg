@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8bd8c0"/></marker><style>
+.bg{fill:#0b151c}.box{fill:#132731;stroke:#41606d;stroke-width:2}.blue{stroke:#61b8ff}.purple{stroke:#c39aff}.orange{stroke:#ffc16b}.red{stroke:#ff7b7b}.green{stroke:#5be0aa}.txt{fill:#eef7f8;font-family:Microsoft YaHei,Arial,sans-serif}.title{font-size:28px;font-weight:700}.h{font-size:20px;font-weight:700}.b{font-size:16px}.s{font-size:13px;fill:#a7bdc5}.arrow{stroke:#8bd8c0;stroke-width:3;fill:none;marker-end:url(#a)}.dash{stroke-dasharray:10 8}.tag{fill:#233d46;stroke:#57737d;stroke-width:1}
+</style></defs>
+<rect class="bg" width="1600" height="980"/>
+<text class="txt title" x="60" y="58">Lite2 未知地图探索 + TEB 目标架构逻辑图</text>
+<text class="txt s" x="60" y="88">启动时没有先验地图，机器人在线建图、选择 frontier、规划和执行，直到完成路线或目标识别任务</text>
+
+<rect class="box blue" x="60" y="135" width="220" height="105" rx="14"/><text class="txt h" x="82" y="172">传感器输入</text><text class="txt b" x="82" y="202">LiDAR · IMU · 深度相机</text><text class="txt s" x="82" y="225">点云 / 姿态 / 目标观测</text>
+<rect class="box blue" x="350" y="115" width="240" height="145" rx="14"/><text class="txt h" x="372" y="153">在线 SLAM</text><text class="txt b" x="372" y="184">HDL Graph SLAM</text><text class="txt s" x="372" y="211">实时 /odom + TF</text><text class="txt s" x="372" y="235">实时 Occupancy Map</text>
+<path class="arrow" d="M280 187 H345"/>
+
+<rect class="box blue" x="670" y="115" width="250" height="145" rx="14"/><text class="txt h" x="692" y="153">地图分层</text><text class="txt b" x="692" y="184">持久结构地图</text><text class="txt s" x="692" y="211">高置信度墙体锁定</text><text class="txt s" x="692" y="235">动态障碍局部衰减</text>
+<path class="arrow" d="M590 187 H665"/>
+
+<rect class="box purple" x="1000" y="115" width="250" height="145" rx="14"/><text class="txt h" x="1022" y="153">Frontier 探索器</text><text class="txt b" x="1022" y="184">未知边界检测</text><text class="txt s" x="1022" y="211">信息增益 / 距离 / 风险评分</text><text class="txt s" x="1022" y="235">选择已知自由侧目标</text>
+<path class="arrow" d="M920 187 H995"/>
+
+<rect class="box purple" x="1320" y="115" width="220" height="145" rx="14"/><text class="txt h" x="1342" y="153">探索目标</text><text class="txt b" x="1342" y="184">frontier PoseStamped</text><text class="txt s" x="1342" y="211">不把未知区域当作自由区</text><text class="txt s" x="1342" y="235">失败目标进入黑名单</text>
+<path class="arrow" d="M1250 187 H1315"/>
+
+<rect class="box purple" x="240" y="380" width="250" height="135" rx="14"/><text class="txt h" x="262" y="418">move_base</text><text class="txt b" x="262" y="449">GlobalPlanner · A*</text><text class="txt s" x="262" y="477">沿已知可通行区域规划</text><text class="txt s" x="262" y="500">不穿越未观测未知区</text>
+<rect class="box orange" x="610" y="380" width="250" height="135" rx="14"/><text class="txt h" x="632" y="418">TEB Local Planner</text><text class="txt b" x="632" y="449">局部轨迹优化</text><text class="txt s" x="632" y="477">S 弯 / 隧道 / 动态障碍</text><text class="txt s" x="632" y="500">输出 /airace/teb/cmd_vel</text>
+<path class="arrow" d="M1430 260 V325 H365 V375"/>
+<path class="arrow" d="M490 447 H605"/>
+
+<rect class="box orange" x="980" y="380" width="250" height="135" rx="14"/><text class="txt h" x="1002" y="418">cmd_vel Adapter</text><text class="txt b" x="1002" y="449">时间戳 / 序列号 / 限幅</text><text class="txt s" x="1002" y="477">ROS 速度 → 规划建议 Socket</text><text class="txt s" x="1002" y="500">建议转交机载 Runtime</text>
+<path class="arrow" d="M860 447 H975"/>
+
+<rect class="box red" x="1310" y="380" width="230" height="135" rx="14"/><text class="txt h" x="1332" y="418">Safety Supervisor</text><text class="txt b" x="1332" y="449">租约 / 急停 / 障碍</text><text class="txt s" x="1332" y="477">位姿 / 电量 / 状态时效</text><text class="txt s" x="1332" y="500">放行 / 降速 / 建议超时归零</text>
+<path class="arrow" d="M1230 447 H1305"/>
+
+<rect class="box green" x="620" y="650" width="250" height="135" rx="14"/><text class="txt h" x="642" y="688">厂商桥</text><text class="txt b" x="642" y="719">lite2_live.py</text><text class="txt s" x="642" y="747">租约复核 / execution_guard</text><text class="txt s" x="642" y="770">UDP → 机器狗 SDK</text>
+<rect class="box green" x="980" y="650" width="250" height="135" rx="14"/><text class="txt h" x="1002" y="688">机器狗执行</text><text class="txt b" x="1002" y="719">运动控制器 / SDK</text><text class="txt s" x="1002" y="747">实际速度反馈</text><text class="txt s" x="1002" y="770">停止确认反馈</text>
+<path class="arrow" d="M1425 515 V590 H745 V645"/><path class="arrow" d="M870 717 H975"/>
+
+<rect class="box red" x="220" y="650" width="250" height="135" rx="14"/><text class="txt h" x="242" y="688">失败处理</text><text class="txt b" x="242" y="719">动态障碍 / 路径失败</text><text class="txt s" x="242" y="747">停稳与失败重选（待实车验收）</text><text class="txt s" x="242" y="770">定位失败则零速等待</text>
+<path class="arrow dash" d="M610 447 H475 V645 H350"/>
+
+<path class="arrow dash" d="M1105 650 V570 H795 V520"/><path class="arrow dash" d="M1105 650 V570 H795 V265"/>
+<text class="txt s" x="1140" y="602">实际速度 / 新观测反馈</text>
+<path class="arrow dash" d="M350 650 V570 H1110 V265"/><text class="txt s" x="520" y="560">回到 Frontier，继续探索</text>
+
+<rect class="tag" x="60" y="880" width="1480" height="55" rx="12"/><text class="txt b" x="88" y="914">比赛闭环　在线建图 → frontier 选点 → GlobalPlanner · A* → TEB → 安全门 → 机器狗执行 → 新观测 → 再次选点</text>
+</svg>
