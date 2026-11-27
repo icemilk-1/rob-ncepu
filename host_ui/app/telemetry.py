@@ -32,7 +32,7 @@ class Telemetry:
         now = time.monotonic() if now is None else now
         with host._lock:
             frame = host.frame
-            scan = list(host.scan)
+            scan_count = len(host.scan)
             grid = host.map
             frame_count = host.frame_count
         safety_core = host.safety.snapshot()
@@ -209,7 +209,7 @@ class Telemetry:
                 "broadcast_hz": round(host.broadcast_rate.hz, 1),
                 "odometer_m": round(host.trail.odometer_m, 2),
                 "trail_points": len(host.trail.points),
-                "scan_points": len(scan),
+                "scan_points": scan_count,
                 "clients": host.clients,
             },
             "recording": host.recorder.status(),

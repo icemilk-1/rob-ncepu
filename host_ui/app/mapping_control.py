@@ -83,7 +83,8 @@ class MappingControl:
                 )
             self.grid = grid
             self.revision += 1
-        self.refresh_cache()
+            self._invalidate_cache_locked()
+        self._refresh_cache_if_needed()
         if corrected and host.nav.state in ("following", "aligning"):
             host.cancel_nav("地图回环/重建校正，已停车等待重规划")
             host.add_event("warn", "map_correction_replan",
@@ -102,8 +103,9 @@ class MappingControl:
             self.grid = None
             self.revision += 1
             self.session += 1
+            self._invalidate_cache_locked()
             self._host._completion_evidence.reset()
-        self.refresh_cache()
+        self._refresh_cache_if_needed()
 
     def load_initial(self) -> None:
         host = self._host
@@ -117,7 +119,8 @@ class MappingControl:
                 with host._lock:
                     self.grid = grid
                     self.revision += 1
-                self.refresh_cache()
+                    self._invalidate_cache_locked()
+                self._refresh_cache_if_needed()
                 host.add_event("info", "map_demo",
                                f"已加载示例地图 {grid.width}x{grid.height}")
             except Exception as error:  # 地图模块缺失时不影响启动
@@ -132,8 +135,9 @@ class MappingControl:
             grid.session_id = self.session
             self.grid = grid
             self.revision += 1
+            self._invalidate_cache_locked()
             host.trail.reset()
-        self.refresh_cache()
+        self._refresh_cache_if_needed()
         host.add_event("info", "map_loaded",
                        f"{source}：{grid.name} {grid.width}x{grid.height} "
                        f"@{grid.resolution}m/格")
@@ -159,6 +163,16 @@ class MappingControl:
                        f"yaw={align.get('yaw_deg', 0):.1f}°")
 
     # ------------------------------------------------------------------ 缓存
+    def _invalidate_cache_locked(self) -> None:
+        self.payload_cache = None
+        self.message_text = None
+        self.cache_revision = -1
+
+    def _refresh_cache_if_needed(self) -> None:
+        """仅当有活跃客户端连接时立即预编码；无人观看时惰性推迟到读取侧。"""
+        if int(getattr(self._host, "clients", 0) or 0) > 0:
+            self.refresh_cache()
+
     def refresh_cache(self) -> None:
         host = self._host
         with host._lock:
@@ -180,7 +194,13 @@ class MappingControl:
     def payload(self) -> dict | None:
         host = self._host
         with host._lock:
-            if self.cache_revision == self.revision and self.payload_cache is not None:
+            if self.cache_revision == self.revision:
+                return self.payload_cache
+            if self.grid is None:
+                return None
+        self.refresh_cache()
+        with host._lock:
+            if self.cache_revision == self.revision:
                 return self.payload_cache
             return self.grid.to_payload() if self.grid is not None else None
 
@@ -238,7 +258,7 @@ class MappingControl:
         with host._lock:
             if self.grid is None:
                 return False, "没有地图可以保存"
-            grid = GridMap.from_payload(self.grid.to_payload())
+            grid = self.grid.copy()
             provenance = {
                 "source_stamp": getattr(self.grid, "source_stamp", None),
                 "map_session": getattr(self.grid, "session_id", self.session),

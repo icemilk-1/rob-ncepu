@@ -405,16 +405,21 @@ def test_execute_mode_never_runs_custom_tracking(tmp_path, monkeypatch):
             raise AssertionError("custom tracking must not run in execute mode")
 
         monkeypatch.setattr(node, "_update_navigation", explode)
+        base = time.monotonic()
+        now = base
+        monkeypatch.setattr(time, "monotonic", lambda: now)
         assert node.submit_task(goto())["ok"]
-        refresh(node)
-        node.tick()
-        assert node.ledger.task()["state"] == "running"
-        assert node.nav.state == "following"
+        for offset in range(19):
+            now = base + offset
+            refresh(node, now)
+            node.tick(now)
+            assert node.ledger.task()["state"] == "running", node.ledger.task()
+            assert node.nav.state == "following"
     finally:
         node.shutdown()
 
 
-def test_stagnation_stop_pauses_task_after_threshold(tmp_path):
+def test_stagnation_stop_requires_sustained_bridge_output(tmp_path, monkeypatch):
     node = prepared(tmp_path)
     try:
         node.config.update({"teb_motion": {"stagnation_stop_s": 3.0}})
@@ -424,6 +429,10 @@ def test_stagnation_stop_pauses_task_after_threshold(tmp_path):
             goal_id=node._planner_goal_id, last_seq=1, last_goal_age_s=0.0)
         base = time.monotonic()
         for offset in range(0, 5):
+            node._tick_stagnation(base + offset)
+        assert node.ledger.task()["state"] == "running"
+        monkeypatch.setattr(node, "_bridge_motion_confirmed", lambda now: True)
+        for offset in range(5, 9):
             node._tick_stagnation(base + offset)
         assert node.ledger.task()["state"] == "paused"
         assert any(event["code"] == "teb_no_motion_stop"

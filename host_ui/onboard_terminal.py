@@ -17,8 +17,9 @@ from urllib.error import URLError
 from paramiko import SSHException
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _entry in (str(ROOT / "lite2_sim" / "controllers" / "sensor_capture"), str(ROOT)):
+    if _entry not in sys.path:
+        sys.path.insert(0, _entry)
 
 from host_ui import desktop
 

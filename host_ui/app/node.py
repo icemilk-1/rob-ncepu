@@ -20,6 +20,7 @@ from .config import Config
 from .explore import ExplorationPlanner, create_exploration_planner
 from .exploration_completion import CompletionEvidence
 from .nav import PointNavigator
+from .navigation_backend import LocalNavigationBackend, NavigationBackend
 from .exploration_control import EXPLORATION_PLAN_PENDING, ExplorationControl
 from .mapping_control import MappingControl
 from .paths import data_root, resolve_path
@@ -62,6 +63,7 @@ class ControlNode:
         self._last_control_tick_time = None
         self.safety = SafetyCore(config.get("limits"), config.get("safety"), config.get("nav"))
         self.nav = PointNavigator(self._navigation_config(), config.get("limits"))
+        self._nav_backend: NavigationBackend = LocalNavigationBackend()
         from navigation_core import pure_pursuit as pursuit_module
         self.navigation_source_identity = {
             "controller": "pure_pursuit",
@@ -222,6 +224,10 @@ class ControlNode:
         with self._lock:
             self.scan = points[:2000]
             self.scan_stamp = time.monotonic()
+
+    def scan_snapshot(self) -> tuple[list[tuple[float, float]], float]:
+        with self._lock:
+            return list(self.scan), self.scan_stamp
 
     def _connection_callbacks(self, token):
         def guarded(callback):
@@ -540,6 +546,14 @@ class ControlNode:
         if callable(setter):
             setter(limits)
 
+    def _config_lock(self):
+        """配置与限幅变更使用的序列化锁（子类可收敛到任务锁）。"""
+        return self._lock
+
+    def active_task_id(self) -> str | None:
+        """当前活跃任务标识（上位机无任务账本时返回 None）。"""
+        return None
+
     def set_limits(self, patch: dict) -> tuple[bool, str]:
         if not isinstance(patch, dict):
             return False, "参数格式错误"
@@ -553,7 +567,7 @@ class ControlNode:
         }
         if not any(update.values()):
             return False, "没有可更新的限幅字段"
-        with getattr(self, "_mission_lock", self._lock):
+        with self._config_lock():
             candidate = Config(self.config.to_dict(), path=self.config.path)
             warnings = candidate.update(update)
             if candidate.path:
@@ -568,6 +582,37 @@ class ControlNode:
             message += "（" + "；".join(warnings) + "）"
         self.add_event("info", "limits", message, limits=update["limits"], nav=update["nav"])
         return True, message
+
+    def apply_config_patch(self, payload: dict) -> tuple[bool, str, dict]:
+        """原子校验并应用运行期配置补丁（封装锁与探索规划器切换）。"""
+        if not isinstance(payload, dict):
+            return False, "配置格式错误", {}
+        with self._config_lock():
+            candidate = Config(self.config.to_dict(), path=self.config.path)
+            warnings = candidate.update(payload)
+            previous = self.config.get("explore")
+            requested = candidate.get("explore")
+            planner_changed = previous != requested or any(
+                self.config.get("nav." + field) != candidate.get("nav." + field)
+                for field in ("inflate_m", "tolerance_m"))
+            if (planner_changed and
+                    (self.nav.state in ("following", "aligning") or
+                     self.exploration_state.get("state") in (
+                         "active", "paused", "waiting_for_map_clearance"))):
+                return False, "请先停止导航和探索，再修改探索配置", {}
+            try:
+                planner = (create_exploration_planner(self._explorer_config(candidate))
+                           if planner_changed else self.explorer)
+                if candidate.path:
+                    candidate.save()
+            except Exception as error:
+                return False, f"配置保存失败：{error}", {}
+            self.config.update(payload)
+            self._refresh_motion_config()
+            self.explorer = planner
+            algorithm = self.exploration_snapshot()["algorithm"]
+        self.add_event("info", "config", "配置已更新")
+        return True, "配置已更新", {"warnings": warnings, "algorithm": algorithm}
 
     # ------------------------------------------------------------------ 导航
     def _apply_execution_limits(self, status: dict) -> None:
@@ -851,26 +896,29 @@ class ControlNode:
     def _tick_start_escape(self, now, pose):
         return self._exploration_state_machine()._tick_start_escape(now, pose)
 
+    def _navigation_backend(self) -> NavigationBackend:
+        backend = getattr(self, "_nav_backend", None)
+        if backend is None:
+            backend = LocalNavigationBackend()
+            self._nav_backend = backend
+        return backend
+
     def _refresh_planner_connection(self):
         """Refresh an optional planner before the control cycle."""
+        self._navigation_backend().refresh_connection(self)
 
     def _update_navigation(self, now, pose, grid, speed_feedback):
         return self.nav.update(now, pose, grid, linear_speed_m_s=speed_feedback)
 
     def _uses_external_navigation(self) -> bool:
         """True when an external planner owns velocity; skip local tracking."""
-        return False
+        return bool(self._navigation_backend().uses_external)
 
     def _apply_navigation_suggestion(self, command):
-        if command is None:
-            self.safety.clear_nav()
-            return None
-        suggestion = [float(command[0]), float(command[1])]
-        self.safety.set_nav_command(*suggestion, True)
-        return suggestion
+        return self._navigation_backend().apply_suggestion(self, command)
 
     def _idle_navigation(self):
-        self.safety.clear_nav()
+        self._navigation_backend().idle(self)
 
     def tick(self, now: float | None = None, *, status=None, hold_navigation=False) -> dict:
         tick_started_perf = time.perf_counter()
@@ -1057,6 +1105,62 @@ class ControlNode:
 
     def snapshot(self, now: float | None = None) -> dict:
         return self._telemetry_control().snapshot(now)
+
+    def status_payload(self, now: float | None = None) -> dict:
+        """面向 HTTP ``/api/status`` 的统一状态载荷（消除 server 层 runtime_location 特判）。"""
+        snapshot = self.snapshot(now)
+        if getattr(self, "runtime_location", "host") != "onboard":
+            return snapshot
+        link = snapshot.get("link") or {}
+        health = snapshot.get("health") or {}
+        map_health = snapshot.get("map_health") or {}
+        localization = snapshot.get("localization") or {}
+        execution = snapshot.get("execution") or {}
+        reasons = [value for value in (
+            link.get("input_error"), map_health.get("reason"),
+            localization.get("reason"), execution.get("reason")) if value]
+        nav = snapshot.get("nav") or {}
+        nav_state = nav.get("state", "idle")
+        if nav_state in ("following", "aligning"):
+            nav_state = "RUNNING"
+        elif nav_state in ("blocked", "stuck", "failed"):
+            nav_state = "BLOCKED"
+        elif nav_state in ("arrived", "idle", "cancelled") and not map_health.get("valid"):
+            nav_state = "NOT_READY"
+        else:
+            nav_state = "READY"
+        pose = snapshot.get("pose")
+        pose_object = None
+        if isinstance(pose, (list, tuple)) and len(pose) >= 3:
+            pose_object = {
+                "x": pose[0],
+                "y": pose[1],
+                "yaw": math.radians(pose[2]),
+                "yaw_deg": pose[2],
+            }
+        safety = snapshot.get("safety") or {}
+        motion_enabled = bool(getattr(self, "motion_output_enabled", False)) and not reasons
+        return dict(
+            snapshot,
+            connected=bool(link.get("connected")),
+            ros=bool(link.get("connected")),
+            bridge=bool(health.get("bridge_ok")),
+            navigation=dict(
+                snapshot.get("navigation") or {},
+                state=nav_state,
+                reasons=reasons,
+                task_id=(snapshot.get("onboard_tasks") or {}).get("active_task_id"),
+            ),
+            safety=dict(safety, motion_enabled=motion_enabled, reasons=reasons),
+            readiness=(snapshot.get("runtime") or {}).get("readiness"),
+            pose=pose_object,
+            topics={
+                "map": bool(map_health.get("valid")),
+                "odom": bool(localization.get("valid")),
+                "tf": bool(localization.get("exact_tf")),
+                "obstacles": "obstacle" not in " ".join(reasons),
+            },
+        )
 
     def hello(self) -> dict:
         """WebSocket 建连时的完整初始化数据。"""

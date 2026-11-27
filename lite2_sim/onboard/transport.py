@@ -140,7 +140,7 @@ class ShadowRosTransport(Transport):
                     while b"\n" in buffer:
                         line, buffer = buffer.split(b"\n", 1)
                         try:
-                            self.ingest(json.loads(line))
+                            self.ingest(json.loads(line), _owned=True)
                         except Exception as error:
                             with self._lock:
                                 self.input_error = str(error)
@@ -156,7 +156,7 @@ class ShadowRosTransport(Transport):
                     self._data.clear()
                     self._state_stamp = 0.
 
-    def ingest(self, envelope):
+    def ingest(self, envelope, *, _owned=False):
         if not isinstance(envelope, dict):
             raise ValueError("Invalid onboard ingress envelope")
         if envelope.get("schema") != IPC_SCHEMA:
@@ -164,7 +164,8 @@ class ShadowRosTransport(Transport):
         sequence = envelope["sequence"]
         if not isinstance(sequence, int):
             raise ValueError("Invalid ingress sequence")
-        kind, data = envelope["type"], copy.deepcopy(envelope["data"])
+        kind = envelope["type"]
+        data = envelope["data"] if _owned else copy.deepcopy(envelope["data"])
         if kind not in ("state", "execution", "map", "localization", "sensors", "heartbeat", "status", "task", "detection"):
             raise ValueError("Unsupported onboard ingress message type")
         if not isinstance(data, dict):
@@ -241,11 +242,17 @@ class ShadowRosTransport(Transport):
         with self._lock:
             # Read time after locking so a new sample cannot be newer than now.
             now = time.monotonic()
-            # Never copy large grid bytes on a control tick.
-            localization = copy.deepcopy(self._data.get("localization", {}))
-            sensors = copy.deepcopy(self._data.get("sensors", {}))
-            execution = copy.deepcopy(self._data.get("execution", {}))
-            status = copy.deepcopy(self._data.get("status", {}))
+            # Never deep-copy nested dicts or large grid bytes under _lock:
+            # only top-level localization/sensor dicts are mutated below, and
+            # finite_payload() constructs fresh dicts/lists on return.
+            raw_loc = self._data.get("localization")
+            localization = dict(raw_loc) if isinstance(raw_loc, dict) else {}
+            raw_sensors = self._data.get("sensors")
+            sensors = ({key: (dict(item) if isinstance(item, dict) else item)
+                        for key, item in raw_sensors.items()}
+                       if isinstance(raw_sensors, dict) else {})
+            execution = self._data.get("execution", {})
+            status = self._data.get("status", {})
             grid = self._data.get("map", {})
             map_age = sample_age(grid, now)
             state_age = now - self._state_stamp if self._state_stamp else math.inf

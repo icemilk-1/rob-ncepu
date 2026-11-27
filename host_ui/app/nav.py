@@ -15,16 +15,10 @@ import hashlib
 import heapq
 import math
 import threading
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from .types import GridMap, clamp, wrap_deg
 from .local_cost import LocalCostMap
-
-_NAVIGATION_CORE = (Path(__file__).resolve().parents[2] / "lite2_sim" /
-                   "controllers" / "sensor_capture")
-if str(_NAVIGATION_CORE) not in sys.path:
-    sys.path.insert(0, str(_NAVIGATION_CORE))
 from navigation_core.pure_pursuit import (lookahead_target, tracking_command,
                                          final_heading_command, adaptive_lookahead_distance)
 

@@ -3,8 +3,14 @@ import argparse
 import json
 import logging
 import os
-import time
 from pathlib import Path
+import sys
+import time
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+for _entry in (str(_REPO_ROOT / "lite2_sim" / "controllers" / "sensor_capture"), str(_REPO_ROOT)):
+    if _entry not in sys.path:
+        sys.path.insert(0, _entry)
 
 from host_ui.app.config import Config
 from host_ui.app.server import create_app

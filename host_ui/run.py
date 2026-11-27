@@ -20,8 +20,10 @@ import webbrowser
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+SENSOR_CAPTURE = REPO_ROOT / "lite2_sim" / "controllers" / "sensor_capture"
+for _entry in (str(SENSOR_CAPTURE), str(REPO_ROOT)):
+    if _entry not in sys.path:
+        sys.path.insert(0, _entry)
 
 import uvicorn  # noqa: E402
 

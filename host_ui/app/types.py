@@ -155,9 +155,30 @@ class GridMap:
         return False
 
     # ------------------------------------------------------------------ 序列化
+    def copy(self) -> "GridMap":
+        """轻量字节缓冲拷贝（C 层复制 bytearray，避免经 Base64 编解码深拷贝）。"""
+        cloned = GridMap(
+            width=self.width,
+            height=self.height,
+            resolution=self.resolution,
+            origin=self.origin,
+            data=self.data,
+            name=self.name,
+        )
+        cloned.session_id = int(getattr(self, "session_id", 0) or 0)
+        cloned.content_revision = int(getattr(self, "content_revision", 0) or 0)
+        cloned.map_identity = str(getattr(self, "map_identity", "") or "")
+        cloned.source_stamp = getattr(self, "source_stamp", None)
+        for extra in ("source_age_s", "received_monotonic_s"):
+            if hasattr(self, extra):
+                setattr(cloned, extra, getattr(self, extra))
+        return cloned
+
     def to_payload(self) -> dict[str, Any]:
         """转成前端/存档使用的 JSON 结构（int8 栅格数据 base64 编码）。"""
-        signed = bytes((v & 0xFF) for v in self.data)
+        raw = self.data
+        signed = (bytes(raw) if isinstance(raw, (bytes, bytearray, memoryview))
+                  else bytes((v & 0xFF) for v in raw))
         return {
             "schema": MAP_SCHEMA,
             "name": self.name,

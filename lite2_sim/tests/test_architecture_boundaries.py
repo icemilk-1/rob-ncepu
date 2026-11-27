@@ -87,6 +87,8 @@ _ENTRY_FILES = frozenset({
     "host_ui/desktop.py",
     "host_ui/unified_desktop.py",
     "host_ui/onboard_terminal.py",
+    "lite2_sim/__main__.py",
+    "lite2_sim/onboard/__main__.py",
     "lite2_sim/hardware/lite2_live.py",
     "lite2_sim/hardware/replay_lite2_trial.py",
     "lite2_sim/hardware/run_lite2_trial.py",
@@ -94,14 +96,7 @@ _ENTRY_FILES = frozenset({
 
 #: 当前无法立即修复的既有违规。键为 (相对路径, 操作)，不绑定行号——
 #: 行号会随其他工作流的改动漂移，绑定行号会让白名单既误报又漏报。
-KNOWN_SYS_PATH_VIOLATIONS: dict[tuple[str, str], str] = {
-    ("host_ui/app/nav.py", "insert"): (
-        "原因：host_ui.app.nav 在 import 时需要以顶层包名导入 navigation_core，"
-        "目前把 lite2_sim/controllers/sensor_capture 注入 sys.path。"
-        "TODO(Phase 1)：改为打包/安装后由入口统一设置导入路径，"
-        "删除库模块内的 sys.path 注入。"
-    ),
-}
+KNOWN_SYS_PATH_VIOLATIONS: dict[tuple[str, str], str] = {}
 
 _LONG_PATH_CORE = "lite2_sim.controllers.sensor_capture.navigation_core"
 

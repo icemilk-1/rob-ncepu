@@ -39,8 +39,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.staticfiles import StaticFiles
 
 from .config import Config
-from .node import HOST_UI_VERSION, ControlNode, HostNode
-from .explore import create_exploration_planner
+from .node import HOST_UI_VERSION, HostNode
+from .node_protocol import NodeProtocol
 from .paths import data_root, resource_root
 from .transports import KINDS, available_kinds
 
@@ -229,7 +229,7 @@ def _transform_scan(points, align: dict | None) -> list[list[float]]:
             for x, y in points]
 
 
-def _operator_gate(node: ControlNode, client_id: int | None,
+def _operator_gate(node: NodeProtocol, client_id: int | None,
                    action: str | None = None) -> tuple[bool, str]:
     """除急停/停车外的一切运动相关操作都要通过操控权检查。
 
@@ -340,7 +340,7 @@ def sanitize_link_options(kind: str, options: dict | None) -> tuple[dict | None,
     return cleaned, ""
 
 
-def dispatch_client_message(node: ControlNode, message: dict,
+def dispatch_client_message(node: NodeProtocol, message: dict,
                             client_id: int | None = None) -> dict | None:
     """处理前端一条指令消息；返回需要回给该客户端的 ack（可选）。"""
     if not isinstance(message, dict):
@@ -548,10 +548,21 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
             last_nav_sent = 0.0
             last_nav_key = ""
             last_map_revision = -1
+            last_idle_snapshot = -1.0
             while not app.state.stop_event.is_set():
                 try:
                     node.broadcast_rate.tick()
                     node.clients = await app.state.hub.count()
+                    if node.clients <= 0:
+                        now_idle = time.monotonic()
+                        if last_idle_snapshot < 0.0 or now_idle - last_idle_snapshot >= 0.5:
+                            last_idle_snapshot = now_idle
+                            await asyncio.to_thread(node.snapshot)
+                        last_map_revision = node.map_revision
+                        node.trail.pending()
+                        node.events.drain()
+                        await asyncio.sleep(BROADCAST_PERIOD_S)
+                        continue
                     # A navigation snapshot may wait for the planner's lock.
                     # Keep that wait outside the HTTP/WebSocket event loop too.
                     snapshot = await asyncio.to_thread(node.snapshot)
@@ -573,9 +584,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
                         payloads.append({"type": "event", "data": event})
 
                     now = time.monotonic()
-                    with node._lock:
-                        scan = list(node.scan)
-                        scan_stamp = node.scan_stamp
+                    scan, scan_stamp = node.scan_snapshot()
                     if (scan and scan_stamp > last_scan_sent
                             and now - scan_stamp < 2.0 and now - last_scan_sent > 0.15):
                         payloads.append({"type": "scan", "data": {
@@ -657,50 +666,12 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     # ------------------------------------------------------------------ 状态与配置
     @app.get("/api/status")
     def api_status():
-        node: ControlNode = app.state.node
-        snapshot = node.snapshot()
-        if getattr(node, "runtime_location", "host") != "onboard":
-            return snapshot
-        link = snapshot.get("link") or {}
-        health = snapshot.get("health") or {}
-        map_health = snapshot.get("map_health") or {}
-        localization = snapshot.get("localization") or {}
-        execution = snapshot.get("execution") or {}
-        reasons = [value for value in (
-            link.get("input_error"), map_health.get("reason"),
-            localization.get("reason"), execution.get("reason")) if value]
-        nav = snapshot.get("nav") or {}
-        nav_state = nav.get("state", "idle")
-        if nav_state in ("following", "aligning"):
-            nav_state = "RUNNING"
-        elif nav_state in ("blocked", "stuck", "failed"):
-            nav_state = "BLOCKED"
-        elif nav_state in ("arrived", "idle", "cancelled") and not map_health.get("valid"):
-            nav_state = "NOT_READY"
-        else:
-            nav_state = "READY"
-        pose = snapshot.get("pose")
-        pose_object = None
-        if isinstance(pose, (list, tuple)) and len(pose) >= 3:
-            pose_object = {"x": pose[0], "y": pose[1], "yaw": math.radians(pose[2]), "yaw_deg": pose[2]}
-        safety = snapshot.get("safety") or {}
-        motion_enabled = bool(getattr(node, "motion_output_enabled", False)) and not reasons
-        return dict(snapshot, connected=bool(link.get("connected")),
-                    ros=bool(link.get("connected")), bridge=bool(health.get("bridge_ok")),
-                    navigation={"state": nav_state, "reasons": reasons,
-                                "goal_id": (getattr(node, "ledger", None).task() or {}).get("task_id")
-                                if getattr(node, "ledger", None) else None},
-                    safety=dict(safety, motion_enabled=motion_enabled, reasons=reasons),
-                    readiness=(snapshot.get("runtime") or {}).get("readiness"),
-                    pose=pose_object,
-                    topics={"map": bool(map_health.get("valid")),
-                            "odom": bool(localization.get("valid")),
-                            "tf": bool(localization.get("exact_tf")),
-                            "obstacles": "obstacle" not in " ".join(reasons)})
+        node: NodeProtocol = app.state.node
+        return node.status_payload()
 
     @app.get("/api/health")
     def api_health():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         snapshot = node.snapshot()
         runtime = {
             "location": getattr(node, "runtime_location", "host"),
@@ -750,7 +721,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.get("/api/config")
     def api_config():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         return {
             "config": node.config.public(),
             "kinds": list(available_kinds()),
@@ -761,37 +732,9 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/config")
     def api_save_config(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
-        if not isinstance(payload, dict):
-            return _fail("配置格式错误")
-        # Serialize the change with onboard task admission and control ticks.
-        lock = getattr(node, "_mission_lock", node._lock)
-        with lock:
-            candidate = Config(node.config.to_dict(), path=node.config.path)
-            warnings = candidate.update(payload)
-            previous = node.config.get("explore")
-            requested = candidate.get("explore")
-            planner_changed = previous != requested or any(
-                node.config.get("nav." + field) != candidate.get("nav." + field)
-                for field in ("inflate_m", "tolerance_m"))
-            if (planner_changed and
-                    (node.nav.state in ("following", "aligning") or
-                     node.exploration_state.get("state") in (
-                         "active", "paused", "waiting_for_map_clearance"))):
-                return _fail("请先停止导航和探索，再修改探索配置")
-            try:
-                planner = (create_exploration_planner(node._explorer_config(candidate))
-                           if planner_changed else node.explorer)
-                if candidate.path:
-                    candidate.save()
-            except Exception as error:
-                return _fail(f"配置保存失败：{error}")
-            node.config.update(payload)
-            node._refresh_motion_config()
-            node.explorer = planner
-            algorithm = node.exploration_snapshot()["algorithm"]
-        node.add_event("info", "config", "配置已更新")
-        return _ok("配置已更新", warnings=warnings, algorithm=algorithm)
+        node: NodeProtocol = app.state.node
+        ok, message, extra = node.apply_config_patch(payload)
+        return _ok(message, **extra) if ok else _fail(message)
 
     @app.get("/api/kinds")
     def api_kinds():
@@ -818,7 +761,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     # ------------------------------------------------------------------ 链路
     @app.post("/api/link")
     def api_link(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         kind = str(payload.get("kind") or node.config.get("link.kind", "mock"))
         options, error = sanitize_link_options(kind, payload.get("options") or {})
         if options is None:
@@ -833,19 +776,19 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/link/disconnect")
     def api_link_disconnect():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         node.disconnect(reason="界面断开")
         return _ok("链路已断开")
 
     # ------------------------------------------------------------------ 操作权
     @app.get("/api/operator")
     def api_operator():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         return node.operator_snapshot()
 
     @app.post("/api/operator")
     def api_operator_claim(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         action = str(payload.get("action") or "claim")
         if action in ("claim", "takeover"):
             node.set_operator(None)
@@ -858,7 +801,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     # ------------------------------------------------------------------ 安全
     @app.post("/api/posture")
     def api_posture(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -867,13 +810,13 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/posture/cancel")
     def api_posture_cancel():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         ok, message = node.cancel_posture()
         return _ok(message) if ok else _fail(message)
 
     @app.post("/api/arm")
     def api_arm():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -882,7 +825,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/disarm")
     def api_disarm():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -891,7 +834,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/estop")
     def api_estop(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         engaged = bool(payload.get("engaged", True))
         if engaged:
             ok, message = node.engage_estop(str(payload.get("reason") or "界面急停"))
@@ -901,13 +844,13 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/estop/reset")
     def api_estop_reset(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         ok, message = node.reset_estop(payload.get("hold_s"), recover_protection=payload.get("recover_protection") is True)
         return _ok(message) if ok else _fail(message)
 
     @app.post("/api/teleop")
     def api_teleop(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -918,13 +861,13 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/stop")
     def api_stop():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         ok, message = node.stop_all()
         return _ok(message)
 
     @app.post("/api/limits")
     def api_limits(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None, action="set_limits")
         if not gate:
             return _fail(why)
@@ -941,7 +884,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/tasks")
     def api_submit_task(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -952,7 +895,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/goal")
     def api_goal(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -964,7 +907,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/nav/cancel")
     def api_nav_cancel():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         ok, message = node.cancel_nav()
         return _ok(message) if ok else _fail(message)
 
@@ -994,7 +937,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/goto")
     def api_goto(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         if (getattr(node, "runtime_location", "host") != "onboard"
                 and getattr(node, "motion_output_enabled", False)):
             gate, why = _operator_gate(node, None)
@@ -1010,12 +953,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
         if not ok:
             return JSONResponse(status_code=409,
                                 content={"accepted": False, "reason": message})
-        task = getattr(node, "ledger", None)
-        task_id = None
-        if task is not None and callable(getattr(task, "task", None)):
-            current = task.task()
-            task_id = current.get("task_id") if current else None
-        return {"accepted": True, "reason": message, "goal_id": task_id}
+        return {"accepted": True, "reason": message, "goal_id": node.active_task_id()}
 
     # ------------------------------------------------------------------ 自主探索
     @app.post("/api/explore/shadow")
@@ -1025,7 +963,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/explore/start")
     def api_explore_start():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -1034,7 +972,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/explore/stop")
     def api_explore_stop():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         gate, why = _operator_gate(node, None)
         if not gate:
             return _fail(why)
@@ -1045,7 +983,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     @app.post("/api/map/upload")
     async def api_map_upload(file: UploadFile = File(...),
                              companion: UploadFile | None = File(None)):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         uploads = [upload for upload in (file, companion) if upload is not None]
         names = [Path(upload.filename or "").name for upload in uploads]
         allowed = {".json", ".yaml", ".yml", ".pgm", ".pnm", ".png"}
@@ -1105,7 +1043,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/map/demo")
     def api_map_demo():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         try:
             from .mapstore import demo_map
 
@@ -1136,7 +1074,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/map/load")
     def api_map_load(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         raw = str(payload.get("path") or "").strip()
         if not raw:
             return _fail("缺少地图路径")
@@ -1156,7 +1094,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
 
     @app.post("/api/map/align")
     def api_map_align(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         node.set_map_align({
             "x": float(payload.get("x", 0.0)),
             "y": float(payload.get("y", 0.0)),
@@ -1171,19 +1109,19 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     # ------------------------------------------------------------------ 录制
     @app.post("/api/record/start")
     def api_record_start():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         ok, message = node.start_recording()
         return _ok(message) if ok else _fail(message)
 
     @app.post("/api/record/stop")
     def api_record_stop():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         ok, message = node.stop_recording()
         return _ok(message) if ok else _fail(message)
 
     @app.get("/api/record/download")
     def api_record_download():
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         try:
             archive = node.recorder.archive_latest()
         except Exception as error:
@@ -1195,7 +1133,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     # ------------------------------------------------------------------ 仿真调试
     @app.post("/api/simulate")
     def api_simulate(payload: dict = Body(default={})):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         ok, message = node.simulate(joystick=payload.get("joystick"),
                                     link=payload.get("link"))
         return _ok(message) if ok else _fail(message)
@@ -1203,7 +1141,7 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     # ------------------------------------------------------------------ WebSocket
     @app.websocket("/ws")
     async def websocket_endpoint(websocket: WebSocket):
-        node: ControlNode = app.state.node
+        node: NodeProtocol = app.state.node
         allowed, reason = _ws_authorized(websocket, config)
         if not allowed:
             await websocket.close(code=1008, reason=reason)

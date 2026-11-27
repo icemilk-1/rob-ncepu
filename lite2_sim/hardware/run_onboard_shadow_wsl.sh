@@ -49,7 +49,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-export PYTHONPATH="$source_root${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$source_root:$source_root/lite2_sim/controllers/sensor_capture${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 
 "$python_bin" -c 'from lite2_sim.onboard.shadow_config import render_shadow_config; print("Shadow config validated; isolated config:", render_shadow_config(__import__("sys").argv[1], __import__("sys").argv[2], int(__import__("sys").argv[3])))' \

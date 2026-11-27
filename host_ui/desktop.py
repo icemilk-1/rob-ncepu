@@ -19,7 +19,10 @@ from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 if not getattr(sys, "frozen", False):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    _root = Path(__file__).resolve().parents[1]
+    for _entry in (str(_root / "lite2_sim" / "controllers" / "sensor_capture"), str(_root)):
+        if _entry not in sys.path:
+            sys.path.insert(0, _entry)
 
 TITLE = "Lite2 机器狗上位机"
 LOGGER = logging.getLogger("host_ui.desktop")

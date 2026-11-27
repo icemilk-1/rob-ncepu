@@ -13,8 +13,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _entry in (str(ROOT / "lite2_sim" / "controllers" / "sensor_capture"), str(ROOT)):
+    if _entry not in sys.path:
+        sys.path.insert(0, _entry)
 
 _TMP_ROOT = Path(__file__).resolve().parent / ".pytest-tmp"
 

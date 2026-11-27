@@ -338,6 +338,20 @@ class RosIngress(object):
         with self.lock:
             self.pending_local_map = (message, monotonic(), self.rospy.Time.now().to_sec())
 
+    def _projected_map_identity(self, payload, now):
+        origin = payload.get('origin') or {}
+        shape_key = (
+            payload.get('width'), payload.get('height'), payload.get('resolution'),
+            origin.get('x'), origin.get('y'), origin.get('yaw_deg'),
+        )
+        cached = getattr(self, '_map_param_cache', None)
+        if cached is not None and cached[1] == shape_key and 0 <= now - cached[0] < 2.0:
+            return cached[2], cached[3]
+        revision = int(self.rospy.get_param('/projected_map_content_revision', 0))
+        identity = str(self.rospy.get_param('/projected_map_identity', ''))
+        self._map_param_cache = (now, shape_key, revision, identity)
+        return revision, identity
+
     def map_loop(self):
         while not self.stop.wait(.025):
             with self.lock:
@@ -364,10 +378,9 @@ class RosIngress(object):
                 # Keep explicit graph/rebuild identities so the existing
                 # shared Host map callback can stop an obsolete reference path.
                 if self.args.map_topic == '/projected_map':
-                    payload['content_revision'] = int(self.rospy.get_param(
-                        '/projected_map_content_revision', 0))
-                    payload['map_identity'] = str(self.rospy.get_param(
-                        '/projected_map_identity', ''))
+                    revision, identity = self._projected_map_identity(payload, monotonic())
+                    payload['content_revision'] = revision
+                    payload['map_identity'] = identity
                 self.enqueue('map', payload)
             except (ValueError, TypeError, OverflowError) as error:
                 with self.lock:
@@ -706,21 +719,34 @@ class RosIngress(object):
                 json.dump(report, output, allow_nan=False)
             os.rename(temporary, self.args.report)
 
-    def update_preflight(self):
-        """Collect a bounded, diagnostic-only perception startup report."""
-        now = monotonic()
-        topics = {}
+    def _published_topics(self, now):
+        cached = getattr(self, '_published_topics_cache', None)
+        if cached is not None and 0 <= now - cached[0] < 5.0:
+            return cached[1]
         try:
             published = dict((name, types) for name, types in
                              self.rospy.get_published_topics())
         except Exception:
             published = {}
+        self._published_topics_cache = (now, published)
+        return published
+
+    def update_preflight(self):
+        """Collect a bounded, diagnostic-only perception startup report."""
+        now = monotonic()
+        topics = {}
         checks = {
             'depth': (self.args.depth_topic, 'depth' in self.sensors),
             'lidar': (self.args.lidar_topic, 'lidar' in self.sensors),
             'map': (self.args.map_topic, self.map_observed),
             'obstacle': (self.args.obstacle_topic, self.execution_observed),
         }
+        obstacle_meta = dict(self.obstacle_metadata or {})
+        need_master_query = (
+            not all(observed for _, observed in checks.values())
+            or obstacle_meta.get('source_missing') is not False
+        )
+        published = self._published_topics(now) if need_master_query else {}
         for name, (topic, observed) in checks.items():
             sample = None
             if name == 'depth':
