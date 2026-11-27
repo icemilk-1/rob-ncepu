@@ -5,11 +5,11 @@ import math
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from navigation_benchmark.p3_1_inputs import verify
-from navigation_benchmark.audit_matrix import audit
+from navigation_benchmark.acceptance.p3_1_inputs import verify
+from navigation_benchmark.acceptance.audit_matrix import audit
 
 BASE = ROOT / "navigation_benchmark/results"
 OUT = BASE / "p3_1_diagnostics"

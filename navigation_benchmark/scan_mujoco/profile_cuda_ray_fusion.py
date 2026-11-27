@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TOOLCHAIN = ROOT / "tmp/work/p6_cuda_toolchain/nvidia"
 os.environ["CUDA_HOME"] = str(TOOLCHAIN / "cuda_nvcc")
 os.environ["NUMBA_CUDA_DRIVER"] = r"C:\Windows\System32\nvcuda.dll"

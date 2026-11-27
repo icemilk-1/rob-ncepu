@@ -1,5 +1,5 @@
 import json
-from navigation_benchmark.audit_matrix import audit
+from navigation_benchmark.acceptance.audit_matrix import audit
 
 
 def test_matrix_audit_accepts_documented_failures_and_requires_native_evidence(tmp_path):

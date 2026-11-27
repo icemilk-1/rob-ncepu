@@ -340,7 +340,9 @@ def _benchmark_module_names() -> frozenset[str]:
     names = set()
     benchmark_dir = REPO_ROOT / "navigation_benchmark"
     if benchmark_dir.is_dir():
-        for path in benchmark_dir.glob("*.py"):
+        for path in benchmark_dir.rglob("*.py"):
+            if "results" in path.relative_to(benchmark_dir).parts:
+                continue
             if path.name != "__init__.py":
                 names.add(path.stem)
     return frozenset(names)

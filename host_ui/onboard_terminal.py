@@ -83,7 +83,7 @@ class OnboardForward:
             self.reused = True
             return
         sys.path.insert(0, str(ROOT / "navigation_benchmark"))
-        from navigation_benchmark.p5_connection import connect
+        from navigation_benchmark.p5_real_bag.p5_connection import connect
 
         if getattr(sys, 'frozen', False):
             from host_ui.app.paths import data_root

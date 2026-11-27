@@ -8,7 +8,11 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from p5_connection import ROOT, connect
+import sys as _sys
+from pathlib import Path as _Path
+if str(_Path(__file__).resolve().parents[2]) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from navigation_benchmark.p5_real_bag.p5_connection import ROOT, connect
 
 
 def main():

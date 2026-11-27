@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from navigation_benchmark.replay_real_data import ROOT, _load_saved_map
+from navigation_benchmark.acceptance.replay_real_data import ROOT, _load_saved_map
 from host_ui.app.nav import _build_blocked, plan_path
 from host_ui.app.types import GridMap
 

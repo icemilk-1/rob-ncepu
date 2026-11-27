@@ -1,8 +1,8 @@
 import math
 
 from lite2_sim.hardware.lite2_imu_ekf_input import gyro_sample, pose_covariance
-from navigation_benchmark.p5_analyze import imu_metrics
-from navigation_benchmark.replay_real_data import _imu_diagnostics
+from navigation_benchmark.p5_real_bag.p5_analyze import imu_metrics
+from navigation_benchmark.acceptance.replay_real_data import _imu_diagnostics
 
 
 def _sample(stamp, yaw, angular_z=0.1, orientation_valid=True):

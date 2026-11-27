@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "lite2_sim"))
 sys.path.insert(0, str(ROOT / "lite2_sim/controllers/sensor_capture"))

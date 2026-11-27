@@ -1,7 +1,7 @@
 import math
 import pytest
 from host_ui.app.types import GridMap
-from navigation_benchmark.p3_1_geometry import rectangle, polygons_contact, synthetic_cases
+from navigation_benchmark.acceptance.p3_1_geometry import rectangle, polygons_contact, synthetic_cases
 
 
 @pytest.mark.parametrize('yaw',[0,30,90,-45])

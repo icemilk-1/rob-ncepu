@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from navigation_benchmark.replay_real_data import replay, session_suggestion
+from navigation_benchmark.acceptance.replay_real_data import replay, session_suggestion
 
 
 def test_recorded_map_path_goal_restore_controller_input(tmp_path):
