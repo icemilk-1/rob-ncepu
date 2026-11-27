@@ -1,6 +1,6 @@
 """ROS1 RGB-D and vendor-state deployment, with a bounded straight-line trial.
 
-Run bridge first, inspect preflight, then run mission on the perception host.
+Run the bridge or inspect sensor preflight on the perception host.
 Vendor packet layouts follow Lite2 software interface V1.2.3.
 """
 import argparse
@@ -27,8 +27,6 @@ from sensor_msgs.msg import Image, CameraInfo
 from std_msgs.msg import String, Float64
 from std_srvs.srv import Trigger, TriggerResponse
 from navigation_core.contracts import NavigationObservation
-from navigation_core.control import NavigationController
-from navigation_core.planner import PlanResult
 from vendor_protocol import decode_state, decode_command, velocity_packets
 from bridge_runtime import (ControlOwnerStore, OnboardCommandLease,
                             OnboardControlServer, OnboardStopFeedback, open_bridge_sockets)
@@ -38,6 +36,10 @@ from execution_guard import (DEPTH_TIMEOUT_S, fresh, guarded_velocity, limit_acc
                              ONBOARD_MAX_FORWARD_M_S, ONBOARD_MAX_REVERSE_M_S,
                              ONBOARD_MAX_YAW_RAD_S, onboard_depth_time)
 from obstacle_guard import guard_velocity as obstacle_guard_velocity, decode_observation
+try:
+    from velocity_mux import VelocityMux
+except ImportError:
+    from lite2_sim.hardware.velocity_mux import VelocityMux
 try:
     from perception_config import load as load_perception_config
 except ImportError:
@@ -97,6 +99,7 @@ def bridge(control_socket_path=None):
     # a posture/prepare request, while ordinary control actions remain exclusive.
     operation_lock = threading.Lock()
     command = [0.0, 0.0, 0.0]
+    velocity_mux = VelocityMux()
     #: True while the last onboard velocity frame is a keepalive zero (a lease
     #: refresh, not an operator stop).  The acceleration state must survive it:
     #: otherwise every slow control tick restarts the slew from zero and the
@@ -164,6 +167,7 @@ def bridge(control_socket_path=None):
             control.update(armed=False, mode_confirmed=False,
                            automatic_ack=0.0, requested_at=0.0, input_hold_since=None)
             command[:] = [0.0, 0.0, 0.0]
+            velocity_mux.clear_all()
             command_keepalive[0] = False
             last_onboard_output[:] = [0.0, 0.0, 0.0]
 
@@ -511,6 +515,7 @@ def bridge(control_socket_path=None):
             if onboard_lease is not None:
                 return
             command[:] = [msg.linear.x, msg.angular.z, time.monotonic()]
+            velocity_mux.submit("teleop", msg.linear.x, msg.angular.z, command[2])
             command_keepalive[0] = False
             if control.get("stream_attached"):
                 control["stream_received"] = command[2]
@@ -828,6 +833,8 @@ def bridge(control_socket_path=None):
                 worker.start()
             elif control["armed"] and control["mode_confirmed"]:
                 command[:] = [linear, angular, now]
+                mux_channel = "teleop" if request.get("source") == "teleop" else "onboard_nav"
+                velocity_mux.submit(mux_channel, linear, angular, now)
                 command_keepalive[0] = bool(request.get("keepalive_frame"))
             elif linear or angular:
                 raise ValueError("onboard_not_armed")
@@ -1006,6 +1013,17 @@ def bridge(control_socket_path=None):
                 depth_age = (now - control["depth_time"]
                              if control["depth_time"] > 0 else None)
                 with lock:
+                    velocity_mux.set_lock("estop", session["paused_reason"] == "estop",
+                                          now, reason="estop")
+                    velocity_mux.set_lock("remote_takeover",
+                                          takeover or session["paused_reason"] == "remote_takeover",
+                                          now, reason="remote_takeover")
+                    velocity_mux.set_lock("posture_lock", current.get("basic") != 6,
+                                          now, reason="motion_mode_not_ready")
+                    velocity_mux.set_lock("obstacle_stop",
+                                          bool(OBSTACLE_GATE_ENABLED and str(reason).startswith("obstacle_")),
+                                          now, reason=str(reason))
+                    mux_snapshot = velocity_mux.status(now)
                     session_snapshot = dict(session)
                     if onboard_lease is not None:
                         stop_feedback.observe(time.monotonic(), state, feedback)
@@ -1018,6 +1036,7 @@ def bridge(control_socket_path=None):
                                   limits=velocity_limits,
                                   sent=[v, w], reason=reason, state=current,
                                   obstacle_guard=obstacle_status,
+                                  velocity_mux=mux_snapshot,
                                   depth_age_s=(None if depth_age is None
                                                else round(depth_age, 3)),
                                   depth_fresh=(depth_age is not None
@@ -1332,104 +1351,12 @@ def trial(args):
         raise RuntimeError("Robot must be stationary before starting the trial")
     plane = floor_plane(inputs.cloud()[0])
     emit("floor", normal=plane[0].tolist(), offset_m=plane[1])
-    if args.role == "pulse":
-        pulse(inputs, publisher, depth_pub, args.output, plane, args.pulse_duration)
-        return
-    settings = dict(TRIAL_SETTINGS)
-    controller = NavigationController(settings)
-    plan = PlanResult("path_found", [(0.0, 0.0), (0.5, 0.0)], (0.5, 0.0), (0.5, 0.0))
-    origin = inputs.state["position"][:2]
-    yaw0 = math.radians(inputs.state["rpy_deg"][2])
-    started = time.monotonic()
-    status = "starting"
-    records = []
-    events = (args.output / "events.jsonl").open("x", buffering=1)
-    events.write(json.dumps(dict(event="configuration", settings=settings,
-                                goal=[0.5, 0.0], origin_xy=origin, yaw0_rad=yaw0)) + "\n")
-    try:
-        while not rospy.is_shutdown():
-            now = time.monotonic()
-            if not inputs.ready() or inputs.state["basic"] != 6:
-                raise RuntimeError("Lost fresh sensors or standing mode")
-            if max(abs(v) for v in inputs.state["joystick"]) >= 0.03:
-                raise RuntimeError("Remote joystick takeover detected")
-            if np.linalg.norm(inputs.state["velocity_body"][:2]) > 0.18:
-                raise RuntimeError("Measured speed exceeded trial limit")
-            if max(abs(v) for v in inputs.state["rpy_deg"][:2]) > 18:
-                raise RuntimeError("Body tilt exceeded trial limit")
-            dx, dy = np.array(inputs.state["position"][:2]) - origin
-            x = float(dx * math.cos(yaw0) + dy * math.sin(yaw0))
-            y = float(-dx * math.sin(yaw0) + dy * math.cos(yaw0))
-            yaw = math.radians(inputs.state["rpy_deg"][2]) - yaw0
-            yaw = math.atan2(math.sin(yaw), math.cos(yaw))
-            if abs(y) > 0.12 or x < -0.08 or x > 0.6 or abs(yaw) > 0.3:
-                raise RuntimeError("Measured motion exceeded the 0.5 m trial envelope")
-            obs, fraction = observation(inputs, plane)
-            now = time.monotonic()
-            decision = controller.update(now, (x, y, yaw), plan, obs, now - started)
-            status = decision.status
-            command = decision.command
-            if status == "navigating" and command.linear_x_m_s == 0:
-                raise RuntimeError("Depth obstacle in the forward stopping region")
-            msg = Twist()
-            msg.linear.x = min(command.linear_x_m_s, max(0.015, (0.5 - x) * 0.5))
-            msg.angular.z = command.angular_z_rad_s
-            depth_pub.publish(Float64(data=obs.timestamp_s))
-            publisher.publish(msg)
-            row = dict(elapsed_s=now-started, x_m=x, y_m=y, yaw_rad=yaw,
-                       status=status, command_m_s=msg.linear.x, valid_fraction=fraction,
-                       measured_m_s=inputs.state["velocity_body"][0])
-            row["goal_velocity"] = inputs.state["goal_velocity"]
-            events.write(json.dumps(dict(event="control_tick", now_s=now,
-                                         elapsed_s=now-started, pose=[x, y, yaw],
-                                         observation=dict(timestamp_s=obs.timestamp_s,
-                                                          frame_id=obs.frame_id, points=obs.points,
-                                                          valid=obs.valid, source=obs.source,
-                                                          metadata=obs.metadata),
-                                         status=status,
-                                         core_command=[command.linear_x_m_s, command.angular_z_rad_s],
-                                         sent_command=[msg.linear.x, msg.angular.z],
-                                         state=inputs.state)) + "\n")
-            records.append(row)
-            if len(records) % 10 == 0:
-                emit("progress", **row)
-            if status != "navigating":
-                break
-            time.sleep(0.05)
-    except Exception as error:
-        status = "failed"
-        emit("trial_error", error=str(error))
-        raise
-    finally:
-        stop_positions = []
-        for _ in range(20):
-            publisher.publish(Twist())
-            stop_positions.append(list(inputs.state["position"][:2]))
-            time.sleep(0.05)
-        stop_span = float(np.linalg.norm(np.ptp(np.array(stop_positions[5:]), axis=0)))
-        stopped = (inputs.ready() and stop_span < 0.015
-                   and max(abs(v) for v in inputs.state["goal_velocity"]) < 0.005
-                   and np.linalg.norm(inputs.state["velocity_body"][:2]) < 0.06)
-        result = dict(status=status, stopped=bool(stopped), records=records,
-                      final_state=inputs.state, origin_xy=origin,
-                      goal_distance_m=0.5, floor_normal=plane[0].tolist(),
-                      floor_offset_m=plane[1], stopping_position_span_m=stop_span)
-        result["现场确认"] = "pending"
-        result["外部距离复核"] = "pending"
-        final_dx, final_dy = np.array(inputs.state["position"][:2]) - origin
-        result["final_forward_m"] = float(final_dx * math.cos(yaw0) + final_dy * math.sin(yaw0))
-        result["final_lateral_m"] = float(-final_dx * math.sin(yaw0) + final_dy * math.cos(yaw0))
-        result["distance_within_tolerance"] = 0.45 <= result["final_forward_m"] <= 0.55
-        (args.output / "trial.json").write_text(json.dumps(result, indent=2))
-        events.close()
-        emit("trial_finished", status=status, stopped=bool(stopped), samples=len(records))
-    if status != "goal_reached" or not stopped or not result["distance_within_tolerance"]:
-        raise RuntimeError("Trial did not reach the goal and confirm a stop")
+    pulse(inputs, publisher, depth_pub, args.output, plane, args.pulse_duration)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("role", choices=("bridge", "preflight", "pulse", "mission"))
+    parser.add_argument("role", choices=("bridge", "preflight", "pulse"))
     parser.add_argument("--output", type=Path, default=ROOT / "trial")
     parser.add_argument("--pulse-duration", type=float, choices=(0.2, 2.0), default=0.2)
     parser.add_argument("--onboard-control-socket")

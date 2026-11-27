@@ -1,8 +1,8 @@
 """Pure twist_mux-style priority velocity arbiter for the onboard execution bridge.
 
-Zero ROS and zero host_ui dependencies so it can be shared by the bridge runtime
-and pure offline unit tests. Uses an injected monotonic timestamp ``now`` rather
-than wall-clock sleeps.
+Zero ROS and zero host_ui dependencies, Python 2.7 / 3.6+ compatible so it can
+be imported directly by ``lite2_live.py`` on Xavier ROS Melodic and tested
+offline on Python 3.10+. Uses an injected monotonic timestamp ``now``.
 
 Priority order (higher number wins):
 - Locks (any active lock forces zero velocity and blocks lower-or-equal channels):
@@ -10,67 +10,47 @@ Priority order (higher number wins):
 - Velocity channels:
     teleop (100) > recovery (60) > onboard_nav (40)
 """
-from __future__ import annotations
-
-from dataclasses import dataclass
+from collections import namedtuple
 import math
-from typing import Dict, Mapping, Optional, Tuple
 
 
-DEFAULT_CHANNEL_PRIORITIES: Mapping[str, int] = {
+DEFAULT_CHANNEL_PRIORITIES = {
     "teleop": 100,
     "recovery": 60,
     "onboard_nav": 40,
 }
 
-DEFAULT_CHANNEL_TIMEOUTS_S: Mapping[str, float] = {
+DEFAULT_CHANNEL_TIMEOUTS_S = {
     "teleop": 0.30,
     "recovery": 0.25,
     "onboard_nav": 0.25,
 }
 
-DEFAULT_LOCK_PRIORITIES: Mapping[str, int] = {
+DEFAULT_LOCK_PRIORITIES = {
     "estop": 255,
     "obstacle_stop": 200,
     "posture_lock": 180,
     "remote_takeover": 150,
 }
 
-
-@dataclass(frozen=True)
-class ChannelCommand:
-    linear: float
-    angular: float
-    timestamp: float
-
-
-@dataclass(frozen=True)
-class LockState:
-    active: bool
-    timestamp: float
-    timeout_s: Optional[float] = None
-    reason: str = ""
+ChannelCommand = namedtuple("ChannelCommand", ("linear", "angular", "timestamp"))
+LockState = namedtuple("LockState", ("active", "timestamp", "timeout_s", "reason"))
+MuxDecision = namedtuple(
+    "MuxDecision",
+    ("linear", "angular", "source", "reason", "active_locks", "channel_ages_s"),
+)
 
 
-@dataclass(frozen=True)
-class MuxDecision:
-    linear: float
-    angular: float
-    source: str
-    reason: str
-    active_locks: Tuple[str, ...]
-    channel_ages_s: Dict[str, Optional[float]]
+def _is_finite(value):
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and not math.isnan(value) and not math.isinf(value))
 
 
-class VelocityMux:
+class VelocityMux(object):
     """Deterministic priority velocity multiplexer with safety locks and per-channel timeouts."""
 
-    def __init__(
-        self,
-        channel_priorities: Optional[Mapping[str, int]] = None,
-        channel_timeouts_s: Optional[Mapping[str, float]] = None,
-        lock_priorities: Optional[Mapping[str, int]] = None,
-    ) -> None:
+    def __init__(self, channel_priorities=None, channel_timeouts_s=None,
+                 lock_priorities=None):
         self._channel_priorities = dict(
             DEFAULT_CHANNEL_PRIORITIES if channel_priorities is None else channel_priorities
         )
@@ -80,35 +60,30 @@ class VelocityMux:
         self._lock_priorities = dict(
             DEFAULT_LOCK_PRIORITIES if lock_priorities is None else lock_priorities
         )
-        self._commands: Dict[str, ChannelCommand] = {}
-        self._locks: Dict[str, LockState] = {}
+        self._commands = {}
+        self._locks = {}
 
-    def submit(self, channel: str, linear: float, angular: float, now: float) -> None:
+    def submit(self, channel, linear, angular, now):
         """Record a velocity command for ``channel`` at monotonic time ``now``."""
         if channel not in self._channel_priorities:
-            raise ValueError(f"unknown velocity channel: {channel}")
-        if not (math.isfinite(linear) and math.isfinite(angular) and math.isfinite(now)):
+            raise ValueError("unknown velocity channel: %s" % channel)
+        if not (_is_finite(linear) and _is_finite(angular) and _is_finite(now)):
             raise ValueError("velocity command and timestamp must be finite")
         self._commands[channel] = ChannelCommand(float(linear), float(angular), float(now))
 
-    def clear_channel(self, channel: str) -> None:
+    def clear_channel(self, channel):
         self._commands.pop(channel, None)
 
-    def set_lock(
-        self,
-        name: str,
-        active: bool,
-        now: float,
-        *,
-        timeout_s: Optional[float] = None,
-        reason: str = "",
-    ) -> None:
+    def clear_all(self):
+        self._commands.clear()
+
+    def set_lock(self, name, active, now, timeout_s=None, reason=""):
         """Activate or clear a named safety lock (e.g. estop, obstacle_stop)."""
         if name not in self._lock_priorities:
-            raise ValueError(f"unknown lock: {name}")
-        if not math.isfinite(now):
+            raise ValueError("unknown lock: %s" % name)
+        if not _is_finite(now):
             raise ValueError("lock timestamp must be finite")
-        if timeout_s is not None and (not math.isfinite(timeout_s) or timeout_s <= 0.0):
+        if timeout_s is not None and (not _is_finite(timeout_s) or timeout_s <= 0.0):
             raise ValueError("lock timeout_s must be positive and finite")
         self._locks[name] = LockState(
             active=bool(active),
@@ -117,11 +92,12 @@ class VelocityMux:
             reason=reason or name,
         )
 
-    def _is_fresh(self, stamp: float, now: float, timeout_s: float) -> bool:
+    @staticmethod
+    def _is_fresh(stamp, now, timeout_s):
         age = now - stamp
         return 0.0 <= age <= timeout_s
 
-    def _active_locks(self, now: float) -> Tuple[Tuple[str, int, str], ...]:
+    def _active_locks(self, now):
         active = []
         for name, state in self._locks.items():
             if not state.active:
@@ -132,16 +108,16 @@ class VelocityMux:
         active.sort(key=lambda item: (-item[1], item[0]))
         return tuple(active)
 
-    def _channel_ages(self, now: float) -> Dict[str, Optional[float]]:
-        ages: Dict[str, Optional[float]] = {}
+    def _channel_ages(self, now):
+        ages = {}
         for name in self._channel_priorities:
             cmd = self._commands.get(name)
             ages[name] = None if cmd is None else round(now - cmd.timestamp, 4)
         return ages
 
-    def select(self, now: float) -> MuxDecision:
+    def select(self, now):
         """Select the highest-priority fresh velocity command not blocked by an active lock."""
-        if not math.isfinite(now):
+        if not _is_finite(now):
             raise ValueError("now must be finite")
         locks = self._active_locks(now)
         lock_names = tuple(item[0] for item in locks)
@@ -173,7 +149,7 @@ class VelocityMux:
                 linear=0.0,
                 angular=0.0,
                 source="locked",
-                reason=f"blocked_by:{locks[0][2]}",
+                reason="blocked_by:%s" % locks[0][2],
                 active_locks=lock_names,
                 channel_ages_s=ages,
             )
@@ -183,7 +159,7 @@ class VelocityMux:
                 linear=0.0,
                 angular=0.0,
                 source="locked",
-                reason=f"blocked_by:{locks[0][2]}",
+                reason="blocked_by:%s" % locks[0][2],
                 active_locks=lock_names,
                 channel_ages_s=ages,
             )
@@ -196,7 +172,7 @@ class VelocityMux:
             channel_ages_s=ages,
         )
 
-    def status(self, now: float) -> dict:
+    def status(self, now):
         decision = self.select(now)
         return {
             "source": decision.source,

@@ -25,6 +25,7 @@ EXTRA_FILES = (
     "hardware/replay_lite2_trial.py",
     "hardware/vendor_protocol.py", "hardware/run_lite2_trial.py",
     "hardware/execution_guard.py", "hardware/bridge_runtime.py",
+    "hardware/velocity_mux.py",
     "hardware/obstacle_guard.py", "hardware/obstacle_observation.py",
     "hardware/obstacle_sensor_node.py", "hardware/dynamic_obstacle_layer.py",
     "hardware/dynamic_map_layer_node.py",

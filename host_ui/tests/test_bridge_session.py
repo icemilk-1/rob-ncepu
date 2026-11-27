@@ -14,6 +14,7 @@ from lite2_sim.hardware.execution_guard import (
     MAX_FORWARD_ACCEL_M_S2, MAX_YAW_ACCEL_RAD_S2, ONBOARD_MAX_REVERSE_M_S,
 )
 from lite2_sim.hardware.bridge_runtime import OnboardCommandLease, OnboardStopFeedback
+from lite2_sim.hardware.velocity_mux import VelocityMux
 from lite2_sim.hardware.vendor_protocol import velocity_packets
 from lite2_sim.hardware.obstacle_guard import guard_velocity as obstacle_guard_velocity, decode_observation
 
@@ -69,7 +70,8 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
 
     scope = dict(constants, time=SimpleNamespace(monotonic=lambda: clock.now, sleep=sleep),
                  lock=threading.RLock(), operation_lock=threading.Lock(),
-                 command=world.command, state=world.state, feedback=world.feedback,
+                 command=world.command, velocity_mux=VelocityMux(),
+                 state=world.state, feedback=world.feedback,
                  session=world.session, control=world.control,
                  command_accel=[None, None], accel_warned=[False],
                  command_keepalive=[False],
