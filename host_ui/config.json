@@ -25,8 +25,8 @@
     "max_forward_m_s": 3.0,
     "max_reverse_m_s": 3.0,
     "max_yaw_rad_s": 3.0,
-    "max_accel_m_s2": 0.6,
-    "max_yaw_accel_rad_s2": 1.0,
+    "max_accel_m_s2": 0.4,
+    "max_yaw_accel_rad_s2": 0.6,
     "teleop_linear_m_s": 0.5,
     "teleop_angular_rad_s": 0.5
   },
@@ -48,29 +48,31 @@
   },
   "nav": {
     "enabled": true,
-    "max_speed_m_s": 0.5,
-    "max_yaw_rad_s": 0.4,
+    "max_speed_m_s": 0.35,
+    "max_yaw_rad_s": 0.25,
     "tolerance_m": 0.3,
     "yaw_tolerance_deg": 15.0,
-    "lookahead_m": 0.6,
+    "lookahead_m": 0.8,
     "adaptive_lookahead_enabled": true,
-    "adaptive_lookahead_min_m": 0.3,
+    "adaptive_lookahead_min_m": 0.6,
     "adaptive_lookahead_time_s": 0.8,
     "collision_horizon_s": 2.0,
     "inflate_m": 0.45,
     "allow_unknown": true,
     "goal_snap_radius_m": 0.0,
     "goal_snap_allow_blocked": false,
-    "motion_source": "custom"
+    "teb_requires_known_free": true
   },
-  "nav2_motion": {
-    "enabled": false,
-    "socket_path": "",
+  "teb_motion": {
+    "socket_path": "/dev/shm/airace-teb.sock",
     "stale_s": 0.3,
     "fresh_s": 0.2,
     "silence_reconnect_s": 0.0,
     "result_actionable_s": 0.0,
-    "goal_grace_s": 0.0
+    "goal_grace_s": 0.0,
+    "stagnation_s": 5.0,
+    "stagnation_disp_m": 0.05,
+    "stagnation_stop_s": 15.0
   },
   "first_motion": {
     "enabled": true,
@@ -139,5 +141,14 @@
       "32FC1"
     ],
     "expected_depth_frame": null
+  },
+  "onboard": {
+    "finish_marker": {
+      "enabled": true,
+      "labels": ["h", "finish", "finish_marker", "终点"],
+      "min_confidence": 0.5,
+      "min_frames": 3,
+      "window_s": 1.0
+    }
   }
 }

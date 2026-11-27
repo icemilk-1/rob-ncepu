@@ -196,6 +196,30 @@ def test_octomap_periodic_full_reprojection_is_wired() -> None:
     assert "full_reproject_interval_s" in config
 
 
+def test_octomap_ttl_confidence_lock_is_wired() -> None:
+    """TTL must not erase repeatedly observed structure.
+
+    A wall leaf can stay occluded longer than the TTL; occupancy confidence is
+    the only evidence that separates it from a transient ghost. The lock must
+    be configurable from both the launch file and dynamic reconfigure.
+    """
+    source = read(OCTOMAP / "src" / "OctomapServer.cpp")
+    header = read(OCTOMAP / "include" / "octomap_server" / "OctomapServer.h")
+    config = read(OCTOMAP / "cfg" / "OctomapServer.cfg")
+    launch = read(LAUNCH)
+    assert "ttl_lock_logodds" in config
+    assert "m_ttlLockLogOdds" in header
+    assert 'm_nh_private.param("ttl_lock_logodds"' in source
+    assert source.count("config.ttl_lock_logodds") >= 2  # first call + reconfigure
+    assert 'name="ttl_lock_logodds"' in launch
+
+    decay = source.split("void OctomapServer::decayStaleOccupiedLeaves(){", 1)[1]
+    decay = decay.split("void OctomapServer::handlePreNodeTraversal", 1)[0]
+    gate = decay.index("node->getLogOdds() >= m_ttlLockLogOdds")
+    assert decay.index("node->setLogOdds(freeLogOdds)") > gate
+    assert "++locked" in decay
+
+
 def test_mapping_launch_projects_sensor_origin_free_rays() -> None:
     source = read(LAUNCH)
     for token in ('pkg="octomap_server"',
@@ -270,3 +294,21 @@ def test_stream_localization_throttle_keeps_core_semantics() -> None:
     assert "Float64(data=float(now_mono))" in source
     assert "POSTURE_TOGGLE_CODE" in source
     assert "def _finite(value)" in source
+
+
+def test_bridge_keepalive_zero_does_not_reset_acceleration_state() -> None:
+    """A lease-refresh zero must not restart the bridge acceleration slew.
+
+    The onboard control loop can exceed the 0.12 s keepalive gap under load;
+    if the bridge treated that zero as a real stop it would clear
+    ``last_onboard_output`` and then under-deliver the host's yaw command on
+    every following frame.
+    """
+    source = read(BRIDGE)
+    transport = read(ROOT / "lite2_sim" / "onboard" / "transport.py")
+    assert "command_keepalive = [False]" in source
+    assert 'command_keepalive[0] = bool(request.get("keepalive_frame"))' in source
+    assert "keepalive_frame = bool(command_keepalive[0])" in source
+    assert 'reason == "enabled" and not keepalive_frame' in source
+    assert "if onboard_lease is not None and not keepalive_frame:" in source
+    assert "keepalive_frame=bool(keepalive)" in transport

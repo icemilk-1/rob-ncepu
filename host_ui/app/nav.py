@@ -462,7 +462,12 @@ class NavSnapshot:
 
 
 class PointNavigator:
-    """点到点路径跟踪（纯追踪 + 终点朝向对齐）。"""
+    """点到点规划与（离线）路径跟踪。
+
+    机载 execute 模式只使用本类的规划/吸附/栅格能力；``update`` 与局部
+    绕障是 ``shadow_eval``、主机 mock 和回放工具的离线夹具，生产执行由
+    TEB 承担（见 ``ControlNode._uses_external_navigation``）。
+    """
 
     def __init__(self, nav_cfg: dict, limits: dict) -> None:
         self._lock = threading.RLock()

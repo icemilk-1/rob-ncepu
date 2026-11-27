@@ -1,16 +1,15 @@
 """Hard speed/acceleration limits must be identical across every layer.
 
 2026-11-22 operator decision: linear/angular/acceleration hard range is 0–3.
-These values live in independent places (host config, bridge guard, Nav2
-params).  If one side drifts, the现场-correct limit silently becomes the
-smaller of the two.  This test makes any single-sided change fail.
+These values live in independent places (host config, bridge guard, TEB
+adapter params).  If one side drifts, the现场-correct limit silently becomes
+the smaller of the two.  This test makes any single-sided change fail.
 """
 
 import json
 from pathlib import Path
 
 import pytest
-import yaml
 
 from host_ui.app.config import DEFAULTS
 from lite2_sim.hardware import execution_guard
@@ -39,24 +38,6 @@ def test_bridge_guard_matches_config_limits():
         limits["max_accel_m_s2"])
     assert execution_guard.MAX_YAW_ACCEL_RAD_S2 == pytest.approx(
         limits["max_yaw_accel_rad_s2"])
-
-
-def test_nav2_params_match_config_limits():
-    limits = _limits()
-    params = yaml.safe_load(
-        (ROOT / "lite2_sim" / "nav2" / "shadow_params.yaml").read_text(encoding="utf-8"))
-    follow = params["controller_server"]["ros__parameters"]["FollowPath"]
-    assert follow["vx_max"] == pytest.approx(limits["max_forward_m_s"])
-    assert follow["wz_max"] == pytest.approx(limits["max_yaw_rad_s"])
-    smoother = params["velocity_smoother"]["ros__parameters"]
-    assert smoother["max_velocity"][0] == pytest.approx(limits["max_forward_m_s"])
-    assert abs(smoother["min_velocity"][0]) == pytest.approx(limits["max_reverse_m_s"])
-    assert smoother["max_velocity"][2] == pytest.approx(limits["max_yaw_rad_s"])
-    assert abs(smoother["min_velocity"][2]) == pytest.approx(limits["max_yaw_rad_s"])
-    assert smoother["max_accel"][0] == pytest.approx(limits["max_accel_m_s2"])
-    assert abs(smoother["max_decel"][0]) == pytest.approx(limits["max_accel_m_s2"])
-    behavior = params["behavior_server"]["ros__parameters"]
-    assert behavior["max_rotational_vel"] == pytest.approx(limits["max_yaw_rad_s"])
 
 
 @pytest.mark.parametrize("name", ["config.json", "config.example.json"])

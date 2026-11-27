@@ -103,6 +103,6 @@ def test_deployed_config_keeps_start_bubble_between_zero_and_global():
 
 def test_deployed_config_treats_unknown_as_traversable():
     # 2026-11-22 现场操作员决定（教室空旷环境）：未知区按可通行处理，
-    # 占用格与其膨胀仍然阻塞（与 Nav2 默认 costmap 语义一致）。
+    # 占用格与其膨胀仍然阻塞（与常规 costmap 语义一致）。
     config = Config.load(ROOT / "host_ui" / "config.json")
     assert config.get("nav.allow_unknown") is True

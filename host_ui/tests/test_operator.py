@@ -60,6 +60,17 @@ def recv_hello(ws) -> dict:
             return message["data"]
 
 
+def recv_close_code(ws, timeout: float = 3.0) -> int:
+    """有上限地等待关闭帧：旧连接可能先收到一条已在途的广播帧（无 code 键）。"""
+    end = time.time() + timeout
+    while True:
+        message = ws.receive()
+        if isinstance(message, dict) and "code" in message:
+            return message["code"]
+        if time.time() > end:
+            raise AssertionError("没有收到带 code 的关闭帧")
+
+
 def test_first_client_claims_control() -> None:
     client = make_client()
     with client:
@@ -86,7 +97,7 @@ def test_second_client_replaces_old_and_requires_claim() -> None:
                 assert not recv_ack(new)["ok"]
                 new.send_json({"type": "claim_control"})
                 assert recv_ack(new)["ok"]
-                assert old.receive()["code"] == 4001
+                assert recv_close_code(old) == 4001
                 assert client.get("/api/status").json()["operator"]["id"] == 1
 
 
@@ -100,7 +111,7 @@ def test_takeover_on_replacement_connection() -> None:
                 recv_hello(new)
                 new.send_json({"type": "takeover_control"})
                 assert recv_ack(new)["ok"]
-                assert old.receive()["code"] == 4001
+                assert recv_close_code(old) == 4001
                 assert client.get("/api/status").json()["operator"]["id"] == 1
 
 

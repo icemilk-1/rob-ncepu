@@ -91,12 +91,14 @@ def test_mock_runs_two_seconds_with_map_and_motion():
         time.sleep(0.4)
         start_pose = transport.status()["pose"]
         transport.send_velocity(0.3, 0.25)
-        time.sleep(1.6)
-
-        assert recorder.frame_count() >= 50
+        # 覆盖率插桩与整机负载会饿住 50 Hz 仿真线程：固定 sleep 后的单点采样
+        # 可能只推进了约 0.048 m。改为有上限轮询真实帧数与位移，不伪造状态。
+        assert wait_until(lambda: recorder.frame_count() >= 50, 3.0)
+        assert wait_until(
+            lambda: transport.status()["pose"][0] > start_pose[0] + 0.05, 3.0)
+        assert wait_until(
+            lambda: abs(transport.status()["pose"][2] - start_pose[2]) > 1.0, 3.0)
         status = transport.status()
-        assert status["pose"][0] > start_pose[0] + 0.05
-        assert abs(status["pose"][2] - start_pose[2]) > 1.0
         # 50 Hz 状态帧的 source 与模式字段
         frame = recorder.last_frame()
         assert frame.source == "mock"
@@ -114,12 +116,14 @@ def test_mock_watchdog_stops_when_commands_stop():
     transport = make_transport(recorder, {"zero_timeout_s": 0.15})
     transport.start()
     try:
-        time.sleep(0.2)
+        # 有上限轮询代替固定 sleep：覆盖率插桩或整机负载会饿住 50 Hz 仿真
+        # 线程，固定采样相位可能落在"命令尚未生效"或"看门狗已归零"的窗口里。
+        # 仍走 MockTransport 的真实线程与状态快照，不伪造内部状态。
+        assert wait_until(lambda: recorder.frame_count() >= 1, 1.0)
         transport.send_velocity(0.4, 0.0)
-        time.sleep(0.1)
-        moving = transport.status()["velocity"][0]
-        assert moving > 0.05
-        # 不再下发指令，看门狗应把目标速度归零
+        # 加速度限 1.2 m/s²：命令生效后速度应短时越过 0.05。
+        assert wait_until(lambda: transport.status()["velocity"][0] > 0.05, 1.0)
+        # 不再下发指令，看门狗应把目标速度归零。
         assert wait_until(lambda: transport.status()["velocity"][0] < 0.02, 1.5)
     finally:
         transport.stop()

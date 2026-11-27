@@ -18,6 +18,7 @@ Phase 1 Step 3 从 ``HostNode`` 抽出。对外语义保持不变：
 from __future__ import annotations
 
 import json
+import math
 import threading
 import time
 import uuid
@@ -36,6 +37,7 @@ class MappingControl:
         self.grid: GridMap | None = None
         self.revision = 0
         self.session = 0
+        self._reset_confirmed_at: float | None = None
         self.payload_cache: dict | None = None
         self.message_text: str | None = None
         self.cache_revision = -1
@@ -54,6 +56,13 @@ class MappingControl:
 
         host = self._host
         with host._lock:
+            if self._reset_confirmed_at is not None:
+                received = getattr(grid, "received_monotonic_s", None)
+                age = getattr(grid, "source_age_s", None)
+                if (not all(isinstance(value, (int, float)) and math.isfinite(value)
+                            for value in (received, age))
+                        or age < 0 or received - age <= self._reset_confirmed_at):
+                    return
             previous = self.grid
             identity = str(getattr(grid, "map_identity", "") or "") or "projected_map"
             attach_identity(grid, session_id=self.session,
@@ -86,6 +95,15 @@ class MappingControl:
                            f"@{grid.resolution}m/格 "
                            f"id={getattr(grid, 'map_identity', '') or '-'} "
                            f"rev={getattr(grid, 'content_revision', 0)}")
+
+    def clear_live(self, confirmed_at: float) -> None:
+        with self._host._lock:
+            self._reset_confirmed_at = confirmed_at
+            self.grid = None
+            self.revision += 1
+            self.session += 1
+            self._host._completion_evidence.reset()
+        self.refresh_cache()
 
     def load_initial(self) -> None:
         host = self._host

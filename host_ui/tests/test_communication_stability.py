@@ -227,6 +227,18 @@ def test_speed_sliders_save_zero_and_two_with_operator_session(tmp_path):
             assert stored.get("nav.max_yaw_rad_s") == bound
 
 
+def test_websocket_publishes_empty_map_after_clear():
+    app = create_app(Config({"map": {"demo": True}}), auto_connect=False)
+    with TestClient(app) as client, client.websocket_connect("/ws") as socket:
+        assert receive(socket, "hello")["data"]["map"] is not None
+        node = app.state.node
+        node._mapping_control().clear_live(time.monotonic())
+        message = receive(socket, "map")
+        if message["data"] is not None:  # A prior broadcast may already be queued.
+            message = receive(socket, "map")
+        assert message["data"] is None
+
+
 def test_failure_of_retired_broadcast_preserves_new_session():
     async def scenario():
         entered, fail = asyncio.Event(), asyncio.Event()

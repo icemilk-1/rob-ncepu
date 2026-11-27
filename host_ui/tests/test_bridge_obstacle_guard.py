@@ -374,3 +374,26 @@ def test_invalid_motion_error_bound_stops(value):
     observe(world)
     world.scope["obstacle_calibration"]["motion_linear_error_m_s"] = value
     assert tick(world)["reason"] == "obstacle_invalid_motion_error_bounds"
+
+
+def test_keepalive_zero_preserves_acceleration_state():
+    """A lease-refresh zero must not clear the bridge's slew state."""
+    world, _token = _leased_world()
+    world.scope["OBSTACLE_GATE_ENABLED"] = False
+    world.scope["last_onboard_output"][:] = [0.4, 0.3, world.clock.now - 0.04]
+    world.command[:] = [0.0, 0.0, world.clock.now]
+    world.scope["command_keepalive"][0] = True
+
+    diagnostic = tick(world)
+    assert diagnostic["sent"] == pytest.approx([0.0, 0.0])
+    assert world.scope["last_onboard_output"][0] == pytest.approx(0.4)
+    assert world.scope["last_onboard_output"][1] == pytest.approx(0.3)
+
+    # The next real frame ramps from the preserved state, not from zero.
+    world.shutdown = False
+    world.diagnostics.clear()
+    world.command[:] = [0.5, 0.5, world.clock.now]
+    world.scope["command_keepalive"][0] = False
+    diagnostic = tick(world)
+    assert abs(diagnostic["sent"][0]) > 0.0
+    assert abs(diagnostic["sent"][1]) > 0.0

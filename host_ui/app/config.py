@@ -73,18 +73,32 @@ DEFAULTS: dict[str, Any] = {
         # 最近的已知空闲格（见 nav.plan_path）；allow_blocked 需显式开启。
         "goal_snap_radius_m": 0.0,
         "goal_snap_allow_blocked": False,
-        # 速度建议来源：custom=内置规划/纯追踪；nav2=Nav2 影子容器出口（默认关闭）
-        "motion_source": "custom",
+        # 速度建议来源：custom=内置规划/纯追踪；
+        # teb=机载 ROS1 move_base+TEB 适配器出口（建议来源，默认关闭）
+        # TEB 模式的未知区口径（2026-11-25 计划第 3 条）：目标与规划只走
+        # 已知自由格；custom 模式仍按 allow_unknown 的历史语义。
+        # 注意：把本键设为 false 只放开运行时准入/选点；全局规划器仍是
+        # lite2_sim/hardware/teb/global_planner_params.yaml 的
+        # allow_unknown=false，两者必须一起改才能真走未知。
+        "teb_requires_known_free": True,
     },
-    "nav2_motion": {
-        "enabled": False,
-        "socket_path": "",
+    "teb_motion": {
+        # 机载 TEB 适配器（lite2_sim/hardware/teb_cmd_vel_adapter.py）出口。
+        # 适配器只发建议，SafetyCore/租约/执行传输仍是唯一速度出口。
+        "socket_path": "/dev/shm/airace-teb.sock",
         "stale_s": 0.3,
         "fresh_s": 0.2,
         "silence_reconnect_s": 0.0,
         "result_actionable_s": 0.0,
-        # 目标启动宽限（0=自动 max(6.0, 连接宽限)）：Nav2 收目标后首帧实测 2–5 s。
+        # 目标启动宽限（0=自动 max(6.0, 连接宽限)）：外部规划器收目标后首帧可能延迟数秒。
         "goal_grace_s": 0.0,
+        # 停滞诊断（只记录事件，不参与门禁）：TEB 持续给出非零建议但实测位移
+        # 低于阈值达到该时长时，记录一次建议→安全裁决→桥下发→实测位姿链。
+        "stagnation_s": 5.0,
+        "stagnation_disp_m": 0.05,
+        # 持续无位移的 fail-closed 停车阈值（0=只诊断不停车）。底盘持续不响应
+        # 时停车并暂停任务，避免无限下发非零建议。
+        "stagnation_stop_s": 15.0,
     },
     "first_motion": {
         # 首次真机运动 profile：只收紧、不放宽。enabled=false 时完全不生效。
@@ -152,6 +166,15 @@ DEFAULTS: dict[str, Any] = {
         "obstacle_max_age_s": 0.5,
         "expected_depth_encodings": ["16UC1", "32FC1"],
         "expected_depth_frame": None,
+    },
+    "onboard": {
+        "finish_marker": {
+            "enabled": True,
+            "labels": ["h", "finish", "finish_marker", "终点"],
+            "min_confidence": 0.5,
+            "min_frames": 3,
+            "window_s": 1.0,
+        },
     },
 }
 
@@ -258,29 +281,45 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
     nav["goal_snap_radius_m"] = _clamp(
         _number(nav.get("goal_snap_radius_m"), 0.0), 0.0, 1.00)
     nav["goal_snap_allow_blocked"] = nav.get("goal_snap_allow_blocked", False) is True
-    if nav.get("motion_source") not in ("custom", "nav2"):
-        nav["motion_source"] = "custom"
-
-    nav2_motion = data["nav2_motion"]
-    nav2_motion["enabled"] = bool(nav2_motion.get("enabled", False))
-    nav2_motion["socket_path"] = str(nav2_motion.get("socket_path") or "")
-    _stale_raw = _number(nav2_motion.get("stale_s"), 0.3)
-    nav2_motion["stale_s"] = _clamp(_stale_raw, 0.1, 2.0)
-    if _stale_raw != nav2_motion["stale_s"]:
-        # 静默钳制曾把部署值 3.0 悄悄改成 2.0（2026-11-23 现场）；钳制保留，
-        # 但必须留痕。
+    if "motion_source" in nav:
         sys.stderr.write(
-            "[config] nav2_motion.stale_s=%.3f 超出钳制区间 [0.1, 2.0]，"
-            "已改为 %.3f\n" % (_stale_raw, nav2_motion["stale_s"]))
-    nav2_motion["fresh_s"] = _clamp(
-        _number(nav2_motion.get("fresh_s"), 0.2), 0.05, nav2_motion["stale_s"])
-    nav2_motion["silence_reconnect_s"] = _clamp(
-        _number(nav2_motion.get("silence_reconnect_s"), 0.0), 0.0, 60.0)
-    nav2_motion["result_actionable_s"] = _clamp(
-        _number(nav2_motion.get("result_actionable_s"), 0.0), 0.0, 120.0)
-    # 目标启动宽限：0 = 自动（Nav2Suggestion 内默认 max(6.0, grace_s)）。
-    nav2_motion["goal_grace_s"] = _clamp(
-        _number(nav2_motion.get("goal_grace_s"), 0.0), 0.0, 10.0)
+            "[config] nav.motion_source 已废弃并被忽略：TEB 是唯一自主导航后端\n")
+    nav.pop("motion_source", None)
+    nav["teb_requires_known_free"] = nav.get("teb_requires_known_free", True) is True
+
+    for channel in ("teb_motion",):
+        if not isinstance(data.get(channel), dict):
+            data[channel] = dict(DEFAULTS[channel])
+        motion = data[channel]
+        if "enabled" in motion:
+            sys.stderr.write(
+                "[config] %s.enabled 已废弃并被忽略：TEB 出口随运动任务自动启用\n"
+                % channel)
+        motion.pop("enabled", None)
+        motion["socket_path"] = str(motion.get("socket_path") or "/dev/shm/airace-teb.sock")
+        _stale_raw = _number(motion.get("stale_s"), 0.3)
+        motion["stale_s"] = _clamp(_stale_raw, 0.1, 2.0)
+        if _stale_raw != motion["stale_s"]:
+            # 静默钳制曾把部署值 3.0 悄悄改成 2.0（2026-11-23 现场）；钳制保留，
+            # 但必须留痕。
+            sys.stderr.write(
+                "[config] %s.stale_s=%.3f 超出钳制区间 [0.1, 2.0]，"
+                "已改为 %.3f\n" % (channel, _stale_raw, motion["stale_s"]))
+        motion["fresh_s"] = _clamp(
+            _number(motion.get("fresh_s"), 0.2), 0.05, motion["stale_s"])
+        motion["silence_reconnect_s"] = _clamp(
+            _number(motion.get("silence_reconnect_s"), 0.0), 0.0, 60.0)
+        motion["result_actionable_s"] = _clamp(
+            _number(motion.get("result_actionable_s"), 0.0), 0.0, 120.0)
+        # 目标启动宽限：0 = 自动（PlannerSuggestion 内默认 max(6.0, grace_s)）。
+        motion["goal_grace_s"] = _clamp(
+            _number(motion.get("goal_grace_s"), 0.0), 0.0, 10.0)
+        motion["stagnation_s"] = _clamp(
+            _number(motion.get("stagnation_s"), 5.0), 0.0, 60.0)
+        motion["stagnation_disp_m"] = _clamp(
+            _number(motion.get("stagnation_disp_m"), 0.05), 0.0, 1.0)
+        motion["stagnation_stop_s"] = _clamp(
+            _number(motion.get("stagnation_stop_s"), 15.0), 0.0, 120.0)
 
     explore = data["explore"]
     if explore.get("exploration_controller") not in ("legacy", "sim_ported"):

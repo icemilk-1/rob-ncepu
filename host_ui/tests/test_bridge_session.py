@@ -72,6 +72,7 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
                  command=world.command, state=world.state, feedback=world.feedback,
                  session=world.session, control=world.control,
                  command_accel=[None, None], accel_warned=[False],
+                 command_keepalive=[False],
                  owner_store=owner_store,
                  velocity_limits={},
                  obstacles=dict(observation=None, last_source_time=None, error="no_observation"),

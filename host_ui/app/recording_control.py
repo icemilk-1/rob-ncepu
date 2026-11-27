@@ -6,7 +6,7 @@ Phase 1 Step 5 从 ``HostNode`` 抽出。约束：
 * ``start_recording`` / ``stop_recording`` / ``_record_tick`` /
   ``_record_navigation_tick`` 的方法名与返回契约不变；
 * ``TickRecordContext`` **只消费** ``HostNode.tick`` 已算好的
-  ``navigation_suggestion``，不回读 ``nav2_source`` / ``_nav2_active()``，
+  ``navigation_suggestion``，不回读 ``external_source`` / ``_external_active()``，
   避免与门禁分支出现两份真相；
 * ``lite2-navigation-tick-v1`` 的 schema 字段只增不删；
 * ``_last_recorded_nav_path_version`` / ``_last_row_time`` 保留为 HostNode

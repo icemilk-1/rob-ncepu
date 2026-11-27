@@ -38,6 +38,23 @@ def test_clear_observed_sweep_preserves_requested_velocity():
     assert diagnostic["stopping_distance_m"] == pytest.approx(0.35)
 
 
+def test_reverse_checks_rear_sweep_and_requires_verified_coverage():
+    cfg, obs, motion = scenario(max_reverse_m_s=0.10,
+                                obstacle_detection_height_m=0.1,
+                                obstacle_detection_width_m=0.1)
+    assert reason((-0.10, 0), cfg, obs, motion) == "insufficient_coverage"
+    obs["ray_coverage"] = dict(
+        model="finite_ray_regions_v1", verified=True,
+        minimum_obstacle_height_m=0.05, minimum_obstacle_width_m=0.05,
+        regions=[obs["coverage"]])
+    assert result((-0.10, 0), cfg, obs, motion)[:2] == (-0.10, 0)
+    assert reason((-0.11, 0), cfg, obs, motion) == "command_out_of_range"
+    obs["points"] = [(-0.37, 0)]
+    assert reason((-0.10, 0), cfg, obs, motion) == "obstacle"
+    motion["linear_m_s"] = -0.10
+    assert reason((0.05, 0), cfg, obs, motion) == "obstacle"
+
+
 def test_obstacle_beyond_reaction_distance_but_inside_braking_distance_stops():
     cfg, obs, motion = scenario()
     # Front tip .3, reaction .1, braking .25, margin .05 => .70m.

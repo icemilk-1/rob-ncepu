@@ -1,5 +1,6 @@
 import math
 
+from lite2_sim.hardware.lite2_imu_ekf_input import gyro_sample, pose_covariance
 from navigation_benchmark.p5_analyze import imu_metrics
 from navigation_benchmark.replay_real_data import _imu_diagnostics
 
@@ -51,3 +52,14 @@ def test_unavailable_imu_orientation_is_not_reported_as_zero_yaw_drift():
 
     assert result["orientation_sample_count"] == 0
     assert result["orientation_yaw_drift_deg"] is None
+
+
+def test_ekf_input_requires_fresh_finite_gyro_and_nonzero_pose_uncertainty():
+    report = {"received": 10., "angular": [0., 0., .1]}
+    assert gyro_sample(report, 10.05) == (10., [0., 0., .1])
+    assert gyro_sample(report, 10.5) is None
+    assert gyro_sample(report, 9.9) is None
+    assert gyro_sample(dict(report, angular=[0., 0., float("nan")]), 10.) is None
+    normalized = pose_covariance([0.] * 36)
+    assert all(normalized[axis * 7] > 0 for axis in range(6))
+    assert pose_covariance(normalized) is normalized

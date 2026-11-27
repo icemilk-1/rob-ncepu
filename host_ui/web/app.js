@@ -587,7 +587,7 @@
         break;
       case "map":
         applyMap(message.data);
-        toast("地图已更新", "ok");
+        if (message.data) toast("地图已更新", "ok");
         break;
       case "event":
         if (message.data) {
@@ -865,13 +865,6 @@
     return "";
   }
 
-  let savingExplorationAlgorithm = false;
-
-  function explorationAlgorithmValue(algorithm) {
-    return algorithm === "sim_ported" ? "sim_ported"
-      : algorithm === "unified_frontier_v1" ? "shared" : "legacy";
-  }
-
   function renderExploration(snapshot) {
     snapshot = snapshot || {};
     const current = explorationStateOf(snapshot);
@@ -883,14 +876,11 @@
     const stop = $("exploration-stop");
     const badge = $("exploration-state");
     const stats = $("exploration-stats");
-    const algorithm = $("exploration-algorithm");
-    if (algorithm) {
-      if (!savingExplorationAlgorithm && payload.algorithm) {
-        algorithm.value = explorationAlgorithmValue(payload.algorithm);
-      }
-      algorithm.disabled = savingExplorationAlgorithm || ["active", "paused", "waiting_for_map_clearance"].includes(phase)
-        || !!snapshot.nav?.active || ["accepted", "running", "paused"].includes(task?.state);
-    }
+    const clearMap = $("map-clear");
+    const configurationBlocked = !onboard || !state.connected
+      || state.readOnly || !canControl() || (state.contractMode && operatorMode() !== "mine")
+      || !!snapshot.nav?.active || ["accepted", "running", "paused"].includes(task?.state);
+    if (clearMap) clearMap.disabled = configurationBlocked;
     const shadow = snapshot.navigation_shadow || {};
     mapView.setShadow(shadow.controllers || {});
     const shadowStatus = $("shadow-status");
@@ -2824,18 +2814,10 @@
     $("map-save").addEventListener("click", () => requestMapping("map_save"));
     $("exploration-start").addEventListener("click", () => requestExploration("exploration_start"));
     $("exploration-stop").addEventListener("click", () => requestExploration("exploration_stop"));
-    $("exploration-algorithm").addEventListener("change", async (event) => {
-      const value = event.target.value;
-      savingExplorationAlgorithm = true;
-      renderExploration(state.snapshot);
-      const result = await fetchJson("/api/config", {
-        explore: { exploration_controller: value === "sim_ported" ? "sim_ported" : "legacy",
-          shared_core_enabled: value === "shared" },
-      });
-      savingExplorationAlgorithm = false;
-      renderExploration(state.snapshot);
-      if (result.ok && result.algorithm) {
-        event.target.value = explorationAlgorithmValue(result.algorithm);
+    $("map-clear").addEventListener("click", () => {
+      if (window.confirm("清除当前在线地图并重新建图？已保存的地图会保留。")
+          && wsCommand("map_clear")) {
+        toast("正在等待 OctoMap 清图确认，最多 20 秒", "ok");
       }
     });
     $("exploration-shadow").addEventListener("click", async (event) => {

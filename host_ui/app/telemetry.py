@@ -6,7 +6,7 @@ Phase 1 Step 6 从 ``HostNode`` 抽出。快照契约（与 server / Onboard 约
 * 只允许短持 ``_lock``；不新增任何锁，也不在 tick 持 ``_mission_lock`` 时
   获取 ``_posture_lock`` 之外的锁（本协作者只在原位置读 posture）；
 * ``OnboardNode.snapshot`` 仍以 ``HostNode.snapshot(self, now)`` 为底再叠加
-  onboard/first_motion/nav2 字段；
+  onboard/first_motion/external_planner 字段；
 * ``runtime.readiness`` 与这些字段的生成位置不动，本协作者只读已算好的值；
 * 性能：20 Hz 广播循环同步调用，拷贝保持原有限界（scan/trail 尾部切片）。
 

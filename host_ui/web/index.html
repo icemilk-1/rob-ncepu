@@ -302,14 +302,10 @@
             <button class="tool" id="mapping-start" type="button" disabled>开始建图</button>
             <button class="tool" id="mapping-stop" type="button" disabled>停止建图</button>
             <button class="tool" id="map-save" type="button" disabled>保存地图</button>
+            <button class="tool" id="map-clear" type="button" disabled>清图</button>
             <span class="hint hidden" id="mapping-managed">由机载服务自动管理</span>
             <button class="tool" id="exploration-start" type="button" disabled>开始探索</button>
             <button class="tool" id="exploration-stop" type="button" disabled>停止探索</button>
-            <select class="tool" id="exploration-algorithm" title="停止导航和探索后可切换；不改变安全距离。各候选具体算法：基线=前沿聚簇+Dijkstra评分+八方向A*；统一前沿v1=前沿聚簇+增益/风险评分+共享A*（往复覆盖机载生效）；仿真移植=plan_grid视点+原生A*（机载仅视点排序）。跟踪均为纯跟踪。">
-              <option value="legacy">探索基线 · A* + Dijkstra 评分</option>
-              <option value="sim_ported">仿真移植 · plan_grid 视点（机载仅视点）</option>
-              <option value="shared">统一前沿 v1 · 增益/风险评分 + 共享 A*</option>
-            </select>
             <button class="tool" id="exploration-shadow" type="button" title="只计算目标、路径与安全裁决，不发送运动指令">影子规划</button>
             <span class="map-meta" id="shadow-status">影子未运行</span>
             <button class="tool active" id="tool-goal" type="button" title="在地图上点选导航目标">◎ 点选目标</button>
