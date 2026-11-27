@@ -39,9 +39,9 @@ def test_shadow_bundle_includes_every_onboard_module_and_package_marker():
             relative = path.relative_to(ROOT).as_posix()
             assert relative in files, f"机载包缺少 {relative}"
 
-        # The nav2 adapter is imported lazily by runtime.py; a missing file only
-        # fails when nav.motion_source=nav2 is enabled.
-        assert "lite2_sim/onboard/nav2_suggestion.py" in files
+        # The planner suggestion client is imported by runtime.py; a missing
+        # file only fails when nav.motion_source=teb is enabled.
+        assert "lite2_sim/onboard/planner_suggestion.py" in files
 
         # The ingress imports pose_gate behind a try/except; omitting it would
         # silently disable the correction gate instead of failing loudly.

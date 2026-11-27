@@ -114,12 +114,10 @@ DUPLICATE_IMPLEMENTATIONS: dict[str, dict] = {
         "production": "lite2_sim/controllers/sensor_capture/navigation_core/unified_frontier.py",
         "alternatives": (
             "host_ui/app/explore.py",
-            "lite2_sim/nav2/frontier_explorer.py",
         ),
         "reason": (
             "共享核心是默认路径；host_ui/app/explore.py 是 shared_core_enabled=false "
-            "的回退实现，lite2_sim/nav2/frontier_explorer.py 属于 Nav2 影子轨道"
-            "（实验、不接运动）。退役条件：回退实现经 shadow 对照后删除，或轨道冻结。"
+            "的回退实现。退役条件：回退实现经 shadow 对照后删除。"
         ),
     },
     "a-star-planning": {
@@ -691,4 +689,56 @@ def test_duplicate_implementations_are_registered():
     )
     assert len(DUPLICATE_IMPLEMENTATIONS) >= 6, (
         "登记表条目少于 6 组，疑似被误删；确需删除请同步更新路线图 §2.2"
+    )
+
+
+def test_runtime_layers_do_not_import_bridge_internals():
+    """运行层边界：host 核心不依赖 onboard/桥，onboard 不导入桥内部，桥不导入 host。
+
+    transports/ 是 ROS 适配器例外。相对导入由 ``_iter_import_targets`` 展开，
+    因此 ``from ..hardware import bridge_runtime`` 这类写法不能绕过检查。
+    host_ui 禁令只覆盖桥运行时文件（lite2_live/bridge_runtime/execution_guard/
+    obstacle_guard/obstacle_observation/vendor_protocol）；replay/run 工具将来
+    需要 host_ui 时不受此规则限制。
+    """
+    bridge_internals = (
+        "lite2_live",
+        "vendor_protocol",
+        "bridge_runtime",
+        "obstacle_guard",
+        "lite2_sim.hardware.lite2_live",
+        "lite2_sim.hardware.vendor_protocol",
+        "lite2_sim.hardware.bridge_runtime",
+        "lite2_sim.hardware.obstacle_guard",
+    )
+    bridge_runtime_files = frozenset({
+        "lite2_sim/hardware/lite2_live.py",
+        "lite2_sim/hardware/bridge_runtime.py",
+        "lite2_sim/hardware/execution_guard.py",
+        "lite2_sim/hardware/obstacle_guard.py",
+        "lite2_sim/hardware/obstacle_observation.py",
+        "lite2_sim/hardware/vendor_protocol.py",
+    })
+    rules = (
+        ("host_ui/app", ("host_ui/app/transports/",),
+         ("lite2_sim.onboard",) + bridge_internals),
+        ("lite2_sim/onboard", (), bridge_internals),
+    )
+    violations = []
+    for rel, tree in _all_parsed_sources():
+        posix = rel.as_posix()
+        forbidden = ()
+        for root, excluded, rule_forbidden in rules:
+            if posix == root or posix.startswith(root + "/"):
+                if not any(posix.startswith(prefix) for prefix in excluded):
+                    forbidden = rule_forbidden
+                break
+        if posix in bridge_runtime_files:
+            forbidden = forbidden + ("host_ui",)
+        for line, target in _iter_import_targets(rel, tree):
+            if any(_matches_prefix(target, prefix) for prefix in forbidden):
+                violations.append(f"{posix}:{line} -> {target}")
+    assert not violations, (
+        "运行层边界被打破：host_ui.app 核心不得依赖 onboard/桥，onboard 不得导入桥内部，"
+        "桥运行时不得导入 host_ui。发现：\n" + _format_violations(violations)
     )

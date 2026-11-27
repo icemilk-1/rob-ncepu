@@ -63,7 +63,7 @@ def adaptive_lookahead_distance(settings, speed_m_s=None, default_m=0.45):
 
 
 def tracking_command(pose, target, max_speed, max_yaw, slow_distance,
-                     tolerance, speed_factor=0.4):
+                     tolerance, speed_factor=0.4, turn_speed_scale=0.55):
     """Compute the host Pure Pursuit velocity law using radians internally."""
     x, y, yaw = (float(value) for value in pose)
     error = wrap_angle(math.atan2(target[1] - y, target[0] - x) - yaw)
@@ -73,6 +73,12 @@ def tracking_command(pose, target, max_speed, max_yaw, slow_distance,
     if slow_distance < max(tolerance * 2.0, 0.30):
         speed = min(speed, max(0.04, max_speed * speed_factor))
     angular = max(-max_yaw, min(max_yaw, error * 2.2))
+    # A quadruped becomes unstable when forward speed stays high while yaw
+    # correction is large. Couple the two commands before the acceleration
+    # limiter so turning does not produce a floating lateral drift.
+    if max_yaw > 1e-6:
+        turn_ratio = min(1.0, abs(angular) / max_yaw)
+        speed *= max(0.35, 1.0 - float(turn_speed_scale) * turn_ratio)
     return speed, angular, error
 
 

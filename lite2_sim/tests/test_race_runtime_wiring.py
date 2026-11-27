@@ -5,12 +5,14 @@ import pytest
 
 from host_ui.app.config import Config
 from host_ui.app.types import Frame, GridMap
+from test_teb_motion_source import FakeSource
+
 from lite2_sim.onboard.runtime import OnboardNode
 from lite2_sim.onboard.transport import ShadowRosTransport
 
 
 def config():
-    return Config({"map": {"demo": False}, "nav": {"motion_source": "custom"}})
+    return Config({"map": {"demo": False}})
 
 
 def refresh(node, now=None, pose=(0., 0., 0.)):
@@ -42,6 +44,7 @@ def prepared(tmp_path):
     node.load_map(GridMap(60, 40, .1, (-3., -2., 0.), data=bytes(2400), name="map"))
     refresh(node)
     node.motion_output_enabled = True
+    node.external_source = FakeSource()
     node.operator_id = "field-operator"
     return node
 
@@ -74,6 +77,8 @@ def test_race_tick_selects_a_goal_and_does_not_complete_on_arrival(tmp_path):
     assert node.nav.state in ("following", "aligning")
     # 单段到达只推进 segment，不结束任务（GOTO 的 arrived→succeeded 不适用于 RACE）。
     goal = tuple(node._race_mission.goal)
+    assert node.external_source.goals
+    node.external_source.result = dict(status="STATUS_SUCCEEDED", stamp_monotonic=time.monotonic())
     refresh(node, pose=(goal[0], goal[1], 0.))
     node.tick()
     assert node.ledger.task("race-one")["state"] == "running"
@@ -111,11 +116,11 @@ def test_race_duplicate_task_id_returns_current_state(tmp_path):
 
 
 def test_race_goal_rejection_uses_public_entry(tmp_path, monkeypatch):
-    from host_ui.app.node import HostNode
+    from host_ui.app.node import ControlNode
 
     node = prepared(tmp_path)
     assert node.submit_task(race())["ok"]
-    monkeypatch.setattr(HostNode, "set_goal",
+    monkeypatch.setattr(ControlNode, "set_goal",
                         lambda self, x, y, yaw=None: (False, "planning_rejected_test"))
     refresh(node)
     node.tick()
@@ -128,13 +133,13 @@ def test_race_goal_rejection_uses_public_entry(tmp_path, monkeypatch):
 
 
 def test_race_paused_task_never_dispatches_goals_or_motion(tmp_path, monkeypatch):
-    from host_ui.app.node import HostNode
+    from host_ui.app.node import ControlNode
 
     node = prepared(tmp_path)
     assert node.submit_task(race())["ok"]
     calls = []
     monkeypatch.setattr(
-        HostNode, "set_goal",
+        ControlNode, "set_goal",
         lambda self, x, y, yaw=None: (calls.append((x, y)), (True, "spy_ok"))[1])
     refresh(node)
     node.tick()

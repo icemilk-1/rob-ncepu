@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Lite2 TEB 导航栈（2026-11-25 迁移第一批）。
+
+    边界：
+    - 只启动 move_base（GlobalPlanner + TebLocalPlannerROS），不启动任何
+      传感器/SLAM/桥；地图、定位、租约与厂商桥仍由既有导航栈提供。
+    - 全局代价地图的 static_layer 订阅在线 SLAM 地图 /projected_map
+      （不是赛前静态地图）；未知格保持 NO_INFORMATION，GlobalPlanner
+      allow_unknown=false 不把未知当自由通道。
+    - TEB 的 /airace/teb/cmd_vel 由
+      lite2_sim/hardware/teb_cmd_vel_adapter.py 转发为"建议"进入机载
+      运行时，经 SafetyCore/租约/执行传输后才到厂商桥。
+    - 配置目录默认取 AIRACE_SOURCE_ROOT（systemd 已导出），部署时整树同步。
+  -->
+  <arg name="config_dir"
+       default="$(optenv AIRACE_SOURCE_ROOT /home/ysc/airace_p6_onboard/source)/lite2_sim/hardware/teb" />
+  <arg name="odom_topic" default="$(optenv LITE2_TEB_ODOM_TOPIC /odom)" />
+  <arg name="cloud_topic" default="$(optenv LITE2_TEB_CLOUD_TOPIC /rslidar_points)" />
+  <arg name="publish_teb_feedback" default="false" />
+
+  <node pkg="move_base" type="move_base" required="true" name="move_base" output="screen">
+    <!-- Melodic StaticLayer 的 map_topic 参数在此版本可用；仍保留 remap 作为
+         双保险（不让任何 "map" 订阅落到不存在的静态地图上）。 -->
+    <remap from="map" to="/projected_map" />
+    <remap from="cmd_vel" to="/airace/teb/cmd_vel" />
+
+    <rosparam file="$(arg config_dir)/common_costmap_params.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(arg config_dir)/global_costmap_params.yaml" command="load" ns="global_costmap" />
+
+    <rosparam file="$(arg config_dir)/common_costmap_params.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(arg config_dir)/local_costmap_params.yaml" command="load" ns="local_costmap" />
+    <param name="local_costmap/stvl_obstacle_layer/rslidar_points/topic" value="$(arg cloud_topic)" />
+
+    <rosparam file="$(arg config_dir)/global_planner_params.yaml" command="load" />
+    <rosparam file="$(arg config_dir)/teb_local_planner_params.yaml" command="load" />
+    <!-- Enable only for recorded terrain and S-curve diagnostics. -->
+    <param name="TebLocalPlannerROS/publish_feedback" value="$(arg publish_teb_feedback)" />
+    <param name="TebLocalPlannerROS/odom_topic" value="$(arg odom_topic)" />
+    <rosparam file="$(arg config_dir)/move_base_params.yaml" command="load" />
+  </node>
+</launch>

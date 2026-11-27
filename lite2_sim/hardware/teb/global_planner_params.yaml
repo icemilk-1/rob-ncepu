@@ -1,0 +1,19 @@
+# GlobalPlanner for the TEB migration.
+#
+# allow_unknown: false is a deliberate policy change from the legacy custom
+# navigator ("unknown counts as passable"): with TEB the robot must plan only
+# through known-free cells, and frontier goals are selected on the known-free
+# side. Recorded as an explicit operator decision (2026-11-25 plan, constraint
+# #3); do not silently revert.
+GlobalPlanner:
+  allow_unknown: false
+  default_tolerance: 0.25
+  use_dijkstra: false  # Use A* for the global plan.
+  use_quadratic: true
+  use_grid_path: true  # Extract the A* path on the grid near frontier boundaries.
+  lethal_cost: 253
+  neutral_cost: 66
+  cost_factor: 3.0
+  publish_potential: true
+  orientation_mode: 0
+  orientation_window_size: 1

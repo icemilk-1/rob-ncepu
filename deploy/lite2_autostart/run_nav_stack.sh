@@ -42,23 +42,43 @@ chmod +x "$ingress"
 # runtime (ShadowRosTransport binds it and unlinks a stale file itself).
 ingress_pid=""
 nav_pid=""
+teb_pid=""
 camera_pid=""
+ekf_pid=""
+ekf_input_pid=""
 cleanup() {
+    if [ -n "${teb_pid:-}" ]; then kill -TERM "$teb_pid" 2>/dev/null || true; fi
+    if [ -n "${ekf_pid:-}" ]; then kill -INT "$ekf_pid" 2>/dev/null || true; fi
+    if [ -n "${ekf_input_pid:-}" ]; then kill -INT "$ekf_input_pid" 2>/dev/null || true; fi
     if [ -n "${camera_pid:-}" ]; then kill -INT "$camera_pid" 2>/dev/null || true; fi
     if [ -n "${nav_pid:-}" ]; then kill -INT "$nav_pid" 2>/dev/null || true; fi
     if [ -n "${ingress_pid:-}" ]; then kill -INT "$ingress_pid" 2>/dev/null || true; fi
+    if [ -n "${teb_pid:-}" ]; then wait "$teb_pid" 2>/dev/null || true; fi
     if [ -n "${camera_pid:-}" ]; then wait "$camera_pid" 2>/dev/null || true; fi
+    if [ -n "${ekf_input_pid:-}" ]; then wait "$ekf_input_pid" 2>/dev/null || true; fi
+    if [ -n "${ekf_pid:-}" ]; then wait "$ekf_pid" 2>/dev/null || true; fi
     if [ -n "${nav_pid:-}" ]; then wait "$nav_pid" 2>/dev/null || true; fi
     if [ -n "${ingress_pid:-}" ]; then wait "$ingress_pid" 2>/dev/null || true; fi
     return 0
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 0' INT TERM
 
 launch="${LITE2_MAPPING_LAUNCH:-$ROOT/lite2_sim/hardware/navigation_mapping.launch}"
+imu_ekf="${LITE2_IMU_EKF:-1}"
+ekf_tf=false
+if [ "$imu_ekf" = "1" ]; then
+    ekf_tf=true
+    export LITE2_TEB_ODOM_TOPIC=/airace/odometry/imu_filtered
+fi
 # Robot self-filter: drop lidar returns inside the body/leg envelope before the
 # map, otherwise the dog maps itself as occupied and the planner cannot leave
 # the start cell. Set LITE2_SELF_FILTER=false to disable and re-map cleanly.
 self_filter="${LITE2_SELF_FILTER:-true}"
+case "$self_filter" in
+    true|1) export LITE2_TEB_CLOUD_TOPIC=/rslidar_points_self_filtered ;;
+    *) export LITE2_TEB_CLOUD_TOPIC=/rslidar_points ;;
+esac
 occupancy_profile="${LITE2_OCCUPANCY_PROFILE:-baseline}"
 if [ "$occupancy_profile" != baseline ] && [ -n "${LITE2_OCTOMAP_SETUP:-}" ]; then
     source "$LITE2_OCTOMAP_SETUP"
@@ -81,10 +101,10 @@ for _ in $(seq 1 60); do
 done
 if [ "$master_up" = 1 ]; then
     echo "reusing existing ROS master (no second core/rosout)" >&2
-    roslaunch --wait "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" &
+    roslaunch --wait "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" occupancy_profile:="$occupancy_profile" use_imu_ekf:="$ekf_tf" &
 else
     echo "no ROS master after 60s; roslaunch will start one" >&2
-    roslaunch "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" &
+    roslaunch "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" occupancy_profile:="$occupancy_profile" use_imu_ekf:="$ekf_tf" &
 fi
 nav_pid=$!
 
@@ -100,6 +120,16 @@ if ! rosnode list >/dev/null 2>&1; then
 fi
 "$ingress" ${LITE2_INGRESS_ARGS:-} &
 ingress_pid=$!
+
+bash "$ROOT/lite2_sim/hardware/run_teb_navigation.sh" &
+teb_pid=$!
+
+if [ "$imu_ekf" = "1" ] || [ "${LITE2_IMU_EKF_SHADOW:-0}" = "1" ]; then
+    /usr/bin/python "$ROOT/lite2_sim/hardware/lite2_imu_ekf_input.py" &
+    ekf_input_pid=$!
+    roslaunch --wait "$ROOT/lite2_sim/hardware/lite2_imu_ekf.launch" publish_tf:="$ekf_tf" &
+    ekf_pid=$!
+fi
 
 # RealSense D435i depth driver: the vendor stack does not autostart it, and the
 # onboard bridge/obstacle path needs /camera/aligned_depth_to_color/image_raw.
@@ -123,6 +153,22 @@ fi
 # non-zero so systemd restarts the whole stack (web-console is BindsTo this unit
 # and restarts with it, which also reconnects the runtime to a fresh ingress).
 while :; do
+    if ! kill -0 "$teb_pid" 2>/dev/null; then
+        echo "TEB stack exited; restarting the stack" >&2
+        exit 1
+    fi
+    if [ -n "${ekf_pid:-}" ] &&
+        { ! kill -0 "$ekf_pid" 2>/dev/null || ! kill -0 "$ekf_input_pid" 2>/dev/null; }; then
+        if [ "$ekf_tf" = true ]; then
+            echo "Active IMU EKF exited; restarting the navigation stack" >&2
+            exit 1
+        fi
+        echo "IMU EKF stopped; disabling its output until the next stack start" >&2
+        kill -INT "$ekf_pid" "$ekf_input_pid" 2>/dev/null || true
+        wait "$ekf_pid" "$ekf_input_pid" 2>/dev/null || true
+        ekf_pid=""
+        ekf_input_pid=""
+    fi
     if ! kill -0 "$ingress_pid" 2>/dev/null; then
         echo "onboard ingress exited; restarting the stack" >&2
         exit 1

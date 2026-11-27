@@ -181,6 +181,9 @@ if ss -lntp 2>/dev/null | grep -q ':8720 '; then
     echo "WARNING: port 8720 already in use before start:" >&2
     ss -lntp 2>/dev/null | grep ':8720 ' >&2 || true
 fi
-systemctl restart airace-nav-stack.service || echo "WARN: nav-stack failed to start"
-systemctl restart airace-web-console.service || echo "WARN: web-console failed to start"
+systemctl restart airace-nav-stack.service
+systemctl restart airace-web-console.service
+for unit in airace-vendor-bridge.service airace-nav-stack.service airace-web-console.service; do
+    systemctl is-active --quiet "$unit"
+done
 systemctl --no-pager --full status airace-vendor-bridge.service airace-nav-stack.service airace-web-console.service airace-vendor-perception-off.service || true

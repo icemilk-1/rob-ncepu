@@ -63,11 +63,13 @@ def test_every_velocity_frame_carries_the_configured_acceleration():
         assert action == "velocity"
         assert payload["max_accel_m_s2"] == pytest.approx(0.5)
         assert payload["max_yaw_accel_rad_s2"] == pytest.approx(0.25)
-        # Keepalive frames carry the same limits (the bridge applies them to
-        # whatever velocity it is currently allowed to send).
+        assert payload["keepalive_frame"] is False
+        # Keepalive frames carry the same limits and are explicitly marked so
+        # the bridge can keep its acceleration state instead of resetting it.
         transport._send_control_velocity(0.0, 0.0, time.monotonic(), keepalive=True)
         _, keepalive_payload = sent[-1]
         assert keepalive_payload["max_accel_m_s2"] == pytest.approx(0.5)
         assert keepalive_payload["max_yaw_accel_rad_s2"] == pytest.approx(0.25)
+        assert keepalive_payload["keepalive_frame"] is True
     finally:
         transport._keepalive_stop.set()

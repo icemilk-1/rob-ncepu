@@ -1,0 +1,27 @@
+# Common costmap settings for the TEB migration (Lite2, 2026-11-25).
+# Loaded into BOTH global_costmap and local_costmap namespaces by
+# move_base_teb.launch; per-costmap plugins live in the two specific files.
+#
+# The vendor Lite3 configuration referenced sob_layer::SobLayer, which is not
+# installed on this Xavier. This file therefore uses only packages verified on
+# the robot: costmap_2d, global_planner, spatio_temporal_voxel_layer, teb.
+
+global_frame: map
+robot_base_frame: base_link
+transform_tolerance: 1.0
+update_frequency: 10.0
+publish_frequency: 5.0
+resolution: 0.10
+
+# Footprint is the vendor Lite3 polygon (0.60 x 0.40 m). The real body
+# envelope has NOT been measured on S0; treat the safety distance as
+# NEEDS-HW until the envelope calibration (S0 item 4) is done.
+footprint: [[-0.30, -0.20], [-0.30, 0.20], [0.30, 0.20], [0.30, -0.20]]
+footprint_padding: 0.05
+
+# Costs for cells inside the footprint come from the inflation layer.
+inflation_layer:
+  enabled: true
+  cost_scaling_factor: 5.0
+  inflation_radius: 0.45
+  inflate_unknown: false

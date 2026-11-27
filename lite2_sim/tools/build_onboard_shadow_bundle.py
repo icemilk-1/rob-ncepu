@@ -53,16 +53,19 @@ def selected_files():
         "lite2_sim/hardware/run_onboard_navigation.sh",
         "lite2_sim/hardware/run_onboard_ros_ingress.sh",
         "lite2_sim/hardware/run_onboard_shadow_wsl.sh",
+        # TEB 迁移第一批（2026-11-25）：适配器、手动启动脚本与栈配置。
+        "lite2_sim/hardware/teb_cmd_vel_adapter.py",
+        "lite2_sim/hardware/run_teb_navigation.sh",
         "lite2_sim/hardware/airace-onboard-navigation.service",
         "lite2_sim/hardware/airace-onboard-ingress.service",
         "lite2_sim/scripts/run_onboard_navigation.py",
     )
     files.update(Path(name) for name in fixed)
     # The onboard runtime and host UI are collected by directory, so a new
-    # module (nav2_suggestion.py, local_cost.py, ...) cannot be forgotten by a
+    # module (planner_suggestion.py, local_cost.py, ...) cannot be forgotten by a
     # hand-maintained tuple again.
     for base in (Path("host_ui/app"), Path("host_ui/web"), Path("lite2_sim/onboard"),
-                 CORE_ROOT):
+                 Path("lite2_sim/hardware/teb"), CORE_ROOT):
         files.update(path.relative_to(ROOT) for path in (ROOT / base).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts
                      and path.suffix not in (".pyc", ".pyo"))

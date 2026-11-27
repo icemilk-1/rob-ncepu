@@ -1,0 +1,53 @@
+# Local costmap for the TEB migration.
+#
+# TEB consumes this costmap for its obstacle terms (include_costmap_obstacles:
+# true). The obstacle source is the same one the vendor stack used: spatio
+# temporal voxel layer on /rslidar_points. sob_layer is NOT available on this
+# Xavier and must not be referenced.
+width: 10
+height: 10
+rolling_window: true
+track_unknown_space: false
+always_send_full_costmap: false
+
+plugins:
+  - {name: stvl_obstacle_layer, type: "spatio_temporal_voxel_layer/SpatioTemporalVoxelLayer"}
+  - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+
+stvl_obstacle_layer:
+  observation_sources: rslidar_points
+  transform_tolerance: 1.0
+  enabled: true
+  publish_voxel_map: false
+  voxel_size: 0.05
+  combination_method: 1
+  mark_threshold: 0
+  update_footprint_enabled: true
+  # 8 s linear decay: a transient person/object clears without letting a
+  # persistent wall fade (the SLAM map keeps structure; this layer is local).
+  decay_model: 0
+  voxel_decay: 8.0
+  mapping_mode: false
+
+  rslidar_points:
+    topic: /rslidar_points
+    sensor_frame: rslidar
+    observation_persistence: 0.2
+    expected_update_rate: 10.0
+    data_type: PointCloud2
+    min_obstacle_height: 0.15
+    max_obstacle_height: 2.0
+    inf_is_valid: false
+    marking: true
+    clearing: true
+    min_z: 0.2
+    max_z: 3.0
+    vertical_fov_angle: 0.56
+    horizontal_fov_angle: 6.29
+    decay_acceleration: 5
+    filter: voxel
+    voxel_min_points: 3
+    clear_after_reading: false
+    enabled: true
+    model_type: 1
+    obstacle_range: 3.0

@@ -1,14 +1,14 @@
-"""Nav2 速度出口机载侧适配器（Track 2）。
+"""外部规划器速度建议机载侧适配器。
 
-Nav2 影子容器通过绑定挂载目录上的 Unix 流套接字输出速度建议；本适配器：
-- 连接 relay 套接字（断线后每秒最多重连一次）；
+TEB 适配器（``lite2_sim/hardware/teb_cmd_vel_adapter.py``）通过 Unix 流套接字输出速度建议；本客户端：
+- 连接适配器套接字（断线后每秒最多重连一次）；
 - 发送 GOTO 目标 / 取消；
 - 读取 ``{"type":"cmd_vel",...}`` 与 ``{"type":"result",...}`` 行；
 - 只接受有限、限幅内、序列严格递增、且在时效窗口内的建议。
 
 安全契约：本模块只产生"建议"。它不发布任何速度，最终输出仍由
 SafetyCore → OnboardExecutionTransport → 桥租约/watchdog 决定；建议过期
-时调用方必须回零（由 OnboardNode._fault 的 ``nav2_suggestion_stale`` 负责）。
+时调用方必须回零（由 OnboardNode._fault 的 ``teb_suggestion_stale`` 负责）。
 """
 from __future__ import annotations
 
@@ -18,12 +18,12 @@ import socket
 import threading
 import time
 from collections import deque
-
-STALE_REASON = "nav2_suggestion_stale"
+from uuid import uuid4
 
 #: 只有这些动作结果会进入"门禁槽"（_result）；其余状态只进只读副本，
 #: 避免 cancel_requested 等良性事件在故障抑制窗口里冲掉待处理的拒绝。
-RESULT_GATE_STATUSES = ("goal_rejected", "action_server_unavailable")
+RESULT_GATE_STATUSES = ("goal_rejected", "action_server_unavailable", "goal_handler_error")
+GOAL_FAILURE_STATUSES = ("STATUS_ABORTED", "STATUS_REJECTED", "STATUS_LOST", "STATUS_PREEMPTED", "STATUS_RECALLED")
 
 
 def validate_command(message, last_seq, max_linear_m_s, max_angular_rad_s,
@@ -50,13 +50,13 @@ def validate_command(message, last_seq, max_linear_m_s, max_angular_rad_s,
     return True, "", seq, linear, angular
 
 
-class Nav2Suggestion:
-    """Threaded client for the in-container cmd_vel relay."""
+class PlannerSuggestion:
+    """Threaded client for the external planner cmd_vel adapter."""
 
     def __init__(self, socket_path, max_linear_m_s=1.0, max_reverse_m_s=None,
                  max_angular_rad_s=1.0, stale_s=0.3, fresh_s=0.2,
                  silence_reconnect_s=None, goal_grace_s=None,
-                 connector=None, monotonic=None):
+                 connector=None, monotonic=None, require_goal_id=False):
         self.socket_path = str(socket_path)
         # 可注入时钟：生产用 time.monotonic，测试注入假时钟后可确定性推进，
         # 避免依赖真实 sleep 或伪造内部状态（2026-11-22 测试约定）。
@@ -79,7 +79,7 @@ class Nav2Suggestion:
         # 每次健康重连都会先暂停一次任务。首帧到达前的宽限期内 poll() 返回
         # "等待首帧"的零建议（而非 None），不触发 stale 门禁。
         self.grace_s = min(max(self.stale_s * 2.0, 0.5), self.silence_s)
-        # 目标启动宽限（与连接宽限解耦）：Nav2 接受目标后到第一帧 cmd_vel
+        # 目标启动宽限（与连接宽限解耦）：外部规划器接受目标后到第一帧 cmd_vel
         # 现场实测 2–5 s，上面的 grace_s 只覆盖"重连后首帧"，不能复用。
         # 默认 6.0 s = 现场上界 + 1 s 余量，并刻意小于 custom 状态机
         # nav.stuck_timeout_s（默认 8 s）——宽限期间车不动，不能先被
@@ -88,12 +88,14 @@ class Nav2Suggestion:
         self.goal_grace_s = (max(0.0, float(goal_grace_s))
                              if goal_grace_s is not None
                              else max(6.0, self.grace_s))
+        self._require_goal_id = require_goal_id
+        self._goal_id = None
         self._goal_sent_at = 0.0
         self._goal_grace_until = 0.0
         self._connected_at = 0.0
         self._last_rx_monotonic = 0.0
         self._active = False
-        # 收到任何动作终态结果后停表：Nav2 结束后不再发布 cmd_vel，
+        # 收到任何动作终态结果后停表：外部规划器结束后不再发布 cmd_vel，
         # 继续按"活跃期无帧"判僵尸会每 ~5 s 反复断连刷噪声；
         # 下一次 send_goal 重新武装。
         self._watchdog_armed = True
@@ -109,6 +111,7 @@ class Nav2Suggestion:
         self._received_monotonic = 0.0
         self._result = None
         self._last_result = None
+        self._last_status = None
         self._notes = deque(maxlen=8)
         self._last_error = ""
         self._messages = 0
@@ -143,7 +146,7 @@ class Nav2Suggestion:
                 return False
         self._stop.clear()
         self._reader = threading.Thread(target=self._read_loop,
-                                        name="nav2-suggestion-reader", daemon=True)
+                                        name="planner-suggestion-reader", daemon=True)
         self._reader.start()
         return True
 
@@ -186,7 +189,7 @@ class Nav2Suggestion:
                 if (self._active and self._watchdog_armed
                         and self._last_rx_monotonic > 0.0
                         and self._monotonic() - self._last_rx_monotonic > self.silence_s):
-                    # 连接开着但 Nav2 活跃期长期无字节：多为僵尸 relay，
+                    # 连接开着但外部规划器活跃期长期无字节：多为僵尸适配器，
                     # 主动断开等待 _ensure_connected 重连。
                     self._fail("silent_connection", sock)
                     return
@@ -204,7 +207,7 @@ class Nav2Suggestion:
                 self._handle_line(line)
 
     def set_active(self, active: bool) -> None:
-        """Only count silence while Nav2 is the active suggestion source.
+        """Only count silence while the external planner is the active suggestion source.
 
         注意：这里**不能**顺手重置 `_last_rx_monotonic`——reader 的看门狗
         判定本身带 `_active` 条件，重置是冗余的，且会让 `_send` 的
@@ -230,7 +233,7 @@ class Nav2Suggestion:
             self._notes.append({"source": "transport", "status": reason,
                                 "age_s": None if age is None else round(age, 3),
                                 "threshold_s": (self.silence_s
-                                                if reason == "silent_connection" else None),
+                                                if reason in ("silent_connection", "silent_at_send") else None),
                                 "stamp_monotonic": self._monotonic()})
             current, self._socket = self._socket, None
             # 与 close() 同语义：置停止位，让旧 reader 退出；下一次 connect()
@@ -241,6 +244,11 @@ class Nav2Suggestion:
                 current.close()
             except OSError:
                 pass
+
+    def _actionable_status(self, status):
+        return (status in RESULT_GATE_STATUSES
+                or (self._require_goal_id
+                     and (status == "STATUS_SUCCEEDED" or status in GOAL_FAILURE_STATUSES)))
 
     def _handle_line(self, line: bytes) -> None:
         try:
@@ -253,11 +261,19 @@ class Nav2Suggestion:
                                     "stamp_monotonic": self._monotonic()})
             return
         kind = message.get("type") if isinstance(message, dict) else None
+        if kind == "heartbeat":
+            # The reader has already recorded socket activity. A heartbeat
+            # cannot refresh a velocity sample or extend goal grace.
+            return
         if kind == "cmd_vel":
             ok, reason, seq, linear, angular = validate_command(
                 message, self._last_seq, self.max_linear_m_s,
                 self.max_angular_rad_s, self.max_reverse_m_s)
             with self._lock:
+                if self._require_goal_id and (
+                        not self._watchdog_armed or self._goal_id is None
+                        or message.get("goal_id") != self._goal_id):
+                    return
                 if not ok:
                     self._rejected += 1
                     self._last_error = reason
@@ -268,20 +284,39 @@ class Nav2Suggestion:
                 self._angular = angular
                 self._received_monotonic = self._monotonic()
                 # 容器内 probe 可绕过机载 send_goal 直接下发 Action；一旦
-                # Nav2 重新发布速度，同样视为看门狗重新武装的时机。
+                # 外部规划器重新发布速度，同样视为看门狗重新武装的时机。
                 self._watchdog_armed = True
                 self._last_error = ""
+        elif kind == "status":
+            entry = {"goal_id": message.get("goal_id"),
+                     "state": str(message.get("state") or ""),
+                     "age_s": message.get("age_s"),
+                     "cmd_frames": message.get("cmd_frames"),
+                     "stamp_monotonic": self._monotonic()}
+            with self._lock:
+                if self._require_goal_id and (
+                        self._goal_id is None
+                        or message.get("goal_id") != self._goal_id):
+                    return
+                # 适配器状态只作诊断，不参与看门狗或门禁。
+                self._last_status = entry
         elif kind == "result":
             entry = {"status": str(message.get("status") or ""),
                      "stamp_monotonic": self._monotonic()}
             with self._lock:
+                if self._require_goal_id and (self._goal_id is None or message.get("goal_id") != self._goal_id):
+                    return
+                if self._require_goal_id:
+                    entry["goal_id"] = self._goal_id
+                    self._received_monotonic = 0.0
+                    self._goal_grace_until = 0.0
                 # 破坏性 take_result() 之外保留一份只读副本供 status/诊断。
                 self._last_result = dict(entry)
-                # 任何结果帧（拒绝/取消/终态）都停表：Nav2 已不再发布，
+                # 任何结果帧（拒绝/取消/终态）都停表：外部规划器已不再发布，
                 # 避免看门狗反复断连；下一次 send_goal 重新武装。
                 self._watchdog_armed = False
                 # 抑制窗口内门禁可能多拍不被调用：良性结果不得覆盖拒绝槽。
-                if entry["status"] in RESULT_GATE_STATUSES:
+                if self._actionable_status(entry["status"]):
                     self._result = entry
                 else:
                     # 非门禁终态（cancel_requested/STATUS_ABORTED…）进笔记，
@@ -313,11 +348,16 @@ class Nav2Suggestion:
                 self._last_error = "send:%s" % error
         return False
 
-    def send_goal(self, x: float, y: float, yaw=None) -> bool:
+    def send_goal(self, x: float, y: float, yaw=None, *, goal_id=None) -> bool:
         payload = {"type": "goal", "x": float(x), "y": float(y)}
         if yaw is not None:
             payload["yaw"] = float(yaw)
         with self._lock:
+            if self._require_goal_id:
+                self._goal_id = payload["goal_id"] = goal_id or uuid4().hex
+                self._received_monotonic = 0.0
+                self._result = self._last_result = None
+                self._last_status = None
             self._watchdog_armed = True  # 新目标重新武装看门狗
             # 先于 sendall 记录目标时刻：reader 可能在 sendall 返回后、
             # 本线程重新取锁前就处理完本目标首帧，晚记会把首帧误判为旧帧。
@@ -334,9 +374,18 @@ class Nav2Suggestion:
                 # 下发失败不重开：目标没进 relay，开着宽限会把 stale 掩盖成
                 # waiting。
                 self._goal_sent_at, self._goal_grace_until = prev_sent, prev_until
+                self._goal_id = None
         return ok
 
     def cancel(self) -> bool:
+        with self._lock:
+            if self._require_goal_id:
+                self._goal_id = None
+                self._result = self._last_result = None
+                self._last_status = None
+                self._received_monotonic = 0.0
+                self._goal_grace_until = 0.0
+                self._watchdog_armed = False
         return self._send({"type": "cancel"})
 
     # ------------------------------------------------------------------ 状态
@@ -344,13 +393,13 @@ class Nav2Suggestion:
         """Return {"linear","angular","age_s"} when fresh, else None.
 
         重连后首帧到达前（宽限期内）返回零建议并带 ``waiting=True``，
-        避免每次健康重连都触发一次 ``nav2_suggestion_stale`` 暂停。
+        避免每次健康重连都触发一次 ``teb_suggestion_stale`` 暂停。
 
         目标启动宽限（send_goal 成功后的 goal_grace_s）内也只输出零建议：
         早于本次目标下发收到的帧既不当真（不回放上一目标的指令），也不判
-        stale（Nav2 启动期本来还没有新帧）。**本目标首帧一旦被接受，宽限
+        stale（外部规划器启动期本来还没有新帧）。**本目标首帧一旦被接受，宽限
         立即结束**——此后无新建议仍按原语义快速回零并交给调用方判 stale，
-        不允许宽限掩盖运动期 Nav2 停发。
+        不允许宽限掩盖运动期外部规划器停发。
         """
         with self._lock:
             now = self._monotonic()
@@ -391,7 +440,7 @@ class Nav2Suggestion:
             result, self._result = self._result, None
             if not result:
                 return None
-            if result.get("status") not in RESULT_GATE_STATUSES:
+            if not self._actionable_status(result.get("status")):
                 return None
             stamp = result.get("stamp_monotonic")
             now = self._monotonic()
@@ -431,6 +480,7 @@ class Nav2Suggestion:
                 "messages": self._messages,
                 "rejected": self._rejected,
                 "last_seq": self._last_seq,
+                "goal_id": self._goal_id,
                 "age_s": None if age is None else round(age, 3),
                 # >0 表示 relay 已收到目标、正在等本目标首帧（目标启动宽限）。
                 "goal_grace_remaining_s": round(
@@ -440,4 +490,8 @@ class Nav2Suggestion:
                 "last_error": self._last_error,
                 "result": dict(self._last_result) if self._last_result else None,
                 "result_pending": self._result is not None,
+                "linear_m_s": self._linear,
+                "angular_rad_s": self._angular,
+                "waiting": bool(self._goal_grace_until > now),
+                "last_status": dict(self._last_status) if self._last_status else None,
             }

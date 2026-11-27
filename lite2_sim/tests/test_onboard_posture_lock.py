@@ -55,7 +55,7 @@ def test_onboard_start_posture_releases_posture_lock_before_stop_all(
         thread.join(timeout=0.5)
         return True, "test stop"
 
-    monkeypatch.setattr(node_module.HostNode, "stop_all", fake_stop_all)
+    monkeypatch.setattr(node_module.ControlNode, "stop_all", fake_stop_all)
     ok, message = node._start_posture("lie")
     assert ok, message
     assert observed["lock_free"], \

@@ -427,6 +427,9 @@ class OnboardExecutionTransport(ShadowRosTransport):
         # 上限钳制。默认取桥的硬常量，保证旧行为不变。
         self._motion_limits = {"max_accel_m_s2": float(MAX_FORWARD_ACCEL_M_S2),
                                "max_yaw_accel_rad_s2": float(MAX_YAW_ACCEL_RAD_S2)}
+        #: 最近一条真正下发的速度帧（keepalive 零帧不覆盖），供
+        #: planner_feedback 上报 sent_*；写点在控制锁内。
+        self.last_sent = None
         self._keepalive_stop = threading.Event()
         threading.Thread(target=self._keepalive_loop, name="onboard-lease-keepalive",
                          daemon=True).start()
@@ -513,12 +516,19 @@ class OnboardExecutionTransport(ShadowRosTransport):
 
     def _send_control_velocity(self, linear, angular, created, *, keepalive=False):
         def send(v, w, stamp):
-            return self._authorized_request("velocity", keepalive=keepalive,
-                                            created_monotonic_s=stamp,
-                                            linear_m_s=v, angular_rad_s=w,
-                                            max_accel_m_s2=self._motion_limits["max_accel_m_s2"],
-                                            max_yaw_accel_rad_s2=self._motion_limits[
-                                                "max_yaw_accel_rad_s2"])
+            response = self._authorized_request("velocity", keepalive=keepalive,
+                                                keepalive_frame=bool(keepalive),
+                                                created_monotonic_s=stamp,
+                                                linear_m_s=v, angular_rad_s=w,
+                                                max_accel_m_s2=self._motion_limits["max_accel_m_s2"],
+                                                max_yaw_accel_rad_s2=self._motion_limits[
+                                                    "max_yaw_accel_rad_s2"])
+            if not keepalive:
+                # 只记录真实命令；keepalive 零帧是租约刷新，不是停车。
+                self.last_sent = dict(linear_m_s=float(v), angular_rad_s=float(w),
+                                      created_monotonic_s=float(stamp),
+                                      sent_monotonic_s=time.monotonic())
+            return response
 
         try:
             send(linear, angular, created)
@@ -650,10 +660,10 @@ class OnboardExecutionTransport(ShadowRosTransport):
                 candidate = dict(candidate, linear_m_s=0.0, angular_rad_s=0.0)
             can_move = self.authorization() and self.bridge_armed(status)
             linear = min(ONBOARD_MAX_FORWARD_M_S, candidate["linear_m_s"]) if can_move else 0.0
-            if linear < 0.0 and not self.reverse_authorization():
-                linear = 0.0
             angular = max(-ONBOARD_MAX_YAW_RAD_S, min(ONBOARD_MAX_YAW_RAD_S,
                 candidate["angular_rad_s"])) if can_move else 0.0
+            if linear < 0.0 and not self.reverse_authorization():
+                linear = angular = 0.0
             self._send_control_velocity(linear, angular, candidate["created_monotonic_s"])
 
     def stop(self):

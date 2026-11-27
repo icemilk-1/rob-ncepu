@@ -1,0 +1,26 @@
+# move_base controller/host settings for the TEB migration.
+#
+# Recovery behaviors are DISABLED for the first migration batch: rotate/twist
+# recovery would inject additional velocity commands, and the vendor recovery
+# parameters referenced layer "stvl_obstacle_layer" on the global costmap that
+# does not exist. Fail-closed: move_base aborts and the runtime pauses the
+# task; recovery strategies are added later only with their own acceptance.
+base_global_planner: global_planner/GlobalPlanner
+base_local_planner: teb_local_planner/TebLocalPlannerROS
+
+planner_frequency: 1.0
+controller_frequency: 10.0
+planner_patience: 3.0
+controller_patience: 3.0
+max_planning_retries: -1
+oscillation_timeout: 0.0
+oscillation_distance: 0.1
+clearing_rotation_allowed: false
+shutdown_costmaps: false
+recovery_behavior_enabled: false
+make_plan_clear_costmap: true
+make_plan_add_unreachable_goal: false
+
+global_costmap:
+  robot_base_frame: base_link
+  global_frame: map

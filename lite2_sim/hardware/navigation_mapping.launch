@@ -48,6 +48,9 @@
   <arg name="enable_gps" default="false" />
   <arg name="enable_imu_acc" default="false" />
   <arg name="enable_imu_ori" default="false" />
+  <arg name="use_imu_ekf" default="false" />
+  <param name="/airace/localization/odom_topic"
+         value="$(eval '/airace/odometry/imu_filtered' if arg('use_imu_ekf') else '/odom')" />
   <arg name="enable_self_filter" default="false" />
   <!-- Candidate profiles require the rebuilt vendored octomap_server. -->
   <arg name="occupancy_profile" default="baseline" />
@@ -60,7 +63,7 @@
   <!-- lidar 与 base_link 的静态 TF（snapshot 原值：x 0.243、z 0.058） -->
   <node pkg="tf2_ros" type="static_transform_publisher" name="base_laser_tf_broadcaster" args="0.243 0 0.058 0 0 0 base_link rslidar" />
 
-  <!-- 自体点云过滤：剔除机身/腿部/雷达后连接线包络内的点（见文件头说明） -->
+  <!-- 自体点云过滤：剔除机身和腿部包络内的点。 -->
   <node pkg="nodelet" type="nodelet" name="self_filter_crop_box" args="standalone pcl/CropBox" output="screen" if="$(arg enable_self_filter)">
     <param name="min_x" value="-0.75" />
     <param name="max_x" value="0.15" />
@@ -70,6 +73,19 @@
     <param name="max_z" value="0.25" />
     <param name="negative" value="true" />
     <remap from="~input" to="/rslidar_points" />
+    <remap from="~output" to="/rslidar_points_body_filtered" />
+  </node>
+
+  <!-- 在 rslidar 坐标系中单独裁去已确认的雷达后方线束回波。 -->
+  <node pkg="nodelet" type="nodelet" name="self_filter_harness_crop_box" args="standalone pcl/CropBox" output="screen" if="$(arg enable_self_filter)">
+    <param name="min_x" value="-0.92" />
+    <param name="max_x" value="-0.74" />
+    <param name="min_y" value="0.09" />
+    <param name="max_y" value="0.18" />
+    <param name="min_z" value="-0.16" />
+    <param name="max_z" value="-0.10" />
+    <param name="negative" value="true" />
+    <remap from="~input" to="/rslidar_points_body_filtered" />
     <remap from="~output" to="/rslidar_points_self_filtered" />
   </node>
 
@@ -102,7 +118,10 @@
   </node>
 
   <!-- scan_matching_odometry_nodelet -->
-  <node pkg="nodelet" type="nodelet" name="scan_matching_odometry_nodelet" args="load hdl_graph_slam/ScanMatchingOdometryNodelet $(arg nodelet_manager)">
+  <node pkg="nodelet" type="nodelet" name="scan_matching_odometry_nodelet"
+        args="$(eval 'standalone hdl_graph_slam/ScanMatchingOdometryNodelet' if arg('use_imu_ekf') else 'load hdl_graph_slam/ScanMatchingOdometryNodelet ' + arg('nodelet_manager'))">
+    <!-- Give this broadcaster its own process/remap. Other nodelets still use public TF. -->
+    <remap from="/tf" to="/airace/ekf/lidar_tf" if="$(arg use_imu_ekf)" />
     <param name="points_topic" value="$(arg points_topic)" />
     <param name="odom_frame_id" value="odom" />
     <param name="keyframe_delta_trans" value="0.25" />
@@ -235,11 +254,11 @@
     <param name="incremental_2D_projection" value="true" />
     <!-- Periodic complete 2-D reprojection clears stale cells. -->
     <param name="full_reproject_interval_s" value="5.0" />
-    <!-- Occupied-cell TTL 时间衰减（2026-11-23 现场 A/B：99 格残影簇 30 s 零射线清除，
-         只有时间衰减能清）：超过 5 s 未被真实命中、且位于传感器 8 m 内的占据叶
-         衰减为自由；视野外地图记忆保留。需配套 octomap_server 的 TTL 补丁二进制。 -->
-    <param name="occupied_ttl_s" value="5.0" />
+    <!-- Confidence-aware TTL. Weak/transient hits decay after 20 s, while
+         repeatedly observed high-confidence structure stays persistent. -->
+    <param name="occupied_ttl_s" value="20.0" />
     <param name="ttl_decay_range_m" value="8.0" />
+    <param name="ttl_lock_logodds" value="1.5" />
     <param name="pointcloud_min_z" value="0.15" />
     <param name="pointcloud_max_z" value="1.5" />
     <!-- Include low free ray cells around the sensor origin in the projection.

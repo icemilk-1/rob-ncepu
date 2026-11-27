@@ -97,6 +97,11 @@ def bridge(control_socket_path=None):
     # a posture/prepare request, while ordinary control actions remain exclusive.
     operation_lock = threading.Lock()
     command = [0.0, 0.0, 0.0]
+    #: True while the last onboard velocity frame is a keepalive zero (a lease
+    #: refresh, not an operator stop).  The acceleration state must survive it:
+    #: otherwise every slow control tick restarts the slew from zero and the
+    #: bridge under-delivers the host's yaw command.
+    command_keepalive = [False]
     #: 每条 velocity 命令携带的加速度上限（UI → host limits → transport → 桥）。
     #: None = 旧 host 没带该字段 → 回落硬常量，绝不再读标定文件的 accel 字段。
     command_accel = [None, None]
@@ -159,6 +164,7 @@ def bridge(control_socket_path=None):
             control.update(armed=False, mode_confirmed=False,
                            automatic_ack=0.0, requested_at=0.0, input_hold_since=None)
             command[:] = [0.0, 0.0, 0.0]
+            command_keepalive[0] = False
             last_onboard_output[:] = [0.0, 0.0, 0.0]
 
     def operation_current(generation):
@@ -441,6 +447,7 @@ def bridge(control_socket_path=None):
                     control.update(armed=True, mode_confirmed=True)
                     if onboard_lease is not None:
                         command[:] = [0.0, 0.0, time.monotonic()]
+                        command_keepalive[0] = False
                     return TriggerResponse(success=True, message="Automatic-mode acknowledgement received")
             time.sleep(0.02)
         with lock:
@@ -504,6 +511,7 @@ def bridge(control_socket_path=None):
             if onboard_lease is not None:
                 return
             command[:] = [msg.linear.x, msg.angular.z, time.monotonic()]
+            command_keepalive[0] = False
             if control.get("stream_attached"):
                 control["stream_received"] = command[2]
 
@@ -619,6 +627,7 @@ def bridge(control_socket_path=None):
             if started is None:
                 control["input_hold_since"] = now
                 command[:] = [0.0, 0.0, now]
+                command_keepalive[0] = False
                 send(0.0, 0.0)
                 started = now
             if now - started < 0.5:
@@ -819,6 +828,7 @@ def bridge(control_socket_path=None):
                 worker.start()
             elif control["armed"] and control["mode_confirmed"]:
                 command[:] = [linear, angular, now]
+                command_keepalive[0] = bool(request.get("keepalive_frame"))
             elif linear or angular:
                 raise ValueError("onboard_not_armed")
             return dict(ok=True)
@@ -841,16 +851,20 @@ def bridge(control_socket_path=None):
         linear, yaw = motion["linear_m_s"], motion["angular_rad_s"]
         maximum_linear = cfg.get("max_linear_m_s")
         maximum_yaw = cfg.get("max_angular_rad_s")
-        if (not all(finite(value) for value in (linear, yaw, maximum_linear, maximum_yaw))
+        maximum_reverse = cfg.get("max_reverse_m_s", 0.0)
+        if (not all(finite(value) for value in (linear, yaw, maximum_linear, maximum_yaw, maximum_reverse))
                 or maximum_linear <= 0 or maximum_yaw <= 0
-                or linear < 0 or linear > maximum_linear or abs(yaw) > maximum_yaw):
+                or maximum_reverse < 0 or linear < -maximum_reverse
+                or linear > maximum_linear or abs(yaw) > maximum_yaw):
             # Leave invalid motion/calibration classification to the main gate.
             return [motion], None
-        low_linear = max(0.0, linear - linear_error)
+        low_linear = max(-maximum_reverse, linear - linear_error)
         high_linear = min(maximum_linear, linear + linear_error)
         low_yaw = max(-maximum_yaw, yaw - yaw_error)
         high_yaw = min(maximum_yaw, yaw + yaw_error)
-        variants = [dict(motion, linear_m_s=high_linear, angular_rad_s=turn)
+        speeds = sorted(set((low_linear, high_linear))) if low_linear < 0 else [high_linear]
+        variants = [dict(motion, linear_m_s=speed, angular_rad_s=turn)
+                    for speed in speeds
                     for turn in sorted(set((low_yaw, high_yaw)))]
         return variants, (low_linear, high_linear, low_yaw, high_yaw)
 
@@ -863,6 +877,7 @@ def bridge(control_socket_path=None):
                     if onboard_lease is not None:
                         onboard_lease_fault(now)
                     request = list(command)
+                    keepalive_frame = bool(command_keepalive[0])
                     current = dict(state)
                     current.update(feedback)
                     takeover = (fresh(feedback.get("command_received"), now, 0.3)
@@ -885,7 +900,7 @@ def bridge(control_socket_path=None):
                     v, w, reason = guarded_velocity(request, now, current,
                                                     control["armed"], control["mode_confirmed"],
                                                     control["depth_time"], velocity_limits)
-                    if onboard_lease is not None and reason == "enabled":
+                    if onboard_lease is not None and reason == "enabled" and not keepalive_frame:
                         # An unusually long tick may not translate into a larger velocity step.
                         elapsed = min(0.04, max(0.0, now - last_onboard_output[2]))
                         forward_accel = (command_accel[0] if command_accel[0] is not None
@@ -913,6 +928,10 @@ def bridge(control_socket_path=None):
                                        mode="motion_guard" if OBSTACLE_GATE_ENABLED else "diagnostic_only",
                                        velocity_guard_ready=False)
                 obstacle_status["source_missing"] = observation is None
+                obstacle_status["reverse_guard_enabled"] = bool(
+                    OBSTACLE_GATE_ENABLED and obstacle_status["calibrated"]
+                    and isinstance(obstacle_calibration.get("max_reverse_m_s"), (int, float))
+                    and 0 < obstacle_calibration["max_reverse_m_s"] <= 0.10)
                 motion_bounds = None
                 if reason == "enabled" and OBSTACLE_GATE_ENABLED:
                     variants, motion_bounds = motion_envelope(motion)
@@ -982,7 +1001,7 @@ def bridge(control_socket_path=None):
                         send(v, w)
                     else:
                         v, w, reason = 0.0, 0.0, "control_released"
-                    if onboard_lease is not None:
+                    if onboard_lease is not None and not keepalive_frame:
                         last_onboard_output[:] = [v, w, send_now]
                 depth_age = (now - control["depth_time"]
                              if control["depth_time"] > 0 else None)

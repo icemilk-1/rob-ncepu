@@ -13,6 +13,8 @@ from host_ui.app.node import HostNode
 from host_ui.app.nav import PointNavigator
 from host_ui.app.types import Frame, GridMap
 from lite2_sim.onboard.missions import MissionLedger
+from test_teb_motion_source import FakeSource
+
 from lite2_sim.onboard.runtime import OnboardNode
 from lite2_sim.onboard.transport import OnboardExecutionTransport, ShadowRosTransport, sample_age
 
@@ -153,6 +155,7 @@ def test_live_goto_only_sends_with_lease_and_keeps_it_until_disarm(tmp_path, mon
     now = 100.0
     monkeypatch.setattr(time, "monotonic", lambda: now)
     node = OnboardNode(config(), tmp_path / "online-tasks.json", control_socket="/fake/control.sock")
+    node.external_source = FakeSource()
     transport = OnboardExecutionTransport({"limits": node.config.get("limits")},
         node._callbacks, node.control_socket)
     node.transport = transport
@@ -225,6 +228,7 @@ def live_node(tmp_path, monkeypatch, settings=None, options=None):
     monkeypatch.setattr(time, "monotonic", lambda: clock["now"])
     node = OnboardNode(settings if settings is not None else config(),
                        tmp_path / "live-tasks.json", control_socket="/fake/control.sock")
+    node.external_source = FakeSource()
     transport = OnboardExecutionTransport(
         dict({"limits": node.config.get("limits")}, **(options or {})),
         node._callbacks, node.control_socket)
@@ -503,16 +507,18 @@ def test_goto_keeps_goal_at_zero_during_localization_grace(tmp_path, monkeypatch
     node, transport, calls, clock = live_node(tmp_path, monkeypatch)
     try:
         assert node.submit_task(command())["ok"]
-        updates = []
-        update = node.nav.update
-        def track_update(*args, **kwargs):
-            updates.append(args[0])
-            return update(*args, **kwargs)
-        monkeypatch.setattr(node.nav, "update", track_update)
+        polls = []
+        poll = node.external_source.poll
+
+        def track_poll():
+            polls.append(clock["now"])
+            return poll()
+
+        monkeypatch.setattr(node.external_source, "poll", track_poll)
         transport._data["localization"]["valid"] = False
         tick = node.tick(clock["now"])
         assert tick["decision"].linear_m_s == tick["decision"].angular_rad_s == 0.
-        assert updates == []
+        assert polls == []
         assert node.nav.state == "following"
         assert node.ledger.task()["state"] == "running"
         clock["now"] += .25 if recovers else 1.1
@@ -522,7 +528,7 @@ def test_goto_keeps_goal_at_zero_during_localization_grace(tmp_path, monkeypatch
             transport._data["localization"]["valid"] = False
         node.tick(clock["now"])
         assert node.ledger.task("task-one")["state"] == ("running" if recovers else "paused")
-        assert bool(updates) == recovers
+        assert bool(polls) == recovers
     finally:
         node.shutdown()
 
@@ -535,6 +541,7 @@ def test_blocked_start_with_open_space_ahead_reports_rear_cell_and_holds(
                                    "start_escape_autonomy": True}})
     node, transport, calls, clock = live_node(tmp_path, monkeypatch, settings)
     try:
+        node.external_source.command = {"waiting": True}
         start = node.map.world_to_index(0., 0.)
         node.map.set(start[0] - 3, start[1], behind_value)
         assert all(node.map.is_free(start[0] + offset, start[1]) for offset in range(9))
@@ -545,7 +552,7 @@ def test_blocked_start_with_open_space_ahead_reports_rear_cell_and_holds(
             transport._data["execution"]["command_source"] = "onboard_local"
             node.tick(clock["now"])
         assert node.exploration_state["state"] == "waiting_for_map_clearance"
-        assert node.nav.state in ("idle", "cancelled")
+        assert node.external_source.goals
         assert transport.owns_control()
         assert not any(action == "velocity" and (data["linear_m_s"] or data["angular_rad_s"])
                        for action, data in calls)
@@ -955,6 +962,29 @@ def test_unlocated_suspect_and_bad_vision_payload_never_cancel_navigation(tmp_pa
     refresh(node, now)
     node.tick(now + .04)
     assert node.nav.state in ("following", "aligning")
+
+
+def test_stable_h_finish_marker_completes_exploration(tmp_path):
+    settings = Config({"map": {"demo": False},
+                       "onboard": {"finish_marker": {"min_frames": 2}}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        assert node.submit_task(command("START", task_id="finish-task",
+                                        command_id="finish-start"))["ok"]
+        now = time.monotonic()
+        for index in range(2):
+            node.receive_detection(dict(timestamp_s=now + index * .1,
+                image_valid=True, detections=[dict(label="H", confidence=.9,
+                                                    bbox_xyxy=[10., 10., 80., 80.])]))
+            assert node.flush_detections(1.)
+        task = node.ledger.task("finish-task")
+        assert task["state"] == "succeeded"
+        assert task["result"] == "finish_marker_detected"
+        assert node.exploration_state["state"] == "completed"
+        assert any(event["code"] == "exploration_complete"
+                   for event in node.events.recent(20))
+    finally:
+        node.shutdown()
 
 
 @pytest.mark.parametrize("outcome", ["timeout", "success", "feedback_error"])
@@ -1515,15 +1545,14 @@ def test_autonomous_start_escape_is_bounded_and_safety_gated(tmp_path, monkeypat
     try:
         assert node.submit_task(command("START"))["ok"]
         node.motion_output_enabled = True
+        node.external_source = FakeSource()
         now = time.monotonic()
         node.operator_id = 1
         node.last_operator_activity = now
-        calls = []
-        monkeypatch.setattr(node.nav, "set_escape_goal",
-                            lambda x, y, grid, pose, now: calls.append((x, y)) or (True, "ok"))
+        calls = node.external_source.goals
         node._maybe_start_escape(now, (0., 0., 0.),
                                  dict(x=1.2, y=0.4, distance_m=0.6, relative_deg=12.0))
-        assert calls == [(1.2, 0.4)]
+        assert calls == [(1.2, 0.4, None)]
         assert node._start_escape is not None
         assert any(event["code"] == "start_escape_begin"
                    for event in node.events.recent(20))
@@ -1534,7 +1563,7 @@ def test_autonomous_start_escape_is_bounded_and_safety_gated(tmp_path, monkeypat
         node.safety.engage_estop("test")
         node._maybe_start_escape(now + 1., (0., 0., 0.),
                                  dict(x=1.2, y=0.4, distance_m=0.6))
-        assert calls == [(1.2, 0.4)]
+        assert calls == [(1.2, 0.4, None)]
     finally:
         node.shutdown()
 
@@ -1548,6 +1577,7 @@ def test_start_escape_gives_up_after_three_attempts(tmp_path, monkeypatch):
     try:
         assert node.submit_task(command("START"))["ok"]
         node.motion_output_enabled = True
+        node.external_source = FakeSource()
         now = time.monotonic()
         node.operator_id = 1
         node.last_operator_activity = now
@@ -1748,5 +1778,55 @@ def test_first_blocked_frontier_replans_same_goal_without_suppressing(
         assert node._exploration_goal == goal
         assert node.nav.state == "following"
         assert not node.explorer.stats().get("blacklisted")
+    finally:
+        node.shutdown()
+
+
+
+def test_exploration_probe_uses_clear_ground_and_stops_on_map_change(tmp_path, monkeypatch):
+    node = OnboardNode(config(), tmp_path / "probe-tasks.json", control_socket="/fake/control.sock")
+    node.external_source = FakeSource()
+    node.transport = OnboardExecutionTransport({"limits": node.config.get("limits")},
+                                               node._callbacks, node.control_socket)
+    monkeypatch.setattr(node.transport, "owns_control", lambda: True)
+    monkeypatch.setattr(node.transport, "_request", lambda *args, **kwargs: {"ok": True})
+    now = 100.0
+    monkeypatch.setattr(time, "monotonic", lambda: now)
+    pose = (0., 0., 0.)
+    try:
+        node.load_map(GridMap(60, 40, .1, (-3., -2., 0.), data=bytes(2400), name="map"))
+        node.ledger.put_task("explore", "START", {}, "running")
+        node.operator_id = 1
+        node.last_operator_activity = now
+        assert node._can_execute_navigation()
+        assert node._start_exploration_probe(now, pose)
+        assert node.nav.snapshot().goal[:2] == [.55, 0.]
+        assert node._tick_exploration_probe(now + .1, pose, can_plan=True)
+        node.external_source.command = {"linear": .4, "angular": .5}
+        # 第三批：探针不再叠加第二套限幅，TEB 建议原样进入安全链。
+        assert node._apply_navigation_suggestion(None) == [.4, .5]
+
+        # The next probe heads back from the reached position, but only with an
+        # active rear guard. TEB keeps ownership of the velocity decision.
+        node.nav.finish("arrived", "probe reached")
+        pose = (.55, 0., 0.)
+        assert not node._tick_exploration_probe(now + .2, pose, can_plan=True)
+        monkeypatch.setattr(node.transport, "status", lambda: {
+            "execution": {"obstacle_guard": {"mode": "motion_guard",
+                                              "reverse_guard_enabled": True,
+                                              "source_missing": False}},
+        })
+        assert node._start_exploration_probe(now + 1.1, pose)
+        assert node.external_source.goals[-1] == (0., 0., 0.)
+        assert node._apply_navigation_suggestion(None) == [.4, .5]
+        node.external_source.command = {"linear": -.4, "angular": -.5}
+        assert node._apply_navigation_suggestion(None) == [-.4, -.5]
+        assert node._tick_exploration_probe(now + 1.2, pose, can_plan=True)
+
+        node.map = GridMap(60, 40, .1, (-3., -2., 0.), data=bytes([100]) * 2400, name="map")
+        assert not node._tick_exploration_probe(now + 1.3, pose, can_plan=True)
+        assert node._exploration_probe is None
+        assert node.nav.state == "cancelled"
+        assert not node._start_exploration_probe(now + 2, pose)
     finally:
         node.shutdown()

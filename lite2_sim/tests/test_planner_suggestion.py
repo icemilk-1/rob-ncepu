@@ -1,4 +1,4 @@
-"""Nav2 速度出口适配器：校验、时效、序列、目标下发与重连。"""
+"""外部规划器速度建议适配器：校验、时效、序列、目标下发与重连。"""
 import json
 import socket
 import threading
@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from lite2_sim.onboard.nav2_suggestion import Nav2Suggestion, validate_command
+from lite2_sim.onboard.planner_suggestion import PlannerSuggestion, validate_command
 
 
 def test_validate_command_accepts_and_rejects():
@@ -87,7 +87,7 @@ def test_stale_reader_error_keeps_newer_connection():
     second = FakeSocket()
     sockets = [first, second]
     clock = FakeClock()
-    adapter = Nav2Suggestion("/tmp/nav2-test.sock", max_linear_m_s=1.0,
+    adapter = PlannerSuggestion("/tmp/planner-test.sock", max_linear_m_s=1.0,
                              max_angular_rad_s=1.0, stale_s=0.3, fresh_s=0.2,
                              connector=lambda timeout: sockets.pop(0),
                              monotonic=clock)
@@ -121,10 +121,32 @@ def make_adapter(fake, silence_reconnect_s=None, stale_s=0.3, fresh_s=0.2,
     kwargs = {}
     if clock is not None:
         kwargs["monotonic"] = clock
-    return Nav2Suggestion("/tmp/nav2-test.sock", max_linear_m_s=1.0,
+    return PlannerSuggestion("/tmp/planner-test.sock", max_linear_m_s=1.0,
                           max_angular_rad_s=1.0, stale_s=stale_s,
                           fresh_s=fresh_s, silence_reconnect_s=silence_reconnect_s,
                           connector=lambda timeout: fake, **kwargs)
+
+
+def test_status_frame_is_diagnostic_and_goal_scoped():
+    fake = FakeSocket()
+    adapter = PlannerSuggestion("/tmp/planner-test.sock", max_linear_m_s=1.0,
+                                max_angular_rad_s=1.0, stale_s=0.3, fresh_s=0.2,
+                                connector=lambda timeout: fake,
+                                require_goal_id=True)
+    assert adapter.connect()
+    assert adapter.send_goal(1.0, 2.0, goal_id="g1")
+    adapter._handle_line(json.dumps({
+        "type": "status", "state": "PENDING", "age_s": 1.5,
+        "cmd_frames": 0, "goal_id": "g1"}).encode())
+    assert adapter.status()["last_status"]["state"] == "PENDING"
+    # 旧目标的状态帧不得覆盖当前目标
+    adapter._handle_line(json.dumps({
+        "type": "status", "state": "CANCELLED", "age_s": 9.0,
+        "cmd_frames": 3, "goal_id": "old"}).encode())
+    assert adapter.status()["last_status"]["state"] == "PENDING"
+    # 状态帧不刷新速度建议或看门狗
+    assert adapter.poll()["waiting"] is True
+    adapter.close()
 
 
 def test_poll_returns_fresh_command_and_rejects_bad_sequences():
@@ -223,7 +245,7 @@ def test_terminal_result_disarms_watchdog():
 
 def test_reconnect_grace_returns_waiting_zero_not_stale():
     fake = FakeSocket()
-    adapter = make_adapter(fake)
+    adapter = make_adapter(fake, clock=FakeClock())
     assert adapter.connect()
     # 健康重连：尚无任何帧，但处于宽限期内
     suggestion = adapter.poll()
@@ -270,7 +292,7 @@ def test_new_goal_never_emits_old_frame_even_if_still_fresh():
 
 def test_goal_grace_ends_once_first_goal_frame_accepted():
     # 运动期语义：本目标首帧接管后宽限立即结束；随后停发时须快速返回
-    # None（交给 nav2_suggestion_stale 回零+暂停），不被宽限掩盖。
+    # None（交给 teb_suggestion_stale 回零+暂停），不被宽限掩盖。
     fake = FakeSocket()
     clock = FakeClock()
     adapter = make_adapter(fake, clock=clock)
@@ -284,7 +306,7 @@ def test_goal_grace_ends_once_first_goal_frame_accepted():
 
 
 def test_first_goal_frame_after_long_planning_latency_is_accepted():
-    # 现场轨迹：Nav2 规划 2–5 s 才发首帧；宽限内不得判 stale，首帧到达即接管。
+    # 现场轨迹：外部规划器规划 2–5 s 才发首帧；宽限内不得判 stale，首帧到达即接管。
     fake = FakeSocket()
     clock = FakeClock()
     adapter = make_adapter(fake, clock=clock)
@@ -334,6 +356,25 @@ def test_silent_connection_triggers_reconnect():
     fake.push({"type": "cmd_vel", "seq": 1, "linear": 0.2, "angular": 0.0})
     assert wait_for(lambda: adapter.poll() is not None)
     adapter.close()
+
+
+def test_heartbeat_does_not_refresh_velocity():
+    fake = FakeSocket()
+    clock = FakeClock()
+    adapter = make_adapter(fake, silence_reconnect_s=5., clock=clock)
+    assert adapter.connect()
+    try:
+        adapter.set_active(True)
+        fake.push({"type": "cmd_vel", "seq": 1, "linear": .2, "angular": 0.})
+        assert wait_for(lambda: adapter.status()["messages"] == 1)
+        clock.advance(1.)
+        fake.push({"type": "heartbeat"})
+        assert wait_for(lambda: not fake.inbox)
+        assert adapter.poll() is None
+        assert adapter.status()["connected"] is True
+        assert adapter.status()["messages"] == 1
+    finally:
+        adapter.close()
 
 
 def test_transport_failure_becomes_transport_note():
@@ -405,3 +446,37 @@ def test_send_goal_and_reconnect_after_relay_close():
     assert adapter.cancel()
     assert fake.sent[-1] == {"type": "cancel"}
     adapter.close()
+
+
+
+def test_replaced_goal_ignores_delayed_velocity_and_result():
+    sock = FakeSocket()
+    adapter = PlannerSuggestion("/tmp/planner-test.sock", require_goal_id=True,
+                                connector=lambda timeout: sock, monotonic=FakeClock())
+
+    def receive(kind, goal_id, **fields):
+        message = dict(type=kind, goal_id=goal_id, **fields)
+        adapter._handle_line(json.dumps(message).encode("utf-8"))
+
+    try:
+        assert adapter.send_goal(1.0, 0.0)
+        previous = sock.sent[-1]["goal_id"]
+        receive("cmd_vel", previous, seq=0, linear=0.2, angular=0.0)
+        assert adapter.poll()["linear"] == 0.2
+
+        assert adapter.cancel()
+        assert adapter.send_goal(2.0, 0.0)
+        current = sock.sent[-1]["goal_id"]
+        assert current != previous
+        receive("cmd_vel", previous, seq=1, linear=0.3, angular=0.0)
+        receive("result", previous, status="goal_rejected")
+        assert adapter.poll()["waiting"]
+        assert adapter.take_actionable_result(2.0) is None
+
+        receive("cmd_vel", current, seq=2, linear=0.1, angular=0.0)
+        assert adapter.poll()["linear"] == 0.1
+        receive("result", current, status="STATUS_ABORTED")
+        result = adapter.take_actionable_result(2.0)
+        assert result["goal_id"] == current and result["status"] == "STATUS_ABORTED"
+    finally:
+        adapter.close()

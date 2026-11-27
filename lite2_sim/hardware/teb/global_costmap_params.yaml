@@ -1,0 +1,28 @@
+# Global costmap for the TEB migration.
+#
+# static_layer consumes the LIVE SLAM map (/projected_map from octomap_server),
+# never a pre-built competition map. Unknown cells stay NO_INFORMATION
+# (track_unknown_space: true + trinary_costmap: true), and
+# GlobalPlanner.allow_unknown=false treats them as blocked. Frontier goals are
+# chosen on the known-free side by the existing explorer.
+#
+# rolling_window is false: the global map grows with the SLAM map metadata.
+width: 100
+height: 100
+rolling_window: false
+track_unknown_space: true
+always_send_full_costmap: false
+
+plugins:
+  - {name: static_layer, type: "costmap_2d::StaticLayer"}
+  - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+
+static_layer:
+  map_topic: /projected_map
+  first_map_only: false
+  subscribe_to_updates: false
+  use_maximum: true
+  lethal_cost_threshold: 100
+  unknown_cost_value: -1
+  trinary_costmap: true
+  track_unknown_space: true

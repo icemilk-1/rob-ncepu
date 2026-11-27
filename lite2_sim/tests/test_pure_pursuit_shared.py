@@ -77,7 +77,13 @@ def test_pure_pursuit_step_returns_velocity_suggestion_without_execution():
     assert output.command.angular_z_rad_s == 0.0
 
 
-def test_shared_velocity_matches_legacy_host_equations():
+def test_shared_velocity_matches_host_law_with_turn_coupling():
+    """The shared law keeps the host speed law, then couples speed to turn demand.
+
+    A quadruped that keeps full forward speed while yaw is saturated drifts
+    sideways; the coupling is part of the shared contract, not an adapter
+    detail, so fix this expectation when the gain changes.
+    """
     for yaw in (-179.0, -50.0, -5.0, 0.0, 20.0, 150.0):
         for distance in (0.2, 1.0):
             error = math.radians((0.0 - yaw + 180.0) % 360.0 - 180.0)
@@ -87,7 +93,10 @@ def test_shared_velocity_matches_legacy_host_equations():
                 speed = 0.18 * max(0.25, math.cos(error))
                 if distance < 0.30:
                     speed = min(speed, max(0.04, 0.18 * 0.4))
-                expected = (speed, max(-0.6, min(0.6, error * 2.2)))
+                angular = max(-0.6, min(0.6, error * 2.2))
+                turn_ratio = min(1.0, abs(angular) / 0.6)
+                speed *= max(0.35, 1.0 - 0.55 * turn_ratio)
+                expected = (speed, angular)
             actual = tracking_command((0, 0, math.radians(yaw)), (1, 0),
                                       0.18, 0.6, distance, 0.15)
             assert max(abs(a - b) for a, b in zip(actual[:2], expected)) < 1e-8

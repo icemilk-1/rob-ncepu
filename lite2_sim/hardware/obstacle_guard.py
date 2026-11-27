@@ -28,7 +28,7 @@ It assumes speed cannot grow above max(requested, measured) during that horizon
 and verified deceleration bounds hold. It uses the rectangle's rotated convex
 envelopes, so can refuse feasible tight turns. It is a stopping gate, not a local
 planner, terrain/drop-off detector or a proof of gait/actuator stopping behavior.
-Reverse requests and measured reverse movement are deliberately rejected.
+Reverse motion requires an explicit calibrated speed limit and verified ray coverage.
 """
 import json
 import math
@@ -218,9 +218,11 @@ def decode_observation(data, now, previous_received=None):
                 points=points, coverage=hull)
 
 
-def _sweep(v, requested_w, actual_w, cfg, check_budget):
+def _sweep(v, requested_w, actual_w, cfg, check_budget, reverse_v=0.0):
     reaction = cfg["reaction_time_s"]
     distance = v * reaction + v * v / (2 * cfg["linear_decel_m_s2"])
+    reverse_distance = (reverse_v * reaction
+                        + reverse_v * reverse_v / (2 * cfg["linear_decel_m_s2"]))
     angles = [w * reaction + w * abs(w) / (2 * cfg["angular_decel_rad_s2"])
               for w in (requested_w, actual_w)]
     lo, hi = min([0.0] + angles), max([0.0] + angles)
@@ -231,6 +233,11 @@ def _sweep(v, requested_w, actual_w, cfg, check_budget):
     ymin, ymax = _trig_bounds(lo, hi, math.sin, math.pi / 2)
     shift_x = (distance * xmin, distance * xmax)
     shift_y = (distance * ymin, distance * ymax)
+    if reverse_distance:
+        shift_x = (min(0.0, shift_x[0], -reverse_distance * xmax),
+                   max(0.0, shift_x[1], -reverse_distance * xmin))
+        shift_y = (min(0.0, shift_y[0], -reverse_distance * ymax),
+                   max(0.0, shift_y[1], -reverse_distance * ymin))
     radius = math.hypot(max(cfg["front_m"], cfg["rear_m"]), cfg["half_width_m"])
     steps = max(1, int(math.ceil((hi - lo) / 0.05)))
     # Every intermediate orientation lies within this distance of a sampled one.
@@ -247,7 +254,7 @@ def _sweep(v, requested_w, actual_w, cfg, check_budget):
             (x + dx, y + dy) for x, y in corners
             for dx in (shift_x[0] - padding, shift_x[1] + padding)
             for dy in (shift_y[0] - padding, shift_y[1] + padding)]))
-    return polygons, distance
+    return polygons, max(distance, reverse_distance)
 
 
 def guard_velocity(request, now, observation, calibration, motion,
@@ -301,18 +308,21 @@ def _guard_velocity(request, now, observation, calibration, motion, check_budget
     if (not all(_number(calibration.get(key)) and calibration[key] > 0 for key in required)
             or not _number(calibration.get("margin_m")) or calibration["margin_m"] < 0):
         return stop("invalid_calibration")
-    if linear < 0:
+    reverse_limit = calibration.get("max_reverse_m_s", 0.0)
+    if not _number(reverse_limit) or reverse_limit < 0.0:
+        return stop("invalid_calibration")
+    if linear < 0 and reverse_limit == 0.0:
         return stop("reverse_disabled")
-    if (linear > calibration["max_linear_m_s"]
+    if (linear < -reverse_limit or linear > calibration["max_linear_m_s"]
             or abs(angular) > calibration["max_angular_rad_s"]):
         return stop("command_out_of_range")
     if (not isinstance(motion, dict)
             or not _fresh(motion.get("received"), now, calibration["motion_timeout_s"])
             or not all(_number(motion.get(key)) for key in ("linear_m_s", "angular_rad_s"))):
         return stop("invalid_motion")
-    if motion["linear_m_s"] < 0:
+    if motion["linear_m_s"] < 0 and reverse_limit == 0.0:
         return stop("reverse_motion")
-    if (motion["linear_m_s"] > calibration["max_linear_m_s"]
+    if (motion["linear_m_s"] < -reverse_limit or motion["linear_m_s"] > calibration["max_linear_m_s"]
             or abs(motion["angular_rad_s"]) > calibration["max_angular_rad_s"]):
         return stop("motion_out_of_range")
     if (not isinstance(observation, dict) or observation.get("valid") is not True
@@ -323,6 +333,9 @@ def _guard_velocity(request, now, observation, calibration, motion, check_budget
     try:
         points = _points(observation.get("points"), check_budget)
         ray = observation.get("ray_coverage")
+        reverse_v = max(0.0, -linear, -motion["linear_m_s"])
+        if reverse_v and ray is None:
+            return stop("insufficient_coverage")
         if ray is not None:
             regions = _ray_regions(ray, check_budget)
             required_margin = ray.get("required_margin_m", 0.0)
@@ -340,8 +353,8 @@ def _guard_velocity(request, now, observation, calibration, motion, check_budget
             regions = [_convex_polygon(observation.get("coverage"), check_budget)]
     except ValueError as error:
         return stop("invalid_coverage" if str(error) == "invalid_coverage" else "invalid_geometry")
-    swept, distance = _sweep(max(linear, motion["linear_m_s"]), angular,
-                             motion["angular_rad_s"], calibration, check_budget)
+    swept, distance = _sweep(max(0.0, linear, motion["linear_m_s"]), angular,
+                             motion["angular_rad_s"], calibration, check_budget, reverse_v)
     current_body = [(-calibration["rear_m"], -calibration["half_width_m"]),
                     (calibration["front_m"], -calibration["half_width_m"]),
                     (calibration["front_m"], calibration["half_width_m"]),
