@@ -99,12 +99,20 @@ for _ in $(seq 1 60); do
     if rosnode list >/dev/null 2>&1; then master_up=1; break; fi
     sleep 1
 done
+extra_launch_args=()
+[ -n "${LITE2_SELF_FILTER_SHARED_MANAGER:-}" ] && extra_launch_args+=("self_filter_shared_manager:=$LITE2_SELF_FILTER_SHARED_MANAGER")
+[ -n "${LITE2_ODOM_REG_THREADS:-}" ] && extra_launch_args+=("odom_reg_threads:=$LITE2_ODOM_REG_THREADS")
+[ -n "${LITE2_GRAPH_REG_THREADS:-}" ] && extra_launch_args+=("graph_reg_threads:=$LITE2_GRAPH_REG_THREADS")
+[ -n "${LITE2_USE_SHARED_FILTERED_CLOUD:-}" ] && extra_launch_args+=("use_shared_filtered_cloud:=$LITE2_USE_SHARED_FILTERED_CLOUD")
+[ -n "${LITE2_ODOM_DOWNSAMPLE_METHOD:-}" ] && extra_launch_args+=("odom_downsample_method:=$LITE2_ODOM_DOWNSAMPLE_METHOD")
+[ -n "${LITE2_ODOM_DOWNSAMPLE_RESOLUTION:-}" ] && extra_launch_args+=("odom_downsample_resolution:=$LITE2_ODOM_DOWNSAMPLE_RESOLUTION")
+
 if [ "$master_up" = 1 ]; then
     echo "reusing existing ROS master (no second core/rosout)" >&2
-    roslaunch --wait "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" occupancy_profile:="$occupancy_profile" use_imu_ekf:="$ekf_tf" &
+    roslaunch --wait "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" occupancy_profile:="$occupancy_profile" use_imu_ekf:="$ekf_tf" "${extra_launch_args[@]}" &
 else
     echo "no ROS master after 60s; roslaunch will start one" >&2
-    roslaunch "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" occupancy_profile:="$occupancy_profile" use_imu_ekf:="$ekf_tf" &
+    roslaunch "$launch" start_lidar_driver:="$start_lidar" enable_self_filter:="$self_filter" occupancy_profile:="$occupancy_profile" use_imu_ekf:="$ekf_tf" "${extra_launch_args[@]}" &
 fi
 nav_pid=$!
 

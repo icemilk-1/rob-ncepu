@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "lite2_sim/hardware/navigation_mapping.launch"
-PROFILES = ("baseline", "turns", "ground", "ray_origin", "indoor_ground", "navigation_height")
+PROFILES = ("baseline", "turns", "ground", "ray_origin", "indoor_ground", "navigation_height", "fast_pipeline")
 OBSTACLE_NODE = ROOT / "lite2_sim/hardware/obstacle_cloud_node.py"
 
 
@@ -84,6 +84,20 @@ def build(source: Path, output: Path, profile: str) -> dict:
             "before": None,
             "after": str(OBSTACLE_NODE.as_posix()),
         })
+    elif profile == "fast_pipeline":
+        arg_overrides = {
+            "self_filter_shared_manager": "true",
+            "odom_reg_threads": "2",
+            "graph_reg_threads": "2",
+            "odom_downsample_method": "VOXELGRID",
+            "odom_downsample_resolution": "0.15",
+        }
+        for key, value in arg_overrides.items():
+            arg_el = root.find(f"arg[@name='{key}']")
+            if arg_el is None:
+                raise ValueError(f"missing arg: {key}")
+            changes.append({"parameter": key, "before": arg_el.get("default"), "after": value})
+            arg_el.set("default", value)
     output.parent.mkdir(parents=True, exist_ok=True)
     ET.indent(tree, space="  ")
     tree.write(output, encoding="utf-8", xml_declaration=True)
