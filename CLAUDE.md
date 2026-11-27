@@ -11,16 +11,37 @@ Lite2 机器狗搜救导航工程。本仓库是 **ROS1/机载工作区**；官�
 | `lite2_sim/` | ROS1 包；被 `scripts/setup_catkin_ws.sh` 链接进 catkin `src/` |
 | `host_ui/` | `host_ui/app/paths.py:13` 的根锚点；launch 默认 `$(find lite2_sim)/../host_ui/config.json` |
 | `research/` | 被 `check_environment.py`、bundle 构建器和测试直接引用 |
-| `navigation_benchmark/` | 脚本用 `parents[1]` 定位根；内部有裸 `p5_*`/`p6_*` import |
+| `navigation_benchmark/` | 按 `acceptance/`、`p5_real_bag/`、`p6_onboard/`、`scan_mujoco/` 分 4 个子包；脚本用 `parents[2]` 定位根 |
 | `scripts/` | `check_environment.py` 用 `parents[1]` 定位根 |
 | `docs/` | `docs/acceptance/` 是代码读取的证据路径，**不要改名** |
 
 其他固定路径：
 - `lite2_sim/controllers/sensor_capture` 必须在 `sys.path` 上（`navigation_core` 是顶层包）。
 - `lite2_sim/ros1_dynamic_mapping` 必须留在 `lite2_sim/` 内（CMake 引用 `../hardware`）。
+- `lite2_sim/tools/` 根层保留随部署包发布的 `replay_navigation.py`、`collect_lite2_environment.py`、`run_tests.py`；打包构建器在 `lite2_sim/tools/packaging/`，离线视觉训练/评估在 `lite2_sim/tools/vision/`。
+- `host_ui/packaging/` 存放 Windows 桌面版打包脚本（`build_desktop.ps1`、`install_desktop.ps1`、`Lite2HostUI.spec`、`TerminalWindow.cs`）。
 - `host_ui/config.json` 是 launch 默认配置，含 `token` 字段；不要移动或复制到文档/归档。
 - 部署根必须包含 `lite2_sim/hardware`、`deploy/lite2_autostart`、`host_ui/config.json`。
 - `host_ui/web` 是 HTTP 静态根（`server.py` 的 `WEB_DIR`），不要移动。
+
+## 导航轨道现状（2026-11-25 起）
+
+- **Nav2 影子轨道已下线**：`lite2_sim/nav2/` 与 `nav2_motion` 已删除；不要再新建或恢复 Nav2 相关代码。
+- **当前并存两条轨道**：`custom`（自研规划，默认）与 `teb`（ROS1 `move_base` + TEB，迁移目标）。
+- 机载规划建议通道统一为 `lite2_sim/onboard/planner_suggestion.py`；TEB 适配位于 `lite2_sim/hardware/teb_cmd_vel_adapter.py` 与 `lite2_sim/hardware/teb/`；ROS1 配置位于 `ros1_ws/src/vendor/Lite3_Navigation/navigation/`。
+
+## 并行实现防改错速查（修改前必看）
+
+仓库存在 6 组登记的并行实现（由 `lite2_sim/tests/test_architecture_boundaries.py` 守护），**修改前确认你改的是生产主路径，必要时同步兼容/对端实现**：
+
+| 能力 | 生产主实现 | 兼容/对端实现 | 注意事项 |
+| --- | --- | --- | --- |
+| 前沿探索 | `navigation_core/unified_frontier.py` | `host_ui/app/explore.py` | 默认走共享核心，`explore.py` 仅 `shared_core_enabled=false` 回退 |
+| A* 规划 | `navigation_core/planner.py` | `host_ui/app/nav.py` | 两处 `PlanResult` 同名不同义，勿直接互换 |
+| 位姿合成 | `lite2_sim/hardware/onboard_ros_ingress.py` | `host_ui/app/transports/ssh_ros_stream.py`、`ros1.py` | 改位姿完整性规则时三处需核对一致 |
+| 厂商协议 | `lite2_sim/hardware/vendor_protocol.py` | `host_ui/app/protocol.py` | 跨端逐字节兼容，**改一侧必须同步另一侧** |
+| 前沿默认参数 | `host_ui/app/config.py` | `explore.py`、`unified_frontier.py` | 改默认值/范围时核对三处 |
+| 角度归一 | `host_ui/app/types.py` | `navigation_core/grid.py`、`pure_pursuit.py` | 纯函数重复，语义需保持一致 |
 
 ## 仿真边界
 
@@ -29,26 +50,35 @@ Lite2 机器狗搜救导航工程。本仓库是 **ROS1/机载工作区**；官�
 以下代码与仿真相邻，但被真机/上位机链路直接使用，**不得以"仿真"为由迁出**：
 
 - `lite2_sim/controllers/sensor_capture/navigation_core/`（含 `exploration_adapters.py`、`sim_frontier_port.py`）：`host_ui` 与机载运行时直接 import。
-- `navigation_benchmark/`：混放 MuJoCo 专有脚本（`scan_race_benchmark.py`、`audit_flat_observation_coverage.py`）、真机录包回放（`p5_*`、`replay_real_data.py`）与验收证据（`results/`）。`p5_connection.py`、`replay_real_data.py`、`audit_matrix.py`、`p3_1_geometry.py`、`p5_analyze.py` 被 `host_ui` 或其测试引用，不能整包移动。
+- `navigation_benchmark/`：按子包拆分——`scan_mujoco/` 含两个依赖外部 MuJoCo 的脚本（`scan_race_benchmark.py`、`audit_flat_observation_coverage.py`），`p5_real_bag/`、`p6_onboard/`、`acceptance/` 含真机录包回放、部署与验收脚本（被 `host_ui` 或测试引用），不能整包外迁。
 - `lite2_sim/tools/replay_navigation.py`、`lite2_sim/hardware/replay_lite2_trial.py`：离线回放入口，随部署包发布。
 
 ## 常用命令
 
-Windows 上 **git 不在 PATH**，用 `D:\Git\Git\cmd\git.exe`。
+Windows 上 **git 不在 PATH**，用 `D:\Git\Git\cmd\git.exe`。本地测试虚拟环境在 `lite2_sim\.venv-host-tests\Scripts\python.exe`。
 
 ```powershell
-python scripts/check_environment.py
+# 1. Agent 改完代码后的秒级定向验证（优先用，避免每次跑全量覆写 .coverage）
+.\lite2_sim\.venv-host-tests\Scripts\python.exe -m ruff check host_ui lite2_sim scripts
+.\lite2_sim\.venv-host-tests\Scripts\python.exe -m pytest -q host_ui/tests/test_paths.py lite2_sim/tests/test_architecture_boundaries.py
 
-# 回归
-python -m pip install -r requirements-test.txt
+# 按改动模块定向快测示例：
+# - 改 TEB / 机载运行时：pytest -q lite2_sim/tests/test_teb_*.py lite2_sim/tests/test_planner_*.py lite2_sim/tests/test_onboard_runtime.py
+# - 改打包脚本：pytest -q lite2_sim/tests/test_bundle_closure.py lite2_sim/tests/test_shadow_bundle.py
+# - 改 benchmark / 回放：pytest -q host_ui/tests/test_matrix_audit.py host_ui/tests/test_navigation_real_data_replay.py host_ui/tests/test_p3_1_geometry.py host_ui/tests/test_p5_imu_diagnostics.py
+
+# 2. 环境检查与全量离线回归（提交里程碑前单点运行，勿多会话并发跑以免写坏 .coverage）
+python scripts/check_environment.py
 python scripts/test_offline.py
 
-# 上位机 mock（必须显式 --config；示例配置录制关闭）
+# 3. 上位机 mock（必须显式 --config；示例配置录制关闭）
 python host_ui/run.py --config host_ui/config.example.json --link mock --no-open
 
-# 机载（Xavier）
+# 4. 机载（Xavier）
 python -m lite2_sim.onboard --config host_ui/config.json --ledger onboard_data/tasks.json --port 8720
 ```
+
+根目录 `.ignore` 已屏蔽第三方 vendor C++ 源码、大体积历史证据与权重目录，便于 ripgrep / Agent 检索降噪（不影响 Git）。
 
 Linux 可使用 `make test`。历史真机回放数据通过 `AIRACE_REPLAY_TELEMETRY` 指定。
 

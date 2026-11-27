@@ -1,0 +1,33 @@
+# Search/indexing ignore rules for ripgrep (rg), fd, and AI coding agents.
+# Does NOT affect Git tracking.
+
+# Large vendor C++ trees (keep only locally patched ROS1 navigation & octomap_server)
+ros1_ws/src/vendor/*
+!ros1_ws/src/vendor/Lite3_Navigation/
+ros1_ws/src/vendor/Lite3_Navigation/*
+!ros1_ws/src/vendor/Lite3_Navigation/navigation/
+!ros1_ws/src/vendor/Lite3_SLAM/
+ros1_ws/src/vendor/Lite3_SLAM/*
+!ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping/
+ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping/*
+!ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping/octomap_server/
+
+# Large evidence dumps, vendor manuals, benchmark results, and vision weights/fixtures
+docs/acceptance/evidence/
+docs/acceptance/*.json
+docs/acceptance/*.jsonl
+docs/acceptance/m0_m1_*/
+docs/vendor/
+navigation_benchmark/results/
+research/
+
+# Local caches, virtualenvs, frozen bundles, and scratch files
+dist/
+tmp/
+.venv/
+.venv-*/
+lite2_sim/.venv-*/
+host_ui/.venv-*/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

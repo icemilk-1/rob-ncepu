@@ -10,7 +10,7 @@
 | 位置 | 性质 | 处理 |
 | --- | --- | --- |
 | `lite2_sim/controllers/sensor_capture/navigation_core/` | 上位机与机载共用的导航算法；`exploration_adapters.py`、`sim_frontier_port.py` 是 MuJoCo 算法的 Host 侧适配 | 保留；`host_ui` 与机载运行时直接 import |
-| `navigation_benchmark/` | 混放 MuJoCo 专有脚本（`scan_race_benchmark.py`、`audit_flat_observation_coverage.py`）、真机录包回放（`p5_*`、`replay_real_data.py`）与验收证据（`results/`） | 只能按文件拆分，不能整包外迁 |
+| `navigation_benchmark/` | 按 `acceptance/`、`p5_real_bag/`、`p6_onboard/`、`scan_mujoco/` 分组；其中 `scan_mujoco/` 含两个 MuJoCo 脚本，其余为真机录包/验收与证据（`results/`） | 不能整包外迁 |
 | `lite2_sim/tools/replay_navigation.py`、`lite2_sim/hardware/replay_lite2_trial.py` | 离线回放入口 | 保留，随部署包发布 |
 
 规则：新增 MuJoCo 场景、`mujoco` 依赖、`run_mujoco` 入口或仿真运行目录，请放到外部仿真工作区；本仓库只保留共享算法、上位机/机载运行时和验收证据。仿真通过不等于实机通过。
@@ -21,18 +21,21 @@
 airace_clean/
 ├── lite2_sim/                # ROS1 主包：共享导航核心、机载运行时、硬件桥接、测试与工具
 │   ├── controllers/sensor_capture/navigation_core/   # 仿真/机载共用的单一导航实现
-│   ├── onboard/              # 机载运行时（python -m lite2_sim.onboard）
-│   ├── hardware/             # 桥接/ingress/安全门禁/launch/systemd 模板
-│   ├── launch/ config/ scripts/ tests/ tools/
+│   ├── onboard/              # 机载运行时（python -m lite2_sim.onboard）与统一规划建议通道
+│   ├── hardware/             # 桥接/ingress/安全门禁/TEB 适配/launch/systemd 模板
+│   ├── tools/                # 随包回放工具 + packaging/（打包构建器）+ vision/（离线视觉训练）
+│   ├── launch/ config/ scripts/ tests/
 │   └── ros1_dynamic_mapping/ # 嵌套 catkin 包（保持相对布局）
 ├── host_ui/                  # Windows 上位机 + 共享 HostNode（必须与 lite2_sim 同级）
+│   ├── app/ web/ tools/ tests/ maps/
+│   └── packaging/            # Windows 桌面版打包脚本（build/install/.spec/TerminalWindow.cs）
 ├── research/                 # 视觉权重/夹具/离线证据、建图回放配置
-├── navigation_benchmark/     # 审计/基准/回放脚本 + 选定证据
-├── ros1_ws/src/vendor/       # 真机支撑栈：Lite3_Navigation / Lite3_SLAM / m-explore
-├── scripts/                  # 环境检查、时钟核查、catkin 链接、systemd 安装
+├── navigation_benchmark/     # 分组基准与回放（acceptance/ p5_real_bag/ p6_onboard/ scan_mujoco/）+ results/
+├── ros1_ws/src/vendor/       # 真机支撑栈：Lite3_Navigation（含 TEB）/ Lite3_SLAM（含 octomap TTL）/ m-explore
+├── scripts/                  # 环境检查、时钟核查、catkin 链接、离线回归
 ├── deploy/lite2_autostart/   # 开机自启：systemd 模板、安装/回滚、Xavier 同步
-├── dist/                     # 两个冻结部署包（现场清单引用）
-└── docs/                     # 唯一文档入口，见 docs/README.md
+├── dist/                     # 冻结部署包（现场清单引用，不入 git）
+└── docs/                     # 唯一文档入口，见 docs/README.md（已清理过期调研与旧计划）
 ```
 
 > **路径契约**：`lite2_sim/`、`host_ui/`、`research/`、`navigation_benchmark/`、`scripts/` 必须保持为工作区根的直接子目录；`host_ui` 必须与 `lite2_sim` 同级；`lite2_sim/controllers/sensor_capture` 必须在 `sys.path` 上。`ros1_ws/src` 在 Xavier 上通过 `scripts/setup_catkin_ws.sh` 符号链接暴露包。详见 [docs/design/architecture_audit.md](docs/design/architecture_audit.md) 与 `host_ui/tests/test_paths.py`。
