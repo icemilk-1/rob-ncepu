@@ -1,12 +1,12 @@
-# Build with host_ui/.venv-desktop/Scripts/python.exe -m PyInstaller --clean host_ui/Lite2HostUI.spec
+# Build with host_ui/.venv-desktop/Scripts/python.exe -m PyInstaller --clean host_ui/packaging/Lite2HostUI.spec
 from pathlib import Path
 
-root = Path(SPECPATH).parent
+root = Path(SPECPATH).parent.parent
 native_window = root / "build/lite2_terminal_window"
 window_files = ["TerminalWindow.exe", "WebView2Loader.dll",
                 "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll"]
 if any(not (native_window / name).is_file() for name in window_files):
-    raise SystemExit("Build the Windows terminal with host_ui/build_desktop.ps1 first.")
+    raise SystemExit("Build the Windows terminal with host_ui/packaging/build_desktop.ps1 first.")
 datas = [
     *((str(native_window / name), "terminal_window") for name in window_files),
     (str(root / "host_ui/web"), "host_ui/web"),

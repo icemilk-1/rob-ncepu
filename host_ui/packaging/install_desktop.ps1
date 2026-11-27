@@ -1,5 +1,5 @@
-$ErrorActionPreference = 'Stop'
-$workspace = Split-Path -Parent $PSScriptRoot
+﻿$ErrorActionPreference = 'Stop'
+$workspace = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $releaseDirectory = Join-Path $workspace 'dist\Lite2HostUI'
 $release = Join-Path $releaseDirectory 'Lite2HostUI.exe'
 if (-not (Test-Path -LiteralPath $release)) { throw '请先运行 build_desktop.ps1 生成 EXE' }

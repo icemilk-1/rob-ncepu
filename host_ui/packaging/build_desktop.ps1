@@ -1,16 +1,17 @@
-param([switch]$Clean, [string]$DistPath = 'dist')
+﻿param([switch]$Clean, [string]$DistPath = 'dist')
 $ErrorActionPreference = 'Stop'
-$workspace = Split-Path -Parent $PSScriptRoot
+$hostUiDir = Split-Path -Parent $PSScriptRoot
+$workspace = Split-Path -Parent $hostUiDir
 Set-Location -LiteralPath $workspace
-$buildPython = Join-Path $PSScriptRoot '.venv-desktop\Scripts\python.exe'
+$buildPython = Join-Path $hostUiDir '.venv-desktop\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $buildPython)) {
-    uv venv --python 3.12 (Join-Path $PSScriptRoot '.venv-desktop')
+    uv venv --python 3.12 (Join-Path $hostUiDir '.venv-desktop')
     if ($LASTEXITCODE -ne 0) { throw '创建打包环境失败' }
 }
 uv pip install --python $buildPython -r (Join-Path $PSScriptRoot 'requirements-desktop-lock.txt')
 if ($LASTEXITCODE -ne 0) { throw '安装打包依赖失败' }
 $helper = Join-Path $workspace 'build/lite2_terminal_window'
-$webview = Join-Path $PSScriptRoot '.venv-desktop/Lib/site-packages/webview/lib'
+$webview = Join-Path $hostUiDir '.venv-desktop/Lib/site-packages/webview/lib'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 $source = Join-Path $PSScriptRoot 'TerminalWindow.cs'
 New-Item -Force -ItemType Directory -Path $helper | Out-Null
