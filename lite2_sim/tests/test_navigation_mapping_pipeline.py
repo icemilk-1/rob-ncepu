@@ -1,123 +1,160 @@
-"""Offline XML contract tests for the zero-copy / CPU-quota mapping launch pipeline."""
-from __future__ import annotations
+"""Offline contracts for the ROS1 mapping launch and its autostart wrapper."""
 
+import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from host_ui.tools import build_mapping_replay
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-LAUNCH_PATH = ROOT / "lite2_sim" / "hardware" / "navigation_mapping.launch"
-RUN_NAV_STACK = ROOT / "deploy" / "lite2_autostart" / "run_nav_stack.sh"
+LAUNCH_PATH = ROOT / "lite2_sim/hardware/navigation_mapping.launch"
+RUN_NAV_STACK = ROOT / "deploy/lite2_autostart/run_nav_stack.sh"
+
+PIPELINE_ARGS = (
+    ("self_filter_shared_manager", "LITE2_SELF_FILTER_SHARED_MANAGER", "true"),
+    ("decimate_slam_cloud", "LITE2_DECIMATE_SLAM_CLOUD", "true"),
+    ("use_shared_filtered_cloud", "LITE2_USE_SHARED_FILTERED_CLOUD", "false"),
+    ("odom_downsample_method", "LITE2_ODOM_DOWNSAMPLE_METHOD", "NONE"),
+    ("odom_reg_threads", "LITE2_ODOM_REG_THREADS", "3"),
+    ("graph_reg_threads", "LITE2_GRAPH_REG_THREADS", "3"),
+)
 
 
-def _load_launch() -> ET.Element:
-    return ET.fromstring(LAUNCH_PATH.read_bytes())
+@pytest.fixture(scope="module")
+def launch() -> ET.Element:
+    return ET.parse(LAUNCH_PATH).getroot()
 
 
-def _arg_default(root: ET.Element, name: str) -> str:
-    el = root.find(f"arg[@name='{name}']")
-    assert el is not None, f"missing <arg name='{name}'>"
-    return el.get("default", "")
+def test_launch_names_are_unique_and_manager_precedes_cropboxes(launch):
+    assert launch.tag == "launch"
+    nodes = list(launch.iter("node"))
+    names = [node.attrib["name"] for node in nodes]
+    assert len(names) == len(set(names))
+
+    for parent in [launch, *nodes]:
+        params = [param.attrib["name"] for param in parent.findall("param")]
+        assert len(params) == len(set(params)), parent.attrib.get("name", launch.tag)
+
+    manager = launch.find("node[@name='$(arg nodelet_manager)']")
+    assert manager is not None
+    assert manager.get("pkg") == manager.get("type") == "nodelet"
+    assert manager.get("args") == "manager"
+    manager_index = names.index("$(arg nodelet_manager)")
+    assert manager_index < names.index("self_filter_crop_box")
+    assert manager_index < names.index("self_filter_harness_crop_box")
 
 
-def _node_param(root: ET.Element, node_name: str, param_name: str) -> str:
-    node = root.find(f"node[@name='{node_name}']")
-    assert node is not None, f"missing <node name='{node_name}'>"
-    param = node.find(f"param[@name='{param_name}']")
-    assert param is not None, f"missing param {node_name}/{param_name}"
-    return param.get("value", "")
-
-
-def test_navigation_mapping_launch_xml_and_manager_order():
-    root = _load_launch()
-    assert _arg_default(root, "nodelet_manager") == "velodyne_nodelet_manager"
-    node_names = [n.get("name") for n in root.findall("node")]
-    assert "$(arg nodelet_manager)" in node_names
-    mgr_idx = node_names.index("$(arg nodelet_manager)")
-    assert mgr_idx < node_names.index("self_filter_crop_box")
-    assert mgr_idx < node_names.index("self_filter_harness_crop_box")
-
-
-def test_self_filter_cropboxes_use_shared_manager_with_standalone_fallback():
-    root = _load_launch()
-    assert _arg_default(root, "self_filter_shared_manager") == "true"
-    for name in ("self_filter_crop_box", "self_filter_harness_crop_box"):
-        node = root.find(f"node[@name='{name}']")
-        assert node is not None
-        args = node.get("args", "")
-        assert "load pcl/CropBox" in args
-        assert "standalone pcl/CropBox" in args
-        assert "self_filter_shared_manager" in args
-        assert node.find("remap[@from='/tf']") is None
-
-
-def test_imu_ekf_tf_isolation_stays_standalone():
-    """ROS1 red line: /tf remap on scan_matching_odometry must stay standalone."""
-    root = _load_launch()
-    node = root.find("node[@name='scan_matching_odometry_nodelet']")
+@pytest.mark.parametrize(
+    ("name", "input_topic", "output_topic"),
+    [
+        ("self_filter_crop_box", "/rslidar_points", "/rslidar_points_body_filtered"),
+        ("self_filter_harness_crop_box", "/rslidar_points_body_filtered", "/rslidar_points_self_filtered"),
+    ],
+)
+def test_cropbox_shared_manager_and_standalone_fallback(launch, name, input_topic, output_topic):
+    node = launch.find(f"node[@name='{name}']")
     assert node is not None
-    args = node.get("args", "")
-    assert "standalone hdl_graph_slam/ScanMatchingOdometryNodelet" in args
-    assert "arg('use_imu_ekf')" in args
-    tf_remap = node.find("remap[@from='/tf']")
-    assert tf_remap is not None
-    assert tf_remap.get("to") == "/airace/ekf/lidar_tf"
-    assert tf_remap.get("if") == "$(arg use_imu_ekf)"
+    assert node.get("pkg") == node.get("type") == "nodelet"
+    assert node.get("if") == "$(arg enable_self_filter)"
+    assert node.get("args") == (
+        "$(eval 'load pcl/CropBox ' + arg('nodelet_manager') "
+        "if arg('self_filter_shared_manager') else 'standalone pcl/CropBox')"
+    )
+    assert {remap.get("from"): remap.get("to") for remap in node.findall("remap")} == {
+        "~input": input_topic,
+        "~output": output_topic,
+    }
 
 
-def test_cpu_quota_and_shared_cloud_args_bound_to_slam_nodes():
-    root = _load_launch()
-    assert _arg_default(root, "odom_reg_threads") == "3"
-    assert _arg_default(root, "graph_reg_threads") == "3"
-    assert _arg_default(root, "use_shared_filtered_cloud") == "false"
-    assert _arg_default(root, "odom_downsample_method") == "NONE"
-    assert _arg_default(root, "odom_downsample_resolution") == "0.1"
-    assert "/filtered_points" in _arg_default(root, "slam_points_topic")
-
-    assert _node_param(root, "scan_matching_odometry_nodelet", "points_topic") == "$(arg slam_points_topic)"
-    assert _node_param(root, "scan_matching_odometry_nodelet", "reg_num_threads") == "$(arg odom_reg_threads)"
-    assert _node_param(root, "scan_matching_odometry_nodelet", "downsample_method") == "$(arg odom_downsample_method)"
-    assert _node_param(root, "scan_matching_odometry_nodelet", "downsample_resolution") == "$(arg odom_downsample_resolution)"
-
-    assert _node_param(root, "hdl_graph_slam_nodelet", "points_topic") == "$(arg slam_points_topic)"
-    assert _node_param(root, "hdl_graph_slam_nodelet", "reg_num_threads") == "$(arg graph_reg_threads)"
+def test_imu_ekf_preserves_standalone_tf_remap(launch):
+    odom = launch.find("node[@name='scan_matching_odometry_nodelet']")
+    assert odom is not None
+    assert odom.get("args") == (
+        "$(eval 'standalone hdl_graph_slam/ScanMatchingOdometryNodelet' if arg('use_imu_ekf') "
+        "else 'load hdl_graph_slam/ScanMatchingOdometryNodelet ' + arg('nodelet_manager'))"
+    )
+    remap = odom.find("remap[@from='/tf']")
+    assert remap is not None
+    assert remap.attrib == {
+        "from": "/tf",
+        "to": "/airace/ekf/lidar_tf",
+        "if": "$(arg use_imu_ekf)",
+    }
 
 
-def test_external_topic_contracts_preserved():
-    root = _load_launch()
-    decimator = root.find("node[@name='slam_cloud_decimator']")
+def test_prefiltering_can_bypass_the_decimator(launch):
+    decimator = launch.find("node[@name='slam_cloud_decimator']")
     assert decimator is not None
-    assert "/airace/slam_points" in decimator.get("args", "")
-    harness = root.find("node[@name='self_filter_harness_crop_box']")
-    assert harness is not None
-    out_remap = harness.find("remap[@from='~output']")
-    assert out_remap is not None and out_remap.get("to") == "/rslidar_points_self_filtered"
-    map_param = root.find("param[@name='/host_ui/map_topic']")
-    assert map_param is not None and "/projected_map" in map_param.get("value", "")
+    assert (decimator.get("pkg"), decimator.get("type")) == ("topic_tools", "drop")
+    assert decimator.get("args") == "$(arg points_topic) 1 2 /airace/slam_points"
+    assert decimator.get("if") == "$(arg decimate_slam_cloud)"
+
+    prefilter = launch.find("node[@name='prefiltering_nodelet']")
+    assert prefilter is not None
+    assert prefilter.get("args") == "load hdl_graph_slam/PrefilteringNodelet $(arg nodelet_manager)"
+    remap = prefilter.find("remap[@from='/velodyne_points']")
+    assert remap is not None
+    assert remap.get("to") == (
+        "$(eval '/airace/slam_points' if arg('decimate_slam_cloud') else arg('points_topic'))"
+    )
+
+    octomap_input = launch.find("node[@name='octomap_server']/remap[@from='cloud_in']")
+    assert octomap_input is not None
+    assert octomap_input.get("to") == "/filtered_points"
 
 
-def test_run_nav_stack_wires_optional_pipeline_env_vars():
-    script = RUN_NAV_STACK.read_text(encoding="utf-8")
-    for env_name, arg_name in (
-        ("LITE2_SELF_FILTER_SHARED_MANAGER", "self_filter_shared_manager:="),
-        ("LITE2_ODOM_REG_THREADS", "odom_reg_threads:="),
-        ("LITE2_GRAPH_REG_THREADS", "graph_reg_threads:="),
-        ("LITE2_USE_SHARED_FILTERED_CLOUD", "use_shared_filtered_cloud:="),
-        ("LITE2_ODOM_DOWNSAMPLE_METHOD", "odom_downsample_method:="),
-        ("LITE2_ODOM_DOWNSAMPLE_RESOLUTION", "odom_downsample_resolution:="),
-    ):
-        assert env_name in script
-        assert arg_name in script
+def test_slam_consumers_share_cloud_selection_and_bind_registration_threads(launch):
+    defaults = {arg.attrib["name"]: arg.get("default") for arg in launch.findall("arg")}
+    assert defaults["slam_points_topic"] == (
+        "$(eval '/filtered_points' if arg('use_shared_filtered_cloud') else arg('points_topic'))"
+    )
+
+    odom = launch.find("node[@name='scan_matching_odometry_nodelet']")
+    graph = launch.find("node[@name='hdl_graph_slam_nodelet']")
+    assert odom is not None
+    assert graph is not None
+    assert graph.get("args") == "load hdl_graph_slam/HdlGraphSlamNodelet $(arg nodelet_manager)"
+    odom_params = {param.attrib["name"]: param.get("value") for param in odom.findall("param")}
+    graph_params = {param.attrib["name"]: param.get("value") for param in graph.findall("param")}
+
+    assert odom_params["points_topic"] == graph_params["points_topic"] == "$(arg slam_points_topic)"
+    assert odom_params["downsample_method"] == "$(arg odom_downsample_method)"
+    assert odom_params["downsample_resolution"] == "0.1"
+    assert '<param name="downsample_resolution" value="0.1" />' in LAUNCH_PATH.read_text(encoding="utf-8")
+    assert odom_params["reg_num_threads"] == "$(arg odom_reg_threads)"
+    assert graph_params["reg_num_threads"] == "$(arg graph_reg_threads)"
+
+
+def test_autostart_forwards_pipeline_args_with_launch_defaults(launch):
+    raw = RUN_NAV_STACK.read_bytes()
+    assert b"\r" not in raw
+    script = raw.decode("utf-8")
+    array = re.search(r"^mapping_args=\(\n(.*?)^\)$", script, flags=re.MULTILINE | re.DOTALL)
+    assert array is not None
+    entries = [line.strip() for line in array.group(1).splitlines()]
+
+    for arg_name, env_name, default in PIPELINE_ARGS:
+        arg = launch.find(f"arg[@name='{arg_name}']")
+        assert arg is not None
+        assert arg.get("default") == default
+        assert entries.count(f'"{arg_name}:=${{{env_name}:-{default}}}"') == 1
+
+    commands = re.findall(r'^\s*(roslaunch (?:--wait )?"\$launch".*)$', script, flags=re.MULTILINE)
+    assert commands == [
+        'roslaunch --wait "$launch" "${mapping_args[@]}" &',
+        'roslaunch "$launch" "${mapping_args[@]}" &',
+    ]
 
 
 def test_build_mapping_replay_fast_pipeline_profile(tmp_path):
+    from host_ui.tools.build_mapping_replay import build
+
     out = tmp_path / "fast_pipeline.launch"
-    meta = build_mapping_replay.build(LAUNCH_PATH, out, "fast_pipeline")
-    assert meta["profile"] == "fast_pipeline"
-    root = ET.fromstring(out.read_bytes())
-    assert _arg_default(root, "self_filter_shared_manager") == "true"
-    assert _arg_default(root, "odom_reg_threads") == "2"
-    assert _arg_default(root, "graph_reg_threads") == "2"
-    assert _arg_default(root, "odom_downsample_method") == "VOXELGRID"
-    assert _arg_default(root, "odom_downsample_resolution") == "0.15"
+    report = build(LAUNCH_PATH, out, "fast_pipeline")
+    assert report["profile"] == "fast_pipeline"
+    root = ET.parse(out).getroot()
+    defaults = {arg.attrib["name"]: arg.get("default") for arg in root.findall("arg")}
+    assert defaults["self_filter_shared_manager"] == "true"
+    assert defaults["odom_reg_threads"] == "2"
+    assert defaults["graph_reg_threads"] == "2"
+    assert defaults["odom_downsample_method"] == "VOXELGRID"

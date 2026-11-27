@@ -60,7 +60,7 @@
   <!-- Share prefiltered/downsampled /filtered_points across SLAM frontend & backend when true. -->
   <arg name="use_shared_filtered_cloud" default="false" />
   <arg name="odom_downsample_method" default="NONE" />
-  <arg name="odom_downsample_resolution" default="0.1" />
+  <arg name="decimate_slam_cloud" default="true" />
   <!-- Candidate profiles require the rebuilt vendored octomap_server. -->
   <arg name="occupancy_profile" default="baseline" />
   <arg name="navigation_max_z" default="0.85" />
@@ -106,14 +106,14 @@
     <remap from="~output" to="/rslidar_points_self_filtered" />
   </node>
 
-  <!-- prefiltering_nodelet -->
-  <!-- Feed every other 10 Hz scan to SLAM so scan matching can keep up on
-       Xavier. Paired cloud/odometry consumers see the same scan stamps.
-       Raw lidar remains available at full rate to ingress and obstacle checks. -->
+  <!-- Prefilter every other scan by default. Bypass the drop process to feed
+       full-rate clouds directly into the shared manager when self-filtering. -->
   <node pkg="topic_tools" type="drop" name="slam_cloud_decimator"
-        args="$(arg points_topic) 1 2 /airace/slam_points" required="true" />
+        args="$(arg points_topic) 1 2 /airace/slam_points" required="true"
+        if="$(arg decimate_slam_cloud)" />
   <node pkg="nodelet" type="nodelet" name="prefiltering_nodelet" args="load hdl_graph_slam/PrefilteringNodelet $(arg nodelet_manager)">
-    <remap from="/velodyne_points" to="/airace/slam_points" />
+    <remap from="/velodyne_points"
+           to="$(eval '/airace/slam_points' if arg('decimate_slam_cloud') else arg('points_topic'))" />
     <!-- in case base_link_frame is blank, mapping will be performed in the lidar frame -->
     <param name="base_link_frame" value="base_link" />
     <!-- distance filter -->
@@ -145,7 +145,7 @@
     <param name="max_acceptable_trans" value="1.0" />
     <param name="max_acceptable_angle" value="1.0" />
     <param name="downsample_method" value="$(arg odom_downsample_method)" />
-    <param name="downsample_resolution" value="$(arg odom_downsample_resolution)" />
+    <param name="downsample_resolution" value="0.1" />
     <!-- ICP, GICP, NDT, GICP_OMP, NDT_OMP, FAST_GICP(recommended), or FAST_VGICP -->
     <param name="registration_method" value="FAST_VGICP" />
     <param name="reg_num_threads" value="$(arg odom_reg_threads)" />

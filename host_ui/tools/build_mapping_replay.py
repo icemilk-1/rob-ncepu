@@ -90,7 +90,6 @@ def build(source: Path, output: Path, profile: str) -> dict:
             "odom_reg_threads": "2",
             "graph_reg_threads": "2",
             "odom_downsample_method": "VOXELGRID",
-            "odom_downsample_resolution": "0.15",
         }
         for key, value in arg_overrides.items():
             arg_el = root.find(f"arg[@name='{key}']")
