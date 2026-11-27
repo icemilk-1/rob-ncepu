@@ -11,7 +11,7 @@ import sys
 import zipfile
 
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 CORE = Path("controllers/sensor_capture/navigation_core")
 
 #: Everything the archive ships besides the navigation_core closure. Any Python

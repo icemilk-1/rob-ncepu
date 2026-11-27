@@ -69,11 +69,11 @@ def _temporary_directory():
 
 def _builder():
     return _load_module("bundle_deployment_builder_helper",
-                        TOOLS / "build_lite2_deployment.py")
+                        TOOLS / "packaging" / "build_lite2_deployment.py")
 
 
 def _closure():
-    module = _load_module("bundle_closure_under_test", TOOLS / "bundle_closure.py")
+    module = _load_module("bundle_closure_under_test", TOOLS / "packaging" / "bundle_closure.py")
     builder = _builder()
     seeds = [PROJECT / name for name in builder.EXTRA_FILES
              if name.endswith(".py")
@@ -181,7 +181,7 @@ def _target_exists(target, closure):
 @pytest.fixture(scope="module")
 def deployment_archive():
     builder = _load_module(
-        "bundle_deployment_builder_fixture", TOOLS / "build_lite2_deployment.py"
+        "bundle_deployment_builder_fixture", TOOLS / "packaging" / "build_lite2_deployment.py"
     )
     with _temporary_directory() as scratch:
         archive = builder.build(Path(scratch) / "deployment")
@@ -217,9 +217,9 @@ def test_closure_matches_independent_expected():
 #: Core consumers under ``tools/`` that are deliberately source-only. Tests are
 #: source-only unless explicitly listed in EXTRA_FILES.
 NOT_SHIPPED_CORE_CONSUMERS = {
-    "tools/detect_soccer_media.py": "离线视觉演示，不随桥部署包发布",
+    "tools/vision/detect_soccer_media.py": "离线视觉演示，不随桥部署包发布",
     "tools/run_tests.py": "本地测试入口",
-    "tools/verify_rescue_replay.py": "离线视觉回放验证",
+    "tools/vision/verify_rescue_replay.py": "离线视觉回放验证",
 }
 
 

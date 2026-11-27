@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILDER = ROOT / "lite2_sim" / "tools" / "build_onboard_shadow_bundle.py"
+BUILDER = ROOT / "lite2_sim" / "tools" / "packaging" / "build_onboard_shadow_bundle.py"
 STAGE_NAME = "lite2_onboard_shadow_m25"
 
 

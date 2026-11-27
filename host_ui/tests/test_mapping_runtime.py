@@ -94,7 +94,7 @@ def test_mapping_start_verifies_standalone_lidar_without_starting_a_second_drive
 
 
 def test_deployment_archive_contains_bridge_dependencies(tmp_path):
-    source = ROOT / "lite2_sim/tools/build_lite2_deployment.py"
+    source = ROOT / "lite2_sim/tools/packaging/build_lite2_deployment.py"
     spec = importlib.util.spec_from_file_location("mapping_deployment_builder", source)
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)

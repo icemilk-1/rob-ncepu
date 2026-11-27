@@ -279,7 +279,7 @@ def test_importing_base_navigation_does_not_load_scan_adapter():
 
 def test_labeled_detection_metric_counts_false_positives_and_misses():
     import importlib.util
-    metrics_path = Path(__file__).resolve().parents[1] / "tools" / "evaluate_soccer_labels.py"
+    metrics_path = Path(__file__).resolve().parents[1] / "tools" / "vision" / "evaluate_soccer_labels.py"
     spec = importlib.util.spec_from_file_location("evaluate_soccer_labels", metrics_path)
     evaluator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(evaluator)

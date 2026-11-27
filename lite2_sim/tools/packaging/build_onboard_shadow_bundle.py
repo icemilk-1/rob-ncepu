@@ -17,7 +17,7 @@ import sys
 import zipfile
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 CORE_ROOT = Path("lite2_sim/controllers/sensor_capture/navigation_core")
 
 # Support direct execution: resolve bundle_closure next to this script.

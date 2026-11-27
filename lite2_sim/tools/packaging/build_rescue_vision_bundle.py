@@ -6,7 +6,7 @@ from pathlib import Path
 import zipfile
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 CORE = ROOT / "lite2_sim/controllers/sensor_capture/navigation_core"
 FILES = (
     "host_ui/app/nav.py",
