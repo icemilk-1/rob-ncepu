@@ -283,9 +283,11 @@ protected:
   // remember the wall time of the last hit per leaf and periodically decay
   // leaves older than the TTL to free, limited to cells within
   // ttl_decay_range_m of the sensor so map memory outside the current
-  // visibility is retained.  occupied_ttl_s = 0 disables.
+  // visibility is retained. High-confidence leaves above ttl_lock_logodds
+  // are treated as static structure and are not decayed.
   double m_occupiedTtlS;
   double m_ttlDecayRangeM;
+  double m_ttlLockLogOdds;
   ros::WallTime m_lastTtlSweep;
   octomap::point3d m_lastTtlOrigin;
   struct TtlKeyLess {

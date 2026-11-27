@@ -28,7 +28,11 @@
  */
 
 #include <octomap_server/OctomapServer.h>
+#include <Eigen/LU>
+#include <algorithm>
 #include <cmath>
+#include <map>
+#include <set>
 
 using namespace octomap;
 using octomap_msgs::Octomap;
@@ -73,7 +77,7 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_incrementalUpdate(false),
   m_initConfig(true),
   m_fullReprojectInterval(5.0),
-  m_occupiedTtlS(0.0), m_ttlDecayRangeM(8.0)
+  m_occupiedTtlS(0.0), m_ttlDecayRangeM(8.0), m_ttlLockLogOdds(1.5)
 {
   double probHit, probMiss, thresMin, thresMax;
 
@@ -124,6 +128,7 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
                      m_fullReprojectInterval);
   m_nh_private.param("occupied_ttl_s", m_occupiedTtlS, m_occupiedTtlS);
   m_nh_private.param("ttl_decay_range_m", m_ttlDecayRangeM, m_ttlDecayRangeM);
+  m_nh_private.param("ttl_lock_logodds", m_ttlLockLogOdds, m_ttlLockLogOdds);
 
   if (m_filterGroundPlane && (m_pointcloudMinZ > 0.0 || m_pointcloudMaxZ < 0.0)){
     ROS_WARN_STREAM("You enabled ground filtering but incoming pointclouds will be pre-filtered in ["
@@ -427,6 +432,8 @@ void OctomapServer::insertScan(const tf::Point& sensorOriginTf, const PCLPointCl
 
     octomap::OcTreeKey endKey;
     if (m_octree->coordToKeyChecked(point, endKey)){
+      // computeRayKeys excludes the endpoint, which may still hold an older hit.
+      if (m_indoorGroundRays) free_cells.insert(endKey);
       updateMinKey(endKey, m_updateBBXMin);
       updateMaxKey(endKey, m_updateBBXMax);
     } else{
@@ -913,23 +920,130 @@ void OctomapServer::splitIndoorGround(
       std::abs(plane.values[2]) >= std::cos(0.15) &&
       std::abs(-plane.values[3] / plane.values[2] - m_indoorFloorZ) <= 0.08;
   if (!valid) ROS_WARN_THROTTLE(2.0, "Indoor floor fit unavailable; using map-height occupancy filter");
+  // Fit ramp candidates only where returns depart from the established floor.
+  constexpr float rampCellSize = 0.30f;
+  constexpr float groundBand = 0.03f;
+  using Cell = std::pair<int, int>;
+  const auto cellAt = [](const Eigen::Vector4f& point) -> Cell {
+    return {static_cast<int>(std::floor(point.x() / rampCellSize)),
+            static_cast<int>(std::floor(point.y() / rampCellSize))};
+  };
+  const auto heightAbove = [](const pcl::ModelCoefficients& model,
+                              const Eigen::Vector4f& point) {
+    const auto& v = model.values;
+    return (v[0]*point.x() + v[1]*point.y() + v[2]*point.z() + v[3]) / v[2];
+  };
+  const Eigen::Matrix4f baseToWorld = cloudToWorld * cloudToBase.inverse();
+  Eigen::Matrix4f cloudToLevel = cloudToWorld;
+  cloudToLevel.block<3, 1>(0, 3) -= baseToWorld.block<3, 1>(0, 3);
+  const Eigen::Matrix4f levelToBase = cloudToBase * cloudToLevel.inverse();
+  pcl::ModelCoefficients rampPlane;
+  std::set<Cell> rampCells;
+  if (valid) {
+    std::map<Cell, PCLPointCloud> cells;
+    for (const auto& point : cloud) {
+      if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
+      const auto level = (cloudToLevel * point.getVector4fMap()).eval();
+      const float range = std::hypot(level.x(), level.y());
+      if (range < 0.45f || range > 4.0f) continue;
+      PCLPoint sample = point;
+      sample.getVector3fMap() = level.head<3>();
+      cells[cellAt(level)].push_back(sample);
+    }
+    PCLPointCloud::Ptr surface(new PCLPointCloud);
+    std::set<Cell> flatCells;
+    for (auto& entry : cells) {
+      auto& points = entry.second;
+      if (points.size() < 3) continue;
+      auto lower = points.begin() + std::max<std::size_t>(1, points.size() / 5);
+      std::nth_element(points.begin(), lower, points.end(),
+                       [](const PCLPoint& a, const PCLPoint& b) { return a.z < b.z; });
+      const auto level = lower->getVector4fMap();
+      const float departure = heightAbove(plane, (levelToBase * level).eval());
+      if (std::abs(departure) <= groundBand) flatCells.insert(entry.first);
+      if (std::abs(departure) >= 0.045f && level.z() >= -1.2f && level.z() <= 0.8f)
+        surface->push_back(*lower);
+    }
+    if (surface->size() >= 6) {
+      pcl::PointIndices rampInliers;
+      pcl::SACSegmentation<PCLPoint> fit;
+      fit.setOptimizeCoefficients(true);
+      fit.setModelType(pcl::SACMODEL_PERPENDICULAR_PLANE);
+      fit.setMethodType(pcl::SAC_RANSAC);
+      fit.setAxis(Eigen::Vector3f::UnitZ());
+      fit.setEpsAngle(0.40f);
+      fit.setDistanceThreshold(groundBand);
+      fit.setMaxIterations(100);
+      fit.setInputCloud(surface);
+      fit.segment(rampInliers, rampPlane);
+      if (rampPlane.values.size() == 4) {
+        const float vertical = std::abs(rampPlane.values[2]);
+        if (vertical >= std::cos(0.40f) && vertical <= std::cos(0.12f)) {
+          std::map<Cell, PCLPoint> support;
+          std::vector<Cell> joins;
+          for (const int index : rampInliers.indices) {
+            const auto& point = (*surface)[index];
+            const auto level = point.getVector4fMap();
+            const Cell cell = cellAt(level);
+            support.emplace(cell, point);
+            const bool touchesFloor = flatCells.count({cell.first - 1, cell.second}) ||
+                flatCells.count({cell.first + 1, cell.second}) ||
+                flatCells.count({cell.first, cell.second - 1}) ||
+                flatCells.count({cell.first, cell.second + 1});
+            if (touchesFloor && std::abs(heightAbove(plane, (levelToBase * level).eval())) <= 0.08f)
+              joins.push_back(cell);
+          }
+          for (const Cell& join : joins) {
+            if (!support.count(join)) continue;
+            std::vector<Cell> component{join};
+            float inner = 4.0f;
+            float outer = 0.0f;
+            float maxDeparture = 0.0f;
+            for (std::size_t i = 0; i < component.size(); ++i) {
+              const Cell cell = component[i];
+              const PCLPoint point = support.at(cell);
+              support.erase(cell);
+              const float range = std::hypot(point.x, point.y);
+              inner = std::min(inner, range);
+              outer = std::max(outer, range);
+              maxDeparture = std::max(maxDeparture, std::abs(heightAbove(
+                  plane, (levelToBase * point.getVector4fMap()).eval())));
+              for (int dx = -1; dx <= 1; ++dx) {
+                for (int dy = -1; dy <= 1; ++dy) {
+                  const Cell neighbor{cell.first + dx, cell.second + dy};
+                  if (support.count(neighbor) &&
+                      std::find(component.begin(), component.end(), neighbor) == component.end())
+                    component.push_back(neighbor);
+                }
+              }
+            }
+            if (component.size() >= 6 && outer - inner >= 0.60f && maxDeparture >= 0.10f)
+              rampCells.insert(component.begin(), component.end());
+          }
+        }
+      }
+    }
+  }
+  if (!rampCells.empty())
+    ROS_INFO_THROTTLE(2.0, "Indoor ramp support: %zu connected cells", rampCells.size());
   for (const auto& point : cloud) {
     if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
-    const auto base = (cloudToBase * Eigen::Vector4f(point.x, point.y, point.z, 1.0f)).eval();
     PCLPoint worldPoint = point;
     worldPoint.getVector3fMap() = (cloudToWorld * Eigen::Vector4f(point.x, point.y, point.z, 1.0f)).head<3>();
     const float z = worldPoint.z;
     if (worldPoint.x < m_pointcloudMinX || worldPoint.x > m_pointcloudMaxX ||
         worldPoint.y < m_pointcloudMinY || worldPoint.y > m_pointcloudMaxY) continue;
-    if (valid) {
-      const double height = (plane.values[0]*base.x() + plane.values[1]*base.y() +
-          plane.values[2]*base.z() + plane.values[3]) / plane.values[2];
-      if (std::abs(height) <= 0.03) {
-        ground.push_back(worldPoint);
-      } else if (height >= 0.03 && height <= 1.5) {
-        obstacles.push_back(worldPoint);
+    if (!rampCells.empty()) {
+      const auto level = (cloudToLevel * point.getVector4fMap()).eval();
+      if (rampCells.count(cellAt(level))) {
+        const float height = heightAbove(rampPlane, level);
+        if (std::abs(height) <= groundBand) ground.push_back(worldPoint);
+        else if (height > groundBand && height <= 1.5f) obstacles.push_back(worldPoint);
+        continue;
       }
-    } else if (z >= m_pointcloudMinZ && z <= m_pointcloudMaxZ) {
+    }
+    // The pre-ramp baseline selects obstacle endpoints by map-frame height.
+    if (z >= m_pointcloudMinZ && z <= m_pointcloudMaxZ) {
       obstacles.push_back(worldPoint);
     }
   }
@@ -1053,6 +1167,7 @@ void OctomapServer::decayStaleOccupiedLeaves(){
   const double freeLogOdds = octomap::logodds(m_octree->getClampingThresMin());
   size_t decayed = 0;
   size_t pruned = 0;
+  size_t locked = 0;
   for (std::map<octomap::OcTreeKey, double, TtlKeyLess>::iterator it = m_lastHit.begin();
        it != m_lastHit.end();) {
     const double age = now - it->second;
@@ -1075,6 +1190,13 @@ void OctomapServer::decayStaleOccupiedLeaves(){
         continue;
       }
     }
+    // Repeatedly observed structure has high occupancy confidence. Keep it
+    // persistent and reserve TTL decay for weak or transient hits.
+    if (m_ttlLockLogOdds > 0.0 && node->getLogOdds() >= m_ttlLockLogOdds) {
+      ++locked;
+      ++it;
+      continue;
+    }
     if (node->getLogOdds() > freeLogOdds)
       ++decayed;
     node->setLogOdds(freeLogOdds);
@@ -1085,9 +1207,10 @@ void OctomapServer::decayStaleOccupiedLeaves(){
     }
     ++it;
   }
-  if (decayed || pruned)
-    ROS_INFO("octomap TTL: decayed %zu stale occupied leaves (ttl=%.1fs, range=%.1fm), pruned %zu keys",
-             decayed, ttl, maxRange, pruned);
+  if (decayed || pruned || locked)
+    ROS_INFO("octomap TTL: decayed %zu stale occupied leaves (ttl=%.1fs, range=%.1fm), "
+             "locked %zu high-confidence leaves, pruned %zu keys",
+             decayed, ttl, maxRange, locked, pruned);
 }
 
 void OctomapServer::handlePreNodeTraversal(const ros::Time& rostime){
@@ -1328,6 +1451,7 @@ void OctomapServer::reconfigureCallback(octomap_server::OctomapServerConfig& con
     m_fullReprojectInterval     = config.full_reproject_interval_s;
     m_occupiedTtlS              = config.occupied_ttl_s;
     m_ttlDecayRangeM            = config.ttl_decay_range_m;
+    m_ttlLockLogOdds            = config.ttl_lock_logodds;
 
     // Parameters with a namespace require an special treatment at the beginning, as dynamic reconfigure
     // will overwrite them because the server is not able to match parameters' names.
@@ -1357,6 +1481,8 @@ void OctomapServer::reconfigureCallback(octomap_server::OctomapServerConfig& con
           config.occupied_ttl_s = m_occupiedTtlS;
         if(!is_equal(m_ttlDecayRangeM, 8.0))
           config.ttl_decay_range_m = m_ttlDecayRangeM;
+        if(!is_equal(m_ttlLockLogOdds, 1.5))
+          config.ttl_lock_logodds = m_ttlLockLogOdds;
         m_initConfig = false;
 
 	    boost::recursive_mutex::scoped_lock reconf_lock(m_config_mutex);

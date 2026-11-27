@@ -4,8 +4,8 @@ TebLocalPlannerROS:
     type: polygon
     vertices: [[-0.30, -0.20], [-0.30, 0.20], [0.30, 0.20], [0.30, -0.20]]
 
-  odom_topic: leg_odom
-  map_frame: /map
+  odom_topic: /odom
+  map_frame: map
 
   # Trajectory
   teb_autosize: true
@@ -30,14 +30,14 @@ TebLocalPlannerROS:
   prevent_look_ahead_poses_near_goal: 0
 
   # Robot
-  max_vel_x: 1.0
+  max_vel_x: 0.35
   max_vel_x_backwards: 0.2
   max_vel_y: 0.1
   max_vel_trans: 1.0
-  max_vel_theta: 1.0
-  acc_lim_x: 1.0
+  max_vel_theta: 0.25
+  acc_lim_x: 0.4
   acc_lim_y: 0.1
-  acc_lim_theta: 1.0
+  acc_lim_theta: 0.6
   min_turning_radius: 0.0
   wheelbase: 0.0  # only for cmd_angle_instead_rotvel enabled car-like robot  
   cmd_angle_instead_rotvel: false
@@ -58,7 +58,7 @@ TebLocalPlannerROS:
   inflation_dist: 0.45
   dynamic_obstacle_inflation_dist: 0.6
   include_dynamic_obstacles: true
-  include_costmap_obstacles: false
+  include_costmap_obstacles: true
   costmap_obstacles_behind_robot_dist: 2.0
   obstacle_poses_affected: 10
   legacy_obstacle_association: false

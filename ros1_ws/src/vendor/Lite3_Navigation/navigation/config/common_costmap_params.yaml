@@ -3,7 +3,7 @@
 global_frame: map
 robot_base_frame: base_link
 rolling_window: true
-track_unknown_space: false
+track_unknown_space: true
 always_send_full_costmap: false
 
 # from cfg file
@@ -37,14 +37,14 @@ stvl_obstacle_layer:
   update_footprint_enabled: true
   track_unknown_space:   false   #default space is unknown
   decay_model:           0      #0=linear, 1=exponential, -1=persistent
-  voxel_decay:           0.3     #seconds if linear, e^n if exponential
+  voxel_decay:           8.0     #seconds if linear, e^n if exponential
   mapping_mode:          false  # default off, saves map not for navigation
   map_save_duration:     60     #default 60s, how often to autosave
 
   rslidar_points:
     topic: /rslidar_points
     sensor_frame: rslidar
-    observation_persistence: 0.0  #default 0, use all measurements taken during now-value, 0=latest 
+    observation_persistence: 0.2  #retain a short recent window for stable clearing
     expected_update_rate: 10.0     #default 0, if not updating at this rate at least, remove from buffer
     data_type: PointCloud2
     min_obstacle_height: 0.15      #default 0, meters
