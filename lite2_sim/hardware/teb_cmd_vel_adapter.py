@@ -193,17 +193,26 @@ class TebRelayCore(object):
     def build_result(self, status):
         return {"type": "result", "status": str(status or "unknown")}
 
-    def build_status(self, state, goal_id=None, age_s=None, cmd_frames=None):
+    def build_status(self, state, goal_id=None, age_s=None, cmd_frames=None,
+                     cmd_vel_age_s=None, goal_age_s=None, final=None):
         """Diagnostic frame: move_base action state, goal age and cmd_vel count.
 
         Deliberately separate from ``cmd_vel``/``result``: it never arms or
-        disarms the runtime watchdog and never carries a velocity.
+        disarms the runtime watchdog and never carries a velocity. The optional
+        fields are only written when the caller supplies them, so frames built
+        without them keep the historical shape byte for byte.
         """
         payload = {"type": "status", "state": str(state or "unknown"),
                    "age_s": (None if age_s is None else round(float(age_s), 3)),
                    "cmd_frames": cmd_frames}
         if goal_id is not None:
             payload["goal_id"] = goal_id
+        if cmd_vel_age_s is not None:
+            payload["cmd_vel_age_s"] = round(float(cmd_vel_age_s), 3)
+        if goal_age_s is not None:
+            payload["goal_age_s"] = round(float(goal_age_s), 3)
+        if final is not None:
+            payload["final"] = bool(final)
         return payload
 
     def take_notes(self):
@@ -440,9 +449,11 @@ class TebRelayServer(object):
             payload["goal_id"] = goal_id
         return self.send(payload)
 
-    def send_status(self, state, goal_id=None, age_s=None, cmd_frames=None):
+    def send_status(self, state, goal_id=None, age_s=None, cmd_frames=None,
+                    cmd_vel_age_s=None, goal_age_s=None, final=None):
         return self.send(self.core.build_status(
-            state, goal_id=goal_id, age_s=age_s, cmd_frames=cmd_frames))
+            state, goal_id=goal_id, age_s=age_s, cmd_frames=cmd_frames,
+            cmd_vel_age_s=cmd_vel_age_s, goal_age_s=goal_age_s, final=final))
 
     def status(self):
         with self._lock:
@@ -493,7 +504,8 @@ def main(argv=None):
     goal_lock = threading.RLock()
     current_goal = [None]
     subscriber = [None]
-    goal_meta = {"goal_id": None, "sent_at": 0.0, "cmd_frames": 0}
+    goal_meta = {"goal_id": None, "sent_at": 0.0, "cmd_frames": 0,
+                 "last_twist_at": 0.0}
 
     def publish_status(state, meta=None):
         with goal_lock:
@@ -503,9 +515,12 @@ def main(argv=None):
         age = None
         if meta.get("sent_at"):
             age = max(0.0, rospy.get_time() - float(meta["sent_at"]))
-        holder["adapter"].send_status(state, goal_id=meta["goal_id"],
-                                      age_s=age,
-                                      cmd_frames=meta.get("cmd_frames", 0))
+        adapter = holder["adapter"]
+        adapter.send_status(state, goal_id=meta["goal_id"],
+                            age_s=age,
+                            cmd_frames=meta.get("cmd_frames", 0),
+                            cmd_vel_age_s=adapter.core.status()["cmd_vel_age_s"],
+                            goal_age_s=age)
 
     def clear_velocity_subscription():
         if subscriber[0] is not None:
@@ -517,6 +532,7 @@ def main(argv=None):
             if current_goal[0] is not token:
                 return
             goal_meta["cmd_frames"] += 1
+            goal_meta["last_twist_at"] = _now()
             frames = goal_meta["cmd_frames"]
         holder["adapter"].send_cmd_vel(msg.linear.x, msg.angular.z, goal_id)
         if frames == 1:
@@ -540,7 +556,8 @@ def main(argv=None):
             meta = dict(goal_meta)
             if current:
                 current_goal[0] = None
-                goal_meta.update(goal_id=None, sent_at=0.0, cmd_frames=0)
+                goal_meta.update(goal_id=None, sent_at=0.0, cmd_frames=0,
+                                 last_twist_at=0.0)
                 clear_velocity_subscription()
         name = goal_status_name(state)
         if current:
@@ -588,7 +605,7 @@ def main(argv=None):
         with goal_lock:
             current_goal[0] = token
             goal_meta.update(goal_id=goal_id, sent_at=rospy.get_time(),
-                             cmd_frames=0)
+                             cmd_frames=0, last_twist_at=0.0)
         try:
             client.send_goal(goal,
                              done_cb=lambda state, _: action_done(token, goal_id, state),
@@ -604,7 +621,8 @@ def main(argv=None):
         with goal_lock:
             meta = dict(goal_meta)
             current_goal[0] = None
-            goal_meta.update(goal_id=None, sent_at=0.0, cmd_frames=0)
+            goal_meta.update(goal_id=None, sent_at=0.0, cmd_frames=0,
+                             last_twist_at=0.0)
             clear_velocity_subscription()
         if meta.get("goal_id") is not None:
             publish_status("CANCELLED", meta=meta)

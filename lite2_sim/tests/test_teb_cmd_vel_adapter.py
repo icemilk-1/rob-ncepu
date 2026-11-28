@@ -331,6 +331,58 @@ def test_status_frame_shape_and_goal_identity():
         adapter.stop()
 
 
+def test_status_frame_carries_cmd_vel_and_goal_age():
+    core = TebRelayCore()
+    frame = core.build_status("STATUS_SUCCEEDED", goal_id="g1", age_s=2.5,
+                              cmd_frames=4, cmd_vel_age_s=0.1234,
+                              goal_age_s=2.5, final=True)
+    assert frame == {"type": "status", "state": "STATUS_SUCCEEDED",
+                     "age_s": 2.5, "cmd_frames": 4, "goal_id": "g1",
+                     "cmd_vel_age_s": 0.123, "goal_age_s": 2.5,
+                     "final": True}
+
+
+def test_status_frame_shape_unchanged_without_optional_fields():
+    # 旧调用方式（诊断字段一个都不传）必须保持历史帧形状逐字节一致。
+    core = TebRelayCore()
+    assert core.build_status("PENDING", goal_id="g1", age_s=1.0,
+                             cmd_frames=0) == {
+        "type": "status", "state": "PENDING", "age_s": 1.0,
+        "cmd_frames": 0, "goal_id": "g1"}
+    assert core.build_status("ACTIVE") == {
+        "type": "status", "state": "ACTIVE", "age_s": None,
+        "cmd_frames": None}
+
+
+def test_send_status_forwards_optional_diagnostics():
+    listener = FakeListener()
+    adapter = make_server(listener)
+    client = FakeClient()
+    listener.enqueue(client)
+    adapter.start()
+    try:
+        assert wait_for(lambda: adapter.status()["connected"])
+        assert adapter.send_status("ACTIVE", goal_id="g1", age_s=0.8,
+                                   cmd_frames=2, cmd_vel_age_s=0.05,
+                                   goal_age_s=0.8)
+        assert wait_for(lambda: client.sent)
+        assert client.sent[-1] == {"type": "status", "state": "ACTIVE",
+                                   "age_s": 0.8, "cmd_frames": 2,
+                                   "goal_id": "g1", "cmd_vel_age_s": 0.05,
+                                   "goal_age_s": 0.8}
+    finally:
+        adapter.stop()
+
+
+def test_core_status_reports_cmd_vel_age():
+    clock = FakeClock()
+    core = TebRelayCore(monotonic=clock)
+    assert core.status()["cmd_vel_age_s"] is None
+    core.build_cmd_vel(0.1, 0.0)
+    clock.advance(0.25)
+    assert core.status()["cmd_vel_age_s"] == 0.25
+
+
 def test_bad_goal_line_is_counted_without_killing_the_reader():
     listener = FakeListener()
     goals = []
