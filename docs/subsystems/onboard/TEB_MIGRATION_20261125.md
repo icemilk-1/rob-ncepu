@@ -72,6 +72,20 @@
 - **状态口径**：`/api/status` 新增 `navigation={backend,goal_selector,goal_id,mode,backend_state}`；`motion_source` 在 execute 为 `teb`、shadow 为 `shadow_eval`（不再出现 `custom`）。`goal_selector` 在探索态显示 `unified_frontier_v1`，普通 GOTO 显示 `operator`。
 - **离线验证**：新增/更新定向测试覆盖：旧目标迟到结果、探针/起点脱离不改 TEB 建议、停滞事件与停车、状态帧 goal_id 过滤、配置旧键告警。canonical `python scripts/test_offline.py`：host_ui **844 passed / 1 skipped / 1 deselected**、lite2_sim **454 passed / 9 skipped**、performance 1 passed、前端五项通过、覆盖率 **76%**、ruff 绿。
 
+### 2.5 第四批（2026-11-28，到点竞态与不同 H 门控）
+
+本批为本地提交（`1103b3c` / `c78161e` / `c3870f6` / `7eb113a` / `8512f1d`），**未部署**；全部证据为 OFFLINE-ONLY。
+
+- **根因（到点竞态）**：TEB 到点正常停发速度后，move_base action result 晚于 `fresh_s=0.20 s` 窗口到达；`poll()` 先返回 None 触发 `teb_suggestion_stale`，迟到的终态 status/result 被丢弃，任务被误暂停。
+- **适配器**：`status` 帧新增可选 `cmd_vel_age_s`/`goal_age_s`/`final`（未传值时旧帧形状逐字节不变）；`action_done` 改为先 `send_result`、再发 `final=True` 终态 status（`CANCELLED` 也带 `final=True`），保证运行时武装完成宽限时 result 已在线上。仍保持 Python 2.7 语法（仅静态审阅，未在 py2 实机运行）。
+- **客户端/配置**：新增 `teb_motion.result_grace_s`（DEFAULTS 0=自动 `min(2.0, max(1.0, 3×stale_s))`，钳制 0–10；两份已检入配置取 `1.0`）。收到到点终态 status 且 `cmd_frames>0`、尚未收到 result 时武装宽限；宽限内 `poll()` 返回 `result_waiting` 零建议，迟到 result 清宽限，晚到终态不得重新武装。**`stale_s=0.3` 与桥侧停车底线不变。**
+- **事件与状态**：`teb_result_grace`（宽限内等待）、`teb_stop_settle`（每目标一次）、`teb_completion_timeout`（宽限到期仍无 result，随后按 stale 停车/暂停）；`planner_feedback.teb` 增加 `result_pending`/`result_grace_remaining_s`；stale 详情追加 `cmd_vel_age_s`。
+- **不同 H 早停保护（P0-c）**：新增 `explore.finish_region_min_goals`（默认 1，0=关闭，钳制 0–50；未达目标数时 `_tick_finish_region` 继续正常探索，事件 `finish_region_not_armed`，不做"地图完成自动放行"）；`onboard.finish_marker` 新增 `min_goals`/`min_distance_m`/`finish_region_margin_m`/`require_image_valid`/`require_localization`，`_observe_finish_marker` 按 image→localization→pose→goals→区域/距离顺序门控，被拦时清空命中并记 `finish_marker_gated`（reason=image/localization/no_pose/no_goals/too_close/outside_region，每 5 s 最多一次）。
+- **目标失败诊断（P1-b）**：探索目标失败事件附 `goal_diagnosis`（`nav.last_goal_diagnosis`：`inflation_radius_m`/`inflation_sources`/地图 hash/identity）与 `inflate_m`/`allow_unknown`/`map_revision`；共享核心下发失败新增 `shared_frontier_goal_failed` 事件。只读，不参与门禁。
+- **窄通道（P1-a）**：`nav.inflate_m < 0.372`（机身 0.60×0.44 m 外接半径 sqrt(0.30²+0.22²)）时 normalize 追加告警；`config.example.json` 的 `nav.inflate_m` 0.3 → 0.45；默认值与钳制不变，TEB `inflation_dist`/`min_obstacle_dist`/footprint 本批未动。
+- **部署注意**：适配器/运行时/配置需配套部署，**不要与共用工作树里的在建改动混装**（按提交逐文件 sha256 取文件）；首次上线 `result_grace_s=1.0`；若仍到点 stale，先看 `cmd_vel_age_s`，不要放大 `stale_s`；回滚 = 代码回退部署前 tag + 配置恢复 `nav.inflate_m=0.45` 并删除新键。
+- **离线验证（OFFLINE-ONLY）**：`8512f1d` 提交全量回归 lite2_sim **853 passed / 1 skipped**、host_ui **486 passed / 12 skipped / 5 subtests**、performance 1 passed、前端 6 项全过、ruff 绿，合计 **1340 passed / 13 skipped**。真机到点、不同 H 与窄通道仍为 NEEDS-HW。
+
 ## 3. 安全边界（本次保持不变的）
 
 1. 运行时仍是唯一速度 owner：TEB 只产生"建议"，经 SafetyCore、租约、`OnboardExecutionTransport`、桥侧 `execution_guard` 才输出。

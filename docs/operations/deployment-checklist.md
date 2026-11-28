@@ -33,6 +33,24 @@ UNVERIFIED（有代码无运行证据）／NEEDS-HW（只能上真机判定）�
 
 三条轨道互不替代：B 通过不等于 A 通过，A 的点动通过也不等于 S0 运动验收。
 
+### 2026-11-28 窄通道与到点验收口径
+
+对应 TEB 第四批（[TEB_MIGRATION_20261125.md](../subsystems/onboard/TEB_MIGRATION_20261125.md) §2.5）；
+证据分级仍为 OFFLINE-ONLY → NEEDS-HW，S0 仍未收口。
+
+- **场地 `nav.inflate_m`**：仓库默认 0.45 不变；Xavier 现场 copy 先试 `0.40`，仍卡再降到
+  `0.38`（最小安全档）；`0.35` 不写入常规配置，`0.30` 不采用。
+- **顺序**：先开启障碍门禁并完成机身包络标定，再调 `inflate`；不得把诊断模式写成
+  碰撞保护已启用。
+- **新键就地补、不整文件覆盖**：`teb_motion.result_grace_s=1.0`、
+  `explore.finish_region_min_goals=1`、`onboard.finish_marker` 五键
+  （`min_goals`/`min_distance_m`/`finish_region_margin_m`/`require_image_valid`/
+  `require_localization`）。
+- **部署/回滚**：先备份现场 `host_ui/config.json` 与 `source/`；逐文件 sha256；
+  runtime 与适配器配套部署；桥不重启。回滚到部署前 tag 并恢复配置。
+- **现场验收 6 项**：配置静态回读、≤1 m GOTO、连续 10 个 frontier、不同 H 起点不误判、
+  窄通道通过、现场证据归档；证据分级 OFFLINE-ONLY → NEEDS-HW，S0 仍未收口。
+
 ## 3. 只读前置（任何启动之前）
 
 Windows：
