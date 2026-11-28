@@ -142,6 +142,10 @@ class OnboardNode(ControlNode):
         self._finish_marker_hits = 0
         self._finish_marker_last_s = None
         self._finish_marker_reported = False
+        # 不同 H 早停保护（P0-c）：探索起点位姿、终点区域布防/门控节流时间。
+        self._exploration_start_pose = None
+        self._finish_region_arm_report_at = 0.0
+        self._finish_marker_gated_at = 0.0
         # 独立赛道任务（RACE）：纯状态机在 navigation_core.race_mission，
         # 运行时只负责把它的 goal 交给既有 set_goal/SafetyCore/执行门禁链。
         self._race_mission = None
@@ -1206,6 +1210,11 @@ class OnboardNode(ControlNode):
                 with self._lock:
                     grid = self.map
                     self._finish_region_map = (self._map_session, grid.name) if grid else None
+                # 不同 H 早停保护：记录探索起点，供无 finish_region 时的
+                # finish_marker 距离门控使用。取不到位姿时由首个 running tick 补记。
+                self._exploration_start_pose = self.map_pose()
+                self._finish_region_arm_report_at = 0.0
+                self._finish_marker_gated_at = 0.0
                 self.rescue_mission.start()
                 self.victim_tracker = RescueTargetTracker(**self._target_tracker_options)
                 self.last_reobserve = None
@@ -1572,6 +1581,9 @@ class OnboardNode(ControlNode):
         if (not task or task["kind"] != "START" or task["state"] != "running"
                 or self._exploration_input_fault):
             return
+        if self._exploration_start_pose is None and pose is not None:
+            # START 受理时定位不可用的兜底：首个有效 tick 位姿即探索起点。
+            self._exploration_start_pose = tuple(pose)
         can_plan = (
             self.exploration_state.get("state") in ("active", "waiting_for_map_clearance")
             and pose is not None and link_up and self._navigation_map_ready(status)
@@ -1590,13 +1602,31 @@ class OnboardNode(ControlNode):
         return ControlNode._exploration_tick(self, now, pose, link_up, status)
 
     def _tick_finish_region(self, task, region, pose, now):
+        # 不同 H 早停保护：未完成足够的探索目标前不承认终点区域到达，
+        # 继续正常探索。不做"地图完成自动放行"；需要时显式设 0 关闭。
+        try:
+            min_goals = int(self.config.get("explore.finish_region_min_goals", 1))
+        except (TypeError, ValueError):
+            min_goals = 1
+        goals = int(self.exploration_state.get("goals_visited") or 0)
+        center = region["x"], region["y"]
+        if min_goals > 0 and goals < min_goals:
+            if now - self._finish_region_arm_report_at >= 5.0:
+                self._finish_region_arm_report_at = now
+                distance = math.dist(pose[:2], center)
+                self.add_event(
+                    "info", "finish_region_not_armed",
+                    "终点区域未布防：已完成 %d/%d 个探索目标，距终点 %.2f m"
+                    % (goals, min_goals, distance),
+                    goals_visited=goals, min_goals=min_goals,
+                    distance_m=round(distance, 3), task_id=task["task_id"])
+            return False
         with self._lock:
             grid = self.map
             map_identity = (self._map_session, grid.name) if grid else None
         if map_identity != self._finish_region_map:
             self._halt("终点区域所属地图已更换，请在新地图上重新设置终点", "paused")
             return True
-        center = region["x"], region["y"]
         if math.dist(pose[:2], center) <= region["radius_m"]:
             self.rescue_mission.complete("finish_region_reached")
             message = self._fault_message("finish_region_reached")
@@ -2039,8 +2069,15 @@ class OnboardNode(ControlNode):
             threshold = float(options.get("min_confidence", .5))
             required = max(1, int(options.get("min_frames", 3)))
             window_s = max(.1, float(options.get("window_s", 1.0)))
+            min_goals = max(0, int(options.get("min_goals", 1)))
+            min_distance = max(0.0, float(options.get("min_distance_m", 2.0)))
+            margin = max(0.0, float(options.get("finish_region_margin_m", 0.5)))
         except (TypeError, ValueError):
             threshold, required, window_s = .5, 3, 1.0
+            min_goals, min_distance, margin = 1, 2.0, 0.5
+        # 早停保护的开关本身就是"必须为 true 才通过"；缺失按默认 true。
+        require_image = options.get("require_image_valid", True) is not False
+        require_localization = options.get("require_localization", True) is not False
         candidates = tuple(payload.get("detections", ())) + tuple(payload.get("other_detections", ()))
         candidate = next((item for item in candidates
                           if isinstance(item, dict)
@@ -2049,6 +2086,14 @@ class OnboardNode(ControlNode):
         if candidate is None:
             self._finish_marker_hits = 0
             self._finish_marker_last_s = None
+            return False
+        reason = self._finish_marker_gate(payload, task, min_goals, min_distance,
+                                          margin, require_image, require_localization)
+        if reason:
+            # 被门控拦下的命中不得被"存起来"：起点 H 的帧不能凑进终点窗口。
+            self._finish_marker_hits = 0
+            self._finish_marker_last_s = None
+            self._note_finish_marker_gated(reason, task, min_goals)
             return False
         stamp = payload.get("timestamp_s")
         try:
@@ -2074,6 +2119,54 @@ class OnboardNode(ControlNode):
                        task_id=task["task_id"], confidence=self._finite_confidence(candidate.get("confidence")),
                        confirming_frames=self._finish_marker_hits)
         return True
+
+    def _finish_marker_gate(self, payload, task, min_goals, min_distance,
+                            margin, require_image, require_localization):
+        """不同 H 早停保护：返回阻止确认的原因码，空串表示放行。
+
+        顺序：image_valid → localization_valid → pose → goals_visited →
+        （有 finish_region：距区域中心 <= 半径 + margin；无 region：离探索
+        起点 >= min_distance_m）。数据缺失一律按不通过处理，绝不伪造。
+        """
+        if require_image and payload.get("image_valid") is not True:
+            return "image"
+        if require_localization and payload.get("localization_valid") is not True:
+            return "localization"
+        pose = self.map_pose()
+        if pose is None:
+            return "no_pose"
+        goals = int(self.exploration_state.get("goals_visited") or 0)
+        if min_goals > 0 and goals < min_goals:
+            return "no_goals"
+        region = (task.get("request") or {}).get("finish_region")
+        if region is not None:
+            try:
+                center = (float(region["x"]), float(region["y"]))
+                radius = float(region.get("radius_m") or 0.0)
+            except (KeyError, TypeError, ValueError):
+                return "outside_region"
+            if math.dist(pose[:2], center) > radius + margin:
+                return "outside_region"
+            return ""
+        start = self._exploration_start_pose
+        if start is None or math.dist(pose[:2], start[:2]) < min_distance:
+            return "too_close"
+        return ""
+
+    def _note_finish_marker_gated(self, reason, task, min_goals):
+        """记录一次（每 5 s 最多）被早停保护拦下的 H 观测。"""
+        now = time.monotonic()
+        if now - self._finish_marker_gated_at < 5.0:
+            return
+        self._finish_marker_gated_at = now
+        pose = self.map_pose()
+        self.add_event(
+            "info", "finish_marker_gated",
+            "已看到终点标志 H，但不同 H 早停保护未放行（%s）" % reason,
+            reason=reason, task_id=task.get("task_id"),
+            goals_visited=int(self.exploration_state.get("goals_visited") or 0),
+            min_goals=min_goals,
+            pose=(None if pose is None else [round(float(v), 3) for v in pose[:2]]))
 
     @staticmethod
     def _finite_confidence(value):

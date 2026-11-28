@@ -966,7 +966,9 @@ def test_unlocated_suspect_and_bad_vision_payload_never_cancel_navigation(tmp_pa
 
 def test_stable_h_finish_marker_completes_exploration(tmp_path):
     settings = Config({"map": {"demo": False},
-                       "onboard": {"finish_marker": {"min_frames": 2}}})
+                       "onboard": {"finish_marker": {"min_frames": 2,
+                                                     "min_goals": 0,
+                                                     "min_distance_m": 0.0}}})
     node = prepared_node(tmp_path, settings)
     try:
         assert node.submit_task(command("START", task_id="finish-task",
@@ -974,8 +976,9 @@ def test_stable_h_finish_marker_completes_exploration(tmp_path):
         now = time.monotonic()
         for index in range(2):
             node.receive_detection(dict(timestamp_s=now + index * .1,
-                image_valid=True, detections=[dict(label="H", confidence=.9,
-                                                    bbox_xyxy=[10., 10., 80., 80.])]))
+                image_valid=True, localization_valid=True,
+                detections=[dict(label="H", confidence=.9,
+                                 bbox_xyxy=[10., 10., 80., 80.])]))
             assert node.flush_detections(1.)
         task = node.ledger.task("finish-task")
         assert task["state"] == "succeeded"
@@ -983,6 +986,99 @@ def test_stable_h_finish_marker_completes_exploration(tmp_path):
         assert node.exploration_state["state"] == "completed"
         assert any(event["code"] == "exploration_complete"
                    for event in node.events.recent(20))
+    finally:
+        node.shutdown()
+
+
+def h_frame(stamp, **overrides):
+    payload = dict(timestamp_s=stamp, image_valid=True, localization_valid=True,
+                   detections=[dict(label="H", confidence=.9,
+                                    bbox_xyxy=[10., 10., 80., 80.])])
+    payload.update(overrides)
+    return payload
+
+
+def test_finish_marker_near_start_does_not_complete(tmp_path):
+    """起点与终点同为 H：未完成探索目标前，起点看到的 H 不得结束任务。"""
+    settings = Config({"map": {"demo": False},
+                       "onboard": {"finish_marker": {"min_frames": 1}}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        assert node.submit_task(command("START", task_id="finish-task",
+                                        command_id="finish-start"))["ok"]
+        node.receive_detection(h_frame(time.monotonic()))
+        assert node.flush_detections(1.)
+        assert node.ledger.task("finish-task")["state"] == "running"
+        assert node.exploration_state["state"] != "completed"
+        assert node._finish_marker_hits == 0
+        assert any(event["code"] == "finish_marker_gated"
+                   and event["detail"]["reason"] == "no_goals"
+                   for event in node.events.recent(10))
+    finally:
+        node.shutdown()
+
+
+def test_finish_marker_requires_valid_image(tmp_path):
+    settings = Config({"map": {"demo": False},
+                       "onboard": {"finish_marker": {"min_frames": 1}}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        assert node.submit_task(command("START", task_id="finish-task",
+                                        command_id="finish-start"))["ok"]
+        node.exploration_state["goals_visited"] = 1
+        node.receive_detection(h_frame(time.monotonic(), image_valid=False))
+        assert node.flush_detections(1.)
+        assert node.ledger.task("finish-task")["state"] == "running"
+        assert any(event["code"] == "finish_marker_gated"
+                   and event["detail"]["reason"] == "image"
+                   for event in node.events.recent(10))
+    finally:
+        node.shutdown()
+
+
+def test_finish_marker_requires_localization(tmp_path):
+    settings = Config({"map": {"demo": False},
+                       "onboard": {"finish_marker": {"min_frames": 1}}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        assert node.submit_task(command("START", task_id="finish-task",
+                                        command_id="finish-start"))["ok"]
+        node.exploration_state["goals_visited"] = 1
+        node.receive_detection(h_frame(time.monotonic(), localization_valid=False))
+        assert node.flush_detections(1.)
+        assert node.ledger.task("finish-task")["state"] == "running"
+        assert any(event["code"] == "finish_marker_gated"
+                   and event["detail"]["reason"] == "localization"
+                   for event in node.events.recent(10))
+    finally:
+        node.shutdown()
+
+
+def test_finish_marker_too_close_to_start_then_completes_after_moving(tmp_path):
+    settings = Config({"map": {"demo": False},
+                       "onboard": {"finish_marker": {"min_frames": 2}}})
+    node = prepared_node(tmp_path, settings)
+    try:
+        assert node.submit_task(command("START", task_id="finish-task",
+                                        command_id="finish-start"))["ok"]
+        assert node._exploration_start_pose is not None
+        node.exploration_state["goals_visited"] = 1
+        now = time.monotonic()
+        for index in range(2):
+            node.receive_detection(h_frame(now + index * .1))
+            assert node.flush_detections(1.)
+        assert node.ledger.task("finish-task")["state"] == "running"
+        assert node._finish_marker_hits == 0
+        assert any(event["code"] == "finish_marker_gated"
+                   and event["detail"]["reason"] == "too_close"
+                   for event in node.events.recent(10))
+        node.transport._data["localization"].update(x=2.5)
+        for index in range(2):
+            node.receive_detection(h_frame(now + .5 + index * .1))
+            assert node.flush_detections(1.)
+        task = node.ledger.task("finish-task")
+        assert task["state"] == "succeeded"
+        assert task["result"] == "finish_marker_detected"
     finally:
         node.shutdown()
 
@@ -1488,7 +1584,8 @@ def test_closed_map_revisions_keep_frontier_task_waiting(tmp_path, monkeypatch):
 
 
 def test_explores_until_region_is_reachable_then_stops_only_with_valid_pose(tmp_path, monkeypatch):
-    node = prepared_node(tmp_path, Config({"explore": {"shared_core_enabled": True}}))
+    node = prepared_node(tmp_path, Config({"explore": {"shared_core_enabled": True,
+                                                       "finish_region_min_goals": 0}}))
     grid = node.map
     for y in range(grid.height):
         for x in range(48, grid.width):
@@ -1524,6 +1621,29 @@ def test_explores_until_region_is_reachable_then_stops_only_with_valid_pose(tmp_
         assert node.ledger.task("task-one")["result"] == "finish_region_reached"
         assert node.ledger.task("task-one")["state"] == "succeeded"
         assert node.transport.candidate["linear_m_s"] == node.transport.candidate["angular_rad_s"] == 0.
+    finally:
+        node.shutdown()
+
+
+def test_finish_region_completes_only_after_min_goals(tmp_path):
+    """不同 H：finish_region 覆盖起点时，未完成 min_goals 个探索目标前不完成。"""
+    node = prepared_node(tmp_path, Config({"explore": {"shared_core_enabled": True}}))
+    try:
+        now = time.monotonic()
+        refresh(node, now)
+        assert node.submit_task(command("START", task_id="finish-task",
+                                        command_id="finish-start",
+                                        finish_region={"x": 0.2, "y": 0.}))["ok"]
+        node.tick(now)
+        assert node.ledger.task("finish-task")["state"] == "running"
+        assert node.exploration_state["state"] != "completed"
+        assert any(event["code"] == "finish_region_not_armed"
+                   for event in node.events.recent(10))
+        node.exploration_state["goals_visited"] = 1
+        node.tick(now + .1)
+        assert node.rescue_mission.state == "completed"
+        assert node.ledger.task("finish-task")["result"] == "finish_region_reached"
+        assert node.ledger.task("finish-task")["state"] == "succeeded"
     finally:
         node.shutdown()
 

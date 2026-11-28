@@ -100,6 +100,7 @@
     "blacklist_ttl_s": 30.0,
     "observation_wait_s": 3.0,
     "observation_timeout_s": 15.0,
+    "finish_region_min_goals": 1,
     "start_inflate_m": 0.0,
     "start_escape_autonomy": false,
     "start_exit_m": 0.0,
@@ -149,7 +150,12 @@
       "labels": ["h", "finish", "finish_marker", "终点"],
       "min_confidence": 0.5,
       "min_frames": 3,
-      "window_s": 1.0
+      "window_s": 1.0,
+      "min_goals": 1,
+      "min_distance_m": 2.0,
+      "finish_region_margin_m": 0.5,
+      "require_image_valid": true,
+      "require_localization": true
     }
   }
 }

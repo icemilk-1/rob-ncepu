@@ -138,6 +138,9 @@ DEFAULTS: dict[str, Any] = {
         "blacklist_ttl_s": 30.0,         # 失败前沿冷却时间，到期后允许新地图证据重新评估
         "observation_wait_s": 3.0,      # 到达前沿后停车观测，避免原地重复选点
         "observation_timeout_s": 15.0,  # 等待时长诊断字段；不再据此终止探索
+        # 不同 H 早停保护：完成至少 N 个探索目标前不承认 finish_region 到达
+        # （0=关闭）。起点与终点共用 H 时，防止首个 tick 就把起点当成终点。
+        "finish_region_min_goals": 1,
         "start_clearance_retry_s": 1.0,
         "start_clearance_max_attempts": 5,
     },
@@ -178,6 +181,14 @@ DEFAULTS: dict[str, Any] = {
             "min_confidence": 0.5,
             "min_frames": 3,
             "window_s": 1.0,
+            # 不同 H 早停保护（2026-11-28 P0-c）：至少完成 min_goals 个探索
+            # 目标后才认 H；无 finish_region 时还需离探索起点 >= min_distance_m；
+            # 有 finish_region 时允许在 区域半径 + finish_region_margin_m 内确认。
+            "min_goals": 1,
+            "min_distance_m": 2.0,
+            "finish_region_margin_m": 0.5,
+            "require_image_valid": True,
+            "require_localization": True,
         },
     },
 }
@@ -366,6 +377,9 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
         _number(explore.get("start_clearance_retry_s"), 1.0), 0.5, 10.0)
     explore["start_clearance_max_attempts"] = int(_clamp(
         _number(explore.get("start_clearance_max_attempts"), 5), 1, 20))
+    # 不同 H 早停保护：0=关闭，钳制 0–50 个探索目标。
+    explore["finish_region_min_goals"] = int(_clamp(
+        _number(explore.get("finish_region_min_goals"), 1), 0, 50))
 
     first_motion = data["first_motion"]
     first_motion["enabled"] = bool(first_motion.get("enabled", False))
