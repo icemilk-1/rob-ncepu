@@ -13,6 +13,7 @@
 | 当前执行计划 | [TEB 迁移执行计划](design/plans/TEB迁移执行计划_20261125.md) · [ROS1 建图栈零拷贝与算力隔离计划](design/plans/ROS建图栈零拷贝与算力隔离执行计划_20261127.md) |
 | Nav2 影子轨道（实验，不接运动） | 已下线（2026-11-25 移除 `lite2_sim/nav2` 与 `nav2_motion`；文档归档于 `F:\airace_archive\20261125_nav2_removed\`） |
 | 自点云过滤与未知区语义 | [self_point_filter_plan.md](design/self_point_filter_plan.md) |
+| 地面相对占据（远端地面不判障） | [ground_relative_occupancy.md](design/ground_relative_occupancy.md) |
 | 测试与配置 | [测试策略](design/testing.md) · [配置索引](design/configuration-index.md) · [模型清单](design/model-manifest.md) |
 | 仿真与仓库边界 | [仓库 README 的仿真边界](../README.md) · [工程约定](../CLAUDE.md) |
 

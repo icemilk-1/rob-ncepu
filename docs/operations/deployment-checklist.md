@@ -51,6 +51,19 @@ UNVERIFIED（有代码无运行证据）／NEEDS-HW（只能上真机判定）�
 - **现场验收 6 项**：配置静态回读、≤1 m GOTO、连续 10 个 frontier、不同 H 起点不误判、
   窄通道通过、现场证据归档；证据分级 OFFLINE-ONLY → NEEDS-HW，S0 仍未收口。
 
+### 2026-11-28 建图地面带部署与重建前置
+
+对应 [地面相对占据部署记录](../acceptance/ground_band_deploy_20261128.md)。
+
+- **重建前置（必读）**：重建 `releases/corridor-algorithms-20261121/octomap_ws` 前必须先
+  `source /home/ysc/jueying_mapping_localization_ws/devel/setup.bash`。否则 catkin 重新生成的
+  `devel/setup.*` 会把 `ROS_PACKAGE_PATH` 重置为只剩 corridor，`rslidar_pointcloud` 解析失败、
+  建图 `roslaunch` 启动即退。重配后回读 `ROS_PACKAGE_PATH` 应为 corridor + jueying + `/opt/ros` 三段。
+- **只构建节点目标**：`catkin_make --pkg octomap_server --make-args octomap_server_node`
+  （包内旧 `MyOctomap` 目标缺 `<chrono>`，完整 `all` 失败，与本改动无关）。
+- **回滚**：`/home/ysc/airace_p6_onboard/backup_octomap_ground_band_pre_20261128.tar.gz`；
+  或 `occupancy_profile:=baseline` 仅回退判定档。
+
 ## 3. 只读前置（任何启动之前）
 
 Windows：

@@ -17,6 +17,7 @@ PIPELINE_ARGS = (
     ("odom_downsample_method", "LITE2_ODOM_DOWNSAMPLE_METHOD", "NONE"),
     ("odom_reg_threads", "LITE2_ODOM_REG_THREADS", "3"),
     ("graph_reg_threads", "LITE2_GRAPH_REG_THREADS", "3"),
+    ("enable_keyframe_rebuild", "LITE2_KEYFRAME_REBUILD", "false"),
 )
 
 
@@ -158,3 +159,48 @@ def test_build_mapping_replay_fast_pipeline_profile(tmp_path):
     assert defaults["odom_reg_threads"] == "2"
     assert defaults["graph_reg_threads"] == "2"
     assert defaults["odom_downsample_method"] == "VOXELGRID"
+
+
+OCTOMAP_SRC = (ROOT / "ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping"
+               / "octomap_server/src/OctomapServer.cpp")
+GROUND_BAND_HEADER = (ROOT / "ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping"
+                      / "octomap_server/include/octomap_server/ground_band.hpp")
+
+
+def test_ground_profile_is_default_and_band_widens_with_range(launch):
+    """Far floor rings must stay ground.
+
+    The height error that survives a per-scan floor fit grows with the distance
+    the beam travels while the body pitches, so the band must widen with range:
+    at 9 m a 2.5 degree excursion puts floor returns about 0.4 m off the plane.
+    """
+    defaults = {arg.attrib["name"]: arg.get("default") for arg in launch.findall("arg")}
+    assert defaults["occupancy_profile"] == "indoor_ground"
+
+    octomap = launch.find("node[@name='octomap_server']")
+    params = {param.attrib["name"]: param.get("value") for param in octomap.findall("param")}
+    assert params["indoor_ground_rays"] == "$(eval arg('occupancy_profile') == 'indoor_ground')"
+    base = float(params["ground_tolerance_m"])
+    slope = float(params["ground_tolerance_slope_per_m"])
+    assert base <= 0.10  # low obstacles close to the robot must still block
+    assert base + slope * 9.0 >= 0.40  # far sweep-lifted floor stays ground
+
+
+def test_octomap_ground_split_uses_the_tested_band_header():
+    source = OCTOMAP_SRC.read_text(encoding="utf-8")
+    assert "#include <octomap_server/ground_band.hpp>" in source
+    assert 'm_nh_private.param("ground_tolerance_m"' in source
+    assert 'm_nh_private.param("ground_tolerance_slope_per_m"' in source
+
+    split = source.split("void OctomapServer::splitIndoorGround", 1)[1]
+    assert "lite2_ground::classify_point" in split
+    # The regression: a fixed half-width around the plane let far floor rings
+    # through as obstacles, and absolute map-Z windows did the same.
+    assert "obstacleBand" not in split
+    assert "unsupportedObstacleBand" not in split
+
+    header = GROUND_BAND_HEADER.read_text(encoding="utf-8")
+    assert "tolerance_slope_per_m" in header
+    test_source = (GROUND_BAND_HEADER.parents[2] / "test/ground_band_test.cpp").read_text(
+        encoding="utf-8")
+    assert "sweep_wave" in test_source and "far_wall" in test_source

@@ -79,10 +79,22 @@ case "$self_filter" in
     true|1) export LITE2_TEB_CLOUD_TOPIC=/rslidar_points_self_filtered ;;
     *) export LITE2_TEB_CLOUD_TOPIC=/rslidar_points ;;
 esac
-occupancy_profile="${LITE2_OCCUPANCY_PROFILE:-baseline}"
+occupancy_profile="${LITE2_OCCUPANCY_PROFILE:-indoor_ground}"
+if [ "${LITE2_KEYFRAME_REBUILD:-false}" = "true" ] || [ "${LITE2_KEYFRAME_REBUILD:-false}" = "1" ]; then
+    chmod +x "$ROOT/lite2_sim/hardware/online_keyframe_rebuild_node.py"
+    export ROS_PACKAGE_PATH="$ROOT/lite2_sim${ROS_PACKAGE_PATH:+:$ROS_PACKAGE_PATH}"
+fi
+export LITE2_OCCUPANCY_PROFILE="$occupancy_profile"
 if [ "$occupancy_profile" != baseline ] && [ -n "${LITE2_OCTOMAP_SETUP:-}" ]; then
     source "$LITE2_OCTOMAP_SETUP"
 fi
+if [ -n "${LITE2_CMU_SETUP:-}" ] && [ -f "$LITE2_CMU_SETUP" ]; then
+    set +u
+    source "$LITE2_CMU_SETUP"
+    set -u
+fi
+mapping_backend="${LITE2_MAPPING_BACKEND:-octomap}"
+planner_backend="${LITE2_PLANNER_BACKEND:-teb}"
 start_lidar=false
 topic_info="$(timeout 5 rostopic info /rslidar_points 2>/dev/null || true)"
 if [ -z "$topic_info" ] || [[ "$topic_info" == *"Publishers: None"* ]]; then
@@ -110,6 +122,9 @@ mapping_args=(
     "odom_downsample_method:=${LITE2_ODOM_DOWNSAMPLE_METHOD:-NONE}"
     "odom_reg_threads:=${LITE2_ODOM_REG_THREADS:-3}"
     "graph_reg_threads:=${LITE2_GRAPH_REG_THREADS:-3}"
+    "enable_keyframe_rebuild:=${LITE2_KEYFRAME_REBUILD:-false}"
+    "enable_height_map:=${LITE2_HEIGHT_MAP:-false}"
+    "mapping_backend:=$mapping_backend"
 )
 
 if [ "$master_up" = 1 ]; then
@@ -134,7 +149,11 @@ fi
 "$ingress" ${LITE2_INGRESS_ARGS:-} &
 ingress_pid=$!
 
-bash "$ROOT/lite2_sim/hardware/run_teb_navigation.sh" &
+if [ "$planner_backend" = "cmu" ]; then
+    bash "$ROOT/lite2_sim/hardware/run_cmu_navigation.sh" &
+else
+    bash "$ROOT/lite2_sim/hardware/run_teb_navigation.sh" &
+fi
 teb_pid=$!
 
 if [ "$imu_ekf" = "1" ] || [ "${LITE2_IMU_EKF_SHADOW:-0}" = "1" ]; then

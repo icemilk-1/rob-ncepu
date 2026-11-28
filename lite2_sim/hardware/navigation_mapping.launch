@@ -61,11 +61,22 @@
   <arg name="use_shared_filtered_cloud" default="false" />
   <arg name="odom_downsample_method" default="NONE" />
   <arg name="decimate_slam_cloud" default="true" />
-  <!-- Candidate profiles require the rebuilt vendored octomap_server. -->
-  <arg name="occupancy_profile" default="baseline" />
+  <!-- Candidate profiles require the rebuilt vendored octomap_server.
+       Default is indoor_ground: obstacles are judged by height above a floor
+       plane fitted from each scan, never by absolute map Z. The baseline
+       absolute-Z window turns far floor rings into obstacles as soon as the
+       fitted plane and the map frame diverge by a few degrees. -->
+  <arg name="occupancy_profile" default="indoor_ground" />
   <arg name="navigation_max_z" default="0.85" />
+  <!-- Switchable mapping backend: 'octomap' (default) or 'cmu' (terrain_analysis tunnel stack). -->
+  <arg name="mapping_backend" default="octomap" />
+  <arg name="cmu_launch_dir" default="$(optenv AIRACE_SOURCE_ROOT /home/ysc/airace_p6_onboard/source)/lite2_sim/hardware/cmu" />
   <!-- Candidate temporal map layer is opt-in; requires lite2_dynamic_mapping catkin package. -->
   <arg name="enable_dynamic_map_layer" default="false" />
+  <arg name="enable_height_map" default="false" />
+  <!-- HDL keyframe snapshot occupancy rebuild (opt-in). -->
+  <arg name="enable_keyframe_rebuild" default="false" />
+  <arg name="keyframe_rebuild_output_topic" default="/airace/rebuilt_map" />
   <param name="/host_ui/map_topic" value="$(eval '/p5_dynamic_map' if arg('enable_dynamic_map_layer') else '/projected_map')" />
   <arg name="points_topic" default="$(eval '/rslidar_points_self_filtered' if arg('enable_self_filter') else '/rslidar_points')" />
   <arg name="slam_points_topic" default="$(eval '/filtered_points' if arg('use_shared_filtered_cloud') else arg('points_topic'))" />
@@ -238,13 +249,13 @@
   <node pkg="hdl_graph_slam" type="map2odom_publisher.py" name="map2odom_publisher" />
 
   <!-- octomap_server：/filtered_points（预滤波后的雷达点）转二维占据栅格 /projected_map -->
-  <node pkg="octomap_server" type="octomap_server_node" name="octomap_server" output="screen">
+  <node pkg="octomap_server" type="octomap_server_node" name="octomap_server" output="screen"
+        if="$(eval arg('mapping_backend') == 'octomap')">
     <param name="frame_id" value="map" />
     <param name="resolution" value="0.05" />
     <param name="base_frame_id" value="base_link" />
     <param name="sensor_origin_frame" type="str" value="$(eval 'rslidar' if arg('occupancy_profile') in ['ray_origin', 'indoor_ground'] else '')" />
     <param name="indoor_ground_rays" value="$(eval arg('occupancy_profile') == 'indoor_ground')" />
-    <param name="indoor_floor_z" value="-0.371" />
     <param name="latch" value="true" />
     <!-- Set both spellings for the vendor dynamic reconfigure and upstream ROS1. -->
     <param name="sensor_model/max_range" value="12.0" />
@@ -275,6 +286,15 @@
     <param name="ttl_lock_logodds" value="1.5" />
     <param name="pointcloud_min_z" value="0.15" />
     <param name="pointcloud_max_z" value="1.5" />
+    <!-- Ground band around the fitted floor plane (indoor_ground profile).
+         Widens by ground_tolerance_slope_per_m per metre of range: the height
+         error that survives a per-scan floor fit (body pitch during the sweep,
+         mount angle) grows with range, so at 9 m a 2.5 degree excursion puts
+         floor returns ~0.4 m off the plane. A fixed band makes those far floor
+         rings permanent obstacles. Keep the near-field band narrow so low
+         obstacles close to the robot still block. -->
+    <param name="ground_tolerance_m" value="0.08" />
+    <param name="ground_tolerance_slope_per_m" value="0.04" />
     <!-- Include low free ray cells around the sensor origin in the projection.
          Keeping pointcloud_min_z=0.15 still excludes low returns from insertion.
          The 2026-11-15 live A/B found min_z=0.15 leaves the robot start unknown. -->
@@ -282,6 +302,14 @@
     <param name="occupancy_max_z" value="$(eval float(arg('navigation_max_z')) if arg('occupancy_profile') == 'navigation_height' else 1.5)" />
     <remap from="cloud_in" to="/filtered_points" />
   </node>
+
+  <!-- CMU SubT tunnel-capable terrain_analysis + terrain_analysis_ext + cmu_lite2_bridge. -->
+  <include file="$(arg cmu_launch_dir)/cmu_tunnel_mapping.launch"
+           if="$(eval arg('mapping_backend') == 'cmu')">
+    <arg name="odom_topic" value="$(eval '/airace/odometry/imu_filtered' if arg('use_imu_ekf') else '/odom')" />
+    <arg name="cloud_topic" value="$(arg points_topic)" />
+    <arg name="map_topic" value="$(eval '/p5_dynamic_map' if arg('enable_dynamic_map_layer') else '/projected_map')" />
+  </include>
 
   <!-- Static OctoMap plus a bounded temporal ray-clear overlay. Disabled by default. -->
   <node pkg="lite2_dynamic_mapping" type="dynamic_map_layer_node.py"
@@ -298,5 +326,22 @@
     <param name="sensor_stale_timeout" value="0.50" />
     <param name="pointcloud_min_z" value="0.15" />
     <param name="pointcloud_max_z" value="1.50" />
+  </node>
+
+  <node if="$(arg enable_height_map)" pkg="lite2_sim" type="navigation_height_node"
+        name="airace_navigation_height" output="screen" />
+
+  <!-- Online keyframe loop-closure occupancy rebuilder. Disabled by default. -->
+  <node pkg="lite2_sim" type="online_keyframe_rebuild_node.py"
+        name="online_keyframe_rebuild" output="screen"
+        if="$(arg enable_keyframe_rebuild)">
+    <param name="correction_topic" value="/hdl_graph_slam/odom2pub" />
+    <param name="cloud_frame" value="$(eval 'base_link' if arg('use_shared_filtered_cloud') else 'rslidar')" />
+    <param name="output_topic" value="$(arg keyframe_rebuild_output_topic)" />
+    <param name="resolution" value="0.05" />
+    <param name="max_range" value="12.0" />
+    <param name="pointcloud_min_z" value="0.15" />
+    <param name="pointcloud_max_z" value="1.50" />
+    <param name="max_keyframes" value="200" />
   </node>
 </launch>

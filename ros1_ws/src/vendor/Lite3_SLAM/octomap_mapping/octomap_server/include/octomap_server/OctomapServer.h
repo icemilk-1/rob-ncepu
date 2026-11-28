@@ -207,6 +207,7 @@ protected:
   static std_msgs::ColorRGBA heightMapColor(double h);
   ros::NodeHandle m_nh;
   ros::NodeHandle m_nh_private;
+  ros::Publisher m_terrainObstaclesPub;
   ros::Publisher  m_markerPub, m_binaryMapPub, m_fullMapPub, m_pointCloudPub, m_collisionObjectPub, m_mapPub, m_cmapPub, m_fmapPub, m_fmarkerPub;
   message_filters::Subscriber<sensor_msgs::PointCloud2>* m_pointCloudSub;
   tf::MessageFilter<sensor_msgs::PointCloud2>* m_tfPointCloudSub;
@@ -251,7 +252,10 @@ protected:
   bool m_filterGroundPlane;
   std::string m_sensorOriginFrame;
   bool m_indoorGroundRays;
-  double m_indoorFloorZ;
+  // Ground band around the fitted floor plane, widened with range so floor
+  // returns that a sweep- or pitch-induced error lifts at distance stay ground.
+  double m_groundToleranceM;
+  double m_groundToleranceSlopePerM;
   void splitIndoorGround(const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
                          const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
                          PCLPointCloud& obstacles) const;

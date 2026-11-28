@@ -49,9 +49,11 @@ def build(source: Path, output: Path, profile: str) -> dict:
     for include in list(root.findall("include")):
         root.remove(include)
     changes = []
-    if profile in ("ray_origin", "indoor_ground", "navigation_height"):
-        root.find("arg[@name='occupancy_profile']").set("default", profile)
-        changes.append({"parameter": "occupancy_profile", "before": "baseline", "after": profile})
+    if profile in ("baseline", "ray_origin", "indoor_ground", "navigation_height"):
+        arg = root.find("arg[@name='occupancy_profile']")
+        previous = arg.get("default")
+        arg.set("default", profile)
+        changes.append({"parameter": "occupancy_profile", "before": previous, "after": profile})
     if profile == "turns":
         # Frontend uses acos(q.w), backend uses AngleAxis.angle upstream.
         # Both correspond to about 17.2 degrees of physical rotation here.

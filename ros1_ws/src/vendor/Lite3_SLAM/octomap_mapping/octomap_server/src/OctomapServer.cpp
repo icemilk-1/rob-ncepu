@@ -28,6 +28,7 @@
  */
 
 #include <octomap_server/OctomapServer.h>
+#include <octomap_server/ground_band.hpp>
 #include <Eigen/LU>
 #include <algorithm>
 #include <cmath>
@@ -72,6 +73,7 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_occupancyMaxZ(std::numeric_limits<double>::max()),
   m_minSizeX(0.0), m_minSizeY(0.0),
   m_filterSpeckles(false), m_filterGroundPlane(false),
+  m_indoorGroundRays(false), m_groundToleranceM(0.08), m_groundToleranceSlopePerM(0.04),
   m_groundFilterDistance(0.04), m_groundFilterAngle(0.15), m_groundFilterPlaneDistance(0.07),
   m_compressMap(true),
   m_incrementalUpdate(false),
@@ -102,7 +104,10 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_nh_private.param("filter_ground", m_filterGroundPlane, m_filterGroundPlane);
   m_nh_private.param<std::string>("sensor_origin_frame", m_sensorOriginFrame, "");
   m_nh_private.param("indoor_ground_rays", m_indoorGroundRays, false);
-  m_nh_private.param("indoor_floor_z", m_indoorFloorZ, -0.371);
+  m_nh_private.param("ground_tolerance_m", m_groundToleranceM, 0.08);
+  m_nh_private.param("ground_tolerance_slope_per_m", m_groundToleranceSlopePerM, 0.04);
+  if (m_indoorGroundRays)
+    m_terrainObstaclesPub = m_nh.advertise<sensor_msgs::PointCloud2>("/airace/terrain_obstacles", 1);
   if (!m_sensorOriginFrame.empty()) {
     ROS_INFO_STREAM("Occupancy rays use " << m_sensorOriginFrame
                     << "; indoor ground segmentation=" << std::boolalpha << m_indoorGroundRays);
@@ -339,6 +344,18 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
 
   if (m_indoorGroundRays) {
     splitIndoorGround(pc, cloudToBase, sensorToWorld, pc_ground, pc_nonground);
+    if (m_terrainObstaclesPub.getNumSubscribers()) {
+      sensor_msgs::PointCloud2 classified;
+      // Preserve the scan-time pose for local STVL without a map->odom
+      // transform at the consumer. The OctoMap insertion still uses map.
+      PCLPointCloud sensorObstacles;
+      const Eigen::Matrix4f worldToSensor = sensorToWorld.inverse();
+      pcl::transformPointCloud(pc_nonground, sensorObstacles, worldToSensor);
+      pcl::toROSMsg(sensorObstacles, classified);
+      classified.header.stamp = cloud->header.stamp;
+      classified.header.frame_id = cloud->header.frame_id;
+      m_terrainObstaclesPub.publish(classified);
+    }
   } else if (m_filterGroundPlane){
     tf::StampedTransform sensorToBaseTf, baseToWorldTf;
     try{
@@ -891,35 +908,53 @@ void OctomapServer::splitIndoorGround(
     const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
     const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
     PCLPointCloud& obstacles) const {
+  // Fit relative to the robot position in the gravity-aligned map axes.
+  // Body height changes with posture; a standing-only band can fit an
+  // unrelated surface and mark the actual floor as occupied.
+  const Eigen::Matrix4f baseToWorld = cloudToWorld * cloudToBase.inverse();
+  Eigen::Matrix4f cloudToLevel = cloudToWorld;
+  cloudToLevel.block<3, 1>(0, 3) -= baseToWorld.block<3, 1>(0, 3);
+  constexpr float maxFloorTilt = 0.20944f;  // 12 degrees
   PCLPointCloud::Ptr candidates(new PCLPointCloud);
   for (const auto& point : cloud) {
     if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
-    const Eigen::Vector4f base = cloudToBase * Eigen::Vector4f(point.x, point.y, point.z, 1.0f);
-    if (std::abs(base.z() - m_indoorFloorZ) > 0.10) continue;
+    const auto level = (cloudToLevel * point.getVector4fMap()).eval();
+    const float range = std::hypot(level.x(), level.y());
+    if (range < 0.8f || range > 3.0f || level.z() < -0.70f || level.z() > -0.08f) continue;
     PCLPoint sample = point;
-    sample.getVector3fMap() = base.head<3>();
+    sample.getVector3fMap() = level.head<3>();
     candidates->push_back(sample);
   }
 
   pcl::PointIndices inliers;
   pcl::ModelCoefficients plane;
-  if (candidates->size() >= 50) {
+  if (candidates->size() >= 100) {
     pcl::SACSegmentation<PCLPoint> fit;
     fit.setOptimizeCoefficients(true);
     fit.setModelType(pcl::SACMODEL_PERPENDICULAR_PLANE);
     fit.setMethodType(pcl::SAC_RANSAC);
     fit.setAxis(Eigen::Vector3f::UnitZ());
-    fit.setEpsAngle(0.15);
-    fit.setDistanceThreshold(0.03);
-    fit.setMaxIterations(100);
+    fit.setEpsAngle(maxFloorTilt);
+    fit.setDistanceThreshold(0.025);
+    fit.setMaxIterations(120);
     fit.setInputCloud(candidates);
     fit.segment(inliers, plane);
   }
-  const bool valid = plane.values.size() == 4 && inliers.indices.size() >= 50 &&
-      inliers.indices.size() * 5 >= candidates->size() &&
-      std::abs(plane.values[2]) >= std::cos(0.15) &&
-      std::abs(-plane.values[3] / plane.values[2] - m_indoorFloorZ) <= 0.08;
-  if (!valid) ROS_WARN_THROTTLE(2.0, "Indoor floor fit unavailable; using map-height occupancy filter");
+  Eigen::Array2f lower = Eigen::Array2f::Constant(1e6f);
+  Eigen::Array2f upper = Eigen::Array2f::Constant(-1e6f);
+  for (const int index : inliers.indices) {
+    const auto& point = (*candidates)[index];
+    const Eigen::Array2f xy(point.x, point.y);
+    lower = lower.min(xy);
+    upper = upper.max(xy);
+  }
+  const bool valid = plane.values.size() == 4 && inliers.indices.size() >= 100 &&
+      inliers.indices.size() * 4 >= candidates->size() &&
+      std::abs(plane.values[2]) >= std::cos(maxFloorTilt) &&
+      (upper - lower).minCoeff() >= 0.8f &&
+      plane.values[3] / plane.values[2] >= 0.08f &&
+      plane.values[3] / plane.values[2] <= 0.70f;
+  if (!valid) ROS_WARN_THROTTLE(2.0, "Indoor floor fit unavailable; using conservative body-height obstacle filter");
   // Fit ramp candidates only where returns depart from the established floor.
   constexpr float rampCellSize = 0.30f;
   constexpr float groundBand = 0.03f;
@@ -933,11 +968,8 @@ void OctomapServer::splitIndoorGround(
     const auto& v = model.values;
     return (v[0]*point.x() + v[1]*point.y() + v[2]*point.z() + v[3]) / v[2];
   };
-  const Eigen::Matrix4f baseToWorld = cloudToWorld * cloudToBase.inverse();
-  Eigen::Matrix4f cloudToLevel = cloudToWorld;
-  cloudToLevel.block<3, 1>(0, 3) -= baseToWorld.block<3, 1>(0, 3);
-  const Eigen::Matrix4f levelToBase = cloudToBase * cloudToLevel.inverse();
   pcl::ModelCoefficients rampPlane;
+  std::set<Cell> flatCells;
   std::set<Cell> rampCells;
   if (valid) {
     std::map<Cell, PCLPointCloud> cells;
@@ -951,7 +983,6 @@ void OctomapServer::splitIndoorGround(
       cells[cellAt(level)].push_back(sample);
     }
     PCLPointCloud::Ptr surface(new PCLPointCloud);
-    std::set<Cell> flatCells;
     for (auto& entry : cells) {
       auto& points = entry.second;
       if (points.size() < 3) continue;
@@ -959,7 +990,7 @@ void OctomapServer::splitIndoorGround(
       std::nth_element(points.begin(), lower, points.end(),
                        [](const PCLPoint& a, const PCLPoint& b) { return a.z < b.z; });
       const auto level = lower->getVector4fMap();
-      const float departure = heightAbove(plane, (levelToBase * level).eval());
+      const float departure = heightAbove(plane, level);
       if (std::abs(departure) <= groundBand) flatCells.insert(entry.first);
       if (std::abs(departure) >= 0.045f && level.z() >= -1.2f && level.z() <= 0.8f)
         surface->push_back(*lower);
@@ -990,7 +1021,7 @@ void OctomapServer::splitIndoorGround(
                 flatCells.count({cell.first + 1, cell.second}) ||
                 flatCells.count({cell.first, cell.second - 1}) ||
                 flatCells.count({cell.first, cell.second + 1});
-            if (touchesFloor && std::abs(heightAbove(plane, (levelToBase * level).eval())) <= 0.08f)
+            if (touchesFloor && std::abs(heightAbove(plane, level)) <= 0.08f)
               joins.push_back(cell);
           }
           for (const Cell& join : joins) {
@@ -1007,7 +1038,7 @@ void OctomapServer::splitIndoorGround(
               inner = std::min(inner, range);
               outer = std::max(outer, range);
               maxDeparture = std::max(maxDeparture, std::abs(heightAbove(
-                  plane, (levelToBase * point.getVector4fMap()).eval())));
+                  plane, point.getVector4fMap())));
               for (int dx = -1; dx <= 1; ++dx) {
                 for (int dy = -1; dy <= 1; ++dy) {
                   const Cell neighbor{cell.first + dx, cell.second + dy};
@@ -1026,24 +1057,64 @@ void OctomapServer::splitIndoorGround(
   }
   if (!rampCells.empty())
     ROS_INFO_THROTTLE(2.0, "Indoor ramp support: %zu connected cells", rampCells.size());
+  // Ground band around the fitted planes, widened with range. The part of the
+  // height error that survives a per-scan floor fit grows with the distance a
+  // beam travels while the body pitches, so a fixed band turns the far floor
+  // rings into obstacles (see ground_band.hpp).
+  lite2_ground::Settings band;
+  band.ground_tolerance_m = m_groundToleranceM;
+  band.tolerance_slope_per_m = m_groundToleranceSlopePerM;
+  band.max_obstacle_height_m = m_pointcloudMaxZ;
+  lite2_ground::Plane floorPlane;
+  bool bandUsable = valid;
+  if (valid) {
+    floorPlane = lite2_ground::Plane{-plane.values[0] / plane.values[2],
+                                     -plane.values[1] / plane.values[2],
+                                     -plane.values[3] / plane.values[2]};
+    try {
+      lite2_ground::validate(floorPlane, band);
+    } catch (const std::invalid_argument& error) {
+      ROS_ERROR_THROTTLE(2.0, "Invalid ground band (%s); using conservative body-height band",
+                         error.what());
+      bandUsable = false;
+    }
+  }
+  lite2_ground::Plane rampModel;
+  const bool hasRamp = bandUsable && !rampCells.empty() && rampPlane.values.size() == 4;
+  if (hasRamp) {
+    rampModel = lite2_ground::Plane{-rampPlane.values[0] / rampPlane.values[2],
+                                    -rampPlane.values[1] / rampPlane.values[2],
+                                    -rampPlane.values[3] / rampPlane.values[2]};
+  }
   for (const auto& point : cloud) {
     if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
     PCLPoint worldPoint = point;
     worldPoint.getVector3fMap() = (cloudToWorld * Eigen::Vector4f(point.x, point.y, point.z, 1.0f)).head<3>();
-    const float z = worldPoint.z;
     if (worldPoint.x < m_pointcloudMinX || worldPoint.x > m_pointcloudMaxX ||
         worldPoint.y < m_pointcloudMinY || worldPoint.y > m_pointcloudMaxY) continue;
-    if (!rampCells.empty()) {
+    if (hasRamp) {
       const auto level = (cloudToLevel * point.getVector4fMap()).eval();
       if (rampCells.count(cellAt(level))) {
-        const float height = heightAbove(rampPlane, level);
-        if (std::abs(height) <= groundBand) ground.push_back(worldPoint);
-        else if (height > groundBand && height <= 1.5f) obstacles.push_back(worldPoint);
+        const auto kind = lite2_ground::classify_point(
+            lite2_ground::Point{level.x(), level.y(), level.z()}, rampModel, band);
+        if (kind == lite2_ground::Kind::Ground) ground.push_back(worldPoint);
+        else if (kind == lite2_ground::Kind::Obstacle) obstacles.push_back(worldPoint);
         continue;
       }
     }
-    // The pre-ramp baseline selects obstacle endpoints by map-frame height.
-    if (z >= m_pointcloudMinZ && z <= m_pointcloudMaxZ) {
+    if (bandUsable) {
+      const auto level = (cloudToLevel * point.getVector4fMap()).eval();
+      const auto kind = lite2_ground::classify_point(
+          lite2_ground::Point{level.x(), level.y(), level.z()}, floorPlane, band);
+      if (kind == lite2_ground::Kind::Ground) ground.push_back(worldPoint);
+      else if (kind == lite2_ground::Kind::Obstacle) obstacles.push_back(worldPoint);
+      continue;
+    }
+    // Without a valid standing floor fit (e.g. robot lying down), fall back to
+    // the conservative body-relative obstacle band so the flat floor is not
+    // misclassified as obstacles.
+    const auto base = (cloudToBase * point.getVector4fMap()).eval();
+    if (base.z() >= m_pointcloudMinZ && base.z() <= m_pointcloudMaxZ) {
       obstacles.push_back(worldPoint);
     }
   }
