@@ -74,6 +74,8 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_minSizeX(0.0), m_minSizeY(0.0),
   m_filterSpeckles(false), m_filterGroundPlane(false),
   m_indoorGroundRays(false), m_groundToleranceM(0.08), m_groundToleranceSlopePerM(0.04),
+  m_belowGroundToleranceM(0.18), m_belowToleranceSlopePerM(0.02),
+  m_haveLastFloor(false), m_lastFloorA(0.0), m_lastFloorB(0.0), m_lastFloorC(0.0),
   m_groundFilterDistance(0.04), m_groundFilterAngle(0.15), m_groundFilterPlaneDistance(0.07),
   m_compressMap(true),
   m_incrementalUpdate(false),
@@ -106,6 +108,8 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_nh_private.param("indoor_ground_rays", m_indoorGroundRays, false);
   m_nh_private.param("ground_tolerance_m", m_groundToleranceM, 0.08);
   m_nh_private.param("ground_tolerance_slope_per_m", m_groundToleranceSlopePerM, 0.04);
+  m_nh_private.param("below_ground_tolerance_m", m_belowGroundToleranceM, 0.18);
+  m_nh_private.param("below_tolerance_slope_per_m", m_belowToleranceSlopePerM, 0.02);
   if (m_indoorGroundRays)
     m_terrainObstaclesPub = m_nh.advertise<sensor_msgs::PointCloud2>("/airace/terrain_obstacles", 1);
   if (!m_sensorOriginFrame.empty()) {
@@ -907,7 +911,7 @@ void OctomapServer::publishFullOctoMap(const ros::Time& rostime) const{
 void OctomapServer::splitIndoorGround(
     const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
     const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
-    PCLPointCloud& obstacles) const {
+    PCLPointCloud& obstacles) {
   // Fit relative to the robot position in the gravity-aligned map axes.
   // Body height changes with posture; a standing-only band can fit an
   // unrelated surface and mark the actual floor as occupied.
@@ -968,6 +972,42 @@ void OctomapServer::splitIndoorGround(
     const auto& v = model.values;
     return (v[0]*point.x() + v[1]*point.y() + v[2]*point.z() + v[3]) / v[2];
   };
+  // Standing beside a low platform, the platform top can win the first RANSAC
+  // and would become "the floor": the step and the true floor below it would
+  // both classify as ground and the 2-D map would leave the step traversable.
+  // When a horizontal surface 0.12-0.50 m below the first fit has enough
+  // support of its own, that lower surface is the real floor.
+  if (valid) {
+    PCLPointCloud::Ptr below(new PCLPointCloud);
+    for (const auto& point : *candidates) {
+      const Eigen::Vector4f level = point.getVector4fMap();
+      const float height = heightAbove(plane, level);
+      if (height <= -0.12f && height >= -0.50f) below->push_back(point);
+    }
+    if (below->size() >= 100) {
+      pcl::PointIndices lowerInliers;
+      pcl::ModelCoefficients lowerPlane;
+      pcl::SACSegmentation<PCLPoint> lowerFit;
+      lowerFit.setOptimizeCoefficients(true);
+      lowerFit.setModelType(pcl::SACMODEL_PERPENDICULAR_PLANE);
+      lowerFit.setMethodType(pcl::SAC_RANSAC);
+      lowerFit.setAxis(Eigen::Vector3f::UnitZ());
+      lowerFit.setEpsAngle(maxFloorTilt);
+      lowerFit.setDistanceThreshold(0.025);
+      lowerFit.setMaxIterations(120);
+      lowerFit.setInputCloud(below);
+      lowerFit.segment(lowerInliers, lowerPlane);
+      if (lowerPlane.values.size() == 4 && lowerInliers.indices.size() >= 100 &&
+          lowerInliers.indices.size() * 4 >= below->size() &&
+          std::abs(lowerPlane.values[2]) >= std::cos(maxFloorTilt) &&
+          lowerPlane.values[3] / lowerPlane.values[2] >= 0.20f &&
+          lowerPlane.values[3] / lowerPlane.values[2] <= 0.90f) {
+        plane = lowerPlane;
+        inliers = lowerInliers;
+        ROS_INFO_THROTTLE(2.0, "Indoor floor: lower surface 0.12-0.50 m below the first fit selected");
+      }
+    }
+  }
   pcl::ModelCoefficients rampPlane;
   std::set<Cell> flatCells;
   std::set<Cell> rampCells;
@@ -1065,6 +1105,8 @@ void OctomapServer::splitIndoorGround(
   band.ground_tolerance_m = m_groundToleranceM;
   band.tolerance_slope_per_m = m_groundToleranceSlopePerM;
   band.max_obstacle_height_m = m_pointcloudMaxZ;
+  band.below_ground_tolerance_m = m_belowGroundToleranceM;
+  band.below_tolerance_slope_per_m = m_belowToleranceSlopePerM;
   lite2_ground::Plane floorPlane;
   bool bandUsable = valid;
   if (valid) {
@@ -1078,6 +1120,21 @@ void OctomapServer::splitIndoorGround(
                          error.what());
       bandUsable = false;
     }
+    if (bandUsable) {
+      m_haveLastFloor = true;
+      m_lastFloorA = floorPlane.a;
+      m_lastFloorB = floorPlane.b;
+      m_lastFloorC = floorPlane.c;
+      m_lastFloorWall = ros::WallTime::now();
+    }
+  } else if (m_haveLastFloor &&
+             (ros::WallTime::now() - m_lastFloorWall).toSec() <= 1.0) {
+    // A failed fit would otherwise fall back to a fixed body-frame band, which
+    // puts far floor back into obstacles under pitch and drops every low
+    // obstacle. A plane from the last second is the better reference.
+    floorPlane = lite2_ground::Plane{m_lastFloorA, m_lastFloorB, m_lastFloorC};
+    bandUsable = true;
+    ROS_WARN_THROTTLE(2.0, "Indoor floor fit unavailable; reusing the last valid plane");
   }
   lite2_ground::Plane rampModel;
   const bool hasRamp = bandUsable && !rampCells.empty() && rampPlane.values.size() == 4;

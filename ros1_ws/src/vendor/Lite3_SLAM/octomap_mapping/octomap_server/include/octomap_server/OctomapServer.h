@@ -256,9 +256,20 @@ protected:
   // returns that a sweep- or pitch-induced error lifts at distance stay ground.
   double m_groundToleranceM;
   double m_groundToleranceSlopePerM;
+  // Lower side of the band: returns deeper than this below the plane are a
+  // drop-off, not floor, and must not be written as free space.
+  double m_belowGroundToleranceM;
+  double m_belowToleranceSlopePerM;
+  // Last valid floor plane (level frame), reused for a short window when a
+  // scan's own fit fails instead of a fixed body-frame band.
+  bool m_haveLastFloor;
+  double m_lastFloorA;
+  double m_lastFloorB;
+  double m_lastFloorC;
+  ros::WallTime m_lastFloorWall;
   void splitIndoorGround(const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
                          const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
-                         PCLPointCloud& obstacles) const;
+                         PCLPointCloud& obstacles);
   double m_groundFilterDistance;
   double m_groundFilterAngle;
   double m_groundFilterPlaneDistance;

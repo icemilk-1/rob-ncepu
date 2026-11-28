@@ -184,6 +184,10 @@ def test_ground_profile_is_default_and_band_widens_with_range(launch):
     slope = float(params["ground_tolerance_slope_per_m"])
     assert base <= 0.10  # low obstacles close to the robot must still block
     assert base + slope * 9.0 >= 0.40  # far sweep-lifted floor stays ground
+    below = float(params["below_ground_tolerance_m"])
+    below_slope = float(params["below_tolerance_slope_per_m"])
+    assert below <= 0.20  # drop-offs just below the floor are not written free
+    assert below + below_slope * 9.0 >= 0.30  # measured downward residual at 9 m
 
 
 def test_octomap_ground_split_uses_the_tested_band_header():
@@ -191,6 +195,7 @@ def test_octomap_ground_split_uses_the_tested_band_header():
     assert "#include <octomap_server/ground_band.hpp>" in source
     assert 'm_nh_private.param("ground_tolerance_m"' in source
     assert 'm_nh_private.param("ground_tolerance_slope_per_m"' in source
+    assert 'm_nh_private.param("below_ground_tolerance_m"' in source
 
     split = source.split("void OctomapServer::splitIndoorGround", 1)[1]
     assert "lite2_ground::classify_point" in split

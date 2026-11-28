@@ -295,6 +295,12 @@
          obstacles close to the robot still block. -->
     <param name="ground_tolerance_m" value="0.08" />
     <param name="ground_tolerance_slope_per_m" value="0.04" />
+    <!-- Lower side: measured downward floor residuals grow with range
+         (9 m p50 about -0.14 m), but returns deeper than this below the plane
+         are a drop-off or a lower level; writing them as free space would make
+         the drop traversable. Beyond the bound they are ignored entirely. -->
+    <param name="below_ground_tolerance_m" value="0.18" />
+    <param name="below_tolerance_slope_per_m" value="0.02" />
     <!-- Include low free ray cells around the sensor origin in the projection.
          Keeping pointcloud_min_z=0.15 still excludes low returns from insertion.
          The 2026-11-15 live A/B found min_z=0.15 leaves the robot start unknown. -->

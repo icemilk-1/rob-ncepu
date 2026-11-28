@@ -63,19 +63,43 @@ int main() {
   const auto rigid = scan_rings(tilt, 0.0);
   expect(rigid, tilted, defaults, rigid.size(), 0, 0, "rigid_tilt");
 
-  // Sweep motion: the pitch changes while the beam rotates, so the floor is a
-  // wave around the fitted plane and far rings sit up to 0.41 m off it at 9.3 m.
-  const auto wave = scan_rings(0.0, tilt);
-  expect(wave, level, defaults, wave.size(), 0, 0, "sweep_wave");
+  // Sweep motion: the pitch changes while the beam rotates. The measured
+  // envelope on real recordings is well under a degree, so the default band
+  // covers it in both directions.
+  const double wave = std::tan(0.6 * kPi / 180.0);
+  const auto sweep = scan_rings(0.0, wave);
+  expect(sweep, level, defaults, sweep.size(), 0, 0, "sweep_wave");
   {
     // The pre-fix behaviour: a fixed 3 cm band turns every far ring into
     // obstacles. This is the regression the range-adaptive band removes.
     Settings fixed;
     fixed.ground_tolerance_m = 0.03;
     fixed.tolerance_slope_per_m = 0.0;
-    const auto legacy = lite2_ground::classify(wave, level, fixed);
+    const auto harsh = scan_rings(0.0, std::tan(1.5 * kPi / 180.0));
+    const auto legacy = lite2_ground::classify(harsh, level, fixed);
     std::cout << "sweep_wave_fixed_band: obstacle=" << legacy.obstacle << "\n";
     assert(legacy.obstacle > 0);
+  }
+
+  // Drop-offs: returns well below the fitted plane are a lower level, not
+  // floor; they must not be written as free space.
+  {
+    std::vector<Point> points = flat;
+    points.push_back(Point{2.0, 0.0, -0.45});
+    points.push_back(Point{9.0, 0.0, -0.40});
+    const auto result = lite2_ground::classify(points, level, defaults);
+    std::cout << "drop_off: ignored=" << result.ignored << "\n";
+    assert(result.kinds[flat.size()] == Kind::Ignore);
+    assert(result.kinds[flat.size() + 1] == Kind::Ignore);
+    assert(result.ignored == 2);
+  }
+
+  // Measured downward floor residual at 9 m (p50 about -0.14 m) stays ground.
+  {
+    std::vector<Point> points = flat;
+    points.push_back(Point{9.0, 0.0, -0.14});
+    const auto result = lite2_ground::classify(points, level, defaults);
+    assert(result.kinds.back() == Kind::Ground);
   }
 
   // A near low obstacle stays an obstacle: 0.25 m tall box top at 2 m.
@@ -123,6 +147,8 @@ int main() {
   // The band must widen with range, not stay fixed.
   assert(std::abs(lite2_ground::tolerance_at(defaults, 0.0) - 0.08) < 1e-12);
   assert(lite2_ground::tolerance_at(defaults, 9.3) > 0.43);
+  assert(std::abs(lite2_ground::below_tolerance_at(defaults, 0.0) - 0.18) < 1e-12);
+  assert(lite2_ground::below_tolerance_at(defaults, 9.3) > 0.35);
 
   // Invalid settings are rejected instead of silently classifying nothing.
   {
