@@ -15,6 +15,23 @@
 
 上传后逐文件 sha256 比对一致（cpp `c21da24f…`、h `3a433e32…`、hpp `d4afaae9…`、launch `340499c9…`）。
 
+## 1.1 部署锚定（提交 4e3773b）
+
+机载部署内容锚定到提交 **4e3773b**（父 3c38840），不以工作树为准——工作树里仍有 CMU/keyframe
+未跟踪实现与 TEB 轨道改动。提交内 blob 的 sha256 与机载上传文件逐字节一致：
+
+| 文件 | 提交内 blob sha256（= 机载上传 sha256） |
+| --- | --- |
+| `octomap_server/src/OctomapServer.cpp` | `c21da24fd801446535b14c67f8f4ecf100232eb5d02023eb4a631db99e2d4406` |
+| `octomap_server/include/octomap_server/OctomapServer.h` | `3a433e3225d4630b4d85d3382ee8e1e8a38bdee9f25325ad8667ab31604e248d` |
+| `octomap_server/include/octomap_server/ground_band.hpp` | `d4afaae90000092620d17a529a13c6d44b3d338c91a372963a99c6e822595a97` |
+| `octomap_server/test/ground_band_test.cpp` | `b4bfe84a305a74da58b2369e15b080c06b79fdc09a9cac716c61ef1589aa7869` |
+| `lite2_sim/hardware/navigation_mapping.launch` | `340499c939db9e09d6fedb4f640f74559be24e1fe5146a061d96c72ea0da937b` |
+
+`run_nav_stack.sh` 与上述文件同属 4e3773b，机载版本与提交一致（部署时未改动该文件）。
+后续提交 428ca7e 只新增离线测量工具与本文档更新，不参与机载部署。
+回滚到本提交并重建即可复现部署；机载备份与步骤见 §2、§4。
+
 ## 2. 重建
 
 ```bash
