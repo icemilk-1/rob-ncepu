@@ -37,6 +37,36 @@
 `releases/corridor-algorithms-20261121/octomap_ws/devel/setup.bash`），否则从 Host UI
 启动建图会解析到 vendor 工作区的旧节点、新判定不生效。该修复随上位机程序生效，无需重启机载。
 
+## 1.2 复核修复部署（提交 aa224c3，当前生效版本）
+
+对抗复核确认的三项隐患在同一工作区修复并部署（`4e3773b` 部署已被本提交取代）：
+
+- 下侧深度上限：`below_ground_tolerance_m=0.18` + `below_tolerance_slope_per_m=0.02`，
+  更深的回波判 Ignore，落差/下层地面不再写成自由格。
+- 平台二次拟合：首平面下方 0.12–0.50 m 存在足够支撑的水平面时改取低层。
+- 拟合失败回退：优先沿用最近 1 s 的有效平面，超时才回退机身相对带。
+
+机载文件与 `git cat-file blob aa224c3:<path>` 逐字节一致：
+
+| 文件 | 提交内 blob sha256（= 机载上传 sha256） |
+| --- | --- |
+| `octomap_server/src/OctomapServer.cpp` | `405f8d8253b3710e7216a62ebe14a86b7e732573336891b2ca2ba356bd0a91cc` |
+| `octomap_server/include/octomap_server/OctomapServer.h` | `29626d21399709eb33d406b4221d07a9772ffe8c8af2f68983d04c270a5d2d7f` |
+| `octomap_server/include/octomap_server/ground_band.hpp` | `4ca8f8b37ce6aa1c1413ecc08bba65f370a06a2d85e92961d6cdc6ffb9083135` |
+| `octomap_server/test/ground_band_test.cpp` | `21dd86e7002d398396b204a2e582b92bad36e3cd41dba8658388a21ba66a81b9` |
+| `lite2_sim/hardware/navigation_mapping.launch` | `88a7c2720c09c289691f98138b5183a0890b86a065607def5895cef045267e64` |
+
+- 重建（必须先 source jueying，见 §5）：`catkin_make --pkg octomap_server --make-args octomap_server_node`；
+  `liboctomap_server.so` 含 `below_ground_tolerance`、`lower surface 0.12-0.50 m`、
+  `reusing the last valid plane` 三处新字符串。
+- 重启：`sudo systemctl restart airace-nav-stack`（机载时钟 00:08:54），新节点 PID 从
+  `releases/.../devel/lib/octomap_server/octomap_server_node` 运行。
+- 参数回读：`ground_tolerance_m=0.08`、`ground_tolerance_slope_per_m=0.04`、
+  `below_ground_tolerance_m=0.18`、`below_tolerance_slope_per_m=0.02`、
+  `indoor_ground_rays=true`、`sensor_origin_frame=rslidar`；`/projected_map` 约 3.8 Hz 发布。
+- 部署前备份：`/home/ysc/airace_p6_onboard/backup_octomap_ground_band_pre_review_fixes_20261128.tar.gz`。
+- 回滚：解包该备份 → 按 §2 重建（带 jueying）→ 重启；或退回提交 `4e3773b` 的源码重建。
+
 ## 2. 重建
 
 ```bash
