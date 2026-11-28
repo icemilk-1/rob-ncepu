@@ -65,4 +65,34 @@ catkin_make --pkg octomap_server --make-args octomap_server_node
 | 二进制重建、参数回读、地图发布 | **VERIFIED**（机载在线） | 本记录 §2–§3 |
 | 离线几何单测与 launch 契约 | **OFFLINE-ONLY** | WSL g++ C++11 单测；53 项定向 pytest |
 | 远端地面散点消失 | **NEEDS-HW**（走查待做） | 需现场直行/探索后保存地图核对 |
-| “地面相对拟合平面残差—距离”曲线（p50/p95） | **待回放数据** | TEB 轨道要求；用于回填 slope |
+| “地面相对拟合平面残差—距离”曲线 | **部分：静态包已测，行走包待录** | 见 §7 |
+
+## 7. 地面残差—距离曲线（2026-11-28 首次测量）
+
+工具：[`navigation_benchmark/p5_real_bag/p5_ground_residual_curve.py`](../../navigation_benchmark/p5_real_bag/p5_ground_residual_curve.py)
+（纯 Python + `rosbags`，只读包；每帧用 0.8–3 m 地面点拟合平面，按 2° 方位取最低回波，
+统计 3/6/9 m 分档的残差，同时报告 `/odom` 速度）。
+
+对旧工作区两份 2026-11-16 实机包（`F:\airace\navigation_benchmark\results\p5_real_calibration\recordings\20261116_204503|204729\passive.bag`）
+各取前 200 帧的结果：
+
+| 包 | `/odom` 速度 | 6 m 有符号 p95 | 9 m 有符号 p95 | 9 m 有符号 p50 |
+| --- | --- | --- | --- | --- |
+| 204729 | **全 0（静止）** | −0.057 m | −0.084 m | −0.138 m |
+| 204503 | **全 0（静止）** | +0.039 m | −0.021 m | −0.063 m |
+
+结论：两份包都是**静止标定**录像（`|vx|`、`|wz|` p95 均为 0），只能说明
+“站立时地面相对拟合平面几乎不上抬（向上 p95 ≤ 0.04 m），偏差主要是向下（分类上一律判地面）”。
+不能用它给 `ground_tolerance_slope_per_m` 定值；行走时的扫描内姿态畸变必须用**直行走包**测。
+
+录制与复测步骤（现场，约 5 分钟直线往返，1 m/s 档）：
+
+```bash
+# Xavier
+rosbag record -o /home/ysc/straight_walk /filtered_points /rslidar_points /odom /tf /tf_static
+# 上位机（有 rosbags 的 Python 环境）
+python navigation_benchmark/p5_real_bag/p5_ground_residual_curve.py <bag> 400
+```
+
+若行走包在 6–9 m 的**有符号 p95** 明显低于 0.31/0.43 m，可按 TEB 轨道口径把
+`ground_tolerance_slope_per_m` 降到 0.02–0.03 再重跑判据 1；未测到行走包前维持 0.04。
