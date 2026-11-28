@@ -135,6 +135,22 @@ class ExplorationControl:
         probe = getattr(self._host, "_start_exploration_probe", None)
         return bool(probe and probe(now, pose))
 
+    def _goal_failure_evidence(self):
+        """只读诊断：探索目标失败事件附带的膨胀半径/来源与地图身份。
+
+        ``nav.last_goal_diagnosis`` 由共享规划在目标被拒时生成（含
+        ``inflation_radius_m``、``inflation_sources``、地图 hash/identity），
+        这里只透传并补上当时的 inflate_m / allow_unknown / map_revision；
+        不参与任何门禁、选点或停车决定。
+        """
+        host = self._host
+        diagnosis = getattr(host.nav, "last_goal_diagnosis", None)
+        return dict(
+            goal_diagnosis=(dict(diagnosis) if isinstance(diagnosis, dict) else None),
+            inflate_m=float(host.config.get("nav.inflate_m", 0.45)),
+            allow_unknown=bool(host.config.get("nav.allow_unknown", False)),
+            map_revision=getattr(host, "map_revision", None))
+
     def retry_blocked_frontier(self, now, pose, status):
         host = self._host
         goal = host._exploration_goal
@@ -414,7 +430,8 @@ class ExplorationControl:
                 self.state["blacklisted"] = int(
                     host.explorer.stats().get("blacklisted") or 0)
             host.add_event("warn", "exploration_goal",
-                           f"探索目标失败（{nav_state}），已拉黑该区域")
+                           f"探索目标失败（{nav_state}），已拉黑该区域",
+                           nav_state=nav_state, **self._goal_failure_evidence())
             if host._exploration_failures >= max_failures:
                 message = (f"连续 {host._exploration_failures} 次探索目标失败；"
                            "保持探索，短暂等待后重选其他前沿")
@@ -423,7 +440,8 @@ class ExplorationControl:
                 with host._lock:
                     self.state["consecutive_failures"] = 0
                 self.state["message"] = message
-                host.add_event("warn", "exploration_waiting", message)
+                host.add_event("warn", "exploration_waiting", message,
+                               **self._goal_failure_evidence())
         elif goal is not None and nav_state in ("cancelled", "idle"):
             # 目标被手动/安全原因取消，作废本次目标后重新选择
             host._exploration_goal = None
@@ -536,7 +554,8 @@ class ExplorationControl:
                     with host._lock:
                         self.state["consecutive_failures"] = 0
                     self.state["message"] = text
-                    host.add_event("warn", "exploration_waiting", text)
+                    host.add_event("warn", "exploration_waiting", text,
+                                   **self._goal_failure_evidence())
         host._refresh_exploration_preview(now)
 
     def _shared_frontier_tick(self, now, pose):
@@ -689,6 +708,11 @@ class ExplorationControl:
                 host._exploration_goal = None
                 if self._seek_new_view(now, pose):
                     return
+                host.add_event(
+                    "warn", "shared_frontier_goal_failed",
+                    "共享核心探索目标下发失败：%s" % message,
+                    goal=[round(float(selected[0]), 3), round(float(selected[1]), 3)],
+                    reason=str(message), **self._goal_failure_evidence())
                 if not host._defer_frontier_failure(selected, now):
                     host.explorer.core.suppress(selected, message, now)
 

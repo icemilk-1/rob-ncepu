@@ -86,6 +86,32 @@ def test_shared_blocked_start_retry_budget_is_bounded_across_map_revisions():
     assert transport.last_command==(0.,0.)
 
 
+def test_shared_frontier_goal_failure_event_carries_diagnosis(monkeypatch):
+    """共享核心目标下发失败也留下事件，并携带只读目标诊断与配置快照。"""
+    node,transport,world=make_shared()
+    assert node.start_exploration()[0]
+    now=time.monotonic()
+    node.tick(now)
+    node.nav.finish('cancelled','fixture')
+    node._exploration_goal=None
+    diagnosis={'role':'goal','status':'goal_blocked','inflation_radius_m':0.45,
+               'inflation_sources':{'unknown':{'cell':[7,7]}},
+               'map_data_sha256':'abc123'}
+    node.nav.last_goal_diagnosis=dict(diagnosis)
+    monkeypatch.setattr(node,'_submit_exploration_goal',
+                        lambda *args,**kwargs:(False,'shared_core:goal_blocked'))
+    node._shared_frontier_tick(now+1.0,node.map_pose())
+    failures=[event for event in node.events.recent(30)
+              if event['code']=='shared_frontier_goal_failed']
+    assert failures
+    detail=failures[-1]['detail']
+    assert detail['goal_diagnosis']==diagnosis
+    assert detail['inflate_m']==node.config.get('nav.inflate_m')==0.45
+    assert detail['allow_unknown'] is False
+    assert detail['map_revision']==node.map_revision
+    assert node.exploration_state['state']=='active'
+
+
 def test_shared_exploration_stops_on_localization_loss():
     node,transport,_=make_shared();assert node.start_exploration()[0];node.tick()
     base=time.monotonic()

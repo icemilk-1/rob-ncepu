@@ -235,6 +235,34 @@ def test_arrival_resets_exploration_failure_budget(
     assert node.exploration_state["goals_visited"] == 1
 
 
+def test_exploration_failure_event_carries_goal_diagnosis(
+        localized_node, monkeypatch, navigation_clock):
+    """探索目标失败事件携带只读诊断：目标膨胀原因 + inflate/未知区/地图版本。"""
+    node, transport = localized_node
+    targets = iter([(0.5, 0.0), (1.0, 0.0), (1.5, 0.0)])
+    monkeypatch.setattr(node.explorer, "next_goal", lambda *args: next(targets))
+    assert node.start_exploration()[0]
+    node.tick()
+    diagnosis = {"role": "goal", "status": "goal_blocked",
+                 "inflation_radius_m": 0.45,
+                 "inflation_sources": {"occupied": {"cell": [5, 5]}},
+                 "map_data_sha256": "abc123", "map_identity": "map"}
+    node.nav.last_goal_diagnosis = dict(diagnosis)
+    node.nav.finish("blocked", "blocked route")
+    navigation_clock(1.1)
+    refresh_robot(transport)
+    node.tick()
+    failures = [event for event in node.events.recent(30)
+                if event["code"] == "exploration_goal"
+                and event["message"].startswith("探索目标失败")]
+    assert failures
+    detail = failures[-1]["detail"]
+    assert detail["goal_diagnosis"] == diagnosis
+    assert detail["inflate_m"] == node.config.get("nav.inflate_m") == 0.45
+    assert detail["allow_unknown"] is False
+    assert detail["map_revision"] == node.map_revision
+
+
 def test_map_expiry_cancels_navigation_even_with_fresh_odometry(
         localized_node, navigation_clock):
     node, transport = localized_node
