@@ -102,6 +102,27 @@ int main() {
     assert(result.kinds.back() == Kind::Ground);
   }
 
+  // A low platform beside the robot: once the floor plane sits on the true
+  // floor, the 0.2-0.29 m platform top at close range must be an obstacle.
+  // (Keeping the platform top from becoming the plane itself is the second
+  // RANSAC pass in OctomapServer and needs a field/replay check.)
+  {
+    std::vector<Point> points = flat;
+    std::size_t tops = 0;
+    for (double x = 1.0; x <= 1.6 + 1e-9; x += 0.05) {
+      for (double y = -0.3; y <= 0.3 + 1e-9; y += 0.05) {
+        points.push_back(Point{x, y, 0.25});
+        ++tops;
+      }
+    }
+    const auto result = lite2_ground::classify(points, level, defaults);
+    std::size_t top_obstacles = 0;
+    for (std::size_t i = points.size() - tops; i < points.size(); ++i)
+      top_obstacles += result.kinds[i] == Kind::Obstacle ? 1 : 0;
+    std::cout << "platform_top: obstacles=" << top_obstacles << "/" << tops << "\n";
+    assert(top_obstacles == tops);
+  }
+
   // A near low obstacle stays an obstacle: 0.25 m tall box top at 2 m.
   {
     std::vector<Point> points = flat;

@@ -66,6 +66,10 @@
   `indoor_ground_rays=true`、`sensor_origin_frame=rslidar`；`/projected_map` 约 3.8 Hz 发布。
 - 部署前备份：`/home/ysc/airace_p6_onboard/backup_octomap_ground_band_pre_review_fixes_20261128.tar.gz`。
 - 回滚：解包该备份 → 按 §2 重建（带 jueying）→ 重启；或退回提交 `4e3773b` 的源码重建。
+- 仓库在 `aa224c3` 之后的提交只含离线测试与文档（平台顶纯测、记录更新），**未部署**；
+  机载二进制保持 `aa224c3`，直到下一次统一重启窗口按 §2 重建后再重新锚定。
+- 平台二次拟合（低层平面选择）是 PCL 侧逻辑，纯测只能覆盖“平面正确时平台顶判障碍”；
+  “贴身 0.2–0.3 m 平台不显示为可通行”需现场摆台或新录包验证。
 
 ## 2. 重建
 
