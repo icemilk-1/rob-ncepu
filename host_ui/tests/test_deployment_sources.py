@@ -61,6 +61,9 @@ def test_bridge_owns_single_control_session_and_services() -> None:
     assert "def heartbeat_loop" in source
     assert "control_session" in source
     assert "depth_fresh" in source
+    assert "depth_error" in source
+    assert "buff_size=8 * 1024 * 1024" in source
+    assert "tcp_nodelay=True" in source
     assert "def stop_session" in source
     assert "Close the firmware communication window before ROS" in source
     assert source.index("daemon_standby()") < source.index('rospy.init_node("airace_vendor_bridge")')

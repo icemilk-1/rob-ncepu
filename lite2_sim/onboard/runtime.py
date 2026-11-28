@@ -96,13 +96,13 @@ class OnboardNode(ControlNode):
         self._pending_plan = None
         self._planned_path = None
         self._planning_generation = 0
+        self._pending_goto_replan = None
         self._frontier_retry = FrontierRetry()
         self._exploration_probe = None
         self._last_probe_direction = 0
         self._probe_retry_at = 0.0
         self.control_socket = control_socket
         self.motion_output_enabled = control_socket is not None
-        self._local_nav_backend = LocalNavigationBackend()
         self._teb_nav_backend = TebSuggestionBackend()
         self.last_stop = {}
         # First-motion guards: (task_id, odometer_m) baseline captured at each
@@ -147,6 +147,11 @@ class OnboardNode(ControlNode):
         self._race_stationary_polls = 0
         self._race_finish_report = None
         super().__init__(config)
+        # Report TEB for real onboard execution. Shadow instances retain the
+        # host-compatible identity used by their offline evaluator.
+        if self.motion_output_enabled:
+            self.navigation_source_identity["controller"] = "teb"
+            self.navigation_source_identity["model_sha256"] = None
         self.nav.diagnose_start = True
         self.recorder = AsyncRecorder(self.recorder)
         target = ledger_path or config.get("onboard.ledger_path", "onboard_data/tasks.json")
@@ -264,6 +269,8 @@ class OnboardNode(ControlNode):
                 backend = TebSuggestionBackend()
                 self._teb_nav_backend = backend
             return backend
+        # Offline shadow evaluation has no ROS move_base process and does not
+        # send motion commands. Keep its evaluator separate from execute mode.
         backend = getattr(self, "_local_nav_backend", None)
         if backend is None:
             backend = LocalNavigationBackend()
@@ -1016,6 +1023,7 @@ class OnboardNode(ControlNode):
 
     def _halt(self, reason, task_state="paused", release_control=False):
         self._exploration_probe = None
+        self._pending_goto_replan = None
         source = getattr(self, "external_source", None)
         if source is not None:
             # 持续故障会让 tick 每拍重复进入 _halt（同一任务已按同一原因暂停）。
@@ -1608,6 +1616,63 @@ class OnboardNode(ControlNode):
             self._halt(message, "cancelled")
         return True, message
 
+    def _on_map_correction_replan(self, reason, grid):
+        """回环/关键帧重建更新地图身份时：立即取消旧路径与旧 TEB 目标，保持任务存活并在下一拍重规划。"""
+        with self._mission_lock:
+            self._planning_generation += 1
+            self._planned_path = None
+            self._exploration_probe = None
+            self._cancel_external_goal()
+            self.nav.cancel(reason)
+            self.safety.clear_nav()
+            self.add_event("info", "nav_cancel", reason)
+            self.add_event(
+                "warn", "map_correction_replan",
+                f"地图身份变化：{getattr(grid, 'map_identity', '')} "
+                f"rev={getattr(grid, 'content_revision', 0)}",
+            )
+            task = self.ledger.task()
+            if task and task["state"] == "running" and task["kind"] == "GOTO":
+                req = task.get("request") or {}
+                if "x" in req and "y" in req:
+                    self._pending_goto_replan = {
+                        "task_id": task["task_id"],
+                        "x": float(req["x"]),
+                        "y": float(req["y"]),
+                        "yaw_deg": req.get("yaw_deg"),
+                        "deadline_s": time.monotonic() + 3.0,
+                    }
+
+    def _tick_goto_map_replan(self, now, task, fault, link_status):
+        pending = getattr(self, "_pending_goto_replan", None)
+        if not pending:
+            return False
+        if not task or task["state"] != "running" or task["task_id"] != pending["task_id"]:
+            self._pending_goto_replan = None
+            return False
+        pose = self.map_pose(link_status)
+        if fault or pose is None or not self._navigation_map_ready(link_status):
+            if now <= pending["deadline_s"]:
+                return True
+            self._pending_goto_replan = None
+            return False
+        self._pending_goto_replan = None
+        ok, message = ControlNode._submit_goal(
+            self, pending["x"], pending["y"], pending["yaw_deg"], pose
+        )
+        if ok:
+            self.add_event(
+                "info", "map_correction_replanned",
+                f"已在回环校正后的新地图重新规划目标 ({pending['x']:.2f}, {pending['y']:.2f})",
+                goal_id=self._planner_goal_id,
+            )
+            return True
+        self.add_event(
+            "warn", "map_correction_replan_rejected",
+            f"回环校正后新地图无法到达原目标：{message}",
+        )
+        return False
+
     def set_operator(self, client_id):
         if not self.motion_output_enabled:
             return super().set_operator(client_id)
@@ -1744,15 +1809,16 @@ class OnboardNode(ControlNode):
             self._sync_rescue_navigation(task)
             task = self.ledger.task()
             if task and task["state"] == "running" and task["kind"] not in ("START", "RACE"):
-                state = self.nav.state
-                if state == "arrived":
-                    self.ledger.transition(task["task_id"], "succeeded", state)
-                    if self.motion_output_enabled:
-                        self._halt("goal_reached", "succeeded")
-                elif state in ("failed", "blocked", "stuck", "cancelled"):
-                    self.ledger.transition(task["task_id"], "failed", state)
-                    if self.motion_output_enabled:
-                        self._halt(state, "failed")
+                if not self._tick_goto_map_replan(now, task, fault, link_status):
+                    state = self.nav.state
+                    if state == "arrived":
+                        self.ledger.transition(task["task_id"], "succeeded", state)
+                        if self.motion_output_enabled:
+                            self._halt("goal_reached", "succeeded")
+                    elif state in ("failed", "blocked", "stuck", "cancelled"):
+                        self.ledger.transition(task["task_id"], "failed", state)
+                        if self.motion_output_enabled:
+                            self._halt(state, "failed")
             self._last_fault = fault
             self._note_motion_state(fault)
             self._tick_stagnation(now)
@@ -2303,7 +2369,11 @@ class OnboardNode(ControlNode):
         state = self._motion_state(self.ledger.task(), fault)
         if state != getattr(self, "_last_motion_state", None):
             self._last_motion_state = state
-            self.add_event("info", "motion_state", "运动状态：%s" % state,
+            label = (
+                "运动状态：%s（%s）" % (state, self._fault_message(fault))
+                if state == "DEGRADED" and fault else "运动状态：%s" % state
+            )
+            self.add_event("info", "motion_state", label,
                            state=state, fault=fault or "")
 
     def snapshot(self, now=None):

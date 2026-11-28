@@ -521,7 +521,7 @@ def bridge(control_socket_path=None):
                 control["stream_received"] = command[2]
 
     if onboard_lease is None:
-        rospy.Subscriber("/airace/cmd_vel", Twist, velocity, queue_size=1)
+        rospy.Subscriber("/airace/cmd_vel", Twist, velocity, queue_size=1, tcp_nodelay=True)
 
     def depth_heartbeat(message):
         with lock:
@@ -542,20 +542,26 @@ def bridge(control_socket_path=None):
         os.environ.get("AIRACE_OBSTACLE_TOPIC",
                        load_perception_config().get("obstacle_topic", "/airace/obstacles")),
     )
-    depth_input = {"last_stamp": None}
+    depth_input = {"last_stamp": None, "last_error": ""}
 
     def onboard_depth_received(message):
         with lock:
             try:
                 depth_input["last_stamp"], control["depth_time"] = onboard_depth_time(
                     message, rospy.Time.now().to_sec(), time.monotonic(), depth_input["last_stamp"])
-            except (ValueError, TypeError, AttributeError):
+                depth_input["last_error"] = ""
+            except (ValueError, TypeError, AttributeError) as error:
                 control["depth_time"] = 0.0
+                depth_input["last_error"] = str(error)
 
     if depth_topic:
-        rospy.Subscriber(depth_topic, Image, onboard_depth_received, queue_size=1)
+        # 424x240 16UC1 depth frames are ~203 KB; ROS1 rospy defaults to 64 KB
+        # buff_size which causes TCP receive backlog and false stale_depth.
+        rospy.Subscriber(depth_topic, Image, onboard_depth_received, queue_size=1,
+                         buff_size=8 * 1024 * 1024, tcp_nodelay=True)
     else:
-        rospy.Subscriber("/airace/depth_received", Float64, depth_heartbeat, queue_size=1)
+        rospy.Subscriber("/airace/depth_received", Float64, depth_heartbeat,
+                         queue_size=1, tcp_nodelay=True)
 
     def obstacles_received(message):
         # Same-host CLOCK_MONOTONIC event times and base_link only. Malformed,
@@ -570,7 +576,7 @@ def bridge(control_socket_path=None):
                 obstacles.update(observation=observation, error="",
                                  last_source_time=observation["received"])
 
-    rospy.Subscriber(obstacle_topic, String, obstacles_received, queue_size=1)
+    rospy.Subscriber(obstacle_topic, String, obstacles_received, queue_size=1, tcp_nodelay=True)
     rospy.Service("/airace/acquire", Trigger, acquire_service)
     rospy.Service("/airace/prepare", Trigger, prepare)
     rospy.Service("/airace/disarm", Trigger, disarm)
@@ -1041,6 +1047,7 @@ def bridge(control_socket_path=None):
                                                else round(depth_age, 3)),
                                   depth_fresh=(depth_age is not None
                                                and 0.0 <= depth_age <= DEPTH_TIMEOUT_S),
+                                  depth_error=depth_input.get("last_error", ""),
                                   depth_source=depth_topic or "/airace/depth_received",
                                   command_source="onboard_local" if onboard_lease is not None else "host_ros",
                                   stop_feedback=stop_snapshot,
@@ -1147,11 +1154,13 @@ class Inputs(object):
         depth_topic = os.environ.get(
             "AIRACE_ONBOARD_DEPTH_TOPIC",
             load_perception_config().get("depth_topic", "/camera/aligned_depth_to_color/image_raw"))
-        rospy.Subscriber("/airace/state", String, self.on_state, queue_size=1)
-        rospy.Subscriber(depth_topic, Image, self.on_depth, queue_size=1)
+        rospy.Subscriber("/airace/state", String, self.on_state, queue_size=1, tcp_nodelay=True)
+        rospy.Subscriber(depth_topic, Image, self.on_depth, queue_size=1,
+                         buff_size=8 * 1024 * 1024, tcp_nodelay=True)
         rospy.Subscriber("/camera/color/camera_info", CameraInfo,
-                         self.on_camera, queue_size=1)
-        rospy.Subscriber("/camera/color/image_raw", Image, self.on_color, queue_size=1)
+                         self.on_camera, queue_size=1, tcp_nodelay=True)
+        rospy.Subscriber("/camera/color/image_raw", Image, self.on_color, queue_size=1,
+                         buff_size=8 * 1024 * 1024, tcp_nodelay=True)
 
     def on_state(self, message):
         self.state = json.loads(message.data)

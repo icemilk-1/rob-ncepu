@@ -254,11 +254,16 @@ class RosIngress(object):
         self.navigation_status_pub = rospy.Publisher('/airace/onboard/status', String, queue_size=1, latch=True)
         self.navigation_path_pub = rospy.Publisher('/airace/onboard/path', Path, queue_size=1, latch=True)
         self.subscriptions = [
-            rospy.Subscriber('/airace/state', String, self.json_received, callback_args='state', queue_size=1),
-            rospy.Subscriber('/airace/execution', String, self.json_received, callback_args='execution', queue_size=1),
-            rospy.Subscriber('/airace/onboard/task', String, self.json_received, callback_args='task', queue_size=10),
-            rospy.Subscriber('/airace/onboard/heartbeat', String, self.json_received, callback_args='heartbeat', queue_size=1),
-            rospy.Subscriber('/rescue/detections', String, self.json_received, callback_args='detection', queue_size=1),
+            rospy.Subscriber('/airace/state', String, self.json_received, callback_args='state',
+                             queue_size=1, tcp_nodelay=True),
+            rospy.Subscriber('/airace/execution', String, self.json_received, callback_args='execution',
+                             queue_size=1, tcp_nodelay=True),
+            rospy.Subscriber('/airace/onboard/task', String, self.json_received, callback_args='task',
+                             queue_size=10, tcp_nodelay=True),
+            rospy.Subscriber('/airace/onboard/heartbeat', String, self.json_received, callback_args='heartbeat',
+                             queue_size=1, tcp_nodelay=True),
+            rospy.Subscriber('/rescue/detections', String, self.json_received, callback_args='detection',
+                             queue_size=1, tcp_nodelay=True),
             rospy.Subscriber(args.map_topic, OccupancyGrid, self.map_received, queue_size=1,
                              buff_size=8*1024*1024, tcp_nodelay=True),
             rospy.Subscriber(args.lidar_topic, PointCloud2, self.cloud_received, queue_size=1,
