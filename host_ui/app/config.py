@@ -291,6 +291,13 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
     nav["collision_horizon_s"] = _clamp(
         _number(nav.get("collision_horizon_s"), 2.0), 0.5, 4.0)
     nav["inflate_m"] = _clamp(_number(nav.get("inflate_m"), 0.45), 0.0, 1.00)
+    if nav["inflate_m"] < 0.372:
+        # 机身 0.60×0.44 m 的外接半径 sqrt(0.30²+0.22²)=0.372 m；低于它时
+        # 只有纵/横轴方向有余量。钳制不改值，只把风险写进告警。
+        warnings.append(
+            "nav.inflate_m=%.3f 低于 Lite2 机身外接半径 0.372 m，"
+            "必须依赖 TEB footprint + 障碍门禁 + 低速验收，"
+            "不得视为碰撞保护已覆盖" % nav["inflate_m"])
     nav["enabled"] = bool(nav.get("enabled", True))
     nav["allow_unknown"] = bool(nav.get("allow_unknown", False))
     nav["goal_snap_radius_m"] = _clamp(
