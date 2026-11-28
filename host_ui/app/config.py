@@ -92,6 +92,10 @@ DEFAULTS: dict[str, Any] = {
         "result_actionable_s": 0.0,
         # 目标启动宽限（0=自动 max(6.0, 连接宽限)）：外部规划器收目标后首帧可能延迟数秒。
         "goal_grace_s": 0.0,
+        # 到点完成宽限（0=自动 min(2.0, max(1.0, 3×stale_s))）：TEB 到点正常停发
+        # 速度后，动作 result 可能晚于终态 status 到达；宽限内回零等待结果，
+        # 不判 teb_suggestion_stale；超过宽限仍无 result 才停车并暂停。
+        "result_grace_s": 0.0,
         # 停滞诊断（只记录事件，不参与门禁）：TEB 持续给出非零建议但实测位移
         # 低于阈值达到该时长时，记录一次建议→安全裁决→桥下发→实测位姿链。
         "stagnation_s": 5.0,
@@ -314,6 +318,9 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
         # 目标启动宽限：0 = 自动（PlannerSuggestion 内默认 max(6.0, grace_s)）。
         motion["goal_grace_s"] = _clamp(
             _number(motion.get("goal_grace_s"), 0.0), 0.0, 10.0)
+        # 到点完成宽限：0 = 自动（PlannerSuggestion 内默认 min(2.0, max(1.0, 3×stale_s))）。
+        motion["result_grace_s"] = _clamp(
+            _number(motion.get("result_grace_s"), 0.0), 0.0, 10.0)
         motion["stagnation_s"] = _clamp(
             _number(motion.get("stagnation_s"), 5.0), 0.0, 60.0)
         motion["stagnation_disp_m"] = _clamp(

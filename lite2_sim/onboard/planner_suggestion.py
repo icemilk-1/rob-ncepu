@@ -24,6 +24,9 @@ from uuid import uuid4
 #: 避免 cancel_requested 等良性事件在故障抑制窗口里冲掉待处理的拒绝。
 RESULT_GATE_STATUSES = ("goal_rejected", "action_server_unavailable", "goal_handler_error")
 GOAL_FAILURE_STATUSES = ("STATUS_ABORTED", "STATUS_REJECTED", "STATUS_LOST", "STATUS_PREEMPTED", "STATUS_RECALLED")
+#: 到点终态（会武装完成宽限，等待动作 result）。CANCELLED 是主动取消，不在此列。
+TERMINAL_STATUSES = ("STATUS_SUCCEEDED", "STATUS_ABORTED", "STATUS_REJECTED",
+                     "STATUS_PREEMPTED", "STATUS_RECALLED", "STATUS_LOST")
 
 
 def validate_command(message, last_seq, max_linear_m_s, max_angular_rad_s,
@@ -56,7 +59,8 @@ class PlannerSuggestion:
     def __init__(self, socket_path, max_linear_m_s=1.0, max_reverse_m_s=None,
                  max_angular_rad_s=1.0, stale_s=0.3, fresh_s=0.2,
                  silence_reconnect_s=None, goal_grace_s=None,
-                 connector=None, monotonic=None, require_goal_id=False):
+                 connector=None, monotonic=None, require_goal_id=False,
+                 result_grace_s=None):
         self.socket_path = str(socket_path)
         # 可注入时钟：生产用 time.monotonic，测试注入假时钟后可确定性推进，
         # 避免依赖真实 sleep 或伪造内部状态（2026-11-22 测试约定）。
@@ -88,10 +92,18 @@ class PlannerSuggestion:
         self.goal_grace_s = (max(0.0, float(goal_grace_s))
                              if goal_grace_s is not None
                              else max(6.0, self.grace_s))
+        # 到点完成宽限：TEB 正常停车后会先出现终态 status、动作 result 晚到。
+        # 宽限内 poll() 返回"等待结果"的零建议（不判 stale），result 一到即收口。
+        # 0/None = 自动：min(2.0, max(1.0, 3×stale_s))。
+        grace_cfg = float(result_grace_s or 0.0)
+        self.result_grace_s = (grace_cfg if grace_cfg > 0.0
+                               else min(2.0, max(1.0, 3.0 * self.stale_s)))
         self._require_goal_id = require_goal_id
         self._goal_id = None
         self._goal_sent_at = 0.0
         self._goal_grace_until = 0.0
+        self._result_grace_until = 0.0
+        self._result_arrived = False
         self._connected_at = 0.0
         self._last_rx_monotonic = 0.0
         self._active = False
@@ -292,20 +304,33 @@ class PlannerSuggestion:
                      "state": str(message.get("state") or ""),
                      "age_s": message.get("age_s"),
                      "cmd_frames": message.get("cmd_frames"),
+                     "cmd_vel_age_s": message.get("cmd_vel_age_s"),
+                     "goal_age_s": message.get("goal_age_s"),
+                     "final": message.get("final"),
                      "stamp_monotonic": self._monotonic()}
             with self._lock:
                 if self._require_goal_id and (
                         self._goal_id is None
                         or message.get("goal_id") != self._goal_id):
                     return
-                # 适配器状态只作诊断，不参与看门狗或门禁。
+                # 适配器状态只作诊断，不参与看门狗或门禁；唯一的例外是
+                # 到点终态武装"完成宽限"（只放宽 result 的等待，不放宽速度）。
                 self._last_status = entry
+                frames = entry["cmd_frames"]
+                if (entry["state"] in TERMINAL_STATUSES
+                        and not self._result_arrived
+                        and isinstance(frames, (int, float))
+                        and not isinstance(frames, bool) and frames > 0):
+                    self._result_grace_until = self._monotonic() + self.result_grace_s
         elif kind == "result":
             entry = {"status": str(message.get("status") or ""),
                      "stamp_monotonic": self._monotonic()}
             with self._lock:
                 if self._require_goal_id and (self._goal_id is None or message.get("goal_id") != self._goal_id):
                     return
+                # result 已到：完成宽限立即收口，晚到的终态 status 不得重新武装。
+                self._result_arrived = True
+                self._result_grace_until = 0.0
                 if self._require_goal_id:
                     entry["goal_id"] = self._goal_id
                     self._received_monotonic = 0.0
@@ -353,6 +378,9 @@ class PlannerSuggestion:
         if yaw is not None:
             payload["yaw"] = float(yaw)
         with self._lock:
+            # 新目标：清空上一个目标的完成宽限与 result 标记。
+            self._result_grace_until = 0.0
+            self._result_arrived = False
             if self._require_goal_id:
                 self._goal_id = payload["goal_id"] = goal_id or uuid4().hex
                 self._received_monotonic = 0.0
@@ -379,6 +407,8 @@ class PlannerSuggestion:
 
     def cancel(self) -> bool:
         with self._lock:
+            self._result_grace_until = 0.0
+            self._result_arrived = False
             if self._require_goal_id:
                 self._goal_id = None
                 self._result = self._last_result = None
@@ -400,6 +430,10 @@ class PlannerSuggestion:
         stale（外部规划器启动期本来还没有新帧）。**本目标首帧一旦被接受，宽限
         立即结束**——此后无新建议仍按原语义快速回零并交给调用方判 stale，
         不允许宽限掩盖运动期外部规划器停发。
+
+        到点完成宽限（终态 status 已到、动作 result 未到）内同样只输出零
+        建议，但带 ``result_waiting=True``；宽限过期仍无 result 才返回 None
+        （交给调用方判 stale/暂停）。
         """
         with self._lock:
             now = self._monotonic()
@@ -412,17 +446,29 @@ class PlannerSuggestion:
                     return {"linear": self._linear, "angular": self._angular,
                             "age_s": age}
                 if now >= self._goal_grace_until:
+                    if now < self._result_grace_until:
+                        return self._result_waiting(age)
                     return None
                 # 宽限内但尚无本目标的新鲜帧：继续只发零建议。
             if now < self._goal_grace_until:
                 return {"linear": 0.0, "angular": 0.0, "waiting": True,
                         "goal_waiting": True,
                         "age_s": round(max(0.0, now - self._goal_sent_at), 3)}
+            if now < self._result_grace_until:
+                return self._result_waiting(None)
             if (self._connected_at > 0.0
                     and now - self._connected_at <= self.grace_s):
                 return {"linear": 0.0, "angular": 0.0, "waiting": True,
                         "age_s": now - self._connected_at}
             return None
+
+    def _result_waiting(self, age):
+        """Zero suggestion for the completion grace; never a velocity."""
+        if age is None:
+            age = self._monotonic() - self._goal_sent_at
+        return {"linear": 0.0, "angular": 0.0, "waiting": True,
+                "result_waiting": True,
+                "age_s": round(max(0.0, age), 3)}
 
     def take_result(self):
         with self._lock:
@@ -460,6 +506,8 @@ class PlannerSuggestion:
         """Drop a pending action result (new goal / halt)：防止跨目标残留。"""
         with self._lock:
             self._result = None
+            self._result_grace_until = 0.0
+            self._result_arrived = False
 
     def take_notes(self):
         """Return and clear non-gate result notes (observability only)."""
@@ -490,6 +538,10 @@ class PlannerSuggestion:
                 "last_error": self._last_error,
                 "result": dict(self._last_result) if self._last_result else None,
                 "result_pending": self._result is not None,
+                # >0 表示到点终态已到、正在完成宽限内等待动作 result。
+                "result_grace_remaining_s": round(
+                    max(0.0, self._result_grace_until - now), 3),
+                "result_arrived": self._result_arrived,
                 "linear_m_s": self._linear,
                 "angular_rad_s": self._angular,
                 "waiting": bool(self._goal_grace_until > now),

@@ -480,3 +480,122 @@ def test_replaced_goal_ignores_delayed_velocity_and_result():
         assert result["goal_id"] == current and result["status"] == "STATUS_ABORTED"
     finally:
         adapter.close()
+
+
+# ---------------------------------------------------------------- 到点完成宽限
+def _goal_adapter(clock, result_grace_s=None, **kwargs):
+    fake = FakeSocket()
+    kwargs.setdefault("stale_s", 0.3)
+    kwargs.setdefault("fresh_s", 0.2)
+    adapter = PlannerSuggestion("/tmp/planner-test.sock", require_goal_id=True,
+                                connector=lambda timeout: fake, monotonic=clock,
+                                result_grace_s=result_grace_s, **kwargs)
+    return adapter, fake
+
+
+def test_result_grace_auto_and_explicit_configuration():
+    clock = FakeClock()
+    # 0/None = 自动 min(2.0, max(1.0, 3×stale_s))：stale 0.3 → 1.0。
+    adapter, _ = _goal_adapter(clock)
+    assert adapter.result_grace_s == pytest.approx(1.0)
+    adapter.close()
+    clock = FakeClock()
+    adapter, _ = _goal_adapter(clock, result_grace_s=0.4)
+    assert adapter.result_grace_s == pytest.approx(0.4)
+    adapter.close()
+    clock = FakeClock()
+    adapter, _ = _goal_adapter(clock, stale_s=1.0)
+    assert adapter.result_grace_s == pytest.approx(2.0)  # 3×1.0 钳到上限
+    adapter.close()
+
+
+def test_terminal_status_arms_result_grace_and_waits_for_result():
+    clock = FakeClock()
+    adapter, fake = _goal_adapter(clock)
+    try:
+        assert adapter.connect()
+        assert adapter.send_goal(1.0, 0.0, goal_id="g1")
+        fake.push({"type": "cmd_vel", "seq": 1, "linear": 0.3,
+                   "angular": 0.0, "goal_id": "g1"})
+        assert wait_for(lambda: (adapter.poll() or {}).get("linear") == 0.3)
+        clock.advance(0.5)  # 终态 status 晚于最后一帧 0.5 s 才到
+        adapter._handle_line(json.dumps({
+            "type": "status", "state": "STATUS_SUCCEEDED", "age_s": 3.0,
+            "cmd_frames": 6, "cmd_vel_age_s": 0.5, "goal_age_s": 3.0,
+            "final": True, "goal_id": "g1"}).encode())
+        assert adapter.status()["last_status"]["cmd_vel_age_s"] == 0.5
+        suggestion = adapter.poll()
+        assert suggestion["waiting"] is True
+        assert suggestion["result_waiting"] is True
+        assert suggestion["linear"] == 0.0 and suggestion["angular"] == 0.0
+        assert adapter.status()["result_grace_remaining_s"] > 0.0
+        fake.push({"type": "result", "status": "STATUS_SUCCEEDED",
+                   "goal_id": "g1"})
+        assert wait_for(lambda: adapter.status()["result_arrived"] is True)
+        assert adapter.status()["result_grace_remaining_s"] == 0.0
+        clock.advance(6.0)  # 连接宽限也早已过去
+        assert adapter.poll() is None
+    finally:
+        adapter.close()
+
+
+def test_terminal_status_without_frames_does_not_arm_grace():
+    clock = FakeClock()
+    adapter, _ = _goal_adapter(clock)
+    try:
+        assert adapter.connect()
+        assert adapter.send_goal(1.0, 0.0, goal_id="g1")
+        adapter._handle_line(json.dumps({
+            "type": "status", "state": "STATUS_SUCCEEDED",
+            "cmd_frames": 0, "cmd_vel_age_s": 0.0,
+            "goal_id": "g1"}).encode())
+        assert adapter.status()["result_grace_remaining_s"] == 0.0
+        assert "result_waiting" not in adapter.poll()
+    finally:
+        adapter.close()
+
+
+def test_result_grace_expires_without_result():
+    clock = FakeClock()
+    adapter, fake = _goal_adapter(clock)
+    try:
+        assert adapter.connect()
+        assert adapter.send_goal(1.0, 0.0, goal_id="g1")
+        fake.push({"type": "cmd_vel", "seq": 1, "linear": 0.3,
+                   "angular": 0.0, "goal_id": "g1"})
+        assert wait_for(lambda: (adapter.poll() or {}).get("linear") == 0.3)
+        adapter._handle_line(json.dumps({
+            "type": "status", "state": "STATUS_ABORTED", "cmd_frames": 2,
+            "cmd_vel_age_s": 0.1, "goal_id": "g1"}).encode())
+        clock.advance(adapter.result_grace_s + 0.1)  # 宽限到期仍无 result
+        assert adapter.poll() is None
+        assert adapter.status()["result_grace_remaining_s"] == 0.0
+    finally:
+        adapter.close()
+
+
+def test_late_terminal_status_after_result_cannot_rearm_grace():
+    clock = FakeClock()
+    adapter, fake = _goal_adapter(clock)
+    try:
+        assert adapter.connect()
+        assert adapter.send_goal(1.0, 0.0, goal_id="g1")
+        fake.push({"type": "cmd_vel", "seq": 1, "linear": 0.3,
+                   "angular": 0.0, "goal_id": "g1"})
+        assert wait_for(lambda: (adapter.poll() or {}).get("linear") == 0.3)
+        adapter._handle_line(json.dumps({
+            "type": "status", "state": "STATUS_SUCCEEDED", "cmd_frames": 3,
+            "cmd_vel_age_s": 0.1, "goal_id": "g1"}).encode())
+        adapter._handle_line(json.dumps({
+            "type": "result", "status": "STATUS_SUCCEEDED",
+            "goal_id": "g1"}).encode())
+        assert wait_for(lambda: adapter.status()["result_arrived"] is True)
+        clock.advance(0.2)
+        adapter._handle_line(json.dumps({
+            "type": "status", "state": "STATUS_SUCCEEDED", "cmd_frames": 3,
+            "cmd_vel_age_s": 0.3, "goal_id": "g1"}).encode())
+        assert adapter.status()["result_grace_remaining_s"] == 0.0
+        clock.advance(6.0)
+        assert "result_waiting" not in (adapter.poll() or {})
+    finally:
+        adapter.close()

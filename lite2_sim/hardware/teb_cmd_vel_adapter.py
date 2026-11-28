@@ -507,7 +507,7 @@ def main(argv=None):
     goal_meta = {"goal_id": None, "sent_at": 0.0, "cmd_frames": 0,
                  "last_twist_at": 0.0}
 
-    def publish_status(state, meta=None):
+    def publish_status(state, meta=None, final=None):
         with goal_lock:
             meta = dict(goal_meta) if meta is None else dict(meta)
         if meta.get("goal_id") is None:
@@ -520,7 +520,8 @@ def main(argv=None):
                             age_s=age,
                             cmd_frames=meta.get("cmd_frames", 0),
                             cmd_vel_age_s=adapter.core.status()["cmd_vel_age_s"],
-                            goal_age_s=age)
+                            goal_age_s=age,
+                            final=final)
 
     def clear_velocity_subscription():
         if subscriber[0] is not None:
@@ -560,11 +561,12 @@ def main(argv=None):
                                  last_twist_at=0.0)
                 clear_velocity_subscription()
         name = goal_status_name(state)
-        if current:
-            publish_status(name, meta=meta)
-        # Always report the result for the goal it belongs to; the runtime
-        # filters old goal_id values and never lets them cancel a newer goal.
+        # 先 result 后终态 status：运行时按终态 status 武装完成宽限，
+        # result 必须已在线上，否则宽限窗内仍会先看到"无结果"。
+        # 只为该 result 所属的 goal 报告；旧 goal_id 由运行时过滤。
         holder["adapter"].send_result(name, goal_id)
+        if current:
+            publish_status(name, meta=meta, final=True)
 
     def ensure_client():
         client = holder["client"]
@@ -625,7 +627,7 @@ def main(argv=None):
                              last_twist_at=0.0)
             clear_velocity_subscription()
         if meta.get("goal_id") is not None:
-            publish_status("CANCELLED", meta=meta)
+            publish_status("CANCELLED", meta=meta, final=True)
         client = holder["client"]
         if client is not None:
             client.cancel_goal()

@@ -113,6 +113,7 @@ class OnboardNode(ControlNode):
         self.external_source = None
         self._external_stale = False
         self._planner_goal_id = None
+        self._teb_completing_goal_id = None
         self._external_detail = ""
         # TEB 诊断：等待首帧事件与停滞链（只读，不参与门禁）。
         self._waiting_reported = None
@@ -295,11 +296,34 @@ class OnboardNode(ControlNode):
             return
         self._waiting_reported = goal_id
         source = getattr(self, "external_source", None)
+        if suggestion.get("result_waiting"):
+            # 到点终态已到、动作 result 未到：这是完成宽限，不是"无建议"。
+            status = source.status() if source is not None else {}
+            self.add_event(
+                "info", "teb_result_grace",
+                "TEB 到点停发速度建议，完成宽限内等待动作结果（已 %.1f s）" % age,
+                goal_id=goal_id, age_s=round(age, 3),
+                result_grace_remaining_s=status.get("result_grace_remaining_s"),
+                adapter=status.get("last_status"))
+            return
         self.add_event(
             "warn", "teb_goal_waiting",
             "TEB 已接收目标但 %.1f s 未发布速度建议（仍在目标启动宽限内）" % age,
             goal_id=goal_id, age_s=round(age, 3),
             adapter=(source.status().get("last_status") if source is not None else None))
+
+    def _note_teb_completing(self, goal_id, state=None, cmd_frames=None,
+                             cmd_vel_age_s=None):
+        """Record (once per goal) that TEB reached a stop-settle completion wait."""
+        if goal_id is None or self._teb_completing_goal_id == goal_id:
+            return
+        self._teb_completing_goal_id = goal_id
+        self.add_event(
+            "info", "teb_stop_settle",
+            "TEB 到点后正常停发速度建议：完成宽限内回零等待动作结果",
+            goal_id=goal_id, state=state, cmd_frames=cmd_frames,
+            cmd_vel_age_s=(None if cmd_vel_age_s is None
+                           else round(float(cmd_vel_age_s), 3)))
 
     def _external_active(self):
         if self.external_source is None or not self.motion_output_enabled:
@@ -345,7 +369,10 @@ class OnboardNode(ControlNode):
             stale_s=stale,
             fresh_s=fresh,
             silence_reconnect_s=silence_cfg or None,
-            goal_grace_s=(float(options.get("goal_grace_s", 0) or 0) or None))
+            goal_grace_s=(float(options.get("goal_grace_s", 0) or 0) or None),
+            # 到点完成宽限（0=自动 min(2, max(1, 3×stale))）：终态 status 已到、
+            # 动作 result 未到时回零等待，不判 stale。goal_grace_s 语义不变。
+            result_grace_s=float(options.get("result_grace_s", 0) or 0))
         source.connect(timeout=0.3)  # 失败不致命：ControlNode.tick 每拍 ensure_connected（1 s 节流）负责重连
         self.external_source = source
         self._motion_source_name = source_name
@@ -555,13 +582,17 @@ class OnboardNode(ControlNode):
                 self._external_detail = (
                     "%s 速度建议超过 fresh %.2f s（stale %.2f s）未更新，停车并暂停任务"
                     % (label, fresh, stale))
-                adapter = (source.status().get("last_status")
-                           if source is not None else None) or {}
+                status = source.status() if source is not None else {}
+                adapter = status.get("last_status") or {}
                 if adapter:
                     self._external_detail += (
                         "；适配器 state=%s cmd_frames=%s age=%.1fs"
                         % (adapter.get("state"), adapter.get("cmd_frames"),
                            float(adapter.get("age_s") or 0.0)))
+                self._external_detail += (
+                    "；cmd_vel_age_s=%s result_grace_remaining_s=%s"
+                    % (adapter.get("cmd_vel_age_s"),
+                       status.get("result_grace_remaining_s")))
                 return "%s_suggestion_stale" % source_name
         return self._first_motion_runtime_fault(now)
 
@@ -1416,12 +1447,14 @@ class OnboardNode(ControlNode):
     def _cancel_external_goal(self):
         self._planner_goal_id = None
         self._external_stale = False
+        self._teb_completing_goal_id = None
         source = self.external_source
         if source is not None:
             source.cancel()
             source.discard_result()
 
     def _finish_goal_submission(self, x, y, yaw_deg, accepted):
+        self._teb_completing_goal_id = None
         ok, message = accepted
         if not ok:
             return accepted
@@ -2211,6 +2244,9 @@ class OnboardNode(ControlNode):
                      goal_id=source_status.get("goal_id"),
                      last_goal_age_s=source_status.get("last_goal_age_s"),
                      waiting=source_status.get("waiting"),
+                     result_pending=source_status.get("result_pending"),
+                     result_grace_remaining_s=source_status.get(
+                         "result_grace_remaining_s"),
                      adapter=source_status.get("last_status")),
             stop_confirmed=bool(stop.get("sdk_stop_confirmed")),
             zero_reason=decision.zero_reason or candidate.get("zero_reason") or "",

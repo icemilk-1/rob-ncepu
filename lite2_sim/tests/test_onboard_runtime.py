@@ -1830,3 +1830,25 @@ def test_exploration_probe_uses_clear_ground_and_stops_on_map_change(tmp_path, m
         assert not node._start_exploration_probe(now + 2, pose)
     finally:
         node.shutdown()
+
+
+def test_teb_completing_note_once_per_goal_and_reset_by_cancel(tmp_path):
+    """完成宽限事件每目标只记一次；取消目标时清除完成状态。"""
+    node = prepared_node(tmp_path)
+    try:
+        node.external_source = FakeSource()
+        node._planner_goal_id = "goal-1"
+        node._note_teb_completing("goal-1", state="STATUS_ACTIVE",
+                                  cmd_frames=2, cmd_vel_age_s=0.2)
+        node._note_teb_completing("goal-1", state="STATUS_ACTIVE",
+                                  cmd_frames=3, cmd_vel_age_s=0.3)
+        events = [event for event in node.events.recent(50)
+                  if event["code"] == "teb_stop_settle"]
+        assert len(events) == 1
+        assert events[0]["detail"]["cmd_frames"] == 2
+        assert events[0]["detail"]["cmd_vel_age_s"] == 0.2
+        assert node._teb_completing_goal_id == "goal-1"
+        node._cancel_external_goal()
+        assert node._teb_completing_goal_id is None
+    finally:
+        node.shutdown()

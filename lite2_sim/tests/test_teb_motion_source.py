@@ -453,3 +453,159 @@ def test_snapshot_reports_teb_backend_and_frontier_selector(tmp_path):
         assert snap["planner_feedback"]["backend"] == "teb"
     finally:
         node.shutdown()
+
+
+# ------------------------------------------------- 到点完成宽限（result grace）
+def test_late_terminal_status_holds_zero_then_arrives(tmp_path):
+    """终态 status 在到点后 0.5 s 才到：不暂停，随后 result 正常收口为 arrived。"""
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        goal = node._planner_goal_id
+        source = node.external_source
+        source.fresh = False
+        source.status_data = dict(
+            goal_id=goal, age_s=0.25, result_pending=False,
+            result_grace_remaining_s=0.5,
+            last_status=dict(state="STATUS_SUCCEEDED", cmd_frames=3,
+                             cmd_vel_age_s=0.1, goal_id=goal, final=True))
+        refresh(node)
+        node.tick()
+        assert node.ledger.task()["state"] == "running"
+        assert node.safety.last_decision.linear_m_s == 0.0
+        assert any(event["code"] == "teb_stop_settle"
+                   for event in node.events.recent(20))
+        source.result = dict(status="STATUS_SUCCEEDED", goal_id=goal,
+                             stamp_monotonic=time.monotonic())
+        refresh(node)
+        node.tick()
+        assert node.ledger.task("task-teb")["state"] == "succeeded"
+    finally:
+        node.shutdown()
+
+
+def test_completion_status_without_frames_still_stale(tmp_path):
+    """cmd_frames=0：不是到点正常停发，仍按 teb_suggestion_stale 停车。"""
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        source = node.external_source
+        source.fresh = False
+        source.status_data = dict(
+            goal_id=node._planner_goal_id, age_s=0.2,
+            last_status=dict(state="STATUS_SUCCEEDED", cmd_frames=0,
+                             cmd_vel_age_s=0.05))
+        refresh(node)
+        node.tick()
+        assert not any(event["code"] == "teb_stop_settle"
+                       for event in node.events.recent(20))
+        refresh(node)
+        node.tick()
+        task = node.ledger.task("task-teb")
+        assert task["state"] == "paused"
+        assert task["result"] == "teb_suggestion_stale"
+    finally:
+        node.shutdown()
+
+
+def test_active_inside_completion_grace_holds_zero_without_stale(tmp_path):
+    """适配器 ACTIVE、cmd_frames>0、source age 在宽限内：回零等待，不置 stale。"""
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        source = node.external_source
+        source.fresh = False
+        source.status_data = dict(
+            goal_id=node._planner_goal_id, age_s=0.15,
+            last_status=dict(state="ACTIVE", cmd_frames=2,
+                             cmd_vel_age_s=0.15))
+        refresh(node)
+        node.tick()
+        assert node.ledger.task()["state"] == "running"
+        assert node.safety.last_decision.linear_m_s == 0.0
+        assert node._external_stale is False
+        assert any(event["code"] == "teb_stop_settle"
+                   for event in node.events.recent(20))
+    finally:
+        node.shutdown()
+
+
+def test_completion_grace_timeout_reports_event_then_pauses(tmp_path):
+    """cmd_frames>0 但超过完成宽限仍无 result：记超时事件，再按 stale 停车。"""
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        goal = node._planner_goal_id
+        source = node.external_source
+        source.fresh = False
+        source.status_data = dict(
+            goal_id=goal, age_s=0.4,
+            last_status=dict(state="STATUS_ACTIVE", cmd_frames=2,
+                             cmd_vel_age_s=0.4))
+        refresh(node)
+        node.tick()  # 宽限内：回零等待
+        assert node.ledger.task()["state"] == "running"
+        assert node._teb_completing_goal_id == goal
+        source.status_data.update(age_s=5.0, last_status=dict(
+            state="STATUS_ACTIVE", cmd_frames=2, cmd_vel_age_s=5.0))
+        refresh(node)
+        node.tick()  # 宽限到期仍无 result
+        assert any(event["code"] == "teb_completion_timeout"
+                   for event in node.events.recent(20))
+        assert node._teb_completing_goal_id is None
+        refresh(node)
+        node.tick()
+        task = node.ledger.task("task-teb")
+        assert task["state"] == "paused"
+        assert task["result"] == "teb_suggestion_stale"
+    finally:
+        node.shutdown()
+
+
+def test_backend_settle_reads_status_without_consuming_result(tmp_path):
+    """settle 判定只读 status()；破坏性 take 只能发生在主 tick 路径。"""
+    from lite2_sim.onboard.teb_backend import TebSuggestionBackend, result_grace_s
+
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        source = node.external_source
+        source.fresh = False
+        source.result = dict(status="STATUS_SUCCEEDED",
+                             stamp_monotonic=time.monotonic())
+        source.status_data = dict(
+            result_pending=True, goal_id=node._planner_goal_id,
+            last_status=dict(state="STATUS_SUCCEEDED", cmd_frames=3,
+                             cmd_vel_age_s=0.2))
+        assert result_grace_s(source) == pytest.approx(1.0)  # 3×0.3 钳到下限
+        backend = TebSuggestionBackend()
+        settle = backend._stop_settle(node)
+        assert settle is not None
+        assert settle["state"] == "STATUS_SUCCEEDED"
+        assert source.result is not None  # 未被消费
+        assert node.ledger.task()["state"] == "running"
+    finally:
+        node.shutdown()
+
+
+def test_stale_detail_includes_cmd_vel_age_and_result_grace(tmp_path):
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        goal = node._planner_goal_id
+        source = node.external_source
+        source.fresh = False
+        source.status_data = dict(
+            goal_id=goal, age_s=2.0, result_grace_remaining_s=0.0,
+            last_status=dict(state="STATUS_ACTIVE", cmd_frames=3,
+                             cmd_vel_age_s=2.0))
+        refresh(node)
+        node.tick()
+        refresh(node)
+        node.tick()
+        assert node.ledger.task("task-teb")["result"] == "teb_suggestion_stale"
+        detail = node._fault_detail("teb_suggestion_stale") or ""
+        assert "cmd_vel_age_s=2.0" in detail
+        assert "result_grace_remaining_s=0.0" in detail
+    finally:
+        node.shutdown()

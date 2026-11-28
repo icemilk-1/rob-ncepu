@@ -70,6 +70,7 @@
     "silence_reconnect_s": 0.0,
     "result_actionable_s": 0.0,
     "goal_grace_s": 0.0,
+    "result_grace_s": 1.0,
     "stagnation_s": 5.0,
     "stagnation_disp_m": 0.05,
     "stagnation_stop_s": 15.0

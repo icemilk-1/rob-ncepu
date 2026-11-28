@@ -113,3 +113,17 @@ def test_motion_state_event_emitted_on_transition(tmp_path):
     codes = [event["code"] for event in node.events.recent(50)]
     assert "motion_state" in codes
     assert node._last_motion_state == "RUNNING"
+
+
+def test_feedback_reports_result_grace_fields(tmp_path):
+    """teb 反馈块暴露只读的完成宽限字段（result_pending/剩余宽限/cmd_vel 年龄）。"""
+    node = prepared(tmp_path)
+    node.external_source.status_data = dict(
+        result_pending=True, result_grace_remaining_s=0.4,
+        last_status=dict(state="STATUS_SUCCEEDED", cmd_frames=2,
+                         cmd_vel_age_s=0.12))
+    teb = node.snapshot()["planner_feedback"]["teb"]
+    assert teb["result_pending"] is True
+    assert teb["result_grace_remaining_s"] == 0.4
+    assert teb["adapter"]["cmd_vel_age_s"] == 0.12
+    assert teb["adapter"]["state"] == "STATUS_SUCCEEDED"
