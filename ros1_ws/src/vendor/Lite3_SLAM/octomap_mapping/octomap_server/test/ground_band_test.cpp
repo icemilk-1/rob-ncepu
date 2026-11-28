@@ -1,5 +1,5 @@
 // Offline geometry test for the range-adaptive ground band.
-// Build: g++ -std=c++14 -O2 ground_band_test.cpp -o ground_band_test
+// Build (from the package root): g++ -std=c++11 -O2 -Iinclude test/ground_band_test.cpp -o ground_band_test
 #include "octomap_server/ground_band.hpp"
 #include <cassert>
 #include <cmath>

@@ -204,3 +204,25 @@ def test_octomap_ground_split_uses_the_tested_band_header():
     test_source = (GROUND_BAND_HEADER.parents[2] / "test/ground_band_test.cpp").read_text(
         encoding="utf-8")
     assert "sweep_wave" in test_source and "far_wall" in test_source
+
+
+def test_ground_band_cpp_unit_runs_when_a_compiler_is_available(tmp_path):
+    """Compile and run the pure geometry test instead of only grepping it.
+
+    Linux CI has g++; Windows host-test runs skip. The package build itself
+    never compiles test/, so this is the only gate on ground_band.hpp.
+    """
+    import shutil
+    import subprocess
+
+    compiler = shutil.which("g++") or shutil.which("c++")
+    if compiler is None:
+        pytest.skip("no C++ compiler on PATH")
+    package = GROUND_BAND_HEADER.parents[2]
+    binary = tmp_path / "ground_band_test"
+    subprocess.run(
+        [compiler, "-std=c++11", "-O2", "-I" + str(package / "include"),
+         str(package / "test/ground_band_test.cpp"), "-o", str(binary)],
+        check=True, capture_output=True, text=True)
+    result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+    assert "GROUND_BAND_TESTS_PASSED" in result.stdout

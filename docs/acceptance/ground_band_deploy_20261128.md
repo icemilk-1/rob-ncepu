@@ -32,6 +32,11 @@
 后续提交 428ca7e 只新增离线测量工具与本文档更新，不参与机载部署。
 回滚到本提交并重建即可复现部署；机载备份与步骤见 §2、§4。
 
+**Host UI 启动建图的覆盖层**（2026-11-28 补）：`ssh_ros.py` / `local_ros_stream.py`
+现在会在 source jueying 之后再 source 重建的 octomap 覆盖层（候选：`LITE2_OCTOMAP_SETUP`、
+`releases/corridor-algorithms-20261121/octomap_ws/devel/setup.bash`），否则从 Host UI
+启动建图会解析到 vendor 工作区的旧节点、新判定不生效。该修复随上位机程序生效，无需重启机载。
+
 ## 2. 重建
 
 ```bash

@@ -52,6 +52,22 @@ STDERR_KEEP = 1500
 #: 断线重连默认参数（可被 options["reconnect"] 覆盖）
 DEFAULT_RECONNECT = {"enabled": True, "min_delay_s": 1.0, "max_delay_s": 10.0}
 
+# Rebuilt vendored octomap_server used by the autostart stack. The stream must
+# source the same overlay, otherwise roslaunch resolves the vendor workspace
+# node, which ignores the indoor_ground ground-band parameters and still marks
+# far floor rings as obstacles. The overlay's setup bakes the jueying prefixes,
+# so it must be sourced after the jueying workspace.
+OCTOMAP_OVERLAY_CANDIDATES = (
+    "/home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/octomap_ws/devel/setup.bash",
+)
+
+
+def overlay_source_snippet(candidates=OCTOMAP_OVERLAY_CANDIDATES) -> str:
+    """Shell snippet sourcing the first existing octomap overlay setup."""
+    quoted = " ".join('"%s"' % candidate for candidate in candidates)
+    return ('for f in "$LITE2_OCTOMAP_SETUP" ' + quoted + '; do '
+            'if [ -n "$f" ] && [ -f "$f" ]; then source "$f"; break; fi; done; ')
+
 
 def _as_float(value, fallback):
     try:
@@ -312,7 +328,9 @@ class SshRosTransport(Transport):
             encoded = base64.b64encode(script).decode("ascii")
             remote = ('source /opt/ros/melodic/setup.bash && '
                       'if [ -f /home/ysc/jueying_mapping_localization_ws/devel/setup.bash ]; then '
-                      'source /home/ysc/jueying_mapping_localization_ws/devel/setup.bash; fi; python -u -c '
+                      'source /home/ysc/jueying_mapping_localization_ws/devel/setup.bash; fi; ' +
+                      overlay_source_snippet() +
+                      'python -u -c '
                       '"import base64; exec(compile(base64.b64decode(\'' + encoded +
                       '\'), \'host_ui_stream\', \'exec\'))"')
             if self.read_only:

@@ -8,7 +8,7 @@ import subprocess
 
 from ..paths import resource_root
 from .base import TransportError
-from .ssh_ros import SshRosTransport
+from .ssh_ros import SshRosTransport, overlay_source_snippet
 
 
 class _LocalStreamChannel:
@@ -71,7 +71,8 @@ class LocalRosStreamTransport(SshRosTransport):
         command = [
             "/bin/bash", "-c",
             'source /opt/ros/melodic/setup.bash && '
-            'source "$HOME/jueying_mapping_localization_ws/devel/setup.bash" && '
+            'source "$HOME/jueying_mapping_localization_ws/devel/setup.bash" && ' +
+            overlay_source_snippet() +
             'exec /usr/bin/python -u "$@"',
             "_", str(script), "--local-session",
         ]
