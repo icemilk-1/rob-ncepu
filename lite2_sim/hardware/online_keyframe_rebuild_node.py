@@ -20,20 +20,33 @@ import struct
 import threading
 import time
 
-try:
-    from keyframe_occupancy_rebuild import (
+# Imported as part of the package (tests, `python -m`) the sibling module must be
+# resolved relatively: `lite2_sim/hardware` can end up on sys.path via other tools,
+# and a bare import would then load a SECOND copy of Keyframe/KeyframeMapBuilder,
+# breaking the isinstance gate in KeyframeMapBuilder.upsert. Only in roslaunch
+# script mode (`__package__` empty) is the bare top-level import correct.
+if __package__:
+    from .keyframe_occupancy_rebuild import (
         Keyframe,
         KeyframeMapBuilder,
         compose_pose_2d,
         wrap_rad,
     )
-except ImportError:
-    from lite2_sim.hardware.keyframe_occupancy_rebuild import (
-        Keyframe,
-        KeyframeMapBuilder,
-        compose_pose_2d,
-        wrap_rad,
-    )
+else:
+    try:
+        from keyframe_occupancy_rebuild import (
+            Keyframe,
+            KeyframeMapBuilder,
+            compose_pose_2d,
+            wrap_rad,
+        )
+    except ImportError:
+        from lite2_sim.hardware.keyframe_occupancy_rebuild import (
+            Keyframe,
+            KeyframeMapBuilder,
+            compose_pose_2d,
+            wrap_rad,
+        )
 
 
 def quaternion_to_yaw(qx, qy, qz, qw):
