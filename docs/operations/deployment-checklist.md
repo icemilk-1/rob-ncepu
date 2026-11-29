@@ -54,7 +54,10 @@ UNVERIFIED（有代码无运行证据）／NEEDS-HW（只能上真机判定）�
 - **机载窄通道真正的旋钮**：不在 inflate，而在 `teb_local_planner_params.yaml` 的
   `min_obstacle_dist`（11-29 14:18 起 `0.30 → 0.20`、`weight_inflation 0.1 → 0.8`）。该文件同时删掉了
   原来"footprint 0.60×0.40 与 `min_obstacle_dist`/`inflation_dist` **尚未按真实机身包络标定**"的注释，
-  所以这组值目前**未标定**，属 NEEDS-HW，不得当成已验证的安全余量。
+  所以这组值目前**未标定**，属 NEEDS-HW，不得当成已验证的安全余量。已作为待闭环条目写进
+  [S0 实机运动门禁](../subsystems/onboard/S0_REAL_ACCEPTANCE.md)（含 footprint `±0.30×±0.15`
+  与文档机身 0.60×0.44、被删注释 0.60×0.40 三个尺寸互相矛盾的对账要求，以及必须现场
+  `rosparam get` 实际加载值而不是引用仓库文件）。
 - **顺序**：先开启障碍门禁并完成机身包络标定，再调 `inflate`；`inflate_m < 0.372` 时不得把 costmap
   当成碰撞保护来汇报，只能依赖 TEB footprint + 障碍门禁 + 低速实机验收。
 - **新键就地补、不整文件覆盖**：`teb_motion.result_grace_s=1.0`、
