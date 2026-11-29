@@ -121,7 +121,7 @@ def evaluate_shadow(grid, pose_deg, config, frame, now, *, runtime_state=None):
         explore_cfg["exploration_controller"] = name
         # Do not accidentally compare the older unified_frontier_v1 switch.
         explore_cfg["shared_core_enabled"] = False
-        explore_cfg["inflate_m"] = nav_cfg.get("inflate_m", 0.30)
+        explore_cfg["inflate_m"] = nav_cfg.get("inflate_m", 0.45)
         explore_cfg["allow_unknown"] = nav_cfg.get("allow_unknown", False)
         branch = {
             "controller": name,

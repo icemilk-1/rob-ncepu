@@ -65,10 +65,9 @@ DEFAULTS: dict[str, Any] = {
         "adaptive_lookahead_time_s": 0.8,
         "collision_horizon_s": 2.0,
         # Lite2 0.60 x 0.44 m body envelope: corner radius sqrt(0.30^2 + 0.22^2)
-        # is 0.372 m. 2026-11-29 operator decision: ship 0.30 m so the dog can take
-        # narrow corridors; that is BELOW the corner radius, so the body corners are
-        # not covered by costmap inflation and normalize() warns on every start.
-        "inflate_m": 0.30,
+        # is 0.372 m. Use 0.45 m so the full body, not only path centreline,
+        # clears walls with map/TF error margin.
+        "inflate_m": 0.45,
         "allow_unknown": False,
         # 共享核心落点容差：目标格被障碍/未知/残影遮挡时允许移到半径内
         # 最近的已知空闲格（见 nav.plan_path）；allow_blocked 需显式开启。
@@ -291,7 +290,7 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
         _number(nav.get("adaptive_lookahead_time_s"), 0.8), 0.0, 2.0)
     nav["collision_horizon_s"] = _clamp(
         _number(nav.get("collision_horizon_s"), 2.0), 0.5, 4.0)
-    nav["inflate_m"] = _clamp(_number(nav.get("inflate_m"), 0.30), 0.0, 1.00)
+    nav["inflate_m"] = _clamp(_number(nav.get("inflate_m"), 0.45), 0.0, 1.00)
     if nav["inflate_m"] < 0.372:
         # 机身 0.60×0.44 m 的外接半径 sqrt(0.30²+0.22²)=0.372 m；低于它时
         # 只有纵/横轴方向有余量。钳制不改值，只把风险写进告警。

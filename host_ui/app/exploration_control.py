@@ -148,7 +148,7 @@ class ExplorationControl:
         diagnosis = getattr(host.nav, "last_goal_diagnosis", None)
         return dict(
             goal_diagnosis=(dict(diagnosis) if isinstance(diagnosis, dict) else None),
-            inflate_m=float(host.config.get("nav.inflate_m", 0.30)),
+            inflate_m=float(host.config.get("nav.inflate_m", 0.45)),
             allow_unknown=bool(host.config.get("nav.allow_unknown", False)),
             map_revision=getattr(host, "map_revision", None))
 

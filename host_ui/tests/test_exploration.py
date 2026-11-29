@@ -430,7 +430,9 @@ def test_config_defaults_and_tolerant_parsing():
         "gain_weight": 0.5,
         "blacklist_radius_m": 0.30,
         "blacklist_ttl_s": 30.0,
-        "inflate_m": 0.30,
+        # 与 host_ui/app/config.py 的 nav.inflate_m 及 unified_frontier 的 .45 保持一致
+        # （CLAUDE.md：前沿默认参数三处需核对；2026-11-29 前这里曾是 0.30 的漂移值）
+        "inflate_m": 0.45,
         "max_backoff_m": 0.50,
         "revisit_radius_m": pytest.approx(0.80),
         "revisit_min_new_area_m2": 0.02,

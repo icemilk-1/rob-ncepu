@@ -164,7 +164,7 @@ def _line_of_sight(grid: GridMap, blocked: bytes,
 
 
 def plan_path(grid: GridMap | None, start_xy: tuple[float, float],
-              goal_xy: tuple[float, float], inflate_m: float = 0.30,
+              goal_xy: tuple[float, float], inflate_m: float = 0.45,
               allow_unknown: bool = False, max_expand: int = 300000,
               self_clear_m: float = 0.0, shared_core: bool = False,
               exploration_controller: str = "legacy", diagnose_start: bool = False,
@@ -503,7 +503,7 @@ class PointNavigator:
         self.local_cost = LocalCostMap(
             resolution=float(self.nav.get("local_cost_resolution_m", .05)),
             inflation_m=float(self.nav.get("local_cost_inflation_m",
-                                           self.nav.get("inflate_m", .30))),
+                                           self.nav.get("inflate_m", 0.45))),
             default_ttl_s=float(self.nav.get("local_cost_ttl_s", 6.0)),
             person_ttl_s=float(self.nav.get("person_ttl_s", 3.0)),
             min_height_m=float(self.nav.get("local_cost_min_height_m", .12)))
@@ -544,7 +544,7 @@ class PointNavigator:
         start_inflate = float(nav.get("start_inflate_m", 0.) or 0.)
         start_exit = float(nav.get("start_exit_m", 0.) or 0.)
         return plan_path(grid, (pose[0], pose[1]), (float(x), float(y)),
-                           inflate_m=float(nav.get("inflate_m", 0.30)),
+                           inflate_m=float(nav.get("inflate_m", 0.45)),
                            allow_unknown=bool(nav.get("allow_unknown", False)),
                            shared_core=bool(nav.get("shared_exploration_core_enabled", False)),
                            exploration_controller=nav.get("exploration_controller", "legacy"),
@@ -650,7 +650,7 @@ class PointNavigator:
         common_geometry = (bool(self.nav.get("shared_exploration_core_enabled", False))
                            or self.nav.get("exploration_controller", "legacy") == "sim_ported")
         signature = (grid.width, grid.height, grid.resolution, grid.origin,
-                     bytes(grid.data), float(self.nav.get("inflate_m", 0.30)),
+                     bytes(grid.data), float(self.nav.get("inflate_m", 0.45)),
                      bool(self.nav.get("allow_unknown", False)),
                      common_geometry,
                      self.nav.get("exploration_controller", "legacy"))
@@ -696,7 +696,7 @@ class PointNavigator:
         """Strict mask with the smaller self-inflation inside the start bubble."""
         if self._start_pose is None:
             return self._blocked_for(grid)
-        radius = float(self.nav.get("inflate_m", .30))
+        radius = float(self.nav.get("inflate_m", 0.45))
         signature = (grid.width, grid.height, grid.resolution, grid.origin,
                      bytes(grid.data), radius, float(bubble),
                      tuple(self._start_pose[:2]),
@@ -816,7 +816,7 @@ class PointNavigator:
                 <= self._start_exit + grid.resolution):
             start_inflate = self._start_inflate
         result = plan_path(grid, pose[:2], self._goal[:2],
-                           inflate_m=float(self.nav.get("inflate_m", 0.30)),
+                           inflate_m=float(self.nav.get("inflate_m", 0.45)),
                            allow_unknown=bool(self.nav.get("allow_unknown", False)),
                            shared_core=bool(self.nav.get("shared_exploration_core_enabled", False)),
                            exploration_controller=self.nav.get("exploration_controller", "legacy"),

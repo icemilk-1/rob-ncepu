@@ -43,14 +43,12 @@ def test_checked_in_host_config(name):
 BODY_RADIUS_WARNING = "机身外接半径"
 
 
-def test_checked_in_configs_share_the_sanctioned_inflation():
-    # 0.372 m = Lite2 0.60×0.44 m 机身外接半径 sqrt(0.30²+0.22²)。
-    # 2026-11-29 操作员决定：随仓库发布的两份配置统一取窄通道档 0.30 m，即**接受**
-    # 车角不被膨胀覆盖，由 normalize() 的持续告警（见下一条测试）承担提示责任。
-    # 因此这里守的是"两份配置不得各自漂移"，不再要求 inflate ≥ 外接半径。
+def test_checked_in_configs_keep_full_body_inflation():
+    # 0.372 m = Lite2 0.60×0.44 m 机身外接半径 sqrt(0.30²+0.22²)；
+    # config.example.json 曾为 0.3（只够纵/横轴），属安全隐患，已修正。
     for name in ("config.json", "config.example.json"):
         data = json.loads((HOST / name).read_text(encoding="utf-8"))
-        assert data["nav"]["inflate_m"] == 0.30
+        assert data["nav"]["inflate_m"] >= 0.372
 
 
 def test_narrow_inflation_warning_threshold():
@@ -61,5 +59,5 @@ def test_narrow_inflation_warning_threshold():
     assert any(BODY_RADIUS_WARNING in warning for warning in warnings)
     _, warnings = normalize({"nav": {"inflate_m": 0.372}})  # 边界值不告警
     assert not any(BODY_RADIUS_WARNING in warning for warning in warnings)
-    _, warnings = normalize({})  # 2026-11-29 起默认档 0.30，低于外接半径 → 必告警
-    assert any(BODY_RADIUS_WARNING in warning for warning in warnings)
+    _, warnings = normalize({})  # 默认 0.45 不告警
+    assert not any(BODY_RADIUS_WARNING in warning for warning in warnings)

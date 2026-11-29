@@ -74,7 +74,7 @@ _DEFAULT_CFG = {
     "gain_weight": 0.5,
     "blacklist_radius_m": 0.30,
     "blacklist_ttl_s": 30.0,
-    "inflate_m": 0.30,
+    "inflate_m": 0.45,
     "revisit_min_new_area_m2": 0.02,
 }
 
