@@ -4,7 +4,7 @@
 
 ## 仿真（MuJoCo 官方场地，位于独立仿真工作区）
 
-自 2026-11-18 起，官方仿真已迁至 [F:/airace_projects/simulation](F:/airace_projects/simulation/README.md)。以下仿真专用配置位于该工作区的 `lite2_sim/config/` 下；**本仓库不再包含** `official_course.json`、`randomization/`、`depth_camera_sim.json`、`lite2_velocity_adapter.json`。
+自 2026-11-18 起，官方仿真已迁至外部工作区 `F:/airace_projects/simulation`。以下仿真专用配置位于该工作区的 `lite2_sim/config/` 下；**本仓库不再包含** `official_course.json`、`randomization/`、`depth_camera_sim.json`、`lite2_velocity_adapter.json`。
 
 - `official_course.json` — 官方场地场景。起点 (1,1,0.33) m；`official_scene_mjb` 指向官方 `competition-course.mjb`；相机/雷达为仿真假设（`mount_status=assumed_pending_physical_calibration`，雷达 `model_status=ideal_simulated_..._not_selected`）。`mujoco_navigation` 块覆盖导航参数；`navigation.goal_xy_m` 提供默认目标。
 - `unified_frontier_v1.json` — 统一前沿探索参数；本工作区 `lite2_sim/config/unified_frontier_v1.json` 与仿真工作区各有一份。

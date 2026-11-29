@@ -6,9 +6,9 @@
 
 | 项目 | 当前现场状态 | 仓库证据 |
 | --- | --- | --- |
-| H1 系统 Python | 待核实 `/usr/bin/python3` 的实际版本。 | [机载审计](reports/M0_ONBOARD_REPORT.md#L52)记录了 Python 3.6 的源码不兼容点。 |
+| H1 系统 Python | 待核实 `/usr/bin/python3` 的实际版本。 | 机载审计（原 `reports/M0_ONBOARD_REPORT.md`，2026-11-27 移出仓库，取回：`git show 30b6a50^:docs/subsystems/onboard/reports/M0_ONBOARD_REPORT.md`，第 52 行）记录了 Python 3.6 的源码不兼容点。 |
 | H2 导航 venv | 待核实指定 venv 是否存在、解释器版本，以及 FastAPI、Uvicorn、Pydantic 能否导入。 | [历史采集](../../../navigation_benchmark/results/p6_onboard/service_inventory.txt#L74)显示当时 venv 入口启动过 Uvicorn。 |
-| H3 进程所有权 | 待核实 systemd 单元状态、运行进程的 cgroup 及 8720 的监听 PID。 | [仓库 systemd 路径](reports/M0_ONBOARD_REPORT.md#L20)运行 `runtime_node`。历史采集的 8720 服务使用 `python -m lite2_sim.onboard`，该进程列表未记录 cgroup。 |
+| H3 进程所有权 | 待核实 systemd 单元状态、运行进程的 cgroup 及 8720 的监听 PID。 | 仓库 systemd 路径（同上 M0 报告，第 20 行）运行 `runtime_node`。历史采集的 8720 服务使用 `python -m lite2_sim.onboard`，该进程列表未记录 cgroup。 |
 
 ## 现场只读复查
 

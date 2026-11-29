@@ -1,7 +1,7 @@
 # airace_clean — Lite2 机器狗搜救导航工程
 
 本工作区包含 Lite2 上位机、机载影子导航、ROS1 接入、共享导航核心和基准/审计脚本。
-**官方场地仿真不在本仓库**，已迁到 [F:/airace_projects/simulation](F:/airace_projects/simulation/README.md)；旧工作区 `F:\airace` 只读保留作历史参考。
+**官方场地仿真不在本仓库**，已迁到 `F:/airace_projects/simulation`（外部工作区，2026-11-29 核对：该路径在本机不存在）；旧工作区 `F:\airace` 只读保留作历史参考。
 
 ## 仿真边界
 

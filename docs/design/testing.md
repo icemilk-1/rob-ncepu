@@ -4,7 +4,7 @@
 1. 运控与共享核心回归：`lite2_sim/tests/`。
 2. 上位机离线回归：`host_ui/tests/`。
 3. 视觉离线回归：`lite2_sim/tools/verify_rescue_replay.py` 与 `research/rescue_vision/results/onboard_acceptance.xml`（需 conda `yolo_env`）。
-4. 官方场地仿真和回归见 [F:/airace_projects/simulation](F:/airace_projects/simulation/README.md)。
+4. 官方场地仿真和回归见外部工作区 `F:/airace_projects/simulation`。
 
 ## 驱动路径（测试口径）
 测试必须在**驱动路径**上制造触发条件：通过公开入口 + `tick` 推进让内部状态自然成立。
