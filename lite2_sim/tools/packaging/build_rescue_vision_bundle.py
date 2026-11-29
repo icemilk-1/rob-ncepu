@@ -15,7 +15,9 @@ FILES = (
     "lite2_sim/CMakeLists.txt",
     "lite2_sim/scripts/run_onboard_navigation.py",
     "lite2_sim/scripts/run_rescue_vision.py",
+    "lite2_sim/scripts/run_finish_marker.py",
     "lite2_sim/launch/rescue_vision.launch",
+    "lite2_sim/launch/finish_marker.launch",
     "lite2_sim/launch/onboard_navigation.launch",
     "lite2_sim/hardware/onboard_ros_ingress.py",
     "lite2_sim/hardware/perception_config.py",
@@ -23,6 +25,7 @@ FILES = (
     "lite2_sim/requirements-onboard.txt",
     "lite2_sim/requirements-onboard-lock.txt",
     "research/rescue_vision/weights/yolov8n_hslvision.pt",
+    "research/rescue_vision/weights/yolov8n_ball_h_public1k_20261127.onnx",
     "research/rescue_vision/README.md",
     "research/rescue_vision/ONBOARD_DEPLOYMENT_CHECKLIST.md",
 )

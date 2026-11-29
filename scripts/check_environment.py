@@ -24,6 +24,7 @@ def main():
     check("rescue_vision weights", (ROOT / "research/rescue_vision/weights/yolov8n_hslvision.pt").exists())
     check("onboard launch", (PKG / "launch/onboard_navigation.launch").exists())
     check("rescue_vision launch", (PKG / "launch/rescue_vision.launch").exists())
+    check("finish_marker launch", (PKG / "launch/finish_marker.launch").exists())
     check("dynamic_mapping nested pkg", (PKG / "ros1_dynamic_mapping/CMakeLists.txt").exists())
 
     width = max(len(n) for n, _, _ in rows)

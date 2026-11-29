@@ -5,6 +5,7 @@ from pathlib import Path
 import types
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -16,7 +17,6 @@ from navigation_core.soccer_vision import (UltralyticsSoccerDetector, localize_d
 
 
 def test_ros_evidence_capture_writes_decodable_jpeg_and_keeps_disk_limit(tmp_path):
-    import pytest
     cv2 = pytest.importorskip("cv2")
     from lite2_sim.scripts.run_rescue_vision import EvidenceCapture
 
@@ -290,7 +290,8 @@ def test_labeled_detection_metric_counts_false_positives_and_misses():
     assert score["tp"] == 1 and score["fp"] == 1 and score["fn"] == 1
 
 
-def test_detector_adapter_filters_sports_ball_and_skips_stale_frame(monkeypatch):
+@pytest.mark.parametrize("ball_label, other_label", [("ball", "rock"), ("soccer_ball", "finish_h")])
+def test_detector_adapter_routes_classes_and_skips_stale_frame(monkeypatch, ball_label, other_label):
     class Value:
         def __init__(self, value): self.value = value
         def item(self): return self.value
@@ -303,20 +304,30 @@ def test_detector_adapter_filters_sports_ball_and_skips_stale_frame(monkeypatch)
             self.xyxy = [Value(bbox)]
 
     class Model:
-        names = {0: "ball", 1: "rock"}
-        def __init__(self, path): self.path = path
+        def __init__(self, path, task):
+            assert task == "detect"
+            self.overrides = {}
+
+        @property
+        def names(self):
+            assert self.overrides["device"] == "cpu"
+            return {0: ball_label, 1: other_label}
+
         def predict(self, **kwargs): return [types.SimpleNamespace(boxes=[
             Box(0, .82, [10., 20., 50., 60.]), Box(1, .44, [5., 6., 70., 80.])])]
 
     monkeypatch.setitem(sys.modules, "ultralytics", types.SimpleNamespace(YOLO=Model))
-    detector = UltralyticsSoccerDetector("yolov8n.pt")
+    detector = UltralyticsSoccerDetector("model.onnx", device="cpu")
     frame = np.zeros((100, 100, 3), dtype=np.uint8)
     event = detector.detect(frame, stamp_s=5., now_s=5.05, frame_id="camera_color_optical_frame")
-    assert event["image_valid"] and event["detections"][0]["track_id"]
-    assert event["other_detections"][0]["label"] == "rock"
-    assert detector.class_policy == "trained ball category: ball"
+    assert event["image_valid"]
+    assert [item["label"] for item in event["detections"]] == ["sports_ball"]
+    assert event["detections"][0]["track_id"]
+    assert [item["label"] for item in event["other_detections"]] == [other_label]
+    assert detector.class_policy == f"trained ball category: {ball_label}"
     stale = detector.detect(frame, stamp_s=4., now_s=5., frame_id="camera_color_optical_frame")
     assert not stale["image_valid"] and stale["detections"] == []
+    assert stale.get("other_detections", []) == []
 
 
 def test_robust_rgbd_localization_and_observation_time_tf_rejection():
@@ -358,3 +369,41 @@ def test_target_lifecycle_keeps_unlocated_candidate_and_deduplicates_cross_view(
         depth_valid=True, localization_valid=True, map_frame="map", detections=[dict(
             label="football", confidence=.9, track_id="other-camera-id", xyz_map=[1., 2., 0.])]))
     assert len(tracker.snapshot()) == 2
+
+
+def _stamped_depth(value, frame="color", width=320, height=240, encoding="16UC1"):
+    class Stamp:
+        def __init__(self, seconds): self.seconds = seconds
+        def __sub__(self, other): return Delta(self.seconds - other.seconds)
+        def to_sec(self): return self.seconds
+    class Delta:
+        def __init__(self, seconds): self.seconds = seconds
+        def to_sec(self): return self.seconds
+    return types.SimpleNamespace(
+        header=types.SimpleNamespace(stamp=Stamp(value), frame_id=frame),
+        width=width, height=height, encoding=encoding)
+
+
+def test_aligned_depth_frame_requires_matching_frame_size_stamp_and_encoding():
+    from navigation_core.soccer_vision import aligned_depth_frame
+
+    stamp = _stamped_depth(10.).header.stamp
+    info = types.SimpleNamespace(header=types.SimpleNamespace(frame_id="color"),
+                                 width=320, height=240)
+    good = _stamped_depth(10.02)
+    assert aligned_depth_frame([good], stamp, frame="color", width=320, height=240,
+                               camera_info=info) is good
+    assert aligned_depth_frame([], stamp, frame="color", width=320, height=240,
+                               camera_info=info) is None
+    assert aligned_depth_frame([_stamped_depth(10.5)], stamp, frame="color", width=320,
+                               height=240, camera_info=info) is None
+    assert aligned_depth_frame([_stamped_depth(10.02, frame="depth")], stamp,
+                               frame="color", width=320, height=240,
+                               camera_info=info) is None
+    assert aligned_depth_frame([_stamped_depth(10.02, width=640)], stamp, frame="color",
+                               width=320, height=240, camera_info=info) is None
+    assert aligned_depth_frame([_stamped_depth(10.02, encoding="8UC1")], stamp,
+                               frame="color", width=320, height=240,
+                               camera_info=info) is None
+    assert aligned_depth_frame([good], stamp, frame="color", width=320, height=240,
+                               camera_info=None) is None

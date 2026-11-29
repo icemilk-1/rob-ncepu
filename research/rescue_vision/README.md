@@ -78,7 +78,7 @@ The projected point represents the visible surface, not the ball center. Locatio
 
 The optional ROS1 adapter publishes timestamped JSON to the existing `/rescue/detections` ingress. It processes the newest pending RGB frame, selects the nearest buffered aligned depth by timestamp, and requests TF at the RGB stamp. If depth, calibration or TF is unavailable, the event carries 2-D detections only. Frames that exceed the age limit during inference are discarded.
 
-Use a Python 3 environment that can import `rospy`, `sensor_msgs`, `std_msgs`, `tf`, `tf2_ros`, `cv_bridge` and `ultralytics`. On Xavier with ROS Melodic, the Python 3 ROS modules and the matching `cv_bridge` build must be available in that environment. Install the package with catkin or make the source script executable on Linux for a source workspace launch. Pass absolute paths to the interpreter, repository root and checkpoint.
+Use a Python 3 environment that can import `rospy`, `sensor_msgs`, `std_msgs`, `tf`, `tf2_ros` and `cv_bridge`. PyTorch and Ultralytics are only needed for `.pt`/TorchScript weights; `.onnx` weights use the OpenCV DNN backend below. On Xavier with ROS Melodic, the Python 3 ROS modules and the matching `cv_bridge` build must be available in that environment. Install the package with catkin or make the source script executable on Linux for a source workspace launch. Pass absolute paths to the interpreter, repository root and checkpoint.
 
 ```bash
 roslaunch lite2_sim rescue_vision.launch source_root:=/path/to/airace \
@@ -86,6 +86,21 @@ roslaunch lite2_sim rescue_vision.launch source_root:=/path/to/airace \
 ```
 
 The launch and Python source were checked on the development PC. Xavier runtime validation requires the target ROS environment and camera stream.
+
+## ONNX backend (no Torch/Ultralytics)
+
+`run_rescue_vision.py` selects `OnnxSoccerDetector` when `~weights` ends with `.onnx`. It uses `cv2.dnn.readNetFromONNX` with letterbox, YOLOv8 head decoding and per-class NMS, so neither Torch nor Ultralytics is needed. The repository models are `research/rescue_vision/weights/yolov8n_ball_h_*.onnx` (classes `soccer_ball`, `finish_h`; ultralytics export at opset 12, static 640). `finish_h` is emitted as `label:"h"` in `detections`, so the shared RGB-D localisation and the finish-marker gates apply to the same frame. Preflight skips the Torch/Ultralytics import check for `.onnx`:
+
+```bash
+python3 lite2_sim/scripts/run_rescue_vision.py --preflight \
+  --weights research/rescue_vision/weights/yolov8n_ball_h_public1k_20261127.onnx
+```
+
+One 640 forward took about 104 ms on a Windows CPU via OpenCV DNN. Xavier timing is unmeasured; the finish gate needs three frames inside `onboard.finish_marker.window_s` (default 1 s), so a slow board may require raising that window. `~device` accepts `cpu` (default) and `cuda` (requires an OpenCV build with CUDA). Local validation against 12 labelled composites matched ground truth at IoU 0.92–0.98 for both classes.
+
+## Letter-H finish marker (independent node)
+
+`lite2_sim/scripts/run_finish_marker.py` detects the finish letter H without Ultralytics or Torch: OpenCV candidates are scored by a HOG/SVM model trained with `lite2_sim/tools/vision/train_h_marker.py`, then localised with the same aligned depth and image-time TF helpers. It publishes the usual `lite2-target-detection-v1` event with `label:"h"` to `/rescue/detections`; the existing three-frame confirmation and early-stop gates in the onboard runtime decide completion. Design, data format and acceptance limits: [docs/design/h_finish_marker.md](../../docs/design/h_finish_marker.md). No field frames or trained model ship with the repository, so accuracy is unmeasured until site data exists.
 
 ## Offline evidence
 

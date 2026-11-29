@@ -3,7 +3,6 @@
 import argparse
 import importlib
 import json
-import math
 from collections import Counter, deque
 from pathlib import Path
 import sys
@@ -13,15 +12,9 @@ import uuid
 
 
 def camera_transform_matrix(transform, quaternion_matrix):
-    q, t = transform.rotation, transform.translation
-    rotation = (q.x, q.y, q.z, q.w)
-    translation = (t.x, t.y, t.z)
-    if (not all(math.isfinite(value) for value in rotation + translation)
-            or abs(math.hypot(*rotation) - 1.) > .01):
-        raise ValueError("invalid image-time TF quaternion or translation")
-    matrix = quaternion_matrix(rotation)
-    matrix[:3, 3] = translation
-    return matrix
+    """Delegate to the shared core helper after ``main`` sets up sys.path."""
+    from navigation_core.rescue import camera_transform_matrix as build
+    return build(transform, quaternion_matrix)
 
 
 class EvidenceCapture:
@@ -65,7 +58,8 @@ def main():
     root = Path(rospy.get_param("~source_root"))
     sys.path.insert(0, str(root / "lite2_sim/controllers/sensor_capture"))
     from navigation_core.soccer_vision import (
-        LatestFrameQueue, UltralyticsSoccerDetector, localize_detections)
+        LatestFrameQueue, OnnxSoccerDetector, UltralyticsSoccerDetector,
+        aligned_depth_frame, localize_detections)
 
     queue = LatestFrameQueue()
     rospy.on_shutdown(queue.close)
@@ -83,8 +77,10 @@ def main():
     listener = tf2_ros.TransformListener(transforms)
     publisher = rospy.Publisher("/rescue/detections", String, queue_size=1)
     diagnostics = rospy.Publisher("~status", String, queue_size=1)
-    detector = UltralyticsSoccerDetector(rospy.get_param("~weights"),
-                                        device=rospy.get_param("~device", "cpu"))
+    weights = rospy.get_param("~weights")
+    detector_class = (OnnxSoccerDetector if str(weights).lower().endswith(".onnx")
+                      else UltralyticsSoccerDetector)
+    detector = detector_class(weights, device=rospy.get_param("~device", "cpu"))
 
     def save_info(message):
         nonlocal camera_info
@@ -135,14 +131,10 @@ def main():
                 continue
             with lock:
                 info = camera_info
-                depth = min(depths, key=lambda msg: abs((msg.header.stamp - stamp).to_sec()),
-                            default=None)
-            expected = (frame, rgb.width, rgb.height)
-            if (depth is not None and info is not None
-                    and (depth.header.frame_id, depth.width, depth.height) == expected
-                    and (info.header.frame_id, info.width, info.height) == expected
-                    and abs((depth.header.stamp - stamp).to_sec()) <= max_delta
-                    and depth.encoding in ("16UC1", "32FC1")):
+                depth = aligned_depth_frame(depths, stamp, frame=frame, width=rgb.width,
+                                            height=rgb.height, camera_info=info,
+                                            max_delta_s=max_delta)
+            if depth is not None:
                 try:
                     tf = transforms.lookup_transform(map_frame, frame, stamp).transform
                     matrix = camera_transform_matrix(tf, quaternion_matrix)
@@ -191,8 +183,11 @@ def preflight():
     args = parser.parse_args()
     if not args.weights.is_file():
         parser.error("checkpoint file does not exist: " + str(args.weights))
+    onnx = args.weights.suffix.lower() == ".onnx"
     modules = ("rospy", "sensor_msgs.msg", "std_msgs.msg", "cv_bridge", "tf2_ros",
-               "tf.transformations", "numpy", "cv2", "torch", "ultralytics")
+               "tf.transformations", "numpy", "cv2")
+    if not onnx:
+        modules += ("torch", "ultralytics")
     missing = {}
     for name in modules:
         try:
@@ -207,18 +202,21 @@ def preflight():
 
     core_parent = Path(__file__).resolve().parents[1] / "controllers" / "sensor_capture"
     sys.path.insert(0, str(core_parent))
-    from navigation_core.soccer_vision import UltralyticsSoccerDetector
+    from navigation_core.soccer_vision import (OnnxSoccerDetector,
+                                               UltralyticsSoccerDetector)
 
     bridge = cv_bridge.CvBridge()
+    detector_class = OnnxSoccerDetector if onnx else UltralyticsSoccerDetector
     try:
         image = np.zeros((320, 320, 3), dtype=np.uint8)
         color = bridge.imgmsg_to_cv2(bridge.cv2_to_imgmsg(image, "bgr8"), "bgr8")
-        detector = UltralyticsSoccerDetector(args.weights.resolve(), device=args.device)
+        detector = detector_class(args.weights.resolve(), device=args.device)
         result = detector.detect(color, stamp_s=1., now_s=1.)
     except Exception as error:
         print(json.dumps(dict(ok=False, smoke_error=str(error))), file=sys.stderr)
         return 1
-    print(json.dumps(dict(ok=result["image_valid"], device=args.device,
+    print(json.dumps(dict(ok=result["image_valid"], backend=detector_class.__name__,
+                          device=args.device,
                           synthetic_inference_ms=result["inference_ms"])))
     return 0 if result["image_valid"] else 1
 

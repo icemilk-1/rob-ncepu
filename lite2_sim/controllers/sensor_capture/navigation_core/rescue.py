@@ -35,6 +35,23 @@ def project_depth_pixel(u, v, depth_m, intrinsics, camera_to_map):
     return point
 
 
+def camera_transform_matrix(transform, quaternion_matrix):
+    """Build the 4x4 camera-to-map matrix from one image-time ROS transform.
+
+    A rotation whose norm is not unit length (including the zero quaternion) or
+    any non-finite component is rejected instead of silently normalised.
+    """
+    q, t = transform.rotation, transform.translation
+    rotation = (q.x, q.y, q.z, q.w)
+    translation = (t.x, t.y, t.z)
+    if (not all(math.isfinite(value) for value in rotation + translation)
+            or abs(math.hypot(*rotation) - 1.) > .01):
+        raise ValueError("invalid image-time TF quaternion or translation")
+    matrix = quaternion_matrix(rotation)
+    matrix[:3, 3] = translation
+    return matrix
+
+
 class RescueTargetTracker:
     """Visual lifecycle tracker with 2-D candidates and optional 3-D location.
 

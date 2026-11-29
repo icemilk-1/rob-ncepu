@@ -14,6 +14,7 @@
 | Nav2 影子轨道（实验，不接运动） | 已下线（2026-11-25 移除 `lite2_sim/nav2` 与 `nav2_motion`；文档归档于 `F:\airace_archive\20261125_nav2_removed\`） |
 | 自点云过滤与未知区语义 | [self_point_filter_plan.md](design/self_point_filter_plan.md) |
 | 地面相对占据（远端地面不判障） | [ground_relative_occupancy.md](design/ground_relative_occupancy.md) |
+| 终点 H 标志检测（独立 OpenCV 节点） | [h_finish_marker.md](design/h_finish_marker.md) |
 | 测试与配置 | [测试策略](design/testing.md) · [配置索引](design/configuration-index.md) · [模型清单](design/model-manifest.md) |
 | 仿真与仓库边界 | [仓库 README 的仿真边界](../README.md) · [工程约定](../CLAUDE.md) |
 
@@ -80,3 +81,4 @@
 | 定位/建图受压侧 TF 滞后 | OPEN / NEEDS-HW | 空载健康，受压段曾现外推错误，`renice -10` 无可测改善 |
 | 指令速度标定 | UNVERIFIED | 可配置上限 0–3 / 当前导航档 1.0 m/s、0.5 rad/s，缺可复现落盘数组 |
 | P6-VISION 视觉 | OFFLINE-ONLY | 第 8 阶段离线 15/15 通过；第 9 阶段真机 NEEDS-HW |
+| 终点 H 与足球（ONNX 后端） | UNVERIFIED | 主路径=单一 ONNX（`soccer_ball`+`finish_h`，cv2.dnn，无需 ultralytics）；离线合成图 IoU 0.92–0.98，Xavier 未验证；HOG/SVM 节点为兜底、未部署 |

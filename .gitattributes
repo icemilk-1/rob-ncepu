@@ -1,6 +1,7 @@
 # Binary assets: mark non-text, do NOT use LFS filters (offline-friendly local repo).
 *.mjb binary
 *.pt binary
+*.onnx binary
 *.torchscript binary
 *.stl binary
 *.dae binary
