@@ -29,8 +29,10 @@ def onboard_depth_time(image, ros_now, monotonic_now, previous_stamp):
             or image.step < image.width * bytes_per_pixel
             or len(image.data) != image.step * image.height):
         raise ValueError("invalid_depth_image")
-    if stamp <= 0 or not fresh(stamp, ros_now, DEPTH_TIMEOUT_S):
-        raise ValueError("stale_or_future_depth")
+    if not math.isfinite(stamp) or not math.isfinite(ros_now) or not 0 < stamp <= ros_now:
+        raise ValueError("invalid_depth_stamp")
+    if ros_now - stamp > DEPTH_TIMEOUT_S:
+        raise ValueError("late_depth_frame")
     if previous_stamp is not None and stamp <= previous_stamp:
         raise ValueError("replayed_depth_stamp")
     return stamp, monotonic_now - (ros_now - stamp)

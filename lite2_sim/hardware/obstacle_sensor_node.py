@@ -356,6 +356,13 @@ def main():
 
     sensor = ObstacleSensor(profile, point_cloud2.read_points, publish,
                             lambda: rospy.Time.now().to_sec())
+    if not isinstance(profile, dict) or profile.get("verified") is not True:
+        # Report the configuration fault without deserializing full-rate scans.
+        rate = rospy.Rate(5)
+        while not rospy.is_shutdown():
+            sensor.invalid("unverified_profile")
+            rate.sleep()
+        return
     rospy.Subscriber(rospy.get_param("~cloud_topic", "/rslidar_points"),
                      PointCloud2, sensor.on_cloud, queue_size=1)
     rospy.Subscriber(rospy.get_param("~odom_topic", "/odom"),

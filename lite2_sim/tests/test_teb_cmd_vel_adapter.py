@@ -257,10 +257,10 @@ def test_reconnect_resets_sequence_and_keeps_serving():
         second = FakeClient()
         listener.enqueue(second)
         assert wait_for(lambda: adapter.status()["connected"])
-        assert adapter.send_cmd_vel(0.1, 0.0)
+        assert adapter.send_cmd_vel(0.1, 0.0, source_monotonic_s=100.0)
         assert [frame for frame in second.sent if frame["type"] == "cmd_vel"] == [
             {"type": "cmd_vel", "linear": 0.1,
-                                "angular": 0.0, "seq": 0}]
+                                "angular": 0.0, "seq": 0, "source_monotonic_s": 100.0}]
     finally:
         adapter.stop()
 
@@ -421,12 +421,14 @@ def test_real_unix_socket_roundtrip(tmp_path):
                                     "yaw": 0.1}) + "\n").encode("utf-8"))
         assert wait_for(lambda: bool(goals))
         assert goals[0] == (1.0, 2.0, 0.1)
-        assert adapter.send_cmd_vel(0.25, -0.05)
+        source_stamp = time.monotonic()
+        assert adapter.send_cmd_vel(0.25, -0.05, source_monotonic_s=source_stamp)
         with client.makefile("rb") as stream:
             frames = map(json.loads, stream)
             frame = next(frame for frame in frames if frame["type"] != "heartbeat")
         assert frame == {"type": "cmd_vel", "linear": 0.25,
-                         "angular": -0.05, "seq": 0}
+                         "angular": -0.05, "seq": 0,
+                         "source_monotonic_s": source_stamp}
     finally:
         client.close()
         adapter.stop()
@@ -440,6 +442,9 @@ def test_module_runs_without_rospy_import():
     source = open(module.__file__, encoding="utf-8").read()
     assert "\nimport rospy" not in source
     assert "\nimport actionlib" not in source
+    # Twist subscription stays persistent across goals instead of unregistering per goal.
+    assert 'twist_sub = rospy.Subscriber("/airace/teb/cmd_vel", Twist, on_twist, queue_size=1)' in source
+    assert ".unregister()" not in source
 
 
 

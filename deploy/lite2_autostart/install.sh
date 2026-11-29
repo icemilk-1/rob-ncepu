@@ -11,7 +11,7 @@ TOKEN_FILE=/etc/airace/web.env
 BRIDGE_UNIT=/etc/systemd/system/airace-vendor-bridge.service
 DROPIN_DIR=/etc/systemd/system/airace-vendor-bridge.service.d
 DROPIN="$DROPIN_DIR/onboard-control.conf"
-DEPTH_TOPIC="${AIRACE_ONBOARD_DEPTH_TOPIC:-/camera/aligned_depth_to_color/image_raw}"
+DEPTH_TOPIC="${AIRACE_ONBOARD_DEPTH_TOPIC:-/camera/depth/image_rect_raw}"
 
 usage() {
     echo "Usage: $0 [--deploy-root ROOT] [--user USER] [--render-dir DIR]"
@@ -129,7 +129,7 @@ fi
 if [ -f "$DROPIN" ] \
         && grep -q "AIRACE_ONBOARD_CONTROL_SOCKET=$CONTROL_SOCKET" "$DROPIN" \
         && grep -q "AIRACE_ONBOARD_DEPTH_TOPIC=$DEPTH_TOPIC" "$DROPIN" \
-        && grep -q "AIRACE_OBSTACLE_GATE=0" "$DROPIN" \
+        && grep -q "AIRACE_OBSTACLE_GATE=1" "$DROPIN" \
         && grep -q "ExecStartPre=-/bin/rm -f $CONTROL_SOCKET" "$DROPIN"; then
     echo "bridge drop-in already current"
 else
@@ -138,7 +138,7 @@ else
 [Service]
 Environment=AIRACE_ONBOARD_CONTROL_SOCKET=$CONTROL_SOCKET
 Environment=AIRACE_ONBOARD_DEPTH_TOPIC=$DEPTH_TOPIC
-Environment=AIRACE_OBSTACLE_GATE=0
+Environment=AIRACE_OBSTACLE_GATE=1
 ExecStartPre=-/bin/rm -f $CONTROL_SOCKET
 EOF
     chmod 0644 "$DROPIN"

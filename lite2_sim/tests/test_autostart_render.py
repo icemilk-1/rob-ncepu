@@ -29,5 +29,5 @@ def test_autostart_shell_syntax_and_unit_rendering(tmp_path):
         assert "[Service]" in unit and "ExecStart=" in unit
     web = (destination / "airace-web-console.service").read_text()
     assert "BindsTo=airace-nav-stack.service" in web
-    assert "Environment=LITE2_REQUIRE_OBSTACLE_GUARD=0" in web
+    assert "Environment=LITE2_REQUIRE_OBSTACLE_GUARD=1" in web
     assert f"Environment=LITE2_PYTHON={sys.executable}" in web

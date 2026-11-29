@@ -14,10 +14,12 @@ PIPELINE_ARGS = (
     ("self_filter_shared_manager", "LITE2_SELF_FILTER_SHARED_MANAGER", "true"),
     ("decimate_slam_cloud", "LITE2_DECIMATE_SLAM_CLOUD", "true"),
     ("use_shared_filtered_cloud", "LITE2_USE_SHARED_FILTERED_CLOUD", "false"),
-    ("odom_downsample_method", "LITE2_ODOM_DOWNSAMPLE_METHOD", "NONE"),
-    ("odom_reg_threads", "LITE2_ODOM_REG_THREADS", "3"),
-    ("graph_reg_threads", "LITE2_GRAPH_REG_THREADS", "3"),
+    ("odom_downsample_method", "LITE2_ODOM_DOWNSAMPLE_METHOD", "VOXELGRID"),
+    ("odom_reg_threads", "LITE2_ODOM_REG_THREADS", "2"),
+    ("graph_reg_threads", "LITE2_GRAPH_REG_THREADS", "2"),
     ("enable_keyframe_rebuild", "LITE2_KEYFRAME_REBUILD", "false"),
+    ("projected_speckle_max_cells", "LITE2_PROJECTED_SPECKLE_MAX_CELLS", "0"),
+    ("max_ramp_slope", "LITE2_MAX_RAMP_SLOPE", "0.50"),
 )
 
 
@@ -143,7 +145,6 @@ def test_autostart_forwards_pipeline_args_with_launch_defaults(launch):
     commands = re.findall(r'^\s*(roslaunch (?:--wait )?"\$launch".*)$', script, flags=re.MULTILINE)
     assert commands == [
         'roslaunch --wait "$launch" "${mapping_args[@]}" &',
-        'roslaunch "$launch" "${mapping_args[@]}" &',
     ]
 
 
@@ -165,6 +166,30 @@ OCTOMAP_SRC = (ROOT / "ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping"
                / "octomap_server/src/OctomapServer.cpp")
 GROUND_BAND_HEADER = (ROOT / "ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping"
                       / "octomap_server/include/octomap_server/ground_band.hpp")
+PROJECTED_SPECKLE_HEADER = (
+    ROOT / "ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping"
+    / "octomap_server/include/octomap_server/projected_speckle.hpp")
+
+
+def test_live_octomap_latches_projection_but_builds_3d_products_on_demand(launch):
+    node = launch.find("node[@name='octomap_server']")
+    assert node.find("param[@name='latch']").get("value") == "true"
+    assert node.find("param[@name='latch_3d_topics']").get("value") == "false"
+    source = OCTOMAP_SRC.read_text(encoding="utf-8")
+    assert '"projected_map", 5, m_latchedTopics' in source
+    for topic, publisher in (
+        ("occupied_cells_vis_array", "m_markerPub"),
+        ("free_cells_vis_array", "m_fmarkerPub"),
+        ("octomap_point_cloud_centers", "m_pointCloudPub"),
+        ("octomap_binary", "m_binaryMapPub"),
+        ("octomap_full", "m_fullMapPub"),
+    ):
+        assert f'"{topic}", 1, m_latched3DTopics' in source
+        assert f"m_latched3DTopics || {publisher}.getNumSubscribers() > 0" in source
+    assert "m_publish2DMap(false)" in source
+    publish_all = source.split("void OctomapServer::publishAll", 1)[1]
+    assert publish_all.index("m_publish2DMap =") < publish_all.index("handlePreNodeTraversal(rostime)")
+    assert "begin_leafs_bbx(bbxMin, bbxMax, m_maxTreeDepth)" in publish_all
 
 
 def test_ground_profile_is_default_and_band_widens_with_range(launch):
@@ -180,12 +205,28 @@ def test_ground_profile_is_default_and_band_widens_with_range(launch):
     octomap = launch.find("node[@name='octomap_server']")
     params = {param.attrib["name"]: param.get("value") for param in octomap.findall("param")}
     assert params["indoor_ground_rays"] == "$(eval arg('occupancy_profile') == 'indoor_ground')"
-    base = float(params["ground_tolerance_m"])
-    slope = float(params["ground_tolerance_slope_per_m"])
+    local = launch.find("node[@name='local_terrain_classifier']")
+    assert local.get("respawn") == "true" and local.get("required") is None
+    crop = launch.find("node[@name='terrain_range_crop']")
+    # The harness CropBox publishes every cloud twice (same header.stamp), so the
+    # terrain path decimates once before the crop; SLAM is covered separately by
+    # slam_cloud_decimator. Keep the dedup on the same source as the crop.
+    dedup = launch.find("node[@name='terrain_cloud_dedup']")
+    assert dedup is not None
+    assert dedup.get("args") == "$(arg points_topic) 1 2 /airace/local_terrain_cloud"
+    assert crop.find("remap[@from='~input']").get("to") == "/airace/local_terrain_cloud"
+    assert local.find("remap[@from='cloud_in']").get("to") == crop.find("remap[@from='~output']").get("to")
+    for name in ("ground_tolerance_m", "ground_tolerance_slope_per_m",
+                 "below_ground_tolerance_m", "below_tolerance_slope_per_m",
+                 "max_ramp_slope"):
+        assert local.find(f"param[@name='{name}']").get("value") == params[name] == f"$(arg {name})"
+    assert float(defaults["max_ramp_slope"]) == pytest.approx(0.50)
+    base = float(defaults["ground_tolerance_m"])
+    slope = float(defaults["ground_tolerance_slope_per_m"])
     assert base <= 0.10  # low obstacles close to the robot must still block
     assert base + slope * 9.0 >= 0.40  # far sweep-lifted floor stays ground
-    below = float(params["below_ground_tolerance_m"])
-    below_slope = float(params["below_tolerance_slope_per_m"])
+    below = float(defaults["below_ground_tolerance_m"])
+    below_slope = float(defaults["below_tolerance_slope_per_m"])
     assert below <= 0.20  # drop-offs just below the floor are not written free
     assert below + below_slope * 9.0 >= 0.30  # measured downward residual at 9 m
 
@@ -211,6 +252,48 @@ def test_octomap_ground_split_uses_the_tested_band_header():
     assert "sweep_wave" in test_source and "far_wall" in test_source
 
 
+def test_projected_speckle_filter_is_wired_and_preserves_thin_obstacles_by_default(launch):
+    """Tiny occupied clusters must not close a physically empty gap.
+
+    /projected_map is a column projection, so a stray return becomes an occupied
+    cell that the planner inflates by nav.inflate_m. The filter publishes
+    connected occupied components of at most N cells as free; the default must
+    stay small because real chair legs also project as small clusters.
+    """
+    octomap = launch.find("node[@name='octomap_server']")
+    params = {param.attrib["name"]: param.get("value") for param in octomap.findall("param")}
+    assert params["projected_speckle_max_cells"] == "$(arg projected_speckle_max_cells)"
+    defaults = {arg.attrib["name"]: arg.get("default") for arg in launch.findall("arg")}
+    limit = int(defaults["projected_speckle_max_cells"])
+    assert limit == 0
+
+    source = OCTOMAP_SRC.read_text(encoding="utf-8")
+    assert "#include <octomap_server/projected_speckle.hpp>" in source
+    assert 'm_nh_private.param("projected_speckle_max_cells"' in source
+    publish = source.split("void OctomapServer::publishProjected2DMap", 1)[1]
+    assert "removeSmallOccupiedComponents" in publish
+    # Filter a copy: the internal grid must keep every leaf so a component that
+    # grows past the limit reappears on the next publish.
+    assert "nav_msgs::OccupancyGrid filtered(m_gridmap);" in publish
+
+
+def test_projected_speckle_cpp_unit_runs_when_a_compiler_is_available(tmp_path):
+    import shutil
+    import subprocess
+
+    compiler = shutil.which("g++") or shutil.which("c++")
+    if compiler is None:
+        pytest.skip("no C++ compiler on PATH")
+    package = PROJECTED_SPECKLE_HEADER.parents[2]
+    binary = tmp_path / "projected_speckle_test"
+    subprocess.run(
+        [compiler, "-std=c++11", "-O2", "-I" + str(package / "include"),
+         str(package / "test/projected_speckle_test.cpp"), "-o", str(binary)],
+        check=True, capture_output=True, text=True)
+    result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+    assert "PROJECTED_SPECKLE_TESTS_PASSED" in result.stdout
+
+
 def test_ground_band_cpp_unit_runs_when_a_compiler_is_available(tmp_path):
     """Compile and run the pure geometry test instead of only grepping it.
 
@@ -231,3 +314,27 @@ def test_ground_band_cpp_unit_runs_when_a_compiler_is_available(tmp_path):
         check=True, capture_output=True, text=True)
     result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
     assert "GROUND_BAND_TESTS_PASSED" in result.stdout
+
+
+def test_ramp_profile_is_wired_and_cpp_unit_runs(tmp_path):
+    import shutil
+    import subprocess
+
+    source = OCTOMAP_SRC.read_text(encoding="utf-8")
+    assert "#include <octomap_server/ramp_profile.hpp>" in source
+    assert 'm_nh_private.param("max_ramp_slope"' in source
+    split = source.split("void OctomapServer::splitIndoorGround", 1)[1]
+    assert "lite2_ramp::fit_radial_ramps" in split
+    assert "lite2_ramp::filter_ramp_cells" in split
+
+    compiler = shutil.which("g++") or shutil.which("c++")
+    if compiler is None:
+        pytest.skip("no C++ compiler on PATH")
+    package = GROUND_BAND_HEADER.parents[2]
+    binary = tmp_path / "ramp_profile_test"
+    subprocess.run(
+        [compiler, "-std=c++11", "-O2", "-I" + str(package / "include"),
+         str(package / "test/ramp_profile_test.cpp"), "-o", str(binary)],
+        check=True, capture_output=True, text=True)
+    result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+    assert "RAMP_PROFILE_TESTS_PASSED" in result.stdout

@@ -69,6 +69,7 @@ class UnifiedFrontier(object):
 
     def reset(self):
         self.goal=None;self.score=None;self.path=[];self.suppressed=[];self.failures=0
+        self.goal_yaw_rad = None
         self.goal_since=0.;self.retry_after=0.;self.session=None;self.last_now=None
         self.cancelled=False;self.goal_gain=0;self.no_frontier_since=None;self.completion_revisions=set()
         self.coverage = CoverageSweeps() if self.cfg.get('coverage_sweeps') else None
@@ -85,6 +86,7 @@ class UnifiedFrontier(object):
             if self.failures>=self.cfg['max_consecutive_failures']:
                 self.retry_after=now+self.cfg['recovery_cooldown_s']
         self.goal=None;self.path=[];self.score=None
+        self.goal_yaw_rad = None
 
     def blocked_goal(self,point):
         return any(math.hypot(point[0]-s['point'][0],point[1]-s['point'][1])<=self.cfg['blacklist_radius_m'] for s in self.suppressed)
@@ -112,6 +114,8 @@ class UnifiedFrontier(object):
             path=list(path or []),score=self.score,candidates=list(candidates or []),
             failures=self.failures,suppressed=len(self.suppressed),
             map_identity=None if grid is None else grid.identity,core_version='unified_frontier_v1')
+        if goal is not None:
+            self.last_decision['goal_yaw_rad'] = self.goal_yaw_rad
         return self.last_decision
 
     def step(self,grid,pose,now,pose_valid=True,map_valid=True,event=None):
@@ -208,6 +212,7 @@ class UnifiedFrontier(object):
                 goal, path, score = sweep
                 if path:
                     self.goal, self.path, self.score = goal, path, score
+                    self.goal_yaw_rad = None
                     self.goal_since = now
                     self.goal_gain = 0
                     result = self._emit('goal_selected', 'coverage_sweep', grid, ranked, goal, path)
@@ -230,6 +235,16 @@ class UnifiedFrontier(object):
         if planned['status']!='path_found':
             self.suppress(selected,planned['status'],now)
             return self._emit('planning_failed',planned['status'],grid,ranked)
+        if not holding:
+            anchor = grid.cell_center(*best['anchor_cell'])
+            dx, dy = anchor[0] - selected[0], anchor[1] - selected[1]
+            if math.hypot(dx, dy) < grid.resolution / 2:
+                # With no backoff, use the final nonzero leg of the route.
+                for px, py in reversed(planned['path'][:-1]):
+                    dx, dy = selected[0] - px, selected[1] - py
+                    if math.hypot(dx, dy) > 1e-3:
+                        break
+            self.goal_yaw_rad = math.atan2(dy, dx) if math.hypot(dx, dy) > 1e-3 else None
         if selected!=self.goal:self.goal_since=now
         self.goal=selected;self.score=float(best['score']);self.path=planned['path'];self.goal_gain=best.get('gain',0)
         result=self._emit('holding' if holding else 'goal_selected','hysteresis_hold' if holding else 'ranked_reachable_frontier',

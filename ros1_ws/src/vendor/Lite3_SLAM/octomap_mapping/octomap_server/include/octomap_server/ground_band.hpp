@@ -84,7 +84,11 @@ inline double height_above(const Plane& plane, const Point& point) {
 
 // Half-width of the ground band at a horizontal range from the robot.
 inline double tolerance_at(const Settings& settings, double range) {
-  return settings.ground_tolerance_m + settings.tolerance_slope_per_m * range;
+  // Protect low obstacles within 6 m, where a 20 cm return used to be
+  // integrated as a free ray. Recover the far-ring envelope by 9 m.
+  const double effective_range = range <= 6.0 ? range / 3.0 :
+      (range < 9.0 ? 2.0 + (range - 6.0) * 7.0 / 3.0 : range);
+  return settings.ground_tolerance_m + settings.tolerance_slope_per_m * effective_range;
 }
 
 // Depth below the plane that is still floor rather than a drop-off.

@@ -96,9 +96,12 @@ active, publish any JSON heartbeat to `/airace/onboard/heartbeat` at 1 Hz.
 
 Run the read-only timing probe while LiDAR, odometry and SLAM are active:
 
+`onboard_ros1_diagnostics.py` was removed on 2026-11-29; `onboard_timing_probe.py` is the
+current passive probe (stamped `lookupTransform` only, default window 25 s):
+
 ```bash
 source /opt/ros/melodic/setup.bash
-python lite2_sim/hardware/onboard_ros1_diagnostics.py \
+python lite2_sim/hardware/onboard_timing_probe.py \
   --seconds 120 --output /tmp/airace_tf_diagnostics.json
 ```
 

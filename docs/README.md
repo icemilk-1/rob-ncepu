@@ -11,7 +11,7 @@
 | 当前架构与调用链 | [架构审计](design/architecture_audit.md) |
 | 长期结构治理 | [内聚/耦合治理路线图](design/cohesion_coupling_roadmap_20261122.md) |
 | 当前执行计划 | [TEB 迁移执行计划](design/plans/TEB迁移执行计划_20261125.md) · [ROS1 建图栈零拷贝与算力隔离计划](design/plans/ROS建图栈零拷贝与算力隔离执行计划_20261127.md) |
-| Nav2 影子轨道（实验，不接运动） | 已下线（2026-11-25 移除 `lite2_sim/nav2` 与 `nav2_motion`；文档归档于 `F:\airace_archive\20261125_nav2_removed\`） |
+| Nav2 影子轨道（实验，不接运动） | 已下线（2026-11-25 移除 `lite2_sim/nav2` 与 `nav2_motion`；轨道说明归档于 `F:\airace_archive\20261125_nav2_removed\nav2_shadow_track.md`。注意归档的只有那一份文档，验收证据仍在 `acceptance/evidence/nav2_shadow_20261122/`，且因下面的 evidence 忽略规则未进版本库） |
 | 自点云过滤与未知区语义 | [self_point_filter_plan.md](design/self_point_filter_plan.md) |
 | 地面相对占据（远端地面不判障） | [ground_relative_occupancy.md](design/ground_relative_occupancy.md) |
 | 终点 H 标志检测（独立 OpenCV 节点） | [h_finish_marker.md](design/h_finish_marker.md) |
@@ -24,6 +24,7 @@
 - [机载架构](subsystems/onboard/ONBOARD_ARCHITECTURE.md) · [ROS 节点图](subsystems/onboard/ROS_NODE_GRAPH.md)
 - [机载验收](subsystems/onboard/ACCEPTANCE.md) · [S0 实机运动门禁](subsystems/onboard/S0_REAL_ACCEPTANCE.md)
 - [TEB 导航迁移 2026-11-25](subsystems/onboard/TEB_MIGRATION_20261125.md)（前两批已部署；第三批 execute TEB-only + 停滞诊断本地完成、**未部署**；真机低速验收 NEEDS-HW）
+- [CMU 隧道导航轨 2026-11-29](subsystems/onboard/CMU_NAVIGATION_TRACK_20261129.md)（工作树备选后端：`LITE2_PLANNER_BACKEND/LITE2_MAPPING_BACKEND=cmu` 才启用，默认仍 teb/octomap；**未提交、未编译、未上机**）
 - [控制权审计](subsystems/onboard/CONTROL_AUTHORITY_AUDIT.md) · [断网停车测试](subsystems/onboard/NETWORK_DISCONNECT_TEST.md)
 - [时延报告](subsystems/onboard/ONBOARD_LATENCY_REPORT.md) · [TF 时效](subsystems/onboard/TF_TIMING_REPORT.md)
 - [运行时环境事实](subsystems/onboard/RUNTIME_ENV_FACTS.md)
@@ -43,7 +44,9 @@
 - [轻量控制台与开机自启验收](acceptance/lite2_day_candidate_20261120.md)
 - [实机姿态恢复](acceptance/real_robot_posture_recovery_20261120.md)
 - [赛道任务离线回放与现场清单 2026-11-23](acceptance/evidence/race_mission_20261123/OFFLINE_REPLAY.md)（OFFLINE-ONLY：10/10 单测 + 12/12 回放，宽拐角为预期 fail-closed；[runtime 端到端](acceptance/evidence/race_mission_20261123/RUNTIME_E2E.md) 6/6；现场清单同目录）
+- [地面相对占据部署记录 2026-11-28](acceptance/ground_band_deploy_20261128.md)（部署锚定提交 4e3773b；远端地面不再判障；工作树内另有未提交的 CMU/在线重建改动）
 - 证据附件：`acceptance/evidence/`。代码直接读取的 JSON 见 `host_ui/tests/` 与 `navigation_benchmark/` 的默认参数；这些路径不要改名。
+- ⚠ **证据只在本机**：`.gitignore` 里裸的 `evidence/` 规则把 `docs/acceptance/evidence/` 整目录挡在版本库外，git 里只有 2026-11-19 那批（`xavier_demo_20261119/`）。`first_goto_20261122/`、`field_20261123/`、`nav2_shadow_20261122/`、`race_mission_20261123/`、`table_clearance/` 目前**仅有本地副本**，换机器或干净克隆就看不到，本索引对它们的链接在新克隆里会断。修法是那条规则改成 `/evidence/`（约 21 MB，其中 `field_20261123/28_t4_timeline_1hz.txt` 单个 14 MB，可考虑单独排除）。
 
 ## audit/ — 当前审计
 
@@ -82,3 +85,4 @@
 | 指令速度标定 | UNVERIFIED | 可配置上限 0–3 / 当前导航档 1.0 m/s、0.5 rad/s，缺可复现落盘数组 |
 | P6-VISION 视觉 | OFFLINE-ONLY | 第 8 阶段离线 15/15 通过；第 9 阶段真机 NEEDS-HW |
 | 终点 H 与足球（ONNX 后端） | UNVERIFIED | 主路径=单一 ONNX（`soccer_ball`+`finish_h`，cv2.dnn，无需 ultralytics）；离线合成图 IoU 0.92–0.98，Xavier 未验证；HOG/SVM 节点为兜底、未部署 |
+| CMU 隧道导航轨（备选后端） | OFFLINE-ONLY / NEEDS-HW | 契约与 launch 断言离线通过；catkin 未编译、真机未跑；默认 env 仍是 `teb`+`octomap`，本轨未提交也未部署；到点无 yaw 判定 |

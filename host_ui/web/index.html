@@ -303,6 +303,7 @@
             <button class="tool" id="mapping-stop" type="button" disabled>停止建图</button>
             <button class="tool" id="map-save" type="button" disabled>保存地图</button>
             <button class="tool" id="map-clear" type="button" disabled>清图</button>
+            <span class="hint hidden" id="map-clear-hint" role="status"></span>
             <span class="hint hidden" id="mapping-managed">由机载服务自动管理</span>
             <button class="tool" id="exploration-start" type="button" disabled>开始探索</button>
             <button class="tool" id="exploration-stop" type="button" disabled>停止探索</button>
@@ -357,7 +358,7 @@
           <div class="map-legend">
             <span><i class="swatch robot"></i>机器人</span>
             <span><i class="swatch trail"></i>轨迹</span>
-            <span><i class="swatch path"></i>规划路径</span>
+            <span><i class="swatch path"></i><span id="route-legend">导航规划路线</span></span>
             <span><i class="swatch goal"></i>目标</span>
             <span><i class="swatch scan"></i>雷达点</span>
           </div>

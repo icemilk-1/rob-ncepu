@@ -5,8 +5,6 @@
 """
 from __future__ import annotations
 
-from host_ui.app.navigation_backend import LocalNavigationBackend
-
 #: 适配器到点终态（完成宽限的判据之一；CANCELLED 是主动取消，不算到点）。
 TERMINAL_TEB_STATES = ("STATUS_SUCCEEDED", "STATUS_ABORTED", "STATUS_REJECTED",
                        "STATUS_PREEMPTED", "STATUS_RECALLED", "STATUS_LOST")
@@ -111,9 +109,9 @@ class TebSuggestionBackend:
             host.safety.set_nav_command(0.0, 0.0, True)
             return None
         host._note_teb_waiting(None)
-        return LocalNavigationBackend.forward_to_safety(
-            host, (suggestion["linear"], suggestion["angular"])
-        )
+        command = (float(suggestion["linear"]), float(suggestion["angular"]))
+        host.safety.set_nav_command(command[0], command[1], True)
+        return list(command)
 
     def idle(self, host) -> None:
         if host.external_source is not None and host._planner_goal_id is not None:

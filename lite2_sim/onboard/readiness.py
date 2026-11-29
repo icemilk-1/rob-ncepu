@@ -36,6 +36,7 @@ def derive(status, mode, *, bridge_armed=False, owns_control=False,
     execution = status.get("execution") or {}
     guard = execution.get("obstacle_guard") or {}
     obstacle = _obstacle_state(execution)
+    obstacle_gate_enabled = guard.get("mode") != "diagnostic_only"
     arm_blocking = []
     if mode != "execute":
         arm_blocking.append("shadow_mode")
@@ -61,10 +62,10 @@ def derive(status, mode, *, bridge_armed=False, owns_control=False,
     for sensor in ("lidar", "depth"):
         if not (status.get("sensors", {}).get(sensor) or {}).get("valid"):
             velocity_blocking.append("stale_" + sensor)
-    if obstacle in ("input_error", "missing", "stale", "no_observation"):
+    if obstacle_gate_enabled and obstacle in ("input_error", "missing", "stale", "no_observation"):
         velocity_blocking.append("obstacle_source_missing" if obstacle == "missing"
                                  else "obstacle_" + obstacle)
-    if mode == "execute" and obstacle == "gate_disabled":
+    if mode == "execute" and obstacle_gate_enabled and obstacle == "gate_disabled":
         velocity_blocking.append("obstacle_gate_disabled")
 
     if not connected:
@@ -92,7 +93,7 @@ def derive(status, mode, *, bridge_armed=False, owns_control=False,
         "blocking": {"arm": arm_blocking[0] if arm_blocking else None,
                      "velocity": velocity_blocking[0] if velocity_blocking else None},
         "obstacle_source": obstacle,
-        "obstacle_affects": "nonzero_velocity_only",
+        "obstacle_affects": "nonzero_velocity_only" if obstacle_gate_enabled else "diagnostic_only",
         "obstacle_guard": {
             "mode": guard.get("mode") or ("motion_guard" if obstacle == "ok" else "diagnostic_only"),
             "source": obstacle,

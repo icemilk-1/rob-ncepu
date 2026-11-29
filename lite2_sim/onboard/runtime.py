@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import math
 import os
 from collections import deque
@@ -17,7 +18,7 @@ from host_ui.app.config import Config
 from host_ui.app.exploration_control import EXPLORATION_PLAN_PENDING, FrontierRetry, plan_exploration
 from host_ui.app.navigation_backend import LocalNavigationBackend
 from host_ui.app.node import ControlNode
-from host_ui.app.nav import PlanResult, PointNavigator
+from host_ui.app.nav import PlanResult
 from host_ui.app.map_identity import is_significant_correction
 from host_ui.app.types import wrap_deg
 
@@ -73,6 +74,75 @@ RECOVERABLE_EXPLORATION_INPUTS = {
     "stale_lidar", "stale_depth", "stale_state", "stale_execution",
 }
 
+#: 可恢复故障原因码：任务因此暂停后，故障消失即自动续跑（继续同一任务）。
+#: 只收"输入/链路/操控端"类故障；急停、人工解除、人工暂停、姿态切换与
+#: 规划类失败仍要求人工处置，绝不自动续跑。
+AUTO_RESUME_REASONS = frozenset({
+    "operator_link_timeout", "execution_control_lost",
+    "stale_lidar", "stale_depth", "stale_state", "stale_execution",
+    "stale_correction", "localization_invalid", "map_invalid",
+    "teb_suggestion_stale",
+})
+#: 操控端掉线时 ``stop_all`` 传入的是中文说明而非原因码：命中这些标记同样
+#: 保留任务，待操控端恢复后自动续跑。人工停车/人工断链不在其中。
+AUTO_RESUME_STOP_MARKERS = (
+    "客户端断开", "客户端切换", "所有客户端断开", "操控者已离开",
+)
+AUTO_RESUME_RETRY_S = 2.0
+AUTO_RESUME_MAX_ATTEMPTS = 10
+
+#: One realtime diagnostic frame must stay far below the IPC per-frame caps
+#: (transport drops >64 KiB, the ROS ingress closes a >128 KiB frame).
+#: 2026-11-28 现场：任务历史每 0.2 s 进入 navigation_status，333 条≈128 KB，
+#: 把 ingress 的逐帧上限打满后整条 socket 断连，UI 反复 stale_state/map_invalid。
+DIAGNOSTIC_BUDGET_BYTES = 48 * 1024
+#: Optional detail shed first when a diagnostic exceeds the budget. The full
+#: data stays available through the HTTP snapshot and the durable task ledger.
+DIAGNOSTIC_SHED_ORDER = ("victim_tracks", "rescue_target_records", "last_reobserve",
+                         "stage_observer", "race", "rescue", "last_task_response",
+                         "control_samples", "nav", "pose", "map")
+PATH_PREVIEW_MAX_POINTS = 1500
+
+
+def diagnostic_size(payload):
+    return len(json.dumps(payload, allow_nan=False, separators=(",", ":")))
+
+
+def bounded_diagnostic(payload, budget=DIAGNOSTIC_BUDGET_BYTES):
+    """Bound one realtime status frame so a long mission cannot break the IPC link.
+
+    Optional fields are shed deterministically until the frame fits, and every
+    omission is reported in ``diagnostic_truncated`` so a consumer can tell a
+    slim frame from a complete one. The active task and the candidate are
+    always kept; as a last resort only the task list content is emptied
+    (``task_count``/``active_task_id`` remain).
+    """
+    if diagnostic_size(payload) <= budget:
+        return payload
+    slim, dropped = dict(payload), []
+    for field in DIAGNOSTIC_SHED_ORDER:
+        if diagnostic_size(slim) <= budget:
+            break
+        if field in slim:
+            slim.pop(field)
+            dropped.append(field)
+    if diagnostic_size(slim) > budget and slim.get("tasks"):
+        slim["tasks"] = []
+        dropped.append("tasks")
+    slim["diagnostic_truncated"] = dropped
+    return slim
+
+
+def bounded_path_points(points, max_points=PATH_PREVIEW_MAX_POINTS):
+    """Decimate a plan preview so one path frame stays well below the IPC cap."""
+    if len(points) <= max_points:
+        return points
+    stride = -(-len(points) // max_points)
+    kept = points[::stride]
+    if kept[-1] != points[-1]:
+        kept.append(points[-1])
+    return kept
+
 
 class OnboardNode(ControlNode):
     """Run the shared planner with diagnostic output and optional local bridge execution."""
@@ -97,9 +167,11 @@ class OnboardNode(ControlNode):
         self._planned_path = None
         self._planning_generation = 0
         self._pending_goto_replan = None
+        self._oscillation_retried_task = None
         self._frontier_retry = FrontierRetry()
         self._exploration_probe = None
         self._last_probe_direction = 0
+        self._probe_blocked_forward = False
         self._probe_retry_at = 0.0
         self.control_socket = control_socket
         self.motion_output_enabled = control_socket is not None
@@ -118,6 +190,9 @@ class OnboardNode(ControlNode):
         # TEB 诊断：等待首帧事件与停滞链（只读，不参与门禁）。
         self._waiting_reported = None
         self._stagnation_since = None
+        self._low_forward_since = None
+        self._last_fault = ""
+        self._after_turn_goal = None
         self._stagnation_goal_id = None
         self._stagnation_bridge_since = None
         self._stagnation_pose = None
@@ -125,6 +200,10 @@ class OnboardNode(ControlNode):
         self._last_stagnation_event = 0.0
         self._operator_fault = {}
         self._operator_lease_warned = False
+        # 可恢复故障暂停后的自动续跑意图：{"task_id","kind","reason",
+        # "attempts","retry_at"}；由 _halt / _pause_for_sensor_fault 记录，
+        # 故障清除且预检通过后由 _tick_auto_resume 续跑同一任务。
+        self._auto_resume = None
         # Localization/map inputs can drop for a single sample while the SLAM
         # map is updating. Hold the task through that gap; cancel only if it
         # persists.
@@ -324,7 +403,7 @@ class OnboardNode(ControlNode):
         self._teb_completing_goal_id = goal_id
         self.add_event(
             "info", "teb_stop_settle",
-            "TEB 到点后正常停发速度建议：完成宽限内回零等待动作结果",
+            "TEB 速度建议暂时中断，已回零等待新建议或动作结果",
             goal_id=goal_id, state=state, cmd_frames=cmd_frames,
             cmd_vel_age_s=(None if cmd_vel_age_s is None
                            else round(float(cmd_vel_age_s), 3)))
@@ -370,6 +449,7 @@ class OnboardNode(ControlNode):
             max_reverse_m_s=reverse,
             max_angular_rad_s=float(self.config.get("limits.max_yaw_rad_s", 1.0)),
             require_goal_id=True,
+            require_source_stamp=True,
             stale_s=stale,
             fresh_s=fresh,
             silence_reconnect_s=silence_cfg or None,
@@ -384,38 +464,53 @@ class OnboardNode(ControlNode):
                        "%s 速度出口已启用（建议来源，SafetyCore/桥门禁不变）" % label,
                        socket_path=path)
 
-    def _idle_configuration_allowed(self, require_stop_ack=True):
-        task = self.ledger.task()
-        return not (self._map_clear_pending
-                    or task and task["state"] in ("accepted", "running", "paused")
-                    or self.transport.owns_control() or self.safety.posture_active
-                    or require_stop_ack and self.last_stop.get("stop_id")
-                    and not self.last_stop.get("sdk_stop_confirmed"))
-
     def _map_clear_stationary(self):
         """Check fresh planar feedback after disarm for the 2D map reset."""
         deadline = time.monotonic() + .8
         first = previous = None
         samples = 0
-        while (now := time.monotonic()) < deadline:
+        prone_positions = []
+        while time.monotonic() < deadline:
             execution = self._link_status().get("execution") or {}
+            now = time.monotonic()
+            if now >= deadline:
+                break
             state = execution.get("state") or {}
             control = execution.get("control") or {}
             stamps = state.get("received"), state.get("command_received")
             body = state.get("velocity_body") or []
             angular = state.get("angular") or []
             target = state.get("goal_velocity") or []
+            position = (state.get("position") or [])[:2]
+            prone = (state.get("basic") == 1 and len(position) == 2
+                     and all(isinstance(v, (float, int)) and math.isfinite(v)
+                             for v in position))
+            # Prone SDK feedback can report residual velocity at a fixed position.
+            planar_limit = .05 if prone else .02
             valid = (control.get("armed") is False
                      and len(body) == len(angular) == len(target) == 3
                      and all(isinstance(v, (float, int)) and math.isfinite(v)
                              and 0 <= now - v <= .3 for v in stamps)
-                     and all(isinstance(v, (float, int)) and abs(v) <= .02
-                             for v in (*body[:2], angular[2]))
+                     and all(isinstance(v, (float, int)) for v in body[:2])
+                     and (math.hypot(*body[:2]) <= planar_limit if prone
+                          else all(abs(v) <= planar_limit for v in body[:2]))
+                     and isinstance(angular[2], (float, int)) and abs(angular[2]) <= .02
                      and all(isinstance(v, (float, int)) and abs(v) <= .005 for v in target))
             if not valid:
                 first = previous = None
                 samples = 0
+                prone_positions.clear()
             elif previous is None or all(a > b for a, b in zip(stamps, previous)):
+                if previous is not None and prone != bool(prone_positions):
+                    first = None
+                    samples = 0
+                    prone_positions.clear()
+                if prone and any(math.dist(position, old) > .004 for old in prone_positions):
+                    first = None
+                    samples = 0
+                    prone_positions.clear()
+                if prone:
+                    prone_positions.append(position)
                 first = max(stamps) if first is None else first
                 previous = stamps
                 samples += 1
@@ -424,14 +519,25 @@ class OnboardNode(ControlNode):
             time.sleep(.025)
         return False
 
-    def clear_live_map(self):
+    def _map_clear_block_reason(self):
         if not self.motion_output_enabled:
-            return False, "当前为观察模式"
+            return "当前为观察模式"
+        if self._map_clear_pending:
+            return self._fault_message("map_clear_pending")
+        task = self.ledger.task()
+        if task and task["state"] in ("accepted", "running", "paused"):
+            return "请先取消当前导航或探索任务"
+        if self.safety.posture_active:
+            return "请等待姿态切换完成"
+        if self.transport.owns_control():
+            return "请先解除使能"
+        return ""
+
+    def clear_live_map(self):
         with self._mission_lock:
-            if self._map_clear_pending:
-                return False, self._fault_message("map_clear_pending")
-            if not self._idle_configuration_allowed(require_stop_ack=False):
-                return False, "请结束任务、解除使能并等待姿态切换完成后再清图"
+            reason = self._map_clear_block_reason()
+            if reason:
+                return False, reason
             if not self._map_clear_stationary():
                 return False, "未收到连续的静止反馈，或底盘仍在移动，暂不能清图"
             self._map_clear_pending = True
@@ -783,10 +889,37 @@ class OnboardNode(ControlNode):
         if not task or task["state"] != "running" or task["kind"] not in ("GOTO", "START", "RACE"):
             return ""
         if result.get("status") == "STATUS_SUCCEEDED":
+            pending = self._after_turn_goal
+            if pending is not None:
+                if result_goal_id != pending[0]:
+                    return ""
+                self._after_turn_goal = None
+                self.safety.clear_nav()
+                next_id = uuid.uuid4().hex
+                if not source.send_goal(*pending[1], goal_id=next_id):
+                    self._external_detail = "调头后原目标下发失败"
+                    return "%s_goal_rejected" % source_name
+                self._planner_goal_id = next_id
+                self._teb_completing_goal_id = None
+                return ""
             self._cancel_external_goal()
             self.safety.clear_nav()
             self.nav.finish("arrived", "TEB 已到达目标")
             return ""
+        oscillating = (result.get("status") == "STATUS_ABORTED" and
+                       "oscillating" in (result.get("detail") or "").lower())
+        if (oscillating and task["kind"] == "GOTO" and result_goal_id
+                and result_goal_id == self._planner_goal_id
+                and self._oscillation_retried_task != task["task_id"]):
+            self._queue_goto_retry(task, time.monotonic(), "振荡停车，等待重新规划")
+            self.add_event("warn", "teb_oscillation_retry",
+                           "move_base 报告振荡，停车一秒后从当前位置重规划一次",
+                           goal_id=result_goal_id)
+            return ""
+        if (result.get("status") == "STATUS_ABORTED"
+                and result.get("detail", "").startswith("Failed to find a valid plan.")):
+            self.add_event("warn", "teb_global_plan_failed", "move_base 全局规划失败",
+                           goal_id=result_goal_id, detail=result["detail"])
         if task["kind"] == "START" and result.get("status") in GOAL_FAILURE_STATUSES:
             self._cancel_external_goal()
             self.safety.clear_nav()
@@ -796,6 +929,8 @@ class OnboardNode(ControlNode):
             return ""
         self._external_detail = (
             "%s 目标被拒绝（%s），停车并暂停任务" % (label, result.get("status")))
+        if oscillating:
+            self._external_detail = "move_base 再次报告振荡，已停车并暂停任务"
         return "%s_goal_rejected" % source_name
 
     def _operator_stale(self, now):
@@ -935,6 +1070,20 @@ class OnboardNode(ControlNode):
             magnitude = 0.0
         return (bool(teleop.get("deadman")) and magnitude > 1e-9
                 and not self.safety.estop)
+
+    def _manual_override_active(self):
+        """操作者正在手动接管：软件遥操 deadman 或物理遥控摇杆有输入。
+
+        人工接管优先于自动续跑：接管期间不允许把暂停的自动任务自动拉回
+        running（与 SafetyCore "takeover cancels navigation and never
+        auto-resumes" 的语义一致）。
+        """
+        if self._teleop_authorized():
+            return True
+        with self._lock:
+            frame = self.frame
+        threshold = float(self.config.get("safety.joystick_threshold", .03))
+        return frame is not None and frame.joystick_active(threshold)
 
     def arm(self, automatic=False):
         if not self.motion_output_enabled:
@@ -1127,6 +1276,7 @@ class OnboardNode(ControlNode):
                 if self.rescue_mission.state not in ("completed", "failed", "cancelled", "idle"):
                     self.rescue_mission.fail(reason)
             self.ledger.transition(task["task_id"], task_state, reason)
+        self._arm_auto_resume(task, task_state, reason)
 
     def _pause_for_sensor_fault(self, reason):
         """Pause navigation on a stale sensor without dropping the arm lease."""
@@ -1142,7 +1292,102 @@ class OnboardNode(ControlNode):
         if not task or task["state"] not in ("accepted", "running"):
             return
         self.ledger.transition(task["task_id"], "paused", reason)
-        self.add_event("warn", "sensor_stale", reason + "，任务已暂停，保持使能等待传感器恢复")
+        self._arm_auto_resume(task, "paused", reason)
+        if self._auto_resume is not None:
+            message = self._fault_message(reason) + "，任务保留，数据恢复后自动继续"
+        else:
+            message = self._fault_message(reason) + "，任务已暂停，保持使能等待人工继续"
+        self.add_event("warn", "sensor_stale", message)
+
+    @staticmethod
+    def _auto_resume_eligible(reason) -> bool:
+        """该停车原因是否属于"故障恢复后自动续跑"（人工原因一律 false）。"""
+        text = str(reason or "")
+        if text in AUTO_RESUME_REASONS:
+            return True
+        return any(marker in text for marker in AUTO_RESUME_STOP_MARKERS)
+
+    def _arm_auto_resume(self, task, task_state, reason):
+        """记录"故障暂停、恢复后自动续跑"意图；人工暂停/取消/终态则清除。
+
+        任务保留在 ledger 的 paused 状态（不取消），因此恢复后仍能复用同一任务
+        的失败记忆与终点区域；是否真正续跑由 ``_tick_auto_resume`` 在完整安全
+        预检通过后决定。
+        """
+        eligible = (task is not None and task_state == "paused"
+                    and task.get("kind") in ("START", "GOTO")
+                    and self._auto_resume_eligible(reason))
+        if not eligible:
+            self._auto_resume = None
+            return
+        pending = self._auto_resume
+        if (pending is not None and pending["task_id"] == task["task_id"]
+                and pending["reason"] == reason):
+            return
+        self._auto_resume = dict(task_id=task["task_id"], kind=task["kind"],
+                                 reason=reason, attempts=0,
+                                 retry_at=time.monotonic() + AUTO_RESUME_RETRY_S)
+        self.add_event("info", "task_auto_resume_armed",
+                       "可恢复故障导致停车，任务保留；条件恢复后自动继续：%s"
+                       % self._fault_message(reason),
+                       task_id=task["task_id"], reason=reason)
+
+    def _tick_auto_resume(self, now, fault, link_status):
+        """故障恢复后自动继续被暂停的同一任务（不跳过任何安全门禁）。
+
+        只续跑 ``_arm_auto_resume`` 记录过的暂停；完整预检（操作者租约、桥使能、
+        急停/姿态、地图清障）任一不满足就保持暂停等待，不消耗重试次数。人工
+        PAUSE/CANCEL、人工解除/急停、姿态切换与规划类失败不会进入这里。
+        """
+        pending = getattr(self, "_auto_resume", None)
+        if pending is None:
+            return False
+        task = self.ledger.task()
+        if (task is None or task["task_id"] != pending["task_id"]
+                or task["state"] != "paused"
+                or task["kind"] not in ("START", "GOTO")):
+            self._auto_resume = None
+            return False
+        if (fault or self.safety.estop or self.safety.posture_active
+                or self._manual_disarm):
+            return False
+        if self._manual_override_active():
+            # 操作者正在手动操控/物理遥控：人工接管优先，放弃自动续跑。
+            self._auto_resume = None
+            return False
+        if now < pending["retry_at"]:
+            return False
+        if self._preflight_fault():
+            # 操作者未回归 / 桥未使能 / 地图清障中：继续等待。
+            return False
+        if self._first_motion_admission_fault(task["request"]):
+            # 首动守卫（电量/距离/里程）不通过时保持暂停，等待人工处置。
+            return False
+        ok, message = self._start_task(task["kind"], dict(task["request"]))
+        if ok:
+            self.ledger.transition(task["task_id"], "running", "auto_resume")
+            if (task["kind"] == "START"
+                    and self.rescue_mission.state == "paused"):
+                # 与人工 RESUME 对齐：探索任务续跑必须同时恢复救援任务，
+                # 否则目标生命周期会一直停在 paused。
+                self.rescue_mission.resume()
+            self._auto_resume = None
+            self.add_event("info", "task_auto_resumed",
+                           "故障已恢复，自动继续任务：%s"
+                           % self._fault_message(pending["reason"]),
+                           task_id=task["task_id"], reason=pending["reason"],
+                           result=str(message))
+            return True
+        pending["attempts"] += 1
+        pending["retry_at"] = now + AUTO_RESUME_RETRY_S
+        if pending["attempts"] >= AUTO_RESUME_MAX_ATTEMPTS:
+            self._auto_resume = None
+            self.add_event("warn", "task_auto_resume_failed",
+                           "故障已恢复但任务无法自动继续（%s），请人工继续"
+                           % message,
+                           task_id=task["task_id"], reason=pending["reason"],
+                           result=str(message))
+        return False
 
     def submit_task(self, payload):
         if not isinstance(payload, dict):
@@ -1225,6 +1470,9 @@ class OnboardNode(ControlNode):
                     self._pending_detections.clear()
                     self._vision_idle.set()
             ok, message = self._start_task(command, request)
+            if ok:
+                # 新任务取代任何旧的自动续跑意图。
+                self._auto_resume = None
             if command == "START" and not ok:
                 self.rescue_mission.fail(message)
             self.ledger.transition(task_id, "running" if ok else "failed", "" if ok else message)
@@ -1272,10 +1520,13 @@ class OnboardNode(ControlNode):
                 self.note_operator_activity()
                 mission.resume(time.monotonic())
                 self.ledger.transition(task_id, "running", "")
+                self._auto_resume = None
                 return {"ok": True, "message": "赛道任务继续", "state": "running",
                         "race": mission.snapshot()}
             ok, message = self._start_task(task["kind"], task["request"])
             self.ledger.transition(task_id, "running" if ok else "paused", "" if ok else message)
+            if ok:
+                self._auto_resume = None
             return {"ok": ok, "message": message, "state": "running" if ok else "paused"}
         if command in ("RACE_FINISH", "RACE_ACK"):
             # 非运动控制命令（模拟裁判用）：不需要 arm、不发速度，只推进状态机。
@@ -1342,6 +1593,7 @@ class OnboardNode(ControlNode):
         if kind == "START":
             self._exploration_probe = None
             self._last_probe_direction = 0
+            self._probe_blocked_forward = False
             self._probe_retry_at = 0.0
             self._finish_region_route = False
             self._finish_region_retry_at = 0.0
@@ -1454,6 +1706,7 @@ class OnboardNode(ControlNode):
         return decision
 
     def _cancel_external_goal(self):
+        self._after_turn_goal = None
         self._planner_goal_id = None
         self._external_stale = False
         self._teb_completing_goal_id = None
@@ -1466,16 +1719,40 @@ class OnboardNode(ControlNode):
         self._teb_completing_goal_id = None
         ok, message = accepted
         if not ok:
+            if self.motion_output_enabled:
+                self.add_event("warn", "nav_admission_rejected", message, x=x, y=y)
             return accepted
         goal_id = uuid.uuid4().hex
         if not self.motion_output_enabled:
             self._planner_goal_id = goal_id
             return accepted
-        goal = self.nav.snapshot().goal
+        snapshot = self.nav.snapshot()
+        goal = snapshot.goal
         source = self.external_source
         if goal is not None and source is not None and source.ensure_connected():
             x, y, yaw_deg = goal
             yaw_rad = None if yaw_deg is None else math.radians(float(yaw_deg))
+            # For a position-only goal, arrive facing the last path segment.
+            # An explicit operator heading (including zero) takes precedence.
+            if yaw_rad is None and snapshot.path:
+                end_x, end_y = snapshot.path[-1][:2]
+                for px, py in reversed(snapshot.path[:-1]):
+                    dx, dy = end_x - px, end_y - py
+                    if math.hypot(dx, dy) > 1e-3:
+                        yaw_rad = math.atan2(dy, dx)
+                        break
+            self._after_turn_goal = None
+            pose = self.map_pose()
+            if pose is not None and not self._reverse_guard_available():
+                for px, py in snapshot.path:
+                    dx, dy = px - pose[0], py - pose[1]
+                    if math.hypot(dx, dy) < 0.25:
+                        continue
+                    heading = math.atan2(dy, dx)
+                    if abs(wrap_deg(math.degrees(heading) - pose[2])) > 90.0:
+                        self._after_turn_goal = (goal_id, (x, y, yaw_rad))
+                        x, y, yaw_rad = pose[0], pose[1], heading
+                    break
             source.discard_result()
             if source.send_goal(float(x), float(y), yaw_rad, goal_id=goal_id):
                 self._planner_goal_id = goal_id
@@ -1486,7 +1763,7 @@ class OnboardNode(ControlNode):
         self.add_event("warn", "teb_send_failed", "TEB 目标下发失败，保持停车")
         return False, "TEB 未接收目标，导航未启动"
 
-    def _submit_exploration_goal(self, target, pose):
+    def _submit_exploration_goal(self, target, pose, yaw_deg=None):
         planned, self._planned_path = self._planned_path, None
         if planned is None or not self._navigation_map_ready():
             return False, "探索路径已失效"
@@ -1496,9 +1773,9 @@ class OnboardNode(ControlNode):
             if (grid is None or grid.session_id != snapshot.session_id
                     or is_significant_correction(snapshot, grid)):
                 return False, "规划期间地图坐标发生变化"
-            accepted = self.nav.accept_goal(*target[:2], None, grid, pose, time.monotonic(),
+            accepted = self.nav.accept_goal(*target[:2], yaw_deg, grid, pose, time.monotonic(),
                                             result, reselect_on_block=True)
-        return self._finish_goal_submission(*target[:2], None, accepted)
+        return self._finish_goal_submission(*target[:2], yaw_deg, accepted)
 
     def _defer_frontier_failure(self, goal, now):
         """Give a frontier multiple chances on fresh maps before suppressing it."""
@@ -1515,6 +1792,41 @@ class OnboardNode(ControlNode):
         self.exploration_state["message"] = "前沿路线受阻，停车等待重规划"
         return True
 
+    @staticmethod
+    def _probe_corridor_clear(grid, pose, target, turning=False):
+        """Check all intersecting cells of the padded Lite2 footprint swept to target."""
+        # Same 60 x 30 cm footprint and 5 cm padding as the TEB costmaps.
+        length, width = .35, .20
+        ax, ay = grid.world_to_cell(*pose[:2])
+        if turning:
+            radius = math.hypot(length, width) / grid.resolution
+            for y in range(math.ceil(ay - radius - 1), math.floor(ay + radius) + 1):
+                for x in range(math.ceil(ax - radius - 1), math.floor(ax + radius) + 1):
+                    dx = max(x - ax, ax - x - 1, 0.)
+                    dy = max(y - ay, ay - y - 1, 0.)
+                    if math.hypot(dx, dy) <= radius and not grid.is_free(x, y):
+                        return False
+            return True
+        bx, by = grid.world_to_cell(*target)
+        cx, cy = (ax + bx) / 2, (ay + by) / 2
+        yaw = math.radians(pose[2] - grid.origin[2])
+        c, s = math.cos(yaw), math.sin(yaw)
+        dx, dy = (bx - ax) / 2, (by - ay) / 2
+        along = length / grid.resolution + abs(dx * c + dy * s)
+        across = width / grid.resolution + abs(-dx * s + dy * c)
+        ex = abs(c) * along + abs(s) * across
+        ey = abs(s) * along + abs(c) * across
+        # Test the grid axes via the bounding box, then the two body axes.
+        cell_projection = .5 * (abs(c) + abs(s))
+        for y in range(math.ceil(cy - ey - 1), math.floor(cy + ey) + 1):
+            for x in range(math.ceil(cx - ex - 1), math.floor(cx + ex) + 1):
+                u, v = x + .5 - cx, y + .5 - cy
+                if (abs(u * c + v * s) <= along + cell_projection and
+                        abs(-u * s + v * c) <= across + cell_projection and
+                        not grid.is_free(x, y)):
+                    return False
+        return True
+
     def _start_exploration_probe(self, now, pose):
         """Move toward a nearby viewpoint through a strictly clear corridor."""
         if (not isinstance(self.transport, OnboardExecutionTransport)
@@ -1526,31 +1838,36 @@ class OnboardNode(ControlNode):
         grid = self.map
         if grid is None or pose is None:
             return False
-        options = dict(self._navigation_config(), allow_unknown=False,
-                       start_inflate_m=0.0, start_exit_m=0.0)
-        clearance = PointNavigator(options, {})
-        blocked = clearance._blocked_for(grid)
         self._probe_retry_at = now + 1.0
         angle = math.radians(pose[2])
-        preferred = -self._last_probe_direction or 1
+        reverse = self._reverse_guard_available()
+        preferred = (-self._last_probe_direction or 1) if reverse else (
+            -1 if self._probe_blocked_forward else 1)
         for direction in (preferred, -preferred):
-            if direction < 0 and not self._reverse_guard_available():
+            turn = direction < 0 and not reverse
+            if turn and not self._probe_corridor_clear(grid, pose, pose[:2], turning=True):
                 continue
-            distance = direction * 0.55
-            target = (pose[0] + distance * math.cos(angle),
-                      pose[1] + distance * math.sin(angle))
-            if not clearance._visible(grid, blocked, pose[:2], target):
+            for step in (.55, .40):
+                if step <= float(self.config.get("nav.tolerance_m", .30)):
+                    continue
+                distance = direction * step
+                target = (pose[0] + distance * math.cos(angle),
+                          pose[1] + distance * math.sin(angle))
+                if self._probe_corridor_clear(grid, pose, target):
+                    break
+            else:
                 continue
+            yaw = wrap_deg(pose[2] + 180.) if turn else pose[2]
             self._cancel_external_goal()
             result = PlanResult(True, [pose[:2], target], "探索移动观察")
-            accepted = self.nav.accept_goal(*target, pose[2], grid, pose, now, result,
+            accepted = self.nav.accept_goal(*target, yaw, grid, pose, now, result,
                                             reselect_on_block=True)
-            ok, _ = self._finish_goal_submission(*target, pose[2], accepted)
+            ok, _ = self._finish_goal_submission(*target, yaw, accepted)
             if not ok:
                 return False
-            self._exploration_probe = (target, now + 10.0, clearance, direction, pose[2])
+            self._exploration_probe = (target, now + (25. if turn else 10.), turn, direction, yaw)
             self._last_probe_direction = direction
-            label = "前移" if direction > 0 else "后退"
+            label = "转身前移" if turn else ("前移" if direction > 0 else "后退")
             self.exploration_state["message"] = "暂无可达路线，" + label + "寻找新路线"
             self.add_event("info", "exploration_probe_started",
                            self.exploration_state["message"], target=list(target), direction=label)
@@ -1560,15 +1877,18 @@ class OnboardNode(ControlNode):
     def _tick_exploration_probe(self, now, pose, can_plan):
         if self._exploration_probe is None:
             return False
-        target, deadline, clearance, direction, yaw = self._exploration_probe
+        target, deadline, turn, direction, yaw = self._exploration_probe
         grid = self.map
+        rotating = turn and self._after_turn_goal is not None
         if (can_plan and grid is not None and now < deadline
-                and abs(wrap_deg(pose[2] - yaw)) <= 25.0
-                and (direction > 0 or self._reverse_guard_available())
+                and (rotating or abs(wrap_deg(pose[2] - yaw)) <= 25.0)
+                and (direction > 0 or turn or self._reverse_guard_available())
                 and self.nav.state in ("following", "aligning")
-                and clearance._visible(grid, clearance._blocked_for(grid), pose[:2], target)):
+                and (not rotating or self._probe_corridor_clear(grid, pose, pose[:2], turning=True))
+                and self._probe_corridor_clear(grid, (*pose[:2], yaw) if rotating else pose, target)):
             return True
         self._exploration_probe = None
+        self._probe_blocked_forward = direction > 0 and can_plan and self.nav.state != "arrived"
         self._cancel_external_goal()
         self.nav.cancel("移动观测结束，重新规划前沿")
         self.safety.clear_nav()
@@ -1706,6 +2026,16 @@ class OnboardNode(ControlNode):
                         "deadline_s": time.monotonic() + 3.0,
                     }
 
+    def _queue_goto_retry(self, task, now, reason):
+        req = task["request"]
+        self._oscillation_retried_task = task["task_id"]
+        self._cancel_external_goal()
+        self.nav.cancel(reason)
+        self.safety.clear_nav()
+        self._pending_goto_replan = dict(
+            task_id=task["task_id"], x=req["x"], y=req["y"], yaw_deg=req.get("yaw_deg"),
+            retry_at=now + 1., deadline_s=now + 4.)
+
     def _tick_goto_map_replan(self, now, task, fault, link_status):
         pending = getattr(self, "_pending_goto_replan", None)
         if not pending:
@@ -1714,15 +2044,28 @@ class OnboardNode(ControlNode):
             self._pending_goto_replan = None
             return False
         pose = self.map_pose(link_status)
+        retry_at = pending.get("retry_at")
+        if retry_at is not None and now < retry_at:
+            return True
         if fault or pose is None or not self._navigation_map_ready(link_status):
             if now <= pending["deadline_s"]:
                 return True
             self._pending_goto_replan = None
+            if retry_at is not None:
+                self._halt("重规划时导航输入不可用", "paused")
+                return True
             return False
         self._pending_goto_replan = None
         ok, message = ControlNode._submit_goal(
             self, pending["x"], pending["y"], pending["yaw_deg"], pose
         )
+        if retry_at is not None:
+            if ok:
+                self.add_event("info", "teb_oscillation_replanned", "已重新下发原导航目标",
+                               goal_id=self._planner_goal_id)
+            else:
+                self._halt("原目标无法重新规划：" + message, "paused")
+            return True
         if ok:
             self.add_event(
                 "info", "map_correction_replanned",
@@ -1751,6 +2094,11 @@ class OnboardNode(ControlNode):
         with self._mission_lock:
             self._halt(reason, "paused")
         return True, "已撤销任务并请求零速，等待实机停车反馈"
+
+    def _stop_cancels_exploration(self):
+        # 基类 stop_all 会把探索置为 cancelled。机载运行时只暂停任务，
+        # 恢复后自动续跑；结束探索只允许人工取消或到达终点区域/终点标志。
+        return False
 
     def tick(self, now=None):
         with self._mission_lock:
@@ -1802,6 +2150,18 @@ class OnboardNode(ControlNode):
                     and not self.transport.bridge_armed()):
                 fault = "execution_control_lost"
             exploring = task and task["kind"] == "START" and task["state"] == "running"
+            if (not fault and self._planner_goal_id and self._after_turn_goal is None
+                    and self._exploration_probe is None and task and task["state"] == "running"
+                    and task["kind"] in ("START", "GOTO") and self.nav.state in ("following", "aligning")):
+                goal = self.nav.snapshot().goal
+                pose = self.map_pose(link_status)
+                position_only = exploring or (goal and goal[2] is None)
+                if goal and pose and position_only:
+                    remaining = math.hypot(goal[0] - pose[0], goal[1] - pose[1])
+                    if remaining <= float(self.config.get("nav.tolerance_m", .30)):
+                        self._cancel_external_goal()
+                        self.safety.clear_nav()
+                        self.nav.finish("arrived", "已进入目标位置范围（距目标 %.2f m）" % remaining)
             waiting_for_inputs = exploring and fault in RECOVERABLE_EXPLORATION_INPUTS
             soft_sensor_fault = fault in ("stale_lidar", "stale_depth")
             transient_fault = fault in ("localization_invalid", "map_invalid",
@@ -1855,6 +2215,13 @@ class OnboardNode(ControlNode):
                 self.safety.release_teleop()
                 self.safety.clear_nav()
             self._restore_execution_lease(now)
+            try:
+                self._tick_auto_resume(now, fault, link_status)
+            except Exception:
+                # 自动续跑本身异常时不要每拍重试刷屏：作废续跑意图并保持
+                # 暂停，由操作者人工继续；异常仍向上抛给控制循环记录。
+                self._auto_resume = None
+                raise
             self._tick_observation(now, fault)
             if task and task["state"] in ("running", "paused") and self._vision_clock_anchor:
                 source_stamp, captured_at = self._vision_clock_anchor
@@ -1884,7 +2251,7 @@ class OnboardNode(ControlNode):
                             self._halt(state, "failed")
             self._last_fault = fault
             self._note_motion_state(fault)
-            self._tick_stagnation(now)
+            self._tick_stagnation(now, link_status)
             elapsed = time.perf_counter() - started
             self._latency.append(dict(monotonic_s=now, compute_s=elapsed,
                 interval_s=None if len(self._latency) == 0 else now - self._latency[-1]["monotonic_s"],
@@ -1899,10 +2266,15 @@ class OnboardNode(ControlNode):
                               candidate=dict(transport.candidate),
                               last_task_response=self.last_task_response,
                               control_samples=self._latency[-10:], motion_output_enabled=self.motion_output_enabled)
-                transport.publish_diagnostic("navigation_status", finite_payload(status))
+                tasks = status["tasks"]
+                status["task_count"] = len(tasks)
+                status["tasks"] = [task for task in tasks
+                                   if task.get("task_id") == status.get("active_task_id")]
+                transport.publish_diagnostic("navigation_status",
+                                             bounded_diagnostic(finite_payload(status)))
                 transport.publish_diagnostic("navigation_path", dict(
                     frame_id=grid.name if grid is not None else "map",
-                    points=self.plan_preview()))
+                    points=bounded_path_points(self.plan_preview())))
             return result
 
     def receive_detection(self, payload):
@@ -2387,7 +2759,7 @@ class OnboardNode(ControlNode):
                       yaw_deg=(frame.yaw_deg if frame is not None else None)),
         )
 
-    def _tick_stagnation(self, now):
+    def _tick_stagnation(self, now, link_status=None):
         """Log sustained TEB requests and stop on confirmed execution without progress."""
         if not self.motion_output_enabled:
             self._reset_stagnation()
@@ -2409,13 +2781,36 @@ class OnboardNode(ControlNode):
         moving = fresh and (
             abs(float(status.get("linear_m_s") or 0.0)) >= 0.02
             or abs(float(status.get("angular_rad_s") or 0.0)) >= 0.05)
+        adapter = status.get("last_status") or {}
+        active_goal = (not self._last_fault
+                     and self.nav.state in ("following", "aligning")
+                     and status.get("goal_id") == self._planner_goal_id
+                     and adapter.get("goal_id") == self._planner_goal_id
+                     and adapter.get("state") in ("ACTIVE", "STATUS_ACTIVE")
+                     and not status.get("result_pending"))
+        exploring = active_goal and task["kind"] == "START"
+        execution = (link_status or {}).get("execution") or {}
+        sent = execution.get("sent") or []
+        received = execution.get("received_monotonic_s")
+        low_forward = (active_goal and fresh and task["kind"] in ("GOTO", "START")
+                       and self.nav.state == "following" and self._after_turn_goal is None
+                       and self.safety.last_decision.source == "nav"
+                       and not self.safety.last_decision.zero_reason
+                       and 0 < float(status.get("linear_m_s") or 0.) < .5
+                       and len(sent) == 2 and 0 < sent[0] < .5
+                       and received is not None and 0 <= now - received <= .3)
         pose = self.map_pose()
-        if pose is None or not moving:
+        if pose is None or not (moving or exploring or low_forward):
             self._reset_stagnation()
             return
         if self._stagnation_goal_id != self._planner_goal_id:
             self._reset_stagnation()
             self._stagnation_goal_id = self._planner_goal_id
+        if low_forward:
+            if self._low_forward_since is None:
+                self._low_forward_since = now
+        else:
+            self._low_forward_since = None
         yaw = float(pose[2]) if len(pose) > 2 else 0.0
         if self._stagnation_since is None:
             self._stagnation_since = now
@@ -2432,6 +2827,23 @@ class OnboardNode(ControlNode):
             self._stagnation_pose = (float(pose[0]), float(pose[1]), yaw)
             self._stagnation_moved_m = 0.0
             return
+        if (low_forward and now - max(self._low_forward_since, self._stagnation_since) >= threshold):
+            goal = self.nav.snapshot().goal
+            if goal and math.hypot(goal[0] - pose[0], goal[1] - pose[1]) > float(
+                    self.config.get("nav.tolerance_m", .30)):
+                message = "持续低速前进但没有位姿进展"
+                self.add_event("warn", "teb_low_speed_stall", message, goal_id=self._planner_goal_id,
+                               sent_m_s=sent[0], requested_m_s=status["linear_m_s"], moved_m=moved)
+                if exploring:
+                    self._cancel_external_goal()
+                    self.safety.clear_nav()
+                    self.nav.finish("blocked", message + "，重新选择路线")
+                elif self._oscillation_retried_task != task["task_id"]:
+                    self._queue_goto_retry(task, now, message + "，重新规划")
+                else:
+                    self._halt(message + "，重试后仍受阻", "paused")
+                self._reset_stagnation()
+                return
         stop_after = float(cfg.get("stagnation_stop_s", 15.0))
         if not self._bridge_motion_confirmed(now):
             self._stagnation_bridge_since = None
@@ -2450,21 +2862,38 @@ class OnboardNode(ControlNode):
             self._halt("teb_no_motion", "paused")
             self._reset_stagnation()
             return
-        if now - self._stagnation_since < threshold:
+        if (exploring and stop_after > 0 and now - self._stagnation_since >= stop_after
+                and self._stagnation_bridge_since is None):
+            # Zero or intermittent suggestions can leave an ACTIVE action waiting
+            # forever. Return it to the existing blocked-frontier retry policy.
+            self.add_event("warn", "teb_exploration_no_progress",
+                           "探索目标长时间没有位姿进展，已取消该目标并重新规划",
+                           goal_id=self._planner_goal_id,
+                           for_s=round(now - self._stagnation_since, 3))
+            self._cancel_external_goal()
+            self.safety.clear_nav()
+            self.nav.finish("blocked", "探索目标无进展，重新规划")
+            self._reset_stagnation()
+            return
+        if not moving or now - self._stagnation_since < threshold:
             return
         if now - self._last_stagnation_event < threshold:
             return
         self._last_stagnation_event = now
+        goal = self.nav.snapshot().goal
+        remaining = math.hypot(goal[0] - pose[0], goal[1] - pose[1]) if goal else None
         self.add_event(
             "warn", "teb_stagnation",
-            "TEB 持续输出非零建议但 %.1f s 内实测位移 < %.2f m" % (
-                now - self._stagnation_since, disp),
+            "TEB 当前建议非零，但 %.1f s 内实测位移 < %.2f m" % (
+                now - self._stagnation_since, disp)
+            + ("，距目标 %.2f m" % remaining if remaining is not None else ""),
             for_s=round(now - self._stagnation_since, 3),
             moved_m=round(moved, 3),
             chain=self._motion_chain(task))
 
     def _reset_stagnation(self):
         self._stagnation_since = None
+        self._low_forward_since = None
         self._stagnation_goal_id = None
         self._stagnation_bridge_since = None
         self._stagnation_pose = None
@@ -2514,7 +2943,8 @@ class OnboardNode(ControlNode):
                                   control_samples=self._latency[-10:])
         result["onboard_tasks"] = self.ledger.snapshot()
         result["runtime"] = dict(location="onboard", shadow=not self.motion_output_enabled,
-                                 motion_output_enabled=self.motion_output_enabled)
+                                 motion_output_enabled=self.motion_output_enabled,
+                                 map_clear_block_reason=self._map_clear_block_reason())
         # Echo the effective first-motion profile so field tools can size
         # goals before submitting them; the runtime still enforces it.
         result["first_motion"] = dict(self.config.get("first_motion") or {},
@@ -2524,6 +2954,10 @@ class OnboardNode(ControlNode):
         source = getattr(self, "external_source", None)
         source_status = source.status() if source is not None else None
         result["external_planner"] = source_status
+        if self.motion_output_enabled:
+            plan = getattr(source, "global_plan", None)
+            result["nav"]["global_plan"] = plan() if plan is not None else None
+            result["nav"]["path_source"] = "python_preview"
         task = self.ledger.task() or {}
         exploring = task.get("kind") == "START"
         result["motion_source"] = "teb" if self.motion_output_enabled else "shadow_eval"

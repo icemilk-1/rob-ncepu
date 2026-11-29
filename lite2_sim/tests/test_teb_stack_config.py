@@ -23,6 +23,9 @@ def test_global_planner_never_treats_unknown_as_free():
 
 def test_global_costmap_uses_live_slam_map_with_unknown_preserved():
     costmap = load("global_costmap_params.yaml")
+    assert costmap["global_frame"] == "map"
+    assert costmap["update_frequency"] == pytest.approx(2.0)
+    assert costmap["publish_frequency"] == pytest.approx(1.0)
     assert costmap["track_unknown_space"] is True
     assert costmap["rolling_window"] is False
     assert costmap["static_layer"]["map_topic"] == "/projected_map"
@@ -33,6 +36,8 @@ def test_global_costmap_uses_live_slam_map_with_unknown_preserved():
 
 def test_local_costmap_is_dynamic_layer_only():
     costmap = load("local_costmap_params.yaml")
+    assert costmap["global_frame"] == load("global_costmap_params.yaml")["global_frame"]
+    assert costmap["rolling_window"] is True
     names = [plugin["name"] for plugin in costmap["plugins"]]
     # 局部动态层不得携带 static_layer：结构地图只由 /projected_map 提供。
     assert "static_layer" not in names
@@ -47,7 +52,7 @@ def test_teb_low_speed_profile_and_084_bounds():
     assert teb["include_costmap_obstacles"] is True
     assert teb["max_vel_x"] == pytest.approx(0.35)
     assert teb["max_vel_theta"] == pytest.approx(0.25)
-    assert teb["xy_goal_tolerance"] == pytest.approx(0.25)
+    assert teb["xy_goal_tolerance"] == pytest.approx(0.30)
     assert teb["yaw_goal_tolerance"] == pytest.approx(0.25)
     # TEB 0.8.4 在 max_vel_x_backwards <= penalty_epsilon 时给出负边界告警。
     assert teb["penalty_epsilon"] < teb["max_vel_x_backwards"]
@@ -77,3 +82,14 @@ def test_teb_feedback_is_opt_in_for_recorded_diagnostics():
     text = (TEB / "move_base_teb.launch").read_text(encoding="utf-8")
     assert '<arg name="publish_teb_feedback" default="false" />' in text
     assert 'name="TebLocalPlannerROS/publish_feedback" value="$(arg publish_teb_feedback)"' in text
+
+
+def test_indoor_ground_times_marking_buffer_independently():
+    import xml.etree.ElementTree as ET
+
+    node = ET.parse(TEB / "move_base_teb.launch").getroot().find("node")
+    indoor = next(p for p in node.findall("rosparam") if "indoor_ground" in p.get("if", ""))
+    sources = yaml.safe_load(indoor.text)
+    assert sources["rslidar_points"] == {"marking": False, "expected_update_rate": 0.0}
+    assert sources["terrain_obstacles"]["marking"] is True
+    assert sources["terrain_obstacles"]["expected_update_rate"] == 0.5

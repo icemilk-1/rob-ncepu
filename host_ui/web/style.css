@@ -664,6 +664,7 @@ input[type="range"]::-webkit-slider-thumb {
 .swatch.robot { background: var(--cyan); border-radius: 50%; box-shadow: 0 0 6px var(--cyan); }
 .swatch.trail { background: #2a8f99; }
 .swatch.path { background: var(--amber); }
+.swatch.global-plan { background: #80e794; }
 .swatch.goal { background: var(--amber); border-radius: 50%; box-shadow: 0 0 6px var(--amber); }
 .swatch.scan { background: #ffd166; border-radius: 50%; }
 

@@ -20,6 +20,7 @@ FILES = (
     "lite2_sim/launch/finish_marker.launch",
     "lite2_sim/launch/onboard_navigation.launch",
     "lite2_sim/hardware/onboard_ros_ingress.py",
+    "lite2_sim/hardware/map_ipc.py",
     "lite2_sim/hardware/perception_config.py",
     "lite2_sim/config/perception.json",
     "lite2_sim/requirements-onboard.txt",

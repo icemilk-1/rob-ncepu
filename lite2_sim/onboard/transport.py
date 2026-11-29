@@ -13,6 +13,7 @@ from pathlib import Path
 from host_ui.app.transports.base import Transport
 from host_ui.app.transports.ros1 import frame_from_state_payload
 from host_ui.app.types import GridMap
+from lite2_sim.hardware import map_ipc
 from lite2_sim.hardware.perception_config import LOCALIZATION_MAX_AGE_S
 from lite2_sim.hardware.execution_guard import (
     MAX_FORWARD_ACCEL_M_S2, MAX_YAW_ACCEL_RAD_S2,
@@ -118,15 +119,24 @@ class ShadowRosTransport(Transport):
                 # a failed/replaced Unix socket from spinning forever.
                 return
             peer.settimeout(.2)
-            with self._lock:
-                self._generation += 1
-                self._peer = peer
-                self._connected = True
-                self._data.clear()
-                self._state_stamp = 0.
-                self._last_sequence = -1
             buffer = b""
+            map_buffer = None
             try:
+                if hasattr(os, "posix_fallocate"):
+                    try:
+                        map_buffer = map_ipc.GridBuffer.create()
+                    except OSError:
+                        pass  # /dev/shm missing, full or unavailable
+                if map_buffer is not None:
+                    hello = dict(type=map_ipc.CAPABILITY, data=map_buffer.token)
+                    peer.sendall((json.dumps(hello) + "\n").encode("utf-8"))
+                with self._lock:
+                    self._generation += 1
+                    self._peer = peer
+                    self._connected = True
+                    self._data.clear()
+                    self._state_stamp = 0.
+                    self._last_sequence = -1
                 while not self._stop.is_set():
                     try:
                         chunk = peer.recv(65536)
@@ -135,20 +145,26 @@ class ShadowRosTransport(Transport):
                     if not chunk:
                         break
                     buffer += chunk
-                    if len(buffer) > MAX_LINE_BYTES:
-                        raise ValueError("Oversized local ingress message")
                     while b"\n" in buffer:
                         line, buffer = buffer.split(b"\n", 1)
+                        if len(line) > MAX_LINE_BYTES:
+                            raise ValueError("Oversized local ingress message")
                         try:
-                            self.ingest(json.loads(line), _owned=True)
+                            self.ingest(json.loads(line), _owned=True, _map_buffer=map_buffer)
                         except Exception as error:
                             with self._lock:
                                 self.input_error = str(error)
                                 self._data["localization"] = {"valid": False, "reason": "invalid_ingress"}
+                    # The cap applies to one frame: complete frames were drained
+                    # above, so only an unterminated oversized tail trips it.
+                    if len(buffer) > MAX_LINE_BYTES:
+                        raise ValueError("Oversized local ingress message")
             except Exception as error:
                 self.input_error = str(error)
             finally:
                 peer.close()
+                if map_buffer is not None:
+                    map_buffer.close()
                 with self._lock:
                     self._generation += 1
                     self._peer = None
@@ -156,7 +172,7 @@ class ShadowRosTransport(Transport):
                     self._data.clear()
                     self._state_stamp = 0.
 
-    def ingest(self, envelope, *, _owned=False):
+    def ingest(self, envelope, *, _owned=False, _map_buffer=None):
         if not isinstance(envelope, dict):
             raise ValueError("Invalid onboard ingress envelope")
         if envelope.get("schema") != IPC_SCHEMA:
@@ -193,10 +209,20 @@ class ShadowRosTransport(Transport):
                 self._state_stamp = stamp
             self.callbacks.on_frame(frame)
         elif kind == "map":
+            raw = None
+            if "shared_map_bytes" in data:
+                size = data["shared_map_bytes"]
+                if (_map_buffer is None or type(size) is not int or "data" in data
+                        or size != int(data["width"]) * int(data["height"])):
+                    raise ValueError("Invalid shared map metadata")
+                raw = _map_buffer.read_latest(sequence, size)
+                if raw is None:
+                    return  # a newer map has replaced this snapshot
+                _map_buffer.unlink()  # both peers now hold open descriptors
             with self._lock:
                 generation = self._generation
             with self._maps:
-                self._pending_map = (generation, data)
+                self._pending_map = (generation, data, raw)
                 self._maps.notify()
         elif kind == "task":
             callback = getattr(self, "task_callback", None)
@@ -218,9 +244,9 @@ class ShadowRosTransport(Transport):
                 pending, self._pending_map = self._pending_map, None
             if pending is None:
                 continue
-            generation, data = pending
+            generation, data, raw = pending
             try:
-                grid = GridMap.from_payload(data)
+                grid = GridMap.from_payload(data, raw_data=raw)
                 grid.source_stamp = data.get("source_stamp_s")
                 grid.source_age_s = data.get("age_s")
                 grid.received_monotonic_s = data["received_monotonic_s"]
@@ -322,6 +348,13 @@ class ShadowRosTransport(Transport):
                 return "stale_" + sensor
         return ""
 
+    def owns_control(self):
+        """Shadow transport holds no bridge lease; call sites can ask directly.
+
+        OnboardExecutionTransport overrides this with the real lease check.
+        """
+        return False
+
     def send_velocity(self, linear_m_s, angular_rad_s):
         now = time.monotonic()
         status = self.status()
@@ -391,7 +424,15 @@ class ShadowRosTransport(Transport):
                             sequence=candidate.get("sequence", int(time.monotonic()*1e6)),
                             received_monotonic_s=time.monotonic())
             try:
-                peer.sendall((json.dumps(envelope, allow_nan=False) + "\n").encode("utf-8"))
+                wire = (json.dumps(envelope, allow_nan=False, separators=(",", ":"))
+                        + "\n").encode("utf-8")
+                # The runtime bounds each diagnostic to 48 KiB. This guard is
+                # for mixed rollouts with an ingress that still checks the
+                # accumulated buffer against 128 KiB before splitting; such a
+                # reader would close the link on a bigger single frame.
+                if len(wire) > 64 * 1024:
+                    continue
+                peer.sendall(wire)
             except (OSError, ValueError):
                 # Candidate loss cannot block the planner or obtain control authority.
                 continue

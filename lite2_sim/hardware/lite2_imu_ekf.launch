@@ -4,7 +4,7 @@
         output="screen" required="true">
     <remap from="odometry/filtered" to="/airace/odometry/imu_filtered" />
     <param name="frequency" value="25.0" />
-    <param name="sensor_timeout" value="0.2" />
+    <param name="sensor_timeout" value="0.4" />
     <param name="two_d_mode" value="false" />
     <param name="publish_tf" value="$(arg publish_tf)" />
     <param name="print_diagnostics" value="true" />
@@ -19,8 +19,8 @@
     <rosparam param="odom0_config">[true, true, true,
       true, true, true, false, false, false, false, false, false, false, false, false]</rosparam>
     <param name="imu0" value="/airace/ekf/gyro" />
-    <!-- Vendor state supplies measured body angular velocity only. -->
+    <!-- Gravity-referenced body tilt anchors attitude on level ground and ramps. -->
     <rosparam param="imu0_config">[false, false, false,
-      false, false, false, false, false, false, true, true, true, false, false, false]</rosparam>
+      true, true, false, false, false, false, true, true, true, false, false, false]</rosparam>
   </node>
 </launch>

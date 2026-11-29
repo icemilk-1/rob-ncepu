@@ -22,8 +22,14 @@ struct Settings {
   double robot_height_upper=.50, vertical_margin=.20;
   double min_obstacle_height=.03, patch_radius=1.5;
 };
+struct Column {
+  float floor_z = std::numeric_limits<float>::quiet_NaN();
+  float first_occupied_z = std::numeric_limits<float>::quiet_NaN();
+  float observed_free_height = 0.0f;
+};
 struct Projection {
   std::vector<int8_t> cells;
+  std::vector<Column> columns;
   int known_free=0, occupied=0, unknown=0, overhead_leaves=0;
 };
 
@@ -86,45 +92,74 @@ inline Projection project(const Geometry& g,const std::vector<int8_t>& original,
   if(g.width<=0||g.height<=0||!std::isfinite(g.resolution)||g.resolution<=0||
      original.size()!=size_t(g.width*g.height)||!floor.valid||
      !std::isfinite(settings.robot_height_upper)||settings.robot_height_upper<=0||
-     settings.vertical_margin<.15||settings.patch_radius<=0)
+     !std::isfinite(settings.vertical_margin)||settings.vertical_margin<.15||
+     !std::isfinite(settings.patch_radius)||settings.patch_radius<=0)
     throw std::invalid_argument("invalid/unverified height projection input");
-  Projection result;result.cells=original;
-  std::vector<uint8_t> patch(original.size(),0);
+  Projection result;
+  result.cells=original;
+  result.columns.resize(original.size());
+  std::vector<std::vector<std::pair<double,double>>> free_ranges(original.size());
+  const double required_height=settings.robot_height_upper+settings.vertical_margin;
+  const double half_cell=g.resolution*.5;
+  const double floor_variation=(std::abs(floor.a)+std::abs(floor.b))*half_cell;
   for(int y=0;y<g.height;y++)for(int x=0;x<g.width;x++) {
     double wx=g.ox+(x+.5)*g.resolution,wy=g.oy+(y+.5)*g.resolution;
     if(std::hypot(wx-base.x,wy-base.y)<=settings.patch_radius) {
-      patch[y*g.width+x]=1;result.cells[y*g.width+x]=-1;
+      int i=y*g.width+x;
+      result.columns[i].floor_z=floor.z(wx,wy);
+      result.cells[i]=-1;
     }
   }
-  // Project observed FREE evidence first; occupied body-band leaves always win.
-  for(int occupied=0;occupied<2;occupied++)for(const auto& leaf:leaves) {
-    if(leaf.occupied!=bool(occupied)||!std::isfinite(leaf.x)||!std::isfinite(leaf.y)||
-       !std::isfinite(leaf.z)||!std::isfinite(leaf.size)||leaf.size<=0)continue;
+
+  for(const auto& leaf:leaves) {
+    if(!std::isfinite(leaf.x)||!std::isfinite(leaf.y)||!std::isfinite(leaf.z)||
+       !std::isfinite(leaf.size)||leaf.size<=0)continue;
     double half=leaf.size*.5;
     if(std::abs(leaf.x-base.x)>settings.patch_radius+half||
        std::abs(leaf.y-base.y)>settings.patch_radius+half)continue;
-    double floor_center=floor.z(leaf.x,leaf.y);
-    double ground_span=(std::abs(floor.a)+std::abs(floor.b))*half;
-    double low=floor_center-ground_span+settings.min_obstacle_height;
-    double high=floor_center+ground_span+settings.robot_height_upper+settings.vertical_margin;
-    if(leaf.z+half<low||leaf.z-half>high) {
-      if(occupied&&leaf.z-half>high)result.overhead_leaves++;
-      continue;
-    }
     int x0=lower_index(leaf.x-half,g.ox,g.resolution);
     int y0=lower_index(leaf.y-half,g.oy,g.resolution);
     int x1=lower_index(leaf.x+half,g.ox,g.resolution)-1;
     int y1=lower_index(leaf.y+half,g.oy,g.resolution)-1;
-    // Octree leaf sizes are integer multiples of map resolution. Refuse tiny
-    // leaves rather than treating absent observations as known free.
-    if(x1<x0||y1<y0)continue;
+    bool overhead=false;
     for(int y=std::max(0,y0);y<=std::min(g.height-1,y1);y++)
       for(int x=std::max(0,x0);x<=std::min(g.width-1,x1);x++) {
         int i=y*g.width+x;
-        if(patch[i]&&(occupied||result.cells[i]<0))result.cells[i]=occupied?100:0;
+        auto& column=result.columns[i];
+        if(!std::isfinite(column.floor_z))continue;
+        double low=column.floor_z-floor_variation+settings.min_obstacle_height;
+        double high=column.floor_z+floor_variation+required_height;
+        double bottom=leaf.z-half, top=leaf.z+half;
+        if(top<=low)continue;
+        if(leaf.occupied) {
+          if(!std::isfinite(column.first_occupied_z)||bottom<column.first_occupied_z)
+            column.first_occupied_z=bottom;
+          if(bottom<high)result.cells[i]=100;
+          else overhead=true;
+        } else {
+          free_ranges[i].emplace_back(bottom,top);
+        }
       }
+    if(overhead)result.overhead_leaves++;
   }
-  for(size_t i=0;i<patch.size();i++)if(patch[i]) {
+
+  constexpr double voxel_roundoff=1e-6;
+  for(size_t i=0;i<result.columns.size();i++) {
+    auto& column=result.columns[i];
+    if(!std::isfinite(column.floor_z))continue;
+    double low=column.floor_z-floor_variation+settings.min_obstacle_height;
+    double high=column.floor_z+floor_variation+required_height;
+    double covered=low;
+    auto& ranges=free_ranges[i];
+    std::sort(ranges.begin(),ranges.end());
+    for(const auto& range:ranges) {
+      if(range.first>covered+voxel_roundoff)break;
+      covered=std::max(covered,range.second);
+    }
+    if(std::isfinite(column.first_occupied_z))
+      covered=std::min(covered,double(column.first_occupied_z));
+    column.observed_free_height=covered>low ? covered-column.floor_z : 0.0;
+    if(result.cells[i]!=100&&covered+voxel_roundoff>=high)result.cells[i]=0;
     if(result.cells[i]<0)result.unknown++;
     else if(result.cells[i]>=50)result.occupied++;
     else result.known_free++;

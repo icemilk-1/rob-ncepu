@@ -18,6 +18,7 @@
        default="$(optenv AIRACE_SOURCE_ROOT /home/ysc/airace_p6_onboard/source)/lite2_sim/hardware/teb" />
   <arg name="odom_topic" default="$(optenv LITE2_TEB_ODOM_TOPIC /odom)" />
   <arg name="cloud_topic" default="$(optenv LITE2_TEB_CLOUD_TOPIC /rslidar_points)" />
+  <arg name="occupancy_profile" default="$(optenv LITE2_OCCUPANCY_PROFILE indoor_ground)" />
   <arg name="publish_teb_feedback" default="false" />
 
   <node pkg="move_base" type="move_base" required="true" name="move_base" output="screen">
@@ -33,6 +34,27 @@
     <rosparam file="$(arg config_dir)/local_costmap_params.yaml" command="load" ns="local_costmap" />
     <param name="local_costmap/stvl_obstacle_layer/rslidar_points/topic" value="$(arg cloud_topic)" />
 
+    <!-- Use the original sensor FOV for clearing and classified returns for marking. -->
+    <rosparam if="$(eval arg('occupancy_profile') == 'indoor_ground')" ns="local_costmap/stvl_obstacle_layer">
+      observation_sources: rslidar_points terrain_obstacles
+      # Melodic STVL returns early for clearing-only buffers before updating
+      # their freshness timestamp. Only the marking buffer is timed here.
+      rslidar_points: {marking: false, expected_update_rate: 0.0}
+      terrain_obstacles:
+        topic: /airace/terrain_obstacles
+        sensor_frame: rslidar
+        data_type: PointCloud2
+        marking: true
+        clearing: false
+        observation_persistence: 0.0
+        # STVL parameter is a maximum interval in seconds.
+        expected_update_rate: 0.5
+        min_obstacle_height: -10000.0
+        max_obstacle_height: 10000.0
+        filter: voxel
+        voxel_min_points: 2
+        obstacle_range: 3.0
+    </rosparam>
     <rosparam file="$(arg config_dir)/global_planner_params.yaml" command="load" />
     <rosparam file="$(arg config_dir)/teb_local_planner_params.yaml" command="load" />
     <!-- Enable only for recorded terrain and S-curve diagnostics. -->

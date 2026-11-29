@@ -1,9 +1,9 @@
 """导航速度建议后端策略接口。
 
-把「本地 Pure Pursuit 跟踪器」与「外部规划器（机载 TEB 建议通道）」从
+把「离线评估器」与「外部规划器（机载 TEB 建议通道）」从
 ``ControlNode`` / ``OnboardNode`` 的父子类私有钩子覆写网中抽离为显式协作者：
 
-* ``LocalNavigationBackend``：上位机 mock / 遗留直连 / 机载 shadow_eval 使用；
+* ``LocalNavigationBackend``：仅供上位机 mock 与 shadow_eval 离线评估使用；
 * 机载 execute 模式的 TEB 建议后端位于 ``lite2_sim.onboard.teb_backend``，
   通过同一策略接口注入，保持单向依赖（``host_ui.app`` 不导入 ``lite2_sim.onboard``）。
 """

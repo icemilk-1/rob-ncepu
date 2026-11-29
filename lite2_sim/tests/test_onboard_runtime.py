@@ -15,7 +15,8 @@ from host_ui.app.types import Frame, GridMap
 from lite2_sim.onboard.missions import MissionLedger
 from test_teb_motion_source import FakeSource
 
-from lite2_sim.onboard.runtime import OnboardNode
+from lite2_sim.onboard.runtime import (DIAGNOSTIC_BUDGET_BYTES, OnboardNode, PATH_PREVIEW_MAX_POINTS,
+                                       bounded_diagnostic, bounded_path_points, diagnostic_size)
 from lite2_sim.onboard.transport import OnboardExecutionTransport, ShadowRosTransport, sample_age
 
 
@@ -125,6 +126,35 @@ def test_sample_age_preserves_source_age_and_rejects_clock_mismatch():
     assert sample_age(sample, 9.) == float("inf")
 
 
+def test_diagnostics_stay_bounded_and_flag_omissions():
+    """A long mission must never push one status frame past the IPC caps again."""
+    status = dict(task_count=400, active_task_id="7",
+                  tasks=[dict(task_id="7", request=dict(x=1.))],
+                  victim_tracks=[dict(target_id=str(i), note="y" * 120) for i in range(800)],
+                  rescue_target_records=[dict(target_id=str(i), note="z" * 120) for i in range(800)],
+                  candidate=dict(linear_m_s=0.), motion_output_enabled=True,
+                  map=dict(width=60, height=40))
+    assert diagnostic_size(status) > DIAGNOSTIC_BUDGET_BYTES
+    slim = bounded_diagnostic(status)
+    assert diagnostic_size(slim) <= DIAGNOSTIC_BUDGET_BYTES
+    assert slim["task_count"] == 400 and slim["active_task_id"] == "7"
+    assert slim["tasks"] == status["tasks"]
+    assert slim["candidate"] == dict(linear_m_s=0.)
+    assert "victim_tracks" in slim["diagnostic_truncated"]
+    assert "rescue_target_records" in slim["diagnostic_truncated"]
+    small = dict(task_count=0, tasks=[], candidate={})
+    assert bounded_diagnostic(small) is small
+
+
+def test_path_preview_decimation_keeps_endpoints():
+    points = [[float(i), 0.] for i in range(PATH_PREVIEW_MAX_POINTS * 7)]
+    kept = bounded_path_points(points)
+    assert kept[0] == points[0] and kept[-1] == points[-1]
+    assert len(kept) <= PATH_PREVIEW_MAX_POINTS + 1
+    short = [[0., 0.]]
+    assert bounded_path_points(short) is short
+
+
 def test_same_input_reuses_original_plan_and_pure_pursuit(tmp_path):
     node = prepared_node(tmp_path)
     host = HostNode(config())
@@ -179,10 +209,17 @@ def test_live_goto_only_sends_with_lease_and_keeps_it_until_disarm(tmp_path, mon
     assert not node.arm()[0]
     node.set_operator(1)
     assert node.arm()[0]
+    # A long task history previously overflowed the ROS ingress frame limit.
+    task_snapshot = node.task_snapshot
+    history = [{"task_id": str(i), "detail": "x" * 450} for i in range(334)]
+    monkeypatch.setattr(node, "task_snapshot", lambda: dict(
+        task_snapshot(), active_task_id="7", tasks=history))
     node.tick()
     assert calls[-1][0] == "velocity" and calls[-1][1]["linear_m_s"] == 0
     assert diagnostics["navigation_status"]["motion_output_enabled"] is True
     assert diagnostics["navigation_status"]["candidate"]["motion_output_enabled"] is False
+    assert diagnostics["navigation_status"]["task_count"] == len(history)
+    assert diagnostics["navigation_status"]["tasks"] == [history[7]]
     assert node.submit_task(command())["ok"]
     now += 0.04
     node.tick()
@@ -444,15 +481,19 @@ def test_software_fault_keeps_lease_but_disarm_releases(tmp_path, monkeypatch):
         node._halt("stale_lidar", "paused")
         assert transport.owns_control()
         assert node.last_stop["acknowledgement_scope"] == "local_bridge_lease_kept"
+        # A recoverable fault arms the automatic continue, a human disarm
+        # cancels it (manual action always wins over automatic continuation).
+        assert node._auto_resume is not None
         assert node.disarm()[0]
+        assert node._auto_resume is None
         assert not transport.owns_control()
     finally:
         node.shutdown()
 
 
 @pytest.mark.parametrize("local_token_retained", [False, True])
-def test_lease_loss_auto_rearms_but_requires_explicit_resume(tmp_path, monkeypatch,
-                                                            local_token_retained):
+def test_lease_loss_auto_rearms_and_auto_resumes(tmp_path, monkeypatch,
+                                                 local_token_retained):
     node, transport, calls, clock = live_node(tmp_path, monkeypatch)
     try:
         assert node.submit_task(command("START"))["ok"]
@@ -471,12 +512,311 @@ def test_lease_loss_auto_rearms_but_requires_explicit_resume(tmp_path, monkeypat
         while not transport.owns_control() and time.time() < deadline:
             node.tick(clock["now"])
             time.sleep(.02)
-        # Unintended loss is re-armed automatically, but the task still needs RESUME.
+        # Unintended loss is re-armed automatically; the paused mission then
+        # continues by itself once the preflight passes. Only an explicit
+        # operator pause/cancel, a terminal result or an e-stop ends it.
         assert transport.owns_control()
         assert sum(action == "prepare" for action, _ in calls) == base + 1
-        assert node.ledger.task()["state"] == "paused"
-        resumed = node.submit_task(command("RESUME", command_id="resume-after-rearm"))
-        assert resumed["state"] == "running"
+        clock["now"] += 3.
+        refresh(node, clock["now"])
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.tick(clock["now"])
+        assert node.ledger.task()["state"] == "running"
+        assert any(event["code"] == "task_auto_resumed"
+                   for event in node.events.recent(50))
+    finally:
+        node.shutdown()
+
+
+def test_operator_heartbeat_loss_pauses_goto_then_auto_resumes(tmp_path, monkeypatch):
+    """Console heartbeat gap pauses motion but keeps the mission; recovery continues it."""
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        response = node.submit_task(command("GOTO", task_id="goto-lease",
+                                            command_id="goto-lease"))
+        assert response["ok"] is True, response
+        clock["now"] += .04
+        node.tick(clock["now"])
+        node.last_operator_activity = clock["now"] - 10.
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-lease")["state"] == "paused"
+        assert node.last_stop["reason"] == "operator_link_timeout"
+        assert node.transport.candidate["linear_m_s"] == 0.
+        assert node._auto_resume is not None
+        # A stale lease must never move the robot, even past the retry delay.
+        clock["now"] += 3.
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-lease")["state"] == "paused"
+        assert node.transport.candidate["linear_m_s"] == 0.
+        assert node.transport.candidate["angular_rad_s"] == 0.
+        # Heartbeat returns: the same mission continues without a manual RESUME.
+        clock["now"] += 1.
+        refresh(node, clock["now"])
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.note_operator_activity()
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-lease")["state"] == "running"
+        assert node.nav.state in ("following", "aligning")
+        assert any(event["code"] == "task_auto_resumed"
+                   for event in node.events.recent(80))
+    finally:
+        node.shutdown()
+
+
+def test_operator_release_keeps_exploration_and_auto_resumes_on_reclaim(tmp_path,
+                                                                        monkeypatch):
+    """A dropped console page pauses exploration; reclaiming control continues it."""
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START", task_id="explore",
+                                        command_id="start-explore"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.exploration_state["state"] == "active"
+        # Lease/server cleanup path when the operator's client goes away: the
+        # HTTP layer releases the lease and then calls stop_all for every
+        # disconnect, without any operator intent.
+        node.release_operator(1)
+        node.stop_all("客户端断开，零速")
+        assert node.ledger.task("explore")["state"] == "paused"
+        assert node.exploration_state["state"] == "paused"
+        assert not any(event["code"] == "exploration_cancel"
+                       for event in node.events.recent(40))
+        clock["now"] += 3.
+        node.tick(clock["now"])
+        assert node.ledger.task("explore")["state"] == "paused"
+        assert node.transport.candidate["linear_m_s"] == 0.
+        # The page reconnects and claims the lease again.
+        clock["now"] += 3.
+        refresh(node, clock["now"])
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.set_operator(1)
+        node.tick(clock["now"])
+        assert node.ledger.task("explore")["state"] == "running"
+        assert node.exploration_state["state"] == "active"
+        # The rescue/target lifecycle must resume with the exploration task,
+        # exactly like a manual RESUME does.
+        assert node.rescue_mission.state != "paused"
+        assert any(event["code"] == "task_auto_resumed"
+                   for event in node.events.recent(80))
+    finally:
+        node.shutdown()
+
+
+def test_manual_teleop_wins_over_pending_auto_resume(tmp_path, monkeypatch):
+    """Operator takeover during a fault pause must cancel the auto-continue."""
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("GOTO", task_id="goto-teleop",
+                                        command_id="goto-teleop"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        transport._data["sensors"]["depth"].update(valid=False, age_s=10.)
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-teleop")["state"] == "paused"
+        assert node._auto_resume is not None
+        # Sensor recovers, but the operator is manually driving: no auto resume.
+        clock["now"] += 3.
+        refresh(node, clock["now"])
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.note_operator_activity()
+        node.safety.set_teleop(.2, .0, True)
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-teleop")["state"] == "paused"
+        assert node._auto_resume is None
+        assert not any(event["code"] == "task_auto_resumed"
+                       for event in node.events.recent(80))
+    finally:
+        node.shutdown()
+
+
+def test_auto_resume_gives_up_after_bounded_start_failures(tmp_path, monkeypatch):
+    from lite2_sim.onboard.runtime import AUTO_RESUME_MAX_ATTEMPTS
+
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("GOTO", task_id="goto-retry",
+                                        command_id="goto-retry"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        node._halt("stale_depth", "paused")
+        assert node._auto_resume is not None
+        # The planner adapter is gone: every resume attempt fails fast. After
+        # the bounded attempts the runtime asks the operator instead of looping.
+        node.external_source = None
+        node._auto_resume["attempts"] = AUTO_RESUME_MAX_ATTEMPTS - 1
+        node._auto_resume["retry_at"] = clock["now"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-retry")["state"] == "paused"
+        assert node._auto_resume is None
+        assert any(event["code"] == "task_auto_resume_failed"
+                   for event in node.events.recent(80))
+    finally:
+        node.shutdown()
+
+
+def test_stale_depth_pauses_goto_then_auto_resumes_when_fresh(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("GOTO", task_id="goto-depth",
+                                        command_id="goto-depth"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        transport._data["sensors"]["depth"].update(valid=False, age_s=10.)
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-depth")["state"] == "paused"
+        assert node.last_stop["reason"] == "stale_depth"
+        assert node.transport.candidate["linear_m_s"] == 0.
+        assert node._auto_resume is not None
+        clock["now"] += 3.
+        refresh(node, clock["now"])
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-depth")["state"] == "running"
+        assert any(event["code"] == "task_auto_resumed"
+                   for event in node.events.recent(80))
+    finally:
+        node.shutdown()
+
+
+def test_manual_pause_is_never_auto_resumed(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("START", task_id="explore",
+                                        command_id="start-explore"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        paused = node.submit_task(command("PAUSE", task_id="explore",
+                                          command_id="pause-explore"))
+        assert paused["state"] == "paused"
+        assert node._auto_resume is None
+        for _ in range(3):
+            clock["now"] += 3.
+            refresh(node, clock["now"])
+            transport._data["execution"]["command_source"] = "onboard_local"
+            node.tick(clock["now"])
+        assert node.ledger.task("explore")["state"] == "paused"
+        assert not any(event["code"] == "task_auto_resumed"
+                       for event in node.events.recent(60))
+    finally:
+        node.shutdown()
+
+
+def test_manual_stop_reason_is_not_auto_resumed(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("GOTO", task_id="goto-stop",
+                                        command_id="goto-stop"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        node.stop_all("操作者立即停车")
+        assert node.ledger.task("goto-stop")["state"] == "paused"
+        assert node._auto_resume is None
+        for _ in range(3):
+            clock["now"] += 3.
+            refresh(node, clock["now"])
+            transport._data["execution"]["command_source"] = "onboard_local"
+            node.tick(clock["now"])
+        assert node.ledger.task("goto-stop")["state"] == "paused"
+        assert not any(event["code"] == "task_auto_resumed"
+                       for event in node.events.recent(60))
+    finally:
+        node.shutdown()
+
+
+def test_only_recoverable_faults_are_auto_resumed():
+    for reason in ("stale_depth", "stale_lidar", "stale_state", "map_invalid",
+                   "localization_invalid", "operator_link_timeout",
+                   "execution_control_lost", "teb_suggestion_stale"):
+        assert OnboardNode._auto_resume_eligible(reason), reason
+    # Human actions and terminal planning outcomes must stay manual. A TEB goal
+    # rejection repeats deterministically, so retrying it would loop forever.
+    for reason in ("estop", "task_paused", "task_cancelled", "planning_rejected",
+                   "controller_exception", "teb_no_motion", "teb_goal_rejected",
+                   "操作者立即停车", "趴下前自动解除使能"):
+        assert not OnboardNode._auto_resume_eligible(reason), reason
+
+
+def test_cancel_after_fault_pause_clears_auto_resume(tmp_path, monkeypatch):
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("GOTO", task_id="goto-cancel",
+                                        command_id="goto-cancel"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+        transport._data["sensors"]["depth"].update(valid=False, age_s=10.)
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node._auto_resume is not None
+        cancelled = node.submit_task(command("CANCEL", task_id="goto-cancel",
+                                             command_id="cancel-goto"))
+        assert cancelled["state"] == "cancelled"
+        assert node._auto_resume is None
+        clock["now"] += 3.
+        refresh(node, clock["now"])
+        transport._data["execution"]["command_source"] = "onboard_local"
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-cancel")["state"] == "cancelled"
+        assert node.ledger.task() is None
+        assert not any(event["code"] == "task_auto_resumed"
+                       for event in node.events.recent(60))
+    finally:
+        node.shutdown()
+
+
+def test_goto_survives_heartbeat_and_sensor_faults_until_arrival(tmp_path, monkeypatch):
+    """Field log replay: two transient faults must not end the mission.
+
+    The reported incident was GOTO -> console heartbeat timeout -> reconnect ->
+    stale_depth; the robot stopped and required a manual restart. Only reaching
+    the destination may complete the task.
+    """
+    node, transport, calls, clock = live_node(tmp_path, monkeypatch)
+    try:
+        assert node.submit_task(command("GOTO", task_id="goto-chain",
+                                        command_id="goto-chain"))["ok"]
+        clock["now"] += .04
+        node.tick(clock["now"])
+
+        def recover():
+            refresh(node, clock["now"])
+            transport._data["execution"]["command_source"] = "onboard_local"
+            node.note_operator_activity()
+            node.tick(clock["now"])
+
+        # 1) console heartbeat loss: zero velocity, mission kept.
+        node.last_operator_activity = clock["now"] - 10.
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-chain")["state"] == "paused"
+        assert node.transport.candidate["linear_m_s"] == 0.
+        clock["now"] += 3.
+        recover()
+        assert node.ledger.task("goto-chain")["state"] == "running"
+        # 2) depth stale mid-route: same pause/continue contract.
+        transport._data["sensors"]["depth"].update(valid=False, age_s=10.)
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task("goto-chain")["state"] == "paused"
+        assert node.last_stop["reason"] == "stale_depth"
+        clock["now"] += 3.
+        recover()
+        assert node.ledger.task("goto-chain")["state"] == "running"
+        # 3) destination reached: terminal, no further automatic revival.
+        node.external_source.result = {"status": "STATUS_SUCCEEDED",
+                                       "stamp_monotonic": clock["now"]}
+        recover()
+        assert node.ledger.task("goto-chain")["state"] == "succeeded"
+        assert node.ledger.task() is None
+        node.last_operator_activity = clock["now"] - 10.
+        clock["now"] += .04
+        node.tick(clock["now"])
+        assert node.ledger.task() is None
+        assert node._auto_resume is None
     finally:
         node.shutdown()
 
@@ -986,6 +1326,15 @@ def test_stable_h_finish_marker_completes_exploration(tmp_path):
         assert node.exploration_state["state"] == "completed"
         assert any(event["code"] == "exploration_complete"
                    for event in node.events.recent(20))
+        # Reaching the destination is terminal: no later tick revives it.
+        later = time.monotonic() + 5.
+        refresh(node, later)
+        node.tick(later)
+        assert node.ledger.task("finish-task")["state"] == "succeeded"
+        assert node.ledger.task() is None
+        assert node._auto_resume is None
+        assert not any(event["code"] == "task_auto_resumed"
+                       for event in node.events.recent(60))
     finally:
         node.shutdown()
 
@@ -1347,19 +1696,32 @@ def test_operator_timeout_stop_event_is_readable(tmp_path):
     assert "operator_link_timeout" in stops[-1]["message"]
 
 
-def test_network_timeout_stops_even_when_require_operator_is_disabled(tmp_path):
+def test_network_timeout_stops_even_when_require_operator_is_disabled(tmp_path,
+                                                                     monkeypatch):
+    # One virtual clock for the whole test: mixing the real clock with a
+    # monkeypatched one lets the auto-resume retry deadline depend on how long
+    # the preceding assertions took.
+    clock = {"now": 100.0}
+    monkeypatch.setattr(time, "monotonic", lambda: clock["now"])
     node = prepared_node(tmp_path)
-    assert node.submit_task(command())["ok"]
-    node.config.update({"safety": {"require_operator": False}})
-    node.last_operator_activity = time.monotonic() - 20.
-    node.tick()
-    assert node.ledger.task()["state"] == "paused"
-    assert node.last_stop["reason"] == "operator_link_timeout"
-    assert node.transport.candidate["linear_m_s"] == 0.
-    refresh(node)
-    node.tick()
-    assert node.ledger.task()["state"] == "paused"
-    assert node.nav.state == "cancelled"
+    try:
+        assert node.submit_task(command())["ok"]
+        node.config.update({"safety": {"require_operator": False}})
+        node.last_operator_activity = clock["now"] - 20.
+        node.tick()
+        assert node.ledger.task()["state"] == "paused"
+        assert node.last_stop["reason"] == "operator_link_timeout"
+        assert node.transport.candidate["linear_m_s"] == 0.
+        # A transient network loss pauses the task but must not end it: once the
+        # lease is fresh again the same mission continues without a manual RESUME.
+        clock["now"] += 3.
+        refresh(node, clock["now"])
+        node.tick(clock["now"])
+        assert node.ledger.task()["state"] == "running"
+        assert any(event["code"] == "task_auto_resumed"
+                   for event in node.events.recent(50))
+    finally:
+        node.shutdown()
 
 
 def test_operator_lease_newer_than_tick_clock_is_not_stale():
@@ -1468,6 +1830,12 @@ def test_running_exploration_stops_on_safety_fault(tmp_path, fault, expected_tas
         assert node.exploration_state["state"] == expected_exploration
         candidate = node.transport.candidate
         assert candidate["linear_m_s"] == candidate["angular_rad_s"] == 0.
+        if fault == "estop":
+            # Safety latches stay manual: never arm an automatic continue.
+            assert node._auto_resume is None
+        elif fault == "operator_link_timeout":
+            # Transient console loss keeps the mission for automatic continue.
+            assert node._auto_resume is not None
     finally:
         node.shutdown()
 
@@ -1672,7 +2040,7 @@ def test_autonomous_start_escape_is_bounded_and_safety_gated(tmp_path, monkeypat
         calls = node.external_source.goals
         node._maybe_start_escape(now, (0., 0., 0.),
                                  dict(x=1.2, y=0.4, distance_m=0.6, relative_deg=12.0))
-        assert calls == [(1.2, 0.4, None)]
+        assert calls == [(1.2, 0.4, pytest.approx(math.atan2(0.4, 1.2)))]
         assert node._start_escape is not None
         assert any(event["code"] == "start_escape_begin"
                    for event in node.events.recent(20))
@@ -1683,7 +2051,7 @@ def test_autonomous_start_escape_is_bounded_and_safety_gated(tmp_path, monkeypat
         node.safety.engage_estop("test")
         node._maybe_start_escape(now + 1., (0., 0., 0.),
                                  dict(x=1.2, y=0.4, distance_m=0.6))
-        assert calls == [(1.2, 0.4, None)]
+        assert calls == [(1.2, 0.4, pytest.approx(math.atan2(0.4, 1.2)))]
     finally:
         node.shutdown()
 
@@ -1948,6 +2316,41 @@ def test_exploration_probe_uses_clear_ground_and_stops_on_map_change(tmp_path, m
         assert node._exploration_probe is None
         assert node.nav.state == "cancelled"
         assert not node._start_exploration_probe(now + 2, pose)
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize("obstacle_x,expected", [(None, .55), (.82, .40), (.65, -.55)])
+def test_no_frontier_probe_in_narrow_known_corridor(tmp_path, monkeypatch, obstacle_x, expected):
+    node = OnboardNode(config(), tmp_path / "probe.json", control_socket="/fake/control.sock")
+    try:
+        node.external_source = FakeSource()
+        node.transport = OnboardExecutionTransport({"limits": node.config.get("limits")},
+                                                   node._callbacks, node.control_socket)
+        monkeypatch.setattr(node.transport, "owns_control", lambda: True)
+        monkeypatch.setattr(node, "_can_execute_navigation", lambda: True)
+        monkeypatch.setattr(node, "_reverse_guard_available", lambda: False)
+        pose = (0., 0., 0.)
+        monkeypatch.setattr(node, "map_pose", lambda: pose)
+        grid = GridMap(100, 100, .05, (-2.5, -2.5, 0.), data=bytes(10000))
+        if obstacle_x is None:
+            # A wall inside the global inflation radius but outside the body.
+            for x in range(grid.width):
+                grid.set(x, grid.world_to_index(0., .32)[1], 100)
+        else:
+            grid.set(*grid.world_to_index(obstacle_x, 0.), -1)
+        node.load_map(grid)
+        now = time.monotonic()
+        assert node._start_exploration_probe(now, pose)
+        assert node.nav.snapshot().goal[0] == pytest.approx(expected)
+        if expected < 0:
+            # Without reverse protection the first TEB goal only turns in place.
+            x, y, yaw = node.external_source.goals[-1]
+            assert (x, y) == pose[:2]
+            assert abs(yaw) == pytest.approx(math.pi)
+            assert node._tick_exploration_probe(now + .1, (0., 0., 90.), True)
+            grid.set(*grid.world_to_index(0., .32), 100)
+            assert not node._tick_exploration_probe(now + .2, (0., 0., 90.), True)
     finally:
         node.shutdown()
 

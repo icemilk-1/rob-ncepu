@@ -47,7 +47,7 @@ trap 'exit 0' INT TERM
 # ROS Melodic is Python 2.7; the adapter imports rospy/actionlib. The socket
 # path is a private ROS parameter (`~socket_path`), so pass it as a private
 # remapping — the adapter does not parse --socket.
-python2 "$ADAPTER" _socket_path:="$SOCKET" &
+python2 "$ADAPTER" _socket_path:="$SOCKET" _config_path:="$CONFIG" &
 adapter_pid=$!
 
 roslaunch --wait "$ROOT/lite2_sim/hardware/teb/move_base_teb.launch" &

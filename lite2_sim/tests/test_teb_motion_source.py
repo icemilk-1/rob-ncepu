@@ -80,9 +80,10 @@ class FakeSource:
         pass
 
 
-def config(motion_source="teb", enabled=True, socket_path="/dev/shm/airace-teb.sock"):
+def config(motion_source="teb", enabled=True, socket_path="/dev/shm/airace-teb.sock",
+           exploration_controller="sim_ported"):
     return Config({"map": {"demo": False},
-                   "explore": {"exploration_controller": "sim_ported"},
+                   "explore": {"exploration_controller": exploration_controller},
                    "nav": {"motion_source": motion_source},
                    "teb_motion": {"enabled": enabled, "socket_path": socket_path}})
 
@@ -142,7 +143,7 @@ def test_clear_live_map_requires_idle_and_invalidates_online_map(tmp_path, monke
     monkeypatch.setattr("lite2_sim.onboard.runtime.subprocess.run", reset)
     monkeypatch.setattr(node, "_map_clear_stationary", lambda: True)
     node.transport.owns_control = lambda: True
-    assert node.clear_live_map()[0] is False
+    assert node.clear_live_map() == (False, "请先解除使能")
     assert node.map is not None and not calls
 
     node.transport.owns_control = lambda: False
@@ -172,12 +173,14 @@ def test_clear_live_map_requires_idle_and_invalidates_online_map(tmp_path, monke
 
 @pytest.mark.parametrize(("armed", "vx", "fresh", "expected"), [
     (False, .015, True, True),
+    (False, .039, True, True),
     (False, .05, True, False),
     (False, .015, False, False),
     (True, .015, True, False),
 ])
+@pytest.mark.parametrize(("basic", "drift"), [(6, 0), (1, 0), (1, .04)])
 def test_map_clear_stationarity_uses_current_disarmed_planar_feedback(
-        tmp_path, monkeypatch, armed, vx, fresh, expected):
+        tmp_path, monkeypatch, armed, vx, fresh, expected, basic, drift):
     node = prepared(tmp_path)
     now = 100.
 
@@ -186,16 +189,19 @@ def test_map_clear_stationarity_uses_current_disarmed_planar_feedback(
         now += seconds
 
     def link_status():
+        # A feedback update may arrive during the status read.
+        advance(.001)
         stamp = now if fresh else 99.
         return {"execution": {"control": {"armed": armed}, "state": {
             "received": stamp, "command_received": stamp,
+            "basic": basic, "position": [(now - 100.) * drift, 0., 0.],
             "velocity_body": [vx, .009, .1], "angular": [0., 0., -.005],
             "goal_velocity": [0., 0., 0.]}}}
 
     monkeypatch.setattr(time, "monotonic", lambda: now)
     monkeypatch.setattr(time, "sleep", advance)
     monkeypatch.setattr(node, "_link_status", link_status)
-    assert node._map_clear_stationary() is expected
+    assert node._map_clear_stationary() is (expected and not drift and (basic == 1 or vx <= .02))
 
 
 def test_teb_disconnected_goal_does_not_start_custom_tracking(tmp_path):
@@ -283,6 +289,37 @@ def test_exploration_goal_forwarded_to_adapter(tmp_path):
     assert node.external_source.goals[0][:2] == (pytest.approx(1.0), pytest.approx(0.5))
 
 
+def test_shared_frontier_sends_observation_heading_on_selection_and_retry(tmp_path):
+    node = prepared(tmp_path, exploration_controller="legacy")
+    try:
+        grid = node.map
+        for y in range(grid.height):
+            for x in range(47, grid.width):
+                grid.set(x, y, -1)
+        assert node.submit_task(dict(command="START", task_id="task-frontier",
+                                     command_id="cmd-frontier"))["ok"]
+        now = time.monotonic()
+        pose = (0., 0., 15.)
+        node._shared_frontier_tick(now, pose)
+        node._pending_plan[0].result(timeout=15)
+        node._shared_frontier_tick(now + .1, pose)
+        sent = node.external_source.goals[-1]
+        assert sent[:2] == pytest.approx(node._exploration_goal)
+        assert sent[2] == pytest.approx(0.)
+        assert node.nav.snapshot().goal[2] == pytest.approx(0.)
+
+        node.nav.finish("blocked", "test obstacle")
+        control = node._exploration_state_machine()
+        status = node.transport.status()
+        assert control.retry_blocked_frontier(now + 1., pose, status)
+        node._pending_plan[0].result(timeout=15)
+        assert control.retry_blocked_frontier(now + 1.1, pose, status)
+        assert len(node.external_source.goals) == 2
+        assert node.external_source.goals[-1] == pytest.approx(sent)
+    finally:
+        node.shutdown()
+
+
 def test_setup_reads_teb_motion_block(tmp_path, monkeypatch):
     # Windows 解释器没有 socket.AF_UNIX；用 OSError 替代真实连接失败，
     # 保持生产代码不变（真实平台走 AF_UNIX）。
@@ -332,6 +369,21 @@ def test_teb_aborted_frontier_keeps_exploration_running(tmp_path):
         assert node.nav.state == "blocked"
         assert node.ledger.task()["state"] == "running"
         assert source.cancels == 1
+    finally:
+        node.shutdown()
+
+
+def test_move_base_global_plan_failure_has_its_own_event(tmp_path):
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        node.external_source.result = dict(
+            status="STATUS_ABORTED", goal_id=node._planner_goal_id,
+            detail="Failed to find a valid plan. Even after executing recovery behaviors.",
+            stamp_monotonic=time.monotonic(),
+        )
+        assert node._external_result_fault() == "teb_goal_rejected"
+        assert any(e["code"] == "teb_global_plan_failed" for e in node.events.recent(20))
     finally:
         node.shutdown()
 
@@ -392,6 +444,74 @@ def test_stagnation_diagnostic_emits_chain_without_gating(tmp_path):
             linear_m_s=0.0, angular_rad_s=0.0)
         node._tick_stagnation(base + 8)
         assert node._stagnation_since is None
+    finally:
+        node.shutdown()
+
+
+def test_exploration_replans_when_active_teb_alternates_commands_and_zeros(tmp_path):
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        node.ledger.put_task("explore", "START", {}, "running")
+        goal = node._planner_goal_id
+        base = time.monotonic()
+        node.external_source.status_data = dict(
+            goal_id=goal, age_s=0., last_status={"state": "STATUS_ACTIVE", "goal_id": goal})
+        for offset in range(16):
+            node.external_source.status_data["linear_m_s"] = .03 if offset % 2 else 0.
+            node._tick_stagnation(base + offset)
+        assert node._planner_goal_id is None
+        assert node.ledger.task()["state"] == "running"
+        assert node.nav.state == "blocked"
+        assert any(e["code"] == "teb_exploration_no_progress" for e in node.events.recent(20))
+    finally:
+        node.shutdown()
+
+
+def test_goto_oscillation_stops_then_replans_only_once(tmp_path):
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+
+        def abort():
+            node.external_source.result = dict(status="STATUS_ABORTED",
+                detail="Robot is oscillating. Even after executing recovery behaviors.",
+                goal_id=node._planner_goal_id, stamp_monotonic=time.monotonic())
+            return node._external_result_fault()
+
+        first = node._planner_goal_id
+        assert abort() == ""
+        retry_at = node._pending_goto_replan["retry_at"]
+        args = (node.ledger.task(), "", node._link_status())
+        assert node._tick_goto_map_replan(retry_at - .1, *args)
+        assert node._planner_goal_id is None
+        assert node._tick_goto_map_replan(retry_at, *args)
+        assert node._planner_goal_id and node._planner_goal_id != first
+        assert abort() == "teb_goal_rejected"
+        assert node._pending_goto_replan is None
+    finally:
+        node.shutdown()
+
+
+@pytest.mark.parametrize("sent,age,replan", [(.01, 0., True), (.3, 0., True),
+                                            (.5, 0., False), (.3, 1., False),
+                                            (0., 0., False)])
+def test_low_speed_retry_requires_confirmed_forward_output(tmp_path, sent, age, replan):
+    node = prepared(tmp_path)
+    try:
+        assert node.submit_task(goto())["ok"]
+        goal = node._planner_goal_id
+        node.external_source.status_data = dict(
+            goal_id=goal, age_s=0., linear_m_s=.3,
+            last_status={"state": "STATUS_ACTIVE", "goal_id": goal})
+        node.safety.last_decision.source = "nav"
+        node.safety.last_decision.zero_reason = ""
+        base = time.monotonic()
+        for step in range(7):
+            now = base + step
+            node._tick_stagnation(now, {"execution": {
+                "received_monotonic_s": now - age, "sent": [sent, 0.]}})
+        assert (node._pending_goto_replan is not None) == replan
     finally:
         node.shutdown()
 

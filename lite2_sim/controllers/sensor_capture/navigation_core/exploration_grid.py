@@ -104,6 +104,8 @@ def _inflate_bits(width, height, radius_cells, bits):
     if radius_cells <= 0.:
         return bits
     obstacles = np.frombuffer(bits, dtype=np.uint8).reshape(height, width) != 0
+    if not obstacles.any():
+        return bits
     columns = np.arange(width, dtype=np.int64)
     far = width + height + 1
     left = np.where(obstacles, columns, -far)
@@ -116,19 +118,13 @@ def _inflate_bits(width, height, radius_cells, bits):
     horizontal *= horizontal
     # Separable transform: min over rows of (horizontal + dy^2). Offsets beyond
     # the radius cannot change the mask, so the vertical search is bounded.
-    limit = int(math.ceil(radius_cells)) + 1
     limit_squared = radius_cells * radius_cells + 1e-9
-    best = np.full((height, width), np.inf)
-    for offset in range(-limit, limit + 1):
-        candidate = np.full((height, width), np.inf)
-        if offset > 0:
-            candidate[offset:, :] = horizontal[:height - offset, :]
-        elif offset < 0:
-            candidate[:height + offset, :] = horizontal[-offset:, :]
-        else:
-            candidate[:, :] = horizontal
-        candidate += float(offset * offset)
-        np.minimum(best, candidate, out=best)
+    limit = int(min(height - 1, math.sqrt(limit_squared)))
+    best = horizontal.copy()
+    for offset in range(1, limit + 1):
+        vertical_squared = offset * offset
+        np.minimum(best[offset:], horizontal[:-offset] + vertical_squared, out=best[offset:])
+        np.minimum(best[:-offset], horizontal[offset:] + vertical_squared, out=best[:-offset])
     return (best <= limit_squared).astype(np.uint8).tobytes()
 
 

@@ -60,7 +60,7 @@ class PlannerSuggestion:
                  max_angular_rad_s=1.0, stale_s=0.3, fresh_s=0.2,
                  silence_reconnect_s=None, goal_grace_s=None,
                  connector=None, monotonic=None, require_goal_id=False,
-                 result_grace_s=None):
+                 require_source_stamp=False, result_grace_s=None):
         self.socket_path = str(socket_path)
         # 可注入时钟：生产用 time.monotonic，测试注入假时钟后可确定性推进，
         # 避免依赖真实 sleep 或伪造内部状态（2026-11-22 测试约定）。
@@ -98,7 +98,9 @@ class PlannerSuggestion:
         grace_cfg = float(result_grace_s or 0.0)
         self.result_grace_s = (grace_cfg if grace_cfg > 0.0
                                else min(2.0, max(1.0, 3.0 * self.stale_s)))
+        self._global_plan = None
         self._require_goal_id = require_goal_id
+        self._require_source_stamp = require_source_stamp
         self._goal_id = None
         self._goal_sent_at = 0.0
         self._goal_grace_until = 0.0
@@ -144,6 +146,7 @@ class PlannerSuggestion:
             # relay 重启后 seq 从 0 开始；新连接必须重新建立序列基准，
             # 否则此后所有样本都会因 sequence_not_increasing 被拒。
             self._last_seq = -1
+            self._global_plan = None
             self._received_monotonic = 0.0
             self._linear = 0.0
             self._angular = 0.0
@@ -177,6 +180,7 @@ class PlannerSuggestion:
     def close(self) -> None:
         self._stop.set()
         with self._lock:
+            self._global_plan = None
             sock, self._socket = self._socket, None
             reader, self._reader = self._reader, None
         if sock is not None:
@@ -247,6 +251,7 @@ class PlannerSuggestion:
                                 "threshold_s": (self.silence_s
                                                 if reason in ("silent_connection", "silent_at_send") else None),
                                 "stamp_monotonic": self._monotonic()})
+            self._global_plan = None
             current, self._socket = self._socket, None
             # 与 close() 同语义：置停止位，让旧 reader 退出；下一次 connect()
             # 会 clear 并启动新 reader，避免两个 reader 并存。
@@ -290,15 +295,41 @@ class PlannerSuggestion:
                     self._rejected += 1
                     self._last_error = reason
                     return
-                self._messages += 1
+                now = self._monotonic()
+                stamp = message.get("source_monotonic_s")
                 self._last_seq = seq
+                if stamp is None and not self._require_source_stamp:
+                    stamp = now
+                if (type(stamp) not in (float, int) or not 0.0 < stamp <= now):
+                    self._rejected += 1
+                    self._last_error = "invalid_source_stamp"
+                    return
+                if now - stamp > self.fresh_s or stamp < self._goal_sent_at:
+                    self._rejected += 1
+                    self._last_error = "stale_source_stamp"
+                    return
+                if stamp < self._received_monotonic:
+                    self._rejected += 1
+                    self._last_error = "out_of_order_source_stamp"
+                    return
+                self._messages += 1
                 self._linear = linear
                 self._angular = angular
-                self._received_monotonic = self._monotonic()
+                self._received_monotonic = stamp
                 # 容器内 probe 可绕过机载 send_goal 直接下发 Action；一旦
                 # 外部规划器重新发布速度，同样视为看门狗重新武装的时机。
                 self._watchdog_armed = True
                 self._last_error = ""
+        elif kind == "global_plan":
+            points = message.get("points")
+            if (not isinstance(points, list) or not 1 <= len(points) <= 401
+                    or any(not isinstance(p, list) or len(p) != 2
+                           or any(type(v) not in (int, float) or not math.isfinite(v) for v in p)
+                           for p in points)):
+                return
+            with self._lock:
+                if self._watchdog_armed and self._goal_id is not None and message.get("goal_id") == self._goal_id:
+                    self._global_plan = points
         elif kind == "status":
             entry = {"goal_id": message.get("goal_id"),
                      "state": str(message.get("state") or ""),
@@ -324,6 +355,7 @@ class PlannerSuggestion:
                     self._result_grace_until = self._monotonic() + self.result_grace_s
         elif kind == "result":
             entry = {"status": str(message.get("status") or ""),
+                     "detail": str(message.get("detail") or ""),
                      "stamp_monotonic": self._monotonic()}
             with self._lock:
                 if self._require_goal_id and (self._goal_id is None or message.get("goal_id") != self._goal_id):
@@ -333,6 +365,7 @@ class PlannerSuggestion:
                 self._result_grace_until = 0.0
                 if self._require_goal_id:
                     entry["goal_id"] = self._goal_id
+                    self._global_plan = None
                     self._received_monotonic = 0.0
                     self._goal_grace_until = 0.0
                 # 破坏性 take_result() 之外保留一份只读副本供 status/诊断。
@@ -383,6 +416,7 @@ class PlannerSuggestion:
             self._result_arrived = False
             if self._require_goal_id:
                 self._goal_id = payload["goal_id"] = goal_id or uuid4().hex
+                self._global_plan = None
                 self._received_monotonic = 0.0
                 self._result = self._last_result = None
                 self._last_status = None
@@ -403,6 +437,7 @@ class PlannerSuggestion:
                 # waiting。
                 self._goal_sent_at, self._goal_grace_until = prev_sent, prev_until
                 self._goal_id = None
+                self._global_plan = None
         return ok
 
     def cancel(self) -> bool:
@@ -411,6 +446,7 @@ class PlannerSuggestion:
             self._result_arrived = False
             if self._require_goal_id:
                 self._goal_id = None
+                self._global_plan = None
                 self._result = self._last_result = None
                 self._last_status = None
                 self._received_monotonic = 0.0
@@ -515,6 +551,10 @@ class PlannerSuggestion:
             notes = list(self._notes)
             self._notes.clear()
             return notes
+
+    def global_plan(self):
+        with self._lock:
+            return self._global_plan
 
     def status(self) -> dict:
         with self._lock:

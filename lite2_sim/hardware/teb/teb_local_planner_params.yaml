@@ -4,10 +4,9 @@
 # (the repo vendor source is 0.9.1; parameters are written to be valid on
 # 0.8.4, unknown keys are ignored by rosparam).
 #
-# Speed profile is the LOW-SPEED baseline from the 2026-11-25 migration plan.
-# The footprint (0.60 x 0.40 m vendor polygon) and min_obstacle_dist /
-# inflation_dist are NOT yet calibrated against the real body envelope
-# (S0 item 4). They must not be reported as verified collision clearance.
+# Startup speed limits are replaced by the saved navigation profile.
+# Overall dimensions are measured; centered mounting and clearance still
+# require field verification.
 TebLocalPlannerROS:
   odom_topic: /odom
   map_frame: map
@@ -19,7 +18,7 @@ TebLocalPlannerROS:
   min_samples: 3
   max_samples: 100
   global_plan_overwrite_orientation: false
-  allow_init_with_backwards_motion: true
+  allow_init_with_backwards_motion: false
   global_plan_viapoint_sep: 0.3
   via_points_ordered: true
   max_global_plan_lookahead_dist: 3.0
@@ -41,12 +40,12 @@ TebLocalPlannerROS:
   min_turning_radius: 0.0
   footprint_model:
     type: polygon
-    vertices: [[-0.30, -0.20], [-0.30, 0.20], [0.30, 0.20], [0.30, -0.20]]
+    vertices: [[-0.30, -0.15], [-0.30, 0.15], [0.30, 0.15], [0.30, -0.15]]
   is_footprint_dynamic: false
-  transform_tolerance: 0.5
+  transform_tolerance: 1.0
 
   # Goal tolerance (plan: 0.25 m / 0.25 rad)
-  xy_goal_tolerance: 0.25
+  xy_goal_tolerance: 0.30
   yaw_goal_tolerance: 0.25
   free_goal_vel: false
   trans_stopped_vel: 0.05
@@ -54,7 +53,7 @@ TebLocalPlannerROS:
   complete_global_plan: false
 
   # Obstacles
-  min_obstacle_dist: 0.30
+  min_obstacle_dist: 0.20
   inflation_dist: 0.45
   include_costmap_obstacles: true
   costmap_obstacles_behind_robot_dist: 1.0
@@ -64,6 +63,10 @@ TebLocalPlannerROS:
   costmap_converter_spin_thread: false
 
   # Optimization (vendor-tuned subset that is version-stable)
+  # Bound work per control update on Xavier. Feasibility is checked on
+  # the resulting trajectory before move_base publishes a command.
+  no_inner_iterations: 4
+  no_outer_iterations: 3
   # penalty_epsilon MUST stay below max_vel_x_backwards, otherwise TEB 0.8.4
   # warns "resulting bound is negative" (backwards 0.10 vs epsilon 0.15 was
   # caught in the 2026-11-25 no-goal smoke test).
@@ -71,12 +74,12 @@ TebLocalPlannerROS:
   weight_max_vel_x: 2.0
   weight_max_vel_theta: 1.0
   weight_acc_lim_x: 1.0
-  weight_acc_lim_theta: 1.0
+  weight_acc_lim_theta: 3.0
   weight_kinematics_nh: 10.0
   weight_kinematics_forward_drive: 50.0
   weight_optimaltime: 1.0
   weight_obstacle: 50.0
-  weight_inflation: 0.1
+  weight_inflation: 0.8
   weight_viapoint: 1.0
   enable_homotopy_class_planning: false
   enable_multithreading: true

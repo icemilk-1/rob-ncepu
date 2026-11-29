@@ -44,7 +44,8 @@ class FrontierRetry:
         elif stamp != self.stamp:
             self.attempts += 1
             self.stamp = stamp
-        if now - self.started >= 8.0 and self.attempts >= 3:
+        elapsed = now - self.started
+        if elapsed >= 8.0 or (elapsed >= 5.0 and self.attempts >= 2):
             self.reset()
             return False, first
         return True, first
@@ -99,7 +100,7 @@ ALGORITHM_DETAIL = {
         "search": "Dijkstra 可达代价",
         "score": "距离 − 0.5·√gain",
         "planner": "八方向 A*（欧氏膨胀、禁切角）",
-        "tracker": "pure_pursuit 纯跟踪",
+        "tracker": "TEB（机载执行）",
     },
     "unified_frontier_v1": {
         "label": "统一前沿 v1",
@@ -107,7 +108,7 @@ ALGORITHM_DETAIL = {
         "search": "Dijkstra 可达代价（全候选一次）",
         "score": "距离 − 0.5·√gain + 风险",
         "planner": "共享 A*（起点气泡/未知区语义贯通）",
-        "tracker": "pure_pursuit 纯跟踪",
+        "tracker": "TEB（机载执行）",
     },
     "sim_ported": {
         "label": "仿真移植",
@@ -115,7 +116,7 @@ ALGORITHM_DETAIL = {
         "search": "原生 Dijkstra 代价",
         "score": "path + 3·visits + 后向惩罚",
         "planner": "原生 A*（严格目标，无落点吸附）",
-        "tracker": "pure_pursuit 纯跟踪",
+        "tracker": "TEB（机载执行）",
     },
 }
 
@@ -173,11 +174,16 @@ class ExplorationControl:
             return True
         target = host._exploration_plan(grid, pose, now, target=goal, purpose="retry")
         if target is not EXPLORATION_PLAN_PENDING:
-            accepted, _ = host._submit_exploration_goal(target, pose)
+            core = getattr(host.explorer, "core", None)
+            yaw_rad = core.goal_yaw_rad if core is not None and core.goal == goal else None
+            yaw_deg = (math.degrees(yaw_rad) if yaw_rad is not None
+                       else getattr(host, "_exploration_goal_yaw_deg", None))
+            accepted, _ = host._submit_exploration_goal(target, pose, yaw_deg)
             if accepted:
                 host.exploration_state["message"] = "已更新前沿路径，继续探索"
             elif self._seek_new_view(now, pose):
                 host._exploration_goal = None
+                host._exploration_goal_yaw_deg = None
         return True
 
     def set_state(self, state: str, message: str, now: float | None = None) -> None:
@@ -188,6 +194,7 @@ class ExplorationControl:
                 since=time.monotonic() if now is None else float(now))
             if state in ("idle", "completed", "failed", "cancelled"):
                 host._exploration_goal = None
+                host._exploration_goal_yaw_deg = None
                 host._start_escape = None
 
     def snapshot(self) -> dict:
@@ -684,8 +691,11 @@ class ExplorationControl:
                 host._set_exploration("active", "起点已通过安全检查，继续等待可达前沿", now)
                 host._start_clearance_attempts = 0
                 host._start_clearance_revision = None
+                self._seek_new_view(now, pose)
             elif self._seek_new_view(now, pose):
                 return
+            elif decision["reason"] == "no_reachable_frontier":
+                self.state["message"] = "暂无可达前沿，前后移动观测尚未启动，等待重试"
             return
         if waiting_clearance:
             host._set_exploration("active", "地图清障已确认，恢复安全目标规划", now)
@@ -700,12 +710,16 @@ class ExplorationControl:
             if host._exploration_goal is not None:
                 host.nav.cancel("共享核心切换目标")
                 host.safety.clear_nav()
-            ok, message = host._submit_exploration_goal(target, pose)
+            yaw_rad = decision.get("goal_yaw_rad")
+            yaw_deg = math.degrees(yaw_rad) if yaw_rad is not None else None
+            ok, message = host._submit_exploration_goal(target, pose, yaw_deg)
             if ok:
                 host._exploration_goal = selected
+                host._exploration_goal_yaw_deg = yaw_deg
                 self.state["message"] = "共享核心探索目标已规划"
             else:
                 host._exploration_goal = None
+                host._exploration_goal_yaw_deg = None
                 if self._seek_new_view(now, pose):
                     return
                 host.add_event(

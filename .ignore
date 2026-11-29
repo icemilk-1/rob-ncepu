@@ -1,11 +1,9 @@
 # Search/indexing ignore rules for ripgrep (rg), fd, and AI coding agents.
 # Does NOT affect Git tracking.
 
-# Large vendor C++ trees (keep only locally patched ROS1 navigation & octomap_server)
+# Large vendor C++ trees (keep only locally patched octomap_server & cmu_exploration)
 ros1_ws/src/vendor/*
-!ros1_ws/src/vendor/Lite3_Navigation/
-ros1_ws/src/vendor/Lite3_Navigation/*
-!ros1_ws/src/vendor/Lite3_Navigation/navigation/
+!ros1_ws/src/vendor/cmu_exploration/
 !ros1_ws/src/vendor/Lite3_SLAM/
 ros1_ws/src/vendor/Lite3_SLAM/*
 !ros1_ws/src/vendor/Lite3_SLAM/octomap_mapping/

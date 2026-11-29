@@ -1,9 +1,8 @@
 # Local costmap for the TEB migration.
 #
-# TEB consumes this costmap for its obstacle terms (include_costmap_obstacles:
-# true). The obstacle source is the same one the vendor stack used: spatio
-# temporal voxel layer on /rslidar_points. sob_layer is NOT available on this
-# Xavier and must not be referenced.
+# Keep the rolling window in the global plan frame. Melodic TEB otherwise
+# requests map-to-odom at the newer robot pose stamp and aborts on TF lag.
+global_frame: map
 width: 10
 height: 10
 rolling_window: true

@@ -1,7 +1,14 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(lite2_sim)
-find_package(catkin REQUIRED)
+find_package(catkin REQUIRED COMPONENTS roscpp nav_msgs octomap_msgs sensor_msgs std_msgs tf2_ros)
+find_package(octomap REQUIRED)
 catkin_package()
+
+add_executable(navigation_height_node hardware/navigation_height/navigation_height_node.cpp)
+set_target_properties(navigation_height_node PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES)
+target_include_directories(navigation_height_node PRIVATE ${catkin_INCLUDE_DIRS} ${OCTOMAP_INCLUDE_DIRS})
+target_link_libraries(navigation_height_node PRIVATE ${catkin_LIBRARIES} ${OCTOMAP_LIBRARIES})
+install(TARGETS navigation_height_node RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 catkin_install_python(PROGRAMS scripts/run_onboard_navigation.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 install(DIRECTORY launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

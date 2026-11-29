@@ -18,7 +18,10 @@ link() {
 }
 link lite2_sim "$REPO/lite2_sim"
 link host_ui   "$REPO/host_ui"
-for v in Lite3_Navigation Lite3_SLAM m-explore; do
+if [ -d "$REPO/ros1_ws/src/cmu_lite2_bridge" ]; then
+  link cmu_lite2_bridge "$REPO/ros1_ws/src/cmu_lite2_bridge"
+fi
+for v in Lite3_SLAM cmu_exploration; do
   if [ -d "$REPO/ros1_ws/src/vendor/$v" ]; then
     # Link each catkin package inside the vendor stack individually.
     find "$REPO/ros1_ws/src/vendor/$v" -name package.xml -not -path '*/thirdparty/*' | while read -r px; do

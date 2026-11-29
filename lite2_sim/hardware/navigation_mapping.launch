@@ -55,11 +55,11 @@
   <!-- Zero-copy CropBox inside velodyne_nodelet_manager; set false to fall back to standalone processes. -->
   <arg name="self_filter_shared_manager" default="true" />
   <!-- OpenMP thread budgets for FAST_VGICP (6-core Xavier recommended A/B: 2 + 2 via nav.env). -->
-  <arg name="odom_reg_threads" default="3" />
-  <arg name="graph_reg_threads" default="3" />
+  <arg name="odom_reg_threads" default="2" />
+  <arg name="graph_reg_threads" default="2" />
   <!-- Share prefiltered/downsampled /filtered_points across SLAM frontend & backend when true. -->
   <arg name="use_shared_filtered_cloud" default="false" />
-  <arg name="odom_downsample_method" default="NONE" />
+  <arg name="odom_downsample_method" default="VOXELGRID" />
   <arg name="decimate_slam_cloud" default="true" />
   <!-- Candidate profiles require the rebuilt vendored octomap_server.
        Default is indoor_ground: obstacles are judged by height above a floor
@@ -67,6 +67,21 @@
        absolute-Z window turns far floor rings into obstacles as soon as the
        fitted plane and the map frame diverge by a few degrees. -->
   <arg name="occupancy_profile" default="indoor_ground" />
+  <!-- 2-D 投影小簇过滤：把 /projected_map 上不超过 N 格的 8 连通占据簇发布为
+       自由(0)，其余结构（椅子座面/背、墙、箱体）不动。用于清掉单个杂波点被
+       nav.inflate_m≈0.45 放大后整段封死的窄缝。椅腿本身也可能是小簇，
+       N 必须保持在个位数（默认 0）；0 = 关闭。改了要重启 octomap_server。 -->
+  <arg name="projected_speckle_max_cells" default="0" />
+  <arg name="ground_tolerance_m" default="0.08" />
+  <!-- Measured lidar heights minus the 0.058 m base_link-to-lidar offset. -->
+  <arg name="lying_base_height_m" default="0.142" />
+  <arg name="standing_base_height_m" default="0.372" />
+  <!-- Minimum floor-to-overhang clearance for indoor ground classification. -->
+  <arg name="required_clearance_m" default="0.50" />
+  <arg name="ground_tolerance_slope_per_m" default="0.04" />
+  <arg name="below_ground_tolerance_m" default="0.18" />
+  <arg name="below_tolerance_slope_per_m" default="0.02" />
+  <arg name="max_ramp_slope" default="0.50" />
   <arg name="navigation_max_z" default="0.85" />
   <!-- Switchable mapping backend: 'octomap' (default) or 'cmu' (terrain_analysis tunnel stack). -->
   <arg name="mapping_backend" default="octomap" />
@@ -152,7 +167,8 @@
     <param name="keyframe_delta_trans" value="0.25" />
     <param name="keyframe_delta_angle" value="1.0" />
     <param name="keyframe_delta_time" value="10000.0" />
-    <param name="transform_thresholding" value="false" />
+    <!-- Reject implausible scan matches before they update the odometry keyframe. -->
+    <param name="transform_thresholding" value="true" />
     <param name="max_acceptable_trans" value="1.0" />
     <param name="max_acceptable_angle" value="1.0" />
     <param name="downsample_method" value="$(arg odom_downsample_method)" />
@@ -254,9 +270,12 @@
     <param name="frame_id" value="map" />
     <param name="resolution" value="0.05" />
     <param name="base_frame_id" value="base_link" />
+    <param name="correction_frame" value="odom" />
     <param name="sensor_origin_frame" type="str" value="$(eval 'rslidar' if arg('occupancy_profile') in ['ray_origin', 'indoor_ground'] else '')" />
     <param name="indoor_ground_rays" value="$(eval arg('occupancy_profile') == 'indoor_ground')" />
     <param name="latch" value="true" />
+    <!-- Keep the navigation grid latched and build 3D products on demand. -->
+    <param name="latch_3d_topics" value="false" />
     <!-- Set both spellings for the vendor dynamic reconfigure and upstream ROS1. -->
     <param name="sensor_model/max_range" value="12.0" />
     <param name="sensor_model_max_range" value="12.0" />
@@ -277,8 +296,17 @@
          clearing is unchanged. Periodic full rebuild is still available by
          restarting mapping if a stale 2-D cell is suspected. -->
     <param name="incremental_2D_projection" value="true" />
-    <!-- Periodic complete 2-D reprojection clears stale cells. -->
-    <param name="full_reproject_interval_s" value="5.0" />
+    <param name="ground_relative_projection" value="$(eval arg('occupancy_profile') == 'indoor_ground')" />
+    <param name="posture_topic" value="/airace/state" />
+    <param name="lying_base_height_m" value="$(arg lying_base_height_m)" />
+    <param name="standing_base_height_m" value="$(arg standing_base_height_m)" />
+    <!-- Periodic complete 2-D reprojection clears stale cells.
+         2026-11-29: 5 s -> 15 s. The main octomap_server already pins one core
+         and only processed about half of the 10 Hz scans; the full rebuild is
+         the periodic spike, so trade it for steady-state headroom. Ghost
+         clearing still rests on occupied_ttl_s=20 plus incremental projection.
+         If an on-site walkthrough shows slower ghost clearing, set it back. -->
+    <param name="full_reproject_interval_s" value="15.0" />
     <!-- Confidence-aware TTL. Weak/transient hits decay after 20 s, while
          repeatedly observed high-confidence structure stays persistent. -->
     <param name="occupied_ttl_s" value="20.0" />
@@ -293,20 +321,73 @@
          floor returns ~0.4 m off the plane. A fixed band makes those far floor
          rings permanent obstacles. Keep the near-field band narrow so low
          obstacles close to the robot still block. -->
-    <param name="ground_tolerance_m" value="0.08" />
-    <param name="ground_tolerance_slope_per_m" value="0.04" />
+    <param name="ground_tolerance_m" value="$(arg ground_tolerance_m)" />
+    <param name="ground_tolerance_slope_per_m" value="$(arg ground_tolerance_slope_per_m)" />
     <!-- Lower side: measured downward floor residuals grow with range
          (9 m p50 about -0.14 m), but returns deeper than this below the plane
          are a drop-off or a lower level; writing them as free space would make
          the drop traversable. Beyond the bound they are ignored entirely. -->
-    <param name="below_ground_tolerance_m" value="0.18" />
-    <param name="below_tolerance_slope_per_m" value="0.02" />
+    <param name="below_ground_tolerance_m" value="$(arg below_ground_tolerance_m)" />
+    <param name="below_tolerance_slope_per_m" value="$(arg below_tolerance_slope_per_m)" />
+    <param name="max_ramp_slope" value="$(arg max_ramp_slope)" />
+    <param name="projected_speckle_max_cells" value="$(arg projected_speckle_max_cells)" />
     <!-- Include low free ray cells around the sensor origin in the projection.
          Keeping pointcloud_min_z=0.15 still excludes low returns from insertion.
          The 2026-11-15 live A/B found min_z=0.15 leaves the robot start unknown. -->
     <param name="occupancy_min_z" value="$(eval -1.0 if arg('occupancy_profile') == 'indoor_ground' else 0.0)" />
-    <param name="occupancy_max_z" value="$(eval float(arg('navigation_max_z')) if arg('occupancy_profile') == 'navigation_height' else 1.5)" />
+    <param name="occupancy_max_z" value="$(eval float(arg('required_clearance_m')) if arg('occupancy_profile') == 'indoor_ground' else (float(arg('navigation_max_z')) if arg('occupancy_profile') == 'navigation_height' else 1.5))" />
     <remap from="cloud_in" to="/filtered_points" />
+    <remap from="/airace/terrain_obstacles" to="/airace/mapping/terrain_obstacles" />
+  </node>
+
+  <!-- 地形链路去重（2026-11-29 Xavier 实测）。self_filter_harness_crop_box 把同一帧
+       点云发布了两次：/rslidar_points_self_filtered 实测 21 Hz（输入 10 Hz），
+       相邻两帧的 header.stamp 成对相同。SLAM 侧被 slam_cloud_decimator 的 1/2
+       抽帧掩盖，地形链路没有保护，local_terrain_classifier 等于对每帧做两遍射线
+       投射。重复帧逐字节相同，抽掉一半与原始 10 Hz 扫描等价，零信息损失。
+       抽帧语义与 slam_cloud_decimator 相同（输入 21 Hz→输出实测 9.98 Hz）。
+       根因（pcl_ros/CropBox 为何双发）未定，修好后可删除本节点。 -->
+  <node pkg="topic_tools" type="drop" name="terrain_cloud_dedup"
+        args="$(arg points_topic) 1 2 /airace/local_terrain_cloud"
+        respawn="true" respawn_delay="1.0"
+        if="$(eval arg('mapping_backend') == 'octomap' and arg('occupancy_profile') == 'indoor_ground')" />
+
+  <!-- STVL marks only within 3 m. Keep a margin for the lidar offset and
+       the floor fit, preserving all returns inside the classification box. -->
+  <node pkg="nodelet" type="nodelet" name="terrain_range_crop"
+        args="load pcl/CropBox $(arg nodelet_manager)"
+        if="$(eval arg('mapping_backend') == 'octomap' and arg('occupancy_profile') == 'indoor_ground')">
+    <param name="min_x" value="-3.5" />
+    <param name="max_x" value="3.5" />
+    <param name="min_y" value="-3.5" />
+    <param name="max_y" value="3.5" />
+    <param name="min_z" value="-3.5" />
+    <param name="max_z" value="3.5" />
+    <!-- 经 terrain_cloud_dedup 抽帧后的 10 Hz 点云，不再是原始的 21 Hz 双发流。 -->
+    <remap from="~input" to="/airace/local_terrain_cloud" />
+    <remap from="~output" to="/airace/local_terrain_input" />
+  </node>
+
+  <!-- Classify scan-time returns independently from the map update loop. -->
+  <node pkg="octomap_server" type="octomap_server_node" name="local_terrain_classifier"
+        respawn="true" respawn_delay="1.0" output="screen"
+        if="$(eval arg('mapping_backend') == 'octomap' and arg('occupancy_profile') == 'indoor_ground')">
+    <param name="ground_tolerance_m" value="$(arg ground_tolerance_m)" />
+    <param name="ground_tolerance_slope_per_m" value="$(arg ground_tolerance_slope_per_m)" />
+    <param name="below_ground_tolerance_m" value="$(arg below_ground_tolerance_m)" />
+    <param name="below_tolerance_slope_per_m" value="$(arg below_tolerance_slope_per_m)" />
+    <param name="max_ramp_slope" value="$(arg max_ramp_slope)" />
+    <param name="terrain_only" value="true" />
+    <param name="required_clearance_m" value="$(arg required_clearance_m)" />
+    <param name="posture_topic" value="/airace/state" />
+    <param name="lying_base_height_m" value="$(arg lying_base_height_m)" />
+    <param name="standing_base_height_m" value="$(arg standing_base_height_m)" />
+    <param name="indoor_ground_rays" value="true" />
+    <param name="frame_id" value="odom" />
+    <param name="base_frame_id" value="base_link" />
+    <param name="pointcloud_min_z" value="0.15" />
+    <param name="pointcloud_max_z" value="1.5" />
+    <remap from="cloud_in" to="/airace/local_terrain_input" />
   </node>
 
   <!-- CMU SubT tunnel-capable terrain_analysis + terrain_analysis_ext + cmu_lite2_bridge. -->

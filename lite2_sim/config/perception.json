@@ -1,6 +1,6 @@
 {
   "map_topic": "/projected_map",
-  "depth_topic": "/camera/aligned_depth_to_color/image_raw",
+  "depth_topic": "/camera/depth/image_rect_raw",
   "lidar_topic": "/rslidar_points",
   "obstacle_topic": "/airace/obstacles",
   "depth_max_age_s": 0.5,

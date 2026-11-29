@@ -24,11 +24,20 @@ Lite2 机器狗搜救导航工程。本仓库是 **ROS1/机载工作区**；官�
 - 部署根必须包含 `lite2_sim/hardware`、`deploy/lite2_autostart`、`host_ui/config.json`。
 - `host_ui/web` 是 HTTP 静态根（`server.py` 的 `WEB_DIR`），不要移动。
 
-## 导航轨道现状（2026-11-25 起）
+## 导航轨道现状（2026-11-25 起，2026-11-29 补 CMU 备选轨）
 
 - **Nav2 影子轨道已下线**：`lite2_sim/nav2/` 与 `nav2_motion` 已删除；不要再新建或恢复 Nav2 相关代码。
-- **当前并存两条轨道**：`custom`（自研规划，默认）与 `teb`（ROS1 `move_base` + TEB，迁移目标）。
-- 机载规划建议通道统一为 `lite2_sim/onboard/planner_suggestion.py`；TEB 适配位于 `lite2_sim/hardware/teb_cmd_vel_adapter.py` 与 `lite2_sim/hardware/teb/`；ROS1 配置位于 `ros1_ws/src/vendor/Lite3_Navigation/navigation/`。
+- TEB 导航的机载 execute 模式使用 ROS1 `move_base` + TEB。自研局部规划用于离线和 shadow 评估。
+- 机载规划建议通道统一为 `lite2_sim/onboard/planner_suggestion.py`；TEB 适配位于 `lite2_sim/hardware/teb_cmd_vel_adapter.py`，ROS1 TEB 配置位于 `lite2_sim/hardware/teb/`。
+- **CMU 备选轨（工作树，未提交未部署）**：`ros1_ws/src/vendor/Lite3_Navigation/` 与 `m-explore/` 已被
+  `cmu_exploration/`（CMU `local_planner`/`terrain_analysis`/`terrain_analysis_ext`）+ `ros1_ws/src/cmu_lite2_bridge/`
+  取代，**不要恢复 Lite3_Navigation 路径**；TEB 配置只在 `lite2_sim/hardware/teb/`。启用靠
+  `LITE2_PLANNER_BACKEND=cmu` / `LITE2_MAPPING_BACKEND=cmu`（默认 `teb`/`octomap` 不变），适配走
+  `lite2_sim/hardware/cmu_cmd_vel_adapter.py`，复用同一条 SafetyCore Unix socket 线协议。详见
+  `docs/subsystems/onboard/CMU_NAVIGATION_TRACK_20261129.md`。
+- 该轨道带来一组**尚未登记**的并行实现（八叉树地面相对占据判障 vs CMU 地形高程判障；
+  `navigation_height/height_projection.hpp` 被 ROS1 节点与 `cmu_lite2_bridge` 共享 include）。
+  下表仍是 `test_architecture_boundaries.py:DUPLICATE_IMPLEMENTATIONS` 的 6 组镜像；把 CMU 加进登记表属于代码改动，需评审后同步两处。
 
 ## 并行实现防改错速查（修改前必看）
 
@@ -97,7 +106,7 @@ Linux 可使用 `make test`。历史真机回放数据通过 `AIRACE_REPLAY_TELE
 ## 安全边界（不要在未经授权时突破）
 
 - 机载控制器不发布 ROS `/airace/cmd_vel`；运动只能经 `OnboardExecutionTransport` → Unix socket → 厂商桥（`lite2_live.py`）在租约与 SafetyCore 门禁下输出。execute 轨道已于 2026-11-21 部署，手动遥控真机 VERIFIED；**自主 GOTO 运动仍待 S0 现场验收**。
-- 障碍门禁按操作员 2026-11-21 决定关闭（`AIRACE_OBSTACLE_GATE=0`，`LITE2_REQUIRE_OBSTACLE_GUARD=0`）；进入自主探索前必须部署 `obstacle_sensor_node` + 实测包络标定并重新开启，不得把诊断模式写成碰撞保护已启用。
+- 部署模板默认要求障碍门禁（`AIRACE_OBSTACLE_GATE=1`，`LITE2_REQUIRE_OBSTACLE_GUARD=1`），历史部署曾显式关闭；进入自主探索前必须部署 `obstacle_sensor_node` + 实测包络标定并核对服务实际环境，不得把诊断模式写成碰撞保护已启用。
 - 首动 profile（`first_motion`）代码默认限制 0.10 m/s、GOTO ≤2 m、电量 ≥25%、里程 ≤2.5 m；部署档按 2026-11-22 操作员现场决定：**阶段限制（距离/电量/里程）已删除（0 = 关闭）**，导航线速度/角速度范围 **0–3 m/s / 0–3 rad/s 可调**（配置钳制与桥侧 `execution_guard` 硬上限为 3.0；桥侧需同步部署目录并重启才生效），当前导航档位 1.0 m/s / 0.5 rad/s。安全门禁（急停/状态/租约/深度/加速度）保持不变。
 - 真实运动是独立的 S0 门禁轨道：需现场授权、物理急停、监护人、低速短行程。参见 `docs/subsystems/onboard/S0_REAL_ACCEPTANCE.md`。
 - 操作员 2026-11-22 决定：所有速度/加速度/角速度**配置上限**按 **0–3（m/s、m/s²、rad/s）可调**。这是可配置上限，不是推荐运行速度；实际任务档位、S0 门禁与现场监护不变。厂商手册前向上限 0.6 m/s，桥侧 `execution_guard` 现有 2.0 硬上限需单独部署/重启才能到 3.0。

@@ -31,7 +31,7 @@ airace_clean/
 │   └── packaging/            # Windows 桌面版打包脚本（build/install/.spec/TerminalWindow.cs）
 ├── research/                 # 视觉权重/夹具/离线证据、建图回放配置
 ├── navigation_benchmark/     # 分组基准与回放（acceptance/ p5_real_bag/ p6_onboard/ scan_mujoco/）+ results/
-├── ros1_ws/src/vendor/       # 真机支撑栈：Lite3_Navigation（含 TEB）/ Lite3_SLAM（含 octomap TTL）/ m-explore
+├── ros1_ws/src/              # 真机 ROS1 支撑包：vendor/Lite3_SLAM（octomap_mapping）、cmu_exploration 与 cmu_lite2_bridge
 ├── scripts/                  # 环境检查、时钟核查、catkin 链接、离线回归
 ├── deploy/lite2_autostart/   # 开机自启：systemd 模板、安装/回滚、Xavier 同步
 ├── dist/                     # 冻结部署包（现场清单引用，不入 git）

@@ -71,6 +71,14 @@
 - 平台二次拟合（低层平面选择）是 PCL 侧逻辑，纯测只能覆盖“平面正确时平台顶判障碍”；
   “贴身 0.2–0.3 m 平台不显示为可通行”需现场摆台或新录包验证。
 
+## 1.3 后续改动（未部署）
+
+2026-11-28 晚新增 `/projected_map` 的 2D 小簇过滤（`projected_speckle_max_cells`，见
+[设计说明](../design/ground_relative_occupancy.md#2026-11-28-晚2d-投影小簇过滤projected_speckle_max_cells)）。
+该改动位于 `octomap_server` 发布出口，**不在本节部署的 `aa224c3` 二进制内**；现场看到的
+`/projected_map` 仍按未过滤口径发布，直到按 deployment-checklist §2026-11-28 投影小簇过滤
+重新构建并重启。
+
 ## 2. 重建
 
 ```bash
@@ -152,3 +160,19 @@ python navigation_benchmark/p5_real_bag/p5_ground_residual_curve.py <bag> 400
 
 若行走包在 6–9 m 的**有符号 p95** 明显低于 0.31/0.43 m，可按 TEB 轨道口径把
 `ground_tolerance_slope_per_m` 降到 0.02–0.03 再重跑判据 1；未测到行走包前维持 0.04。
+
+## 8. 本次停机部署与静止复核
+
+Xavier 使用 Release 模式编译并启动新的 `octomap_server_node`。可执行文件、构建日志、隔离 ROS 测试与采样文件位于机载 `/home/ysc/airace-nav-fix-3ms7h1tc/`。生产导航、控制台和厂商桥均为 active，控制台根路径返回 HTTP 200。
+
+| 静止采样（12 秒） | 结果 |
+| --- | --- |
+| 局部分类点云 | 118 帧，P95 帧龄 0.199 s，最大到帧间隔 0.296 s |
+| map → base_link TF | 117 次，P95 帧龄 0.100 s，最大 0.105 s |
+| /projected_map | 40 帧，477 × 194 格，P95 帧龄 1.634 s |
+| 门禁 | 位姿 arm，独立障碍门禁 motion_guard，calibrated=false，armed=false，桥输出为零 |
+| 速度档回读 | 沿用现场配置，TEB 为 1.11 m/s、1.28 rad/s。未下发运动目标 |
+
+隔离 ROS master 下，建图节点接收到 2 m 合成校正后，障碍从旧位置消失，并出现在新扫描对应的位置。独立假动作服务器上，两个相继抢占的目标分别收到带其自身目标 ID 的速度帧。上述测试均未连接厂商运动通道。
+
+现场反馈机体长宽为 60 × 30 cm。运动继续锁定，仍待测量各边相对 base_link 的偏移、制动性能及障碍观测覆盖。窄门行进、真实回环和运动中点云时效仍待现场验收。

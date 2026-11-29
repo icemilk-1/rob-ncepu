@@ -86,10 +86,14 @@ class MappingControl:
             self._invalidate_cache_locked()
         self._refresh_cache_if_needed()
         if corrected and host.nav.state in ("following", "aligning"):
-            host.cancel_nav("地图回环/重建校正，已停车等待重规划")
-            host.add_event("warn", "map_correction_replan",
-                           f"地图身份变化：{getattr(grid, 'map_identity', '')} "
-                           f"rev={getattr(grid, 'content_revision', 0)}")
+            replan = getattr(host, "_on_map_correction_replan", None)
+            if callable(replan):
+                replan("地图回环/重建校正，已停车等待重规划", grid)
+            else:
+                host.cancel_nav("地图回环/重建校正，已停车等待重规划")
+                host.add_event("warn", "map_correction_replan",
+                               f"地图身份变化：{getattr(grid, 'map_identity', '')} "
+                               f"rev={getattr(grid, 'content_revision', 0)}")
         if announce:
             host.add_event("info", "map_loaded",
                            f"地图已加载：{grid.name} {grid.width}x{grid.height} "

@@ -482,6 +482,53 @@ def test_replaced_goal_ignores_delayed_velocity_and_result():
         adapter.close()
 
 
+def test_teb_rejects_queued_velocity_and_requires_a_same_host_source_clock():
+    clock = FakeClock()
+    fake = FakeSocket()
+    client = PlannerSuggestion("/tmp/planner-test.sock", connector=lambda _: fake,
+                               monotonic=clock, fresh_s=0.2, require_goal_id=True,
+                               require_source_stamp=True)
+    assert client.connect()
+    try:
+        assert client.send_goal(1.0, 2.0, goal_id="corridor")
+        clock.advance(1.0)
+        frame = dict(type="cmd_vel", goal_id="corridor", linear=0.1, angular=0.0)
+        for seq, stamp, expected in (
+            (0, 100.0, "stale_source_stamp"),
+            (1, None, "invalid_source_stamp"),
+            (2, 102.0, "invalid_source_stamp"),
+        ):
+            client._handle_line(json.dumps(dict(frame, seq=seq, source_monotonic_s=stamp)).encode())
+            assert client.status()["last_error"] == expected
+            suggestion = client.poll()
+            assert suggestion is None or suggestion["linear"] == 0.0
+        client._handle_line(json.dumps(dict(frame, seq=3, source_monotonic_s=100.9)).encode())
+        assert abs(client.poll()["age_s"] - 0.1) < 1e-9
+        clock.advance(0.15)
+        assert client.poll() is None
+    finally:
+        client.close()
+
+
+def test_global_plan_is_scoped_to_active_goal_and_never_refreshes_velocity():
+    clock = FakeClock()
+    fake = FakeSocket()
+    client = PlannerSuggestion("/tmp/planner-test.sock", connector=lambda _: fake,
+                               monotonic=clock, require_goal_id=True)
+    assert client.connect()
+    try:
+        assert client.send_goal(1.0, 2.0, goal_id="a")
+        points = [[0.0, 0.0], [1.0, 2.0]]
+        client._handle_line(json.dumps(dict(type="global_plan", goal_id="a", points=points)).encode())
+        assert client.global_plan() == points
+        assert client.poll()["waiting"]
+        assert client.send_goal(2.0, 3.0, goal_id="b")
+        client._handle_line(json.dumps(dict(type="global_plan", goal_id="a", points=points)).encode())
+        assert client.global_plan() is None
+    finally:
+        client.close()
+
+
 # ---------------------------------------------------------------- 到点完成宽限
 def _goal_adapter(clock, result_grace_s=None, **kwargs):
     fake = FakeSocket()

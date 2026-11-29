@@ -73,8 +73,8 @@ DEFAULTS: dict[str, Any] = {
         # 最近的已知空闲格（见 nav.plan_path）；allow_blocked 需显式开启。
         "goal_snap_radius_m": 0.0,
         "goal_snap_allow_blocked": False,
-        # 速度建议来源：custom=内置规划/纯追踪；
-        # teb=机载 ROS1 move_base+TEB 适配器出口（建议来源，默认关闭）
+        # 机载自主导航唯一速度建议来源：ROS1 move_base + TEB 适配器出口。
+        # 旧版 custom / motion_source 配置只为兼容读取，不再启用本地跟踪器。
         # TEB 模式的未知区口径（2026-11-25 计划第 3 条）：目标与规划只走
         # 已知自由格；custom 模式仍按 allow_unknown 的历史语义。
         # 注意：把本键设为 false 只放开运行时准入/选点；全局规划器仍是
@@ -164,7 +164,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "perception": {
         "map_topic": "/projected_map",
-        "depth_topic": "/camera/aligned_depth_to_color/image_raw",
+        "depth_topic": "/camera/depth/image_rect_raw",
         "lidar_topic": "/rslidar_points",
         "obstacle_topic": "/airace/obstacles",
         "depth_max_age_s": 0.5,
@@ -441,7 +441,7 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
 
     perception = data["perception"]
     for key, default in (("map_topic", "/projected_map"),
-                          ("depth_topic", "/camera/aligned_depth_to_color/image_raw"),
+                          ("depth_topic", "/camera/depth/image_rect_raw"),
                           ("lidar_topic", "/rslidar_points"),
                           ("obstacle_topic", "/airace/obstacles")):
         value = perception.get(key)

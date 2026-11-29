@@ -59,10 +59,15 @@ UNVERIFIED（有代码无运行证据）／NEEDS-HW（只能上真机判定）�
   `source /home/ysc/jueying_mapping_localization_ws/devel/setup.bash`。否则 catkin 重新生成的
   `devel/setup.*` 会把 `ROS_PACKAGE_PATH` 重置为只剩 corridor，`rslidar_pointcloud` 解析失败、
   建图 `roslaunch` 启动即退。重配后回读 `ROS_PACKAGE_PATH` 应为 corridor + jueying + `/opt/ros` 三段。
-- **只构建节点目标**：`catkin_make --pkg octomap_server --make-args octomap_server_node`
-  （包内旧 `MyOctomap` 目标缺 `<chrono>`，完整 `all` 失败，与本改动无关）。
-- **回滚**：`/home/ysc/airace_p6_onboard/backup_octomap_ground_band_pre_20261128.tar.gz`；
-  或 `occupancy_profile:=baseline` 仅回退判定档。
+- 部署使用 Release 构建。资源受限时可以单独指定 `octomap_server_node` 目标。
+- 旧部署的回滚备份为 `/home/ysc/airace_p6_onboard/backup_octomap_ground_band_pre_20261128.tar.gz`。
+
+### 2026-11-28 导航修复批次
+
+- 新工作区在 Xavier 的 `/home/ysc/airace-nav-fix-3ms7h1tc/ws`。导航脚本在定位工作区之上加载 OctoMap overlay。核对运行进程的可执行文件路径和 `/octomap_server/correction_frame`。
+- 小簇过滤默认值为 0。细柱和椅腿使用现场目标验证。主图收到超出 0.50 m 或约 10° 的地图校正后清除旧占据，后续扫描逐步恢复覆盖。
+- 现场反馈外廓为 60 × 30 cm。机体坐标原点到各边的距离、制动数据和障碍观测标定仍待实测。厂商桥与控制台均要求障碍门禁，缺少标定时运动保持锁定。
+- 本批机载源码备份位于 `/home/ysc/airace-nav-fix-3ms7h1tc/before.tgz`，同目录另存前沿重试和障碍观测节点旧版。systemd 配置及原 nav.env 备份位于 `/var/backups/airace-nav-fix-3ms7h1tc/`。历史配置中含禁用门禁的设置，回退导航时保留当前运动锁。
 
 ## 3. 只读前置（任何启动之前）
 
@@ -132,8 +137,8 @@ bash deploy/lite2_autostart/install.sh --deploy-root "$PWD" --user ysc --render-
 安装器关闭桥接和机载执行的障碍门禁，障碍数据保留用于诊断。按 §5 现场执行顺序完成低速点动与停车验证。
 
 `/api/metrics` 复用 HTTP API 的认证，提供进程运行时间、链路状态、急停状态和最新状态帧时龄。
-服务标准输出由 journald 管理。若现场旧桥接仍写入 `/tmp/airace_bridge.log`，
-可将 `deploy/lite2_autostart/airace-bridge.logrotate` 安装到 `/etc/logrotate.d/airace-bridge`，
+服务标准输出由 journald 管理。`deploy/lite2_autostart/airace-bridge.logrotate` 模板已于 2026-11-29 删除（当前 `airace-vendor-bridge.service` 不再写该路径，仓库内也无其他引用）；若现场旧桥接仍写入 `/tmp/airace_bridge.log`，
+可在现场自行写一条 `/etc/logrotate.d/airace-bridge` 规则（`daily`、`maxsize 10M`、`rotate 5`、`copytruncate`），
 并用 `logrotate -d /etc/logrotate.d/airace-bridge` 验证规则。
 
 ## 5. 现场执行顺序（A 轨道优先）

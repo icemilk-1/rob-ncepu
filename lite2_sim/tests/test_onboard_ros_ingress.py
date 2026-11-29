@@ -92,6 +92,40 @@ def test_invalid_sensor_timestamp_is_rejected():
             ingress.source_age(stamp, 100.)
 
 
+def test_depth_glitches_never_extend_last_valid_exposure(monkeypatch):
+    node = ingress.RosIngress.__new__(ingress.RosIngress)
+    clock = Object(now=100.)
+    monkeypatch.setattr(ingress, 'monotonic', lambda: clock.now)
+    node.rospy = Object(Time=Object(now=lambda: Object(to_sec=lambda: clock.now)))
+    node.lock = threading.RLock()
+    node.args = Object(expected_depth_encodings=['16UC1'], expected_depth_frame=None)
+    node.sensors = {}
+    node.stats = {'depth_dropped_timing_frames': 0}
+    node.last_depth_stamp = None
+
+    def receive(stamp, data=b'12'):
+        msg = Object(header=Object(stamp=Object(to_sec=lambda: stamp), frame_id='camera'),
+                     width=1, height=1, step=2, data=data, encoding='16UC1')
+        node.depth_received(msg)
+
+    receive(99.)
+    assert not node.sensors['depth']['valid']
+    receive(99.9)
+    good = node.sensors['depth'].copy()
+    for stamp in (99., 99.85, 99.9, 99.9):
+        clock.now += .11
+        receive(stamp)
+        assert node.sensors['depth'] == good
+    assert clock.now - good['received_monotonic_s'] + good['age_s'] > .5
+    assert node.stats['depth_dropped_timing_frames'] == 5
+    receive(clock.now, data=b'')
+    assert not node.sensors['depth']['valid']
+    receive(99.9)
+    assert not node.sensors['depth']['valid']
+    receive(clock.now)
+    assert node.sensors['depth']['valid']
+
+
 def test_ros_shadow_topics_cannot_alias_sdk_velocity_topic():
     assert ingress.CANDIDATE_TOPIC == '/airace/onboard/candidate'
     assert ingress.STATUS_TOPIC == '/airace/onboard/ingress_status'

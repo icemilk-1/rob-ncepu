@@ -64,6 +64,7 @@ def test_teb_rejects_goal_in_unknown_cell(tmp_path):
     node = prepared(tmp_path, motion_source="teb", allow_unknown=True)
     response = node.submit_task(goto())
     assert response["ok"] is False
+    assert any(e["code"] == "nav_admission_rejected" for e in node.events.recent(20))
 
 
 def test_teb_overrides_legacy_allow_unknown(tmp_path):
@@ -84,3 +85,23 @@ def test_teb_known_free_can_be_disabled_explicitly(tmp_path):
     node = prepared(tmp_path, motion_source="teb", allow_unknown=True)
     node.config.set("nav.teb_requires_known_free", False)
     assert node._navigation_config()["allow_unknown"] is True
+
+
+@pytest.mark.parametrize("explicit, expected", [(None, 180.0), (0.0, 0.0)])
+def test_rear_goal_heading_sent_to_teb(tmp_path, explicit, expected):
+    import math
+
+    node = prepared(tmp_path, motion_source="teb")
+    goal = goto(-1.0)
+    if explicit is not None:
+        goal["yaw_deg"] = explicit
+    assert node.submit_task(goal)["ok"]
+    x, y, turn_yaw = node.external_source.goals[-1]
+    assert (x, y) == pytest.approx((0., 0.))
+    assert abs(math.degrees(turn_yaw)) == pytest.approx(180.)
+    node.external_source.result = dict(status="STATUS_SUCCEEDED",
+        goal_id=node._planner_goal_id, stamp_monotonic=time.monotonic())
+    assert node._external_result_fault() == ""
+    x, y, yaw = node.external_source.goals[-1]
+    assert (x, y) == pytest.approx((-1., 0.))
+    assert abs(math.degrees(yaw)) == pytest.approx(expected)

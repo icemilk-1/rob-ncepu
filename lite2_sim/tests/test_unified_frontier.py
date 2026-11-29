@@ -41,6 +41,30 @@ def test_same_map_two_adapters_identical_decision_sequence():
     assert one['goal'] is not None
 
 
+@pytest.mark.parametrize('inflate_m', [.45, 0.])
+def test_frontier_heading_faces_anchor_or_uses_final_path_leg(inflate_m):
+    data = np.zeros((40, 50), np.int8)
+    data[:, 35:] = -1
+    grid = ExplorationGrid(50, 40, .1, (0., 0., 0.), data)
+    core = UnifiedFrontier(dict(CFG, inflate_m=inflate_m))
+    pose = (1.05, 1.05, math.pi)
+    decision = core.step(grid, pose, 0.)
+    assert decision['status'] == 'goal_selected'
+    goal_x, goal_y = decision['goal']
+    anchor_x, anchor_y = find_frontiers(grid)[0].centroid
+    if inflate_m:
+        assert goal_x < anchor_x
+        assert decision['goal_yaw_rad'] == pytest.approx(0.)
+    else:
+        assert decision['goal'] == pytest.approx((anchor_x, anchor_y))
+        prev_x, prev_y = decision['path'][-2]
+        expected = math.atan2(goal_y - prev_y, goal_x - prev_x)
+        assert decision['goal_yaw_rad'] == pytest.approx(expected)
+    held = core.step(grid, pose, .5)
+    assert held['status'] == 'holding'
+    assert held['goal_yaw_rad'] == decision['goal_yaw_rad']
+
+
 def test_clusters_are_exact_extraction_of_host_baseline():
     host,_=maps();canonical=from_host_grid(host)
     assert [(f.cells,f.gain,f.centroid,f.anchor_cell) for f in find_frontiers(canonical)]==[

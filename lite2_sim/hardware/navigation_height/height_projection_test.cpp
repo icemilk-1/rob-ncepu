@@ -10,8 +10,14 @@ int main() {
   auto missing=project(g,original,leaves,floor,base,settings);
   assert(missing.cells[20*40+20]==-1); // overhead absence never invents free space
   leaves.push_back(Leaf{.025,.025,.30,.05,false});
+  auto incomplete=project(g,original,leaves,floor,base,settings);
+  assert(incomplete.cells[20*40+20]==-1); // isolated free returns cannot establish clearance
+  for(int z=0;z<15;z++)leaves.push_back(Leaf{.025,.025,.025+.05*z,.05,false});
   auto clear=project(g,original,leaves,floor,base,settings);
   assert(clear.cells[20*40+20]==0);assert(clear.overhead_leaves==1);
+  assert(std::abs(clear.columns[20*40+20].first_occupied_z-1.05)<1e-6);
+  assert(clear.columns[20*40+20].observed_free_height>.70);
+  assert(std::isnan(clear.columns[0].floor_z));
   leaves.push_back(Leaf{.025,.025,.12,.05,true});
   assert(project(g,original,leaves,floor,base,settings).cells[20*40+20]==100);
   leaves.back().z=.69; // body upper bound + 20 cm margin still blocks
@@ -27,5 +33,5 @@ int main() {
   assert(fitted.inliers>=100&&fitted.rms<.005);
   assert(!fit_floor(std::vector<Point>{{0,0,0}},base).valid);
   assert(clear.cells[0]==original[0]); // outside local patch is unchanged
-  std::cout<<"HEIGHT_PROJECTION_TESTS_PASSED assertions=11 floor_rms="<<fitted.rms<<"\n";
+  std::cout<<"HEIGHT_PROJECTION_TESTS_PASSED floor_rms="<<fitted.rms<<"\n";
 }

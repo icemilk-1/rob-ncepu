@@ -194,13 +194,13 @@ class GridMap:
         }
 
     @classmethod
-    def from_payload(cls, payload: dict[str, Any]) -> "GridMap":
+    def from_payload(cls, payload: dict[str, Any], *, raw_data: bytes | None = None) -> "GridMap":
         if not isinstance(payload, dict):
             raise ValueError("地图数据格式错误")
         schema = payload.get("schema", MAP_SCHEMA)
         if schema != MAP_SCHEMA:
             raise ValueError(f"不支持的地图版本: {schema}")
-        raw = base64.b64decode(payload.get("data", ""))
+        raw = base64.b64decode(payload.get("data", "")) if raw_data is None else raw_data
         origin = payload.get("origin") or {}
         grid = cls(
             width=int(payload["width"]),

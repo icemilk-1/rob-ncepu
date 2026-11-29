@@ -1,6 +1,11 @@
 #!/usr/bin/env python
 """Adapt Lite2 body gyro and scan odometry for the ROS Melodic EKF."""
 import json
+import math
+from collections import deque
+from threading import Lock
+
+import numpy as np
 
 try:
     from onboard_ros_ingress import finite, monotonic
@@ -31,6 +36,62 @@ def pose_covariance(covariance):
     return result
 
 
+def tilt_quaternion(report):
+    """Body roll and pitch in degrees. Heading comes from scan matching."""
+    angles = report.get("rpy_deg")
+    if not isinstance(angles, (list, tuple)) or len(angles) != 3:
+        return None
+    if not all(isinstance(v, (int, float)) and finite(v) for v in angles[:2]):
+        return None
+    roll, pitch = angles[:2]
+    if abs(roll) > 180 or abs(pitch) >= 90:
+        return None
+    r, p = math.radians(roll) / 2., math.radians(pitch) / 2.
+    return (math.sin(r)*math.cos(p), math.cos(r)*math.sin(p),
+            -math.sin(r)*math.sin(p), math.cos(r)*math.cos(p))
+
+
+class GravityReferencedHeight(object):
+    """Integrate the vertical component of scan translations in the gravity frame."""
+    def __init__(self):
+        self.samples = deque(maxlen=256)
+        self.lock = Lock()
+        self.previous = None
+        self.height = 0.
+
+    def observe(self, stamp, tilt):
+        x, y, z, w = tilt
+        # World up expressed in body axes (last row of the body rotation).
+        up = np.array([2*(x*z-w*y), 2*(y*z+w*x), 1-2*(x*x+y*y)])
+        with self.lock:
+            self.samples.append((stamp, up))
+
+    def update(self, stamp, position, orientation):
+        with self.lock:
+            if self.previous is None:
+                self.previous = stamp, position
+                self.height = position[2]
+                return self.height
+            previous_stamp, previous_position = self.previous
+            if stamp <= previous_stamp:
+                return None
+            delta = np.subtract(position, previous_position)
+            dz = delta[2]
+            if self.samples and stamp - previous_stamp <= 1.:
+                sample_stamp, up = min(self.samples, key=lambda item: abs(item[0] - stamp))
+                if abs(sample_stamp - stamp) <= .15:
+                    # Rotate gravity into scan-odom coordinates, then project
+                    # the measured 3-D step onto it. A real climb retains dz.
+                    q = np.asarray(orientation)
+                    v = q[:3]
+                    cross = 2 * np.cross(v, up)
+                    up_odom = up + q[3] * cross + np.cross(v, cross)
+                    dz = np.dot(delta, up_odom)
+            self.previous = stamp, position
+            self.height += float(dz)
+            return self.height
+
+
 def main():
     import rospy
     from nav_msgs.msg import Odometry
@@ -41,6 +102,7 @@ def main():
     gyro_pub = rospy.Publisher("/airace/ekf/gyro", Imu, queue_size=5)
     odom_pub = rospy.Publisher("/airace/ekf/lidar_odom", Odometry, queue_size=5)
     last_gyro = [0., rospy.Time(0)]
+    height = GravityReferencedHeight()
 
     def on_state(message):
         ros_now = rospy.Time.now()
@@ -64,7 +126,14 @@ def main():
         imu.header.frame_id = "base_link"
         imu.angular_velocity.x, imu.angular_velocity.y, imu.angular_velocity.z = angular
         imu.angular_velocity_covariance = [.03 ** 2, 0., 0., 0., .03 ** 2, 0., 0., 0., .03 ** 2]
-        imu.orientation_covariance[0] = -1.
+        tilt = tilt_quaternion(report)
+        if tilt is None:
+            imu.orientation_covariance[0] = -1.
+        else:
+            height.observe(ros_stamp.to_sec(), tilt)
+            imu.orientation.x, imu.orientation.y, imu.orientation.z, imu.orientation.w = tilt
+            variance = math.radians(2.) ** 2
+            imu.orientation_covariance = [variance, 0., 0., 0., variance, 0., 0., 0., 1e6]
         imu.linear_acceleration_covariance[0] = -1.
         last_gyro[:] = [stamp, ros_stamp]
         gyro_pub.publish(imu)
@@ -80,6 +149,10 @@ def main():
             return
         if abs(sum(value * value for value in orientation) - 1.) > .01:
             return
+        corrected_z = height.update(message.header.stamp.to_sec(), (p.x, p.y, p.z), orientation)
+        if corrected_z is None:
+            return
+        p.z = corrected_z
         message.pose.covariance = pose_covariance(message.pose.covariance)
         odom_pub.publish(message)
 

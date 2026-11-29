@@ -29,7 +29,11 @@
 
 #include <octomap_server/OctomapServer.h>
 #include <octomap_server/ground_band.hpp>
+#include <octomap_server/projected_speckle.hpp>
+#include <octomap_server/ramp_profile.hpp>
 #include <Eigen/LU>
+#include <boost/property_tree/json_parser.hpp>
+#include <sstream>
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -59,6 +63,7 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_useColoredMap(false),
   m_colorFactor(0.8),
   m_latchedTopics(true),
+  m_latched3DTopics(true),
   m_publishFreeSpace(false),
   m_res(0.05),
   m_treeDepth(0),
@@ -73,13 +78,17 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_occupancyMaxZ(std::numeric_limits<double>::max()),
   m_minSizeX(0.0), m_minSizeY(0.0),
   m_filterSpeckles(false), m_filterGroundPlane(false),
+  m_projectedSpeckleMaxCells(0),
   m_indoorGroundRays(false), m_groundToleranceM(0.08), m_groundToleranceSlopePerM(0.04),
-  m_belowGroundToleranceM(0.18), m_belowToleranceSlopePerM(0.02),
+  m_belowGroundToleranceM(0.18), m_belowToleranceSlopePerM(0.02), m_maxRampSlope(0.50),
   m_haveLastFloor(false), m_lastFloorA(0.0), m_lastFloorB(0.0), m_lastFloorC(0.0),
   m_groundFilterDistance(0.04), m_groundFilterAngle(0.15), m_groundFilterPlaneDistance(0.07),
   m_compressMap(true),
-  m_incrementalUpdate(false),
   m_initConfig(true),
+  m_incrementalUpdate(false),
+  m_publish2DMap(false),
+  m_mapOriginChanged(false),
+  m_projectCompleteMap(true),
   m_fullReprojectInterval(5.0),
   m_occupiedTtlS(0.0), m_ttlDecayRangeM(8.0), m_ttlLockLogOdds(1.5)
 {
@@ -98,20 +107,49 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_nh_private.param("pointcloud_min_z", m_pointcloudMinZ,m_pointcloudMinZ);
   m_nh_private.param("pointcloud_max_z", m_pointcloudMaxZ,m_pointcloudMaxZ);
   m_nh_private.param("occupancy_min_z", m_occupancyMinZ,m_occupancyMinZ);
+  m_nh_private.param("ground_relative_projection", m_groundRelativeProjection, false);
   m_nh_private.param("occupancy_max_z", m_occupancyMaxZ,m_occupancyMaxZ);
   m_nh_private.param("min_x_size", m_minSizeX,m_minSizeX);
   m_nh_private.param("min_y_size", m_minSizeY,m_minSizeY);
 
   m_nh_private.param("filter_speckles", m_filterSpeckles, m_filterSpeckles);
+  // ROS1 NodeHandle::param has no unsigned overload; read as int and clamp.
+  int projected_speckle_max_cells = static_cast<int>(m_projectedSpeckleMaxCells);
+  m_nh_private.param("projected_speckle_max_cells", projected_speckle_max_cells,
+                     projected_speckle_max_cells);
+  m_projectedSpeckleMaxCells = projected_speckle_max_cells > 0
+      ? static_cast<unsigned>(projected_speckle_max_cells) : 0u;
   m_nh_private.param("filter_ground", m_filterGroundPlane, m_filterGroundPlane);
   m_nh_private.param<std::string>("sensor_origin_frame", m_sensorOriginFrame, "");
   m_nh_private.param("indoor_ground_rays", m_indoorGroundRays, false);
+  m_nh_private.param<std::string>("correction_frame", m_correctionFrame, "");
+  m_nh_private.param("correction_reset_translation_m", m_resetTranslationM, 0.5);
+  m_nh_private.param("correction_reset_rotation_rad", m_resetRotationRad, 0.174533);
   m_nh_private.param("ground_tolerance_m", m_groundToleranceM, 0.08);
   m_nh_private.param("ground_tolerance_slope_per_m", m_groundToleranceSlopePerM, 0.04);
   m_nh_private.param("below_ground_tolerance_m", m_belowGroundToleranceM, 0.18);
   m_nh_private.param("below_tolerance_slope_per_m", m_belowToleranceSlopePerM, 0.02);
+  m_nh_private.param("max_ramp_slope", m_maxRampSlope, 0.50);
+  if (!std::isfinite(m_maxRampSlope) || m_maxRampSlope < 0.0) m_maxRampSlope = 0.0;
+  if (m_maxRampSlope > 1.5) m_maxRampSlope = 1.5;
   if (m_indoorGroundRays)
     m_terrainObstaclesPub = m_nh.advertise<sensor_msgs::PointCloud2>("/airace/terrain_obstacles", 1);
+  std::string postureTopic;
+  if (m_indoorGroundRays && m_nh_private.getParam("posture_topic", postureTopic) &&
+      m_nh_private.getParam("lying_base_height_m", m_lyingBaseHeight) &&
+      m_nh_private.getParam("standing_base_height_m", m_standingBaseHeight))
+    m_postureSub = m_nh.subscribe(postureTopic, 1, &OctomapServer::postureCallback, this);
+  if (m_nh_private.param<bool>("terrain_only", false)) {
+    if (m_nh_private.getParam("required_clearance_m", m_requiredClearance) && m_requiredClearance > 0)
+      m_clearancePub = m_nh.advertise<sensor_msgs::PointCloud2>("/airace/local_clearance", 1);
+    if (!m_indoorGroundRays) throw std::runtime_error("terrain_only requires indoor_ground_rays");
+    // Do not queue local obstacle observations behind octree insertion and serialization.
+    m_pointCloudSub = new message_filters::Subscriber<sensor_msgs::PointCloud2>(m_nh, "cloud_in", 1);
+    m_tfPointCloudSub = new tf::MessageFilter<sensor_msgs::PointCloud2>(
+        *m_pointCloudSub, m_tfListener, m_worldFrameId, 2);
+    m_tfPointCloudSub->registerCallback(boost::bind(&OctomapServer::insertCloudCallback, this, boost::placeholders::_1));
+    return;
+  }
   if (!m_sensorOriginFrame.empty()) {
     ROS_INFO_STREAM("Occupancy rays use " << m_sensorOriginFrame
                     << "; indoor ground segmentation=" << std::boolalpha << m_indoorGroundRays);
@@ -191,19 +229,19 @@ OctomapServer::OctomapServer(const ros::NodeHandle private_nh_, const ros::NodeH
   m_nh_private.param("publish_free_space", m_publishFreeSpace, m_publishFreeSpace);
 
   m_nh_private.param("latch", m_latchedTopics, m_latchedTopics);
-  if (m_latchedTopics){
-    ROS_INFO("Publishing latched (single publish will take longer, all topics are prepared)");
-  } else
-    ROS_INFO("Publishing non-latched (topics are only prepared as needed, will only be re-published on map change");
+  m_nh_private.param("latch_3d_topics", m_latched3DTopics, m_latchedTopics);
+  ROS_INFO("OctoMap latching: projected map=%s, 3D topics=%s",
+           m_latchedTopics ? "on" : "off", m_latched3DTopics ? "on" : "off");
 
-  m_markerPub = m_nh.advertise<visualization_msgs::MarkerArray>("occupied_cells_vis_array", 1, m_latchedTopics);
-  m_binaryMapPub = m_nh.advertise<Octomap>("octomap_binary", 1, m_latchedTopics);
-  m_fullMapPub = m_nh.advertise<Octomap>("octomap_full", 1, m_latchedTopics);
-  m_pointCloudPub = m_nh.advertise<sensor_msgs::PointCloud2>("octomap_point_cloud_centers", 1, m_latchedTopics);
+  m_markerPub = m_nh.advertise<visualization_msgs::MarkerArray>("occupied_cells_vis_array", 1, m_latched3DTopics);
+  m_binaryMapPub = m_nh.advertise<Octomap>("octomap_binary", 1, m_latched3DTopics);
+  m_fullMapPub = m_nh.advertise<Octomap>("octomap_full", 1, m_latched3DTopics);
+  m_pointCloudPub = m_nh.advertise<sensor_msgs::PointCloud2>("octomap_point_cloud_centers", 1, m_latched3DTopics);
   m_mapPub = m_nh.advertise<nav_msgs::OccupancyGrid>("projected_map", 5, m_latchedTopics);
-  m_fmarkerPub = m_nh.advertise<visualization_msgs::MarkerArray>("free_cells_vis_array", 1, m_latchedTopics);
+  m_fmarkerPub = m_nh.advertise<visualization_msgs::MarkerArray>("free_cells_vis_array", 1, m_latched3DTopics);
 
-  m_pointCloudSub = new message_filters::Subscriber<sensor_msgs::PointCloud2> (m_nh, "cloud_in", 5);
+  // Keep only the latest waiting scan when insertion/projection is slower than LiDAR.
+  m_pointCloudSub = new message_filters::Subscriber<sensor_msgs::PointCloud2> (m_nh, "cloud_in", 1);
   m_tfPointCloudSub = new tf::MessageFilter<sensor_msgs::PointCloud2> (*m_pointCloudSub, m_tfListener, m_worldFrameId, 5);
   m_tfPointCloudSub->registerCallback(boost::bind(&OctomapServer::insertCloudCallback, this, boost::placeholders::_1));
 
@@ -237,6 +275,7 @@ OctomapServer::~OctomapServer(){
 }
 
 bool OctomapServer::openFile(const std::string& filename){
+  if (!m_octree) return false;
   if (filename.length() <= 3)
     return false;
 
@@ -328,6 +367,35 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
     return;
   }
 
+  if (m_octree && !m_correctionFrame.empty()) {
+    const ros::Time stamp = cloud->header.stamp;
+    if (stamp.isZero() || stamp <= m_lastCorrectionScan) return;
+    tf::StampedTransform correction;
+    try {
+      m_tfListener.lookupTransform(m_worldFrameId, m_correctionFrame, stamp, correction);
+    } catch (const tf::TransformException& error) {
+      ROS_WARN_STREAM_THROTTLE(2.0, "Waiting for scan-time map correction: " << error.what());
+      return;
+    }
+    if (m_lastCorrectionScan.isZero()) {
+      m_mapEpochCorrection = correction;
+    } else {
+      const tf::Transform delta = m_mapEpochCorrection.inverse() * correction;
+      if (delta.getOrigin().length() >= m_resetTranslationM ||
+          delta.getRotation().getAngleShortestPath() >= m_resetRotationRad) {
+        ROS_WARN("Large map correction; rebuilding occupancy from subsequent observations");
+        // Invalidate the old map even if the first new scan yields no hits.
+        if (!m_gridmap.data.empty()) {
+          std::fill(m_gridmap.data.begin(), m_gridmap.data.end(), -1);
+          publishProjected2DMap(stamp);
+        }
+        clearOccupancy();
+        m_mapEpochCorrection = correction;
+      }
+    }
+    m_lastCorrectionScan = stamp;
+  }
+
   Eigen::Matrix4f sensorToWorld;
   pcl_ros::transformAsMatrix(sensorToWorldTf, sensorToWorld);
 
@@ -347,7 +415,83 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
   PCLPointCloud pc_nonground; // everything else
 
   if (m_indoorGroundRays) {
-    splitIndoorGround(pc, cloudToBase, sensorToWorld, pc_ground, pc_nonground);
+    splitIndoorGround(pc, cloudToBase, sensorToWorld, pc_ground, pc_nonground, cloud->header.stamp);
+    if (!m_octree && m_requiredClearance > 0) {
+      // Require ground and obstacle hits in the same world-vertical column.
+      // An unobserved floor must never turn an obstacle into a passable roof.
+      struct Column {
+        unsigned count = 0;
+        float floor = -std::numeric_limits<float>::infinity();
+        float clearance = std::numeric_limits<float>::infinity();
+      };
+      using Cell = std::pair<int, int>;
+      const float size = 0.20f;
+      auto cell = [size](const PCLPoint& p) -> Cell {
+        return {static_cast<int>(std::floor(p.x/size)), static_cast<int>(std::floor(p.y/size))};
+      };
+      std::map<Cell, Column> columns;
+      for (const auto& p : pc_ground) {
+        auto& c = columns[cell(p)];
+        ++c.count;
+        c.floor = std::max(c.floor, p.z);
+      }
+      if (m_worldFrameId == "odom") {
+        const ros::Time stamp = cloud->header.stamp;
+        if (stamp <= m_floorScanStamp || (rayOrigin - m_floorScanOrigin).length() > 0.30)
+          m_recentFloor.clear();
+        m_floorScanStamp = stamp;
+        m_floorScanOrigin = rayOrigin;
+        for (auto it = m_recentFloor.begin(); it != m_recentFloor.end();) {
+          if ((stamp - it->second.stamp).toSec() > 2.0) it = m_recentFloor.erase(it);
+          else ++it;
+        }
+        for (const auto& entry : columns)
+          if (entry.second.count >= 2)
+            m_recentFloor[entry.first] = {entry.second.floor, stamp};
+      }
+      auto& hits = pc_nonground.points;
+      hits.erase(std::remove_if(hits.begin(), hits.end(), [&](const PCLPoint& p) {
+        const Cell key = cell(p);
+        auto& c = columns[key];
+        if (c.count < 2) {
+          const auto prior = m_recentFloor.find(key);
+          if (prior != m_recentFloor.end()) c.floor = std::max(c.floor, prior->second.height);
+          else {
+            float lo = std::numeric_limits<float>::infinity(), hi = -lo;
+            for (Cell d : {Cell(-1,0), Cell(1,0), Cell(0,-1), Cell(0,1)}) {
+              auto n = m_recentFloor.find({key.first+d.first, key.second+d.second});
+              if (n == m_recentFloor.end()) return false;
+              lo = std::min(lo, n->second.height);
+              hi = std::max(hi, n->second.height);
+            }
+            if (hi - lo > 0.04f) return false;
+            c.floor = std::max(c.floor, hi);
+          }
+        }
+        const float gap = p.z - c.floor;
+        c.clearance = std::min(c.clearance, gap);
+        return gap > m_requiredClearance;
+      }), hits.end());
+      pc_nonground.width = hits.size();
+      pc_nonground.height = 1;
+      if (m_clearancePub.getNumSubscribers()) {
+        pcl::PointCloud<pcl::PointXYZI> measured;
+        for (const auto& entry : columns) {
+          if (!std::isfinite(entry.second.clearance)) continue;
+          pcl::PointXYZI p;
+          p.x = (entry.first.first + .5f)*size;
+          p.y = (entry.first.second + .5f)*size;
+          p.z = entry.second.floor;
+          p.intensity = entry.second.clearance;
+          measured.push_back(p);
+        }
+        sensor_msgs::PointCloud2 msg;
+        pcl::toROSMsg(measured, msg);
+        msg.header.frame_id = m_worldFrameId;
+        msg.header.stamp = cloud->header.stamp;
+        m_clearancePub.publish(msg);
+      }
+    }
     if (m_terrainObstaclesPub.getNumSubscribers()) {
       sensor_msgs::PointCloud2 classified;
       // Preserve the scan-time pose for local STVL without a map->odom
@@ -358,8 +502,12 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
       pcl::toROSMsg(sensorObstacles, classified);
       classified.header.stamp = cloud->header.stamp;
       classified.header.frame_id = cloud->header.frame_id;
-      m_terrainObstaclesPub.publish(classified);
+      // A stale scan must not refresh the control watchdog.
+      const double age = (ros::Time::now() - classified.header.stamp).toSec();
+      if (m_octree || (!classified.header.stamp.isZero() && age >= 0.0 && age < 0.5))
+        m_terrainObstaclesPub.publish(classified);
     }
+    if (!m_octree) return;
   } else if (m_filterGroundPlane){
     tf::StampedTransform sensorToBaseTf, baseToWorldTf;
     try{
@@ -410,6 +558,35 @@ void OctomapServer::insertCloudCallback(const sensor_msgs::PointCloud2::ConstPtr
   }
 
 
+  if (m_groundRelativeProjection && m_indoorGroundRays) {
+    // The lidar has a blind spot under its own body. Use the current fitted
+    // floor at the base origin there; this only selects voxels, never marks free.
+    if (m_haveLastFloor && (ros::WallTime::now() - m_lastFloorWall).toSec() <= 1.0) {
+      const Eigen::Matrix4f baseToWorld = sensorToWorld * cloudToBase.inverse();
+      for (double dx : {-0.15, 0.0, 0.15}) {
+        for (double dy : {-0.15, 0.0, 0.15}) {
+          octomap::OcTreeKey key;
+          const double z = baseToWorld(2,3) + m_lastFloorC + dx*m_lastFloorA + dy*m_lastFloorB;
+          if (m_octree->coordToKeyChecked(baseToWorld(0,3)+dx, baseToWorld(1,3)+dy, z, key))
+            m_floorHeight[floorTile(key[0], key[1])] = z;
+        }
+      }
+    }
+    std::unordered_map<unsigned, std::pair<double, unsigned>> samples;
+    for (const auto& point : pc_ground) {
+      const tf::Vector3 delta = tf::Vector3(point.x, point.y, point.z) - rayOrigin;
+      if (m_maxRange > 0 && delta.length2() > m_maxRange * m_maxRange) continue;
+      octomap::OcTreeKey key;
+      if (!m_octree->coordToKeyChecked(point.x, point.y, point.z, key)) continue;
+      auto& tile = samples[floorTile(key[0], key[1])];
+      tile.first += point.z;
+      ++tile.second;
+    }
+    for (const auto& sample : samples) {
+      if (sample.second.second >= 1)
+        m_floorHeight[sample.first] = sample.second.first / sample.second.second;
+    }
+  }
   insertScan(rayOrigin, pc_ground, pc_nonground);
 
   double total_elapsed = (ros::WallTime::now() - startTime).toSec();
@@ -563,7 +740,20 @@ void OctomapServer::publishProjected2DMap(const ros::Time& rostime) {
   m_publish2DMap = (m_latchedTopics || m_mapPub.getNumSubscribers() > 0);
   if (m_publish2DMap) {
     m_gridmap.header.stamp = rostime;
-    m_mapPub.publish(m_gridmap);
+    if (m_projectedSpeckleMaxCells > 0) {
+      // Filter a copy: the internal grid keeps every octree leaf, so a
+      // component that grows past the limit reappears intact on the next
+      // publish. Publishing speckles as free (0) lets allow_unknown=false
+      // planners cross noise that used to close narrow gaps; the occupancy
+      // threshold and TTL still decide what the octree considers occupied.
+      nav_msgs::OccupancyGrid filtered(m_gridmap);
+      lite2_projection::removeSmallOccupiedComponents(
+          filtered.data, filtered.info.width, filtered.info.height,
+          m_projectedSpeckleMaxCells);
+      m_mapPub.publish(filtered);
+    } else {
+      m_mapPub.publish(m_gridmap);
+    }
   }
 }
 
@@ -576,24 +766,24 @@ void OctomapServer::publishAll(const ros::Time& rostime){
     return;
   }
 
-  bool publishFreeMarkerArray = m_publishFreeSpace && (m_latchedTopics || m_fmarkerPub.getNumSubscribers() > 0);
-  bool publishMarkerArray = (m_latchedTopics || m_markerPub.getNumSubscribers() > 0);
-  bool publishPointCloud = (m_latchedTopics || m_pointCloudPub.getNumSubscribers() > 0);
-  bool publishBinaryMap = (m_latchedTopics || m_binaryMapPub.getNumSubscribers() > 0);
-  bool publishFullMap = (m_latchedTopics || m_fullMapPub.getNumSubscribers() > 0);
+  const bool publishFreeMarkerArray = m_publishFreeSpace && (m_latched3DTopics || m_fmarkerPub.getNumSubscribers() > 0);
+  const bool publishMarkerArray = m_latched3DTopics || m_markerPub.getNumSubscribers() > 0;
+  const bool publishPointCloud = m_latched3DTopics || m_pointCloudPub.getNumSubscribers() > 0;
+  const bool publishBinaryMap = m_latched3DTopics || m_binaryMapPub.getNumSubscribers() > 0;
+  const bool publishFullMap = m_latched3DTopics || m_fullMapPub.getNumSubscribers() > 0;
+  m_publish2DMap = (m_latchedTopics || m_mapPub.getNumSubscribers() > 0);
 
   // init markers for free space:
   visualization_msgs::MarkerArray freeNodesVis;
   // each array stores all cubes of a different size, one for each depth level:
-  freeNodesVis.markers.resize(m_treeDepth+1);
-
-  geometry_msgs::Pose pose;
-  pose.orientation = tf::createQuaternionMsgFromYaw(0.0);
+  if (publishFreeMarkerArray)
+    freeNodesVis.markers.resize(m_treeDepth+1);
 
   // init markers:
   visualization_msgs::MarkerArray occupiedNodesVis;
   // each array stores all cubes of a different size, one for each depth level:
-  occupiedNodesVis.markers.resize(m_treeDepth+1);
+  if (publishMarkerArray)
+    occupiedNodesVis.markers.resize(m_treeDepth+1);
 
   // init pointcloud:
   pcl::PointCloud<PCLPoint> pclCloud;
@@ -601,110 +791,148 @@ void OctomapServer::publishAll(const ros::Time& rostime){
   // call pre-traversal hook:
   handlePreNodeTraversal(rostime);
 
-  // now, traverse all leafs in the tree:
-  for (OcTreeT::iterator it = m_octree->begin(m_maxTreeDepth),
-      end = m_octree->end(); it != end; ++it)
-  {
-    bool inUpdateBBX = isInUpdateBBX(it);
-
-    // call general hook:
-    handleNode(it);
-    if (inUpdateBBX)
-      handleNodeInBBX(it);
-
-    if (m_octree->isNodeOccupied(*it)){
-      double z = it.getZ();
-      double half_size = it.getSize() / 2.0;
-      if (z + half_size > m_occupancyMinZ && z - half_size < m_occupancyMaxZ)
-      {
-        double size = it.getSize();
-        double x = it.getX();
-        double y = it.getY();
-#ifdef COLOR_OCTOMAP_SERVER
-        int r = it->getColor().r;
-        int g = it->getColor().g;
-        int b = it->getColor().b;
-#endif
-
-        // Ignore speckles in the map:
-        if (m_filterSpeckles && (it.getDepth() == m_treeDepth +1) && isSpeckleNode(it.getKey())){
-          ROS_DEBUG("Ignoring single speckle at (%f,%f,%f)", x, y, z);
+  const bool need3DLeafTraversal = publishFreeMarkerArray || publishMarkerArray || publishPointCloud;
+  if (m_publish2DMap && !m_projectCompleteMap && !need3DLeafTraversal) {
+    // Fast incremental 2D projection: visit only leaves overlapping the updated
+    // XY bounding box and active occupancy Z band instead of scanning all nodes.
+    double treeMinX = 0.0, treeMinY = 0.0, treeMinZ = 0.0;
+    double treeMaxX = 0.0, treeMaxY = 0.0, treeMaxZ = 0.0;
+    m_octree->getMetricMin(treeMinX, treeMinY, treeMinZ);
+    m_octree->getMetricMax(treeMaxX, treeMaxY, treeMaxZ);
+    const double queryMinZ = m_groundRelativeProjection ? treeMinZ : std::max(treeMinZ, m_occupancyMinZ);
+    const double queryMaxZ = m_groundRelativeProjection ? treeMaxZ : std::min(treeMaxZ, m_occupancyMaxZ);
+    if (queryMinZ <= queryMaxZ) {
+      octomap::OcTreeKey bbxMin = m_updateBBXMin;
+      octomap::OcTreeKey bbxMax = m_updateBBXMax;
+      bbxMin[2] = m_octree->coordToKey(queryMinZ);
+      bbxMax[2] = m_octree->coordToKey(queryMaxZ);
+      for (OcTreeT::leaf_bbx_iterator it = m_octree->begin_leafs_bbx(bbxMin, bbxMax, m_maxTreeDepth),
+           end = m_octree->end_leafs_bbx(); it != end; ++it) {
+        if (it.getKey()[0] + (1u << (m_maxTreeDepth - it.getDepth())) < m_updateBBXMin[0] ||
+            it.getKey()[1] + (1u << (m_maxTreeDepth - it.getDepth())) < m_updateBBXMin[1] ||
+            it.getKey()[0] > m_updateBBXMax[0] ||
+            it.getKey()[1] > m_updateBBXMax[1]) {
           continue;
-        } // else: current octree node is no speckle, send it out
-
-        handleOccupiedNode(it);
-        if (inUpdateBBX)
-          handleOccupiedNodeInBBX(it);
-
-
-        //create marker:
-        if (publishMarkerArray){
-          unsigned idx = it.getDepth();
-          assert(idx < occupiedNodesVis.markers.size());
-
-          geometry_msgs::Point cubeCenter;
-          cubeCenter.x = x;
-          cubeCenter.y = y;
-          cubeCenter.z = z;
-
-          occupiedNodesVis.markers[idx].points.push_back(cubeCenter);
-          if (m_useHeightMap){
-            double minX, minY, minZ, maxX, maxY, maxZ;
-            m_octree->getMetricMin(minX, minY, minZ);
-            m_octree->getMetricMax(maxX, maxY, maxZ);
-
-            double h = (1.0 - std::min(std::max((cubeCenter.z-minZ)/ (maxZ - minZ), 0.0), 1.0)) *m_colorFactor;
-            occupiedNodesVis.markers[idx].colors.push_back(heightMapColor(h));
-          }
-
-#ifdef COLOR_OCTOMAP_SERVER
-          if (m_useColoredMap) {
-            std_msgs::ColorRGBA _color; _color.r = (r / 255.); _color.g = (g / 255.); _color.b = (b / 255.); _color.a = 1.0; // TODO/EVALUATE: potentially use occupancy as measure for alpha channel?
-            occupiedNodesVis.markers[idx].colors.push_back(_color);
-          }
-#endif
         }
-
-        // insert into pointcloud:
-        if (publishPointCloud) {
-#ifdef COLOR_OCTOMAP_SERVER
-          PCLPoint _point = PCLPoint();
-          _point.x = x; _point.y = y; _point.z = z;
-          _point.r = r; _point.g = g; _point.b = b;
-          pclCloud.push_back(_point);
-#else
-          pclCloud.push_back(PCLPoint(x, y, z));
-#endif
+        const double z = it.getZ();
+        const double half_size = it.getSize() / 2.0;
+        if (!m_groundRelativeProjection && (z + half_size <= m_occupancyMinZ || z - half_size >= m_occupancyMaxZ))
+          continue;
+        if (m_octree->isNodeOccupied(*it)) {
+          if (m_filterSpeckles && (it.getDepth() == m_treeDepth + 1) && isSpeckleNode(it.getKey()))
+            continue;
+          update2DMapKey(it.getKey(), it.getIndexKey(), it.getDepth(), true, z, half_size);
+        } else {
+          update2DMapKey(it.getKey(), it.getIndexKey(), it.getDepth(), false, z, half_size);
         }
-
       }
-    } else{ // node not occupied => mark as free in 2D map if unknown so far
-      double z = it.getZ();
-      double half_size = it.getSize() / 2.0;
-      if (z + half_size > m_occupancyMinZ && z - half_size < m_occupancyMaxZ)
-      {
-        handleFreeNode(it);
-        if (inUpdateBBX)
-          handleFreeNodeInBBX(it);
+    }
+  } else if (m_publish2DMap || need3DLeafTraversal) {
+    // now, traverse all leafs in the tree:
+    for (OcTreeT::iterator it = m_octree->begin(m_maxTreeDepth),
+        end = m_octree->end(); it != end; ++it)
+    {
+      bool inUpdateBBX = isInUpdateBBX(it);
 
-        if (m_publishFreeSpace){
+      // call general hook:
+      handleNode(it);
+      if (inUpdateBBX)
+        handleNodeInBBX(it);
+
+      // The marker and point-cloud filters below keep their world-Z semantics.
+      if (m_groundRelativeProjection && m_publish2DMap &&
+          (m_projectCompleteMap || inUpdateBBX) &&
+          (it.getZ() + it.getSize()/2 <= m_occupancyMinZ ||
+           it.getZ() - it.getSize()/2 >= m_occupancyMaxZ)) {
+        update2DMap(it, m_octree->isNodeOccupied(*it));
+      }
+
+      if (m_octree->isNodeOccupied(*it)){
+        double z = it.getZ();
+        double half_size = it.getSize() / 2.0;
+        if (z + half_size > m_occupancyMinZ && z - half_size < m_occupancyMaxZ)
+        {
           double x = it.getX();
           double y = it.getY();
+#ifdef COLOR_OCTOMAP_SERVER
+          int r = it->getColor().r;
+          int g = it->getColor().g;
+          int b = it->getColor().b;
+#endif
 
-          //create marker for free space:
-          if (publishFreeMarkerArray){
+          // Ignore speckles in the map:
+          if (m_filterSpeckles && (it.getDepth() == m_treeDepth +1) && isSpeckleNode(it.getKey())){
+            ROS_DEBUG("Ignoring single speckle at (%f,%f,%f)", x, y, z);
+            continue;
+          } // else: current octree node is no speckle, send it out
+
+          handleOccupiedNode(it);
+          if (inUpdateBBX)
+            handleOccupiedNodeInBBX(it);
+
+
+          //create marker:
+          if (publishMarkerArray){
             unsigned idx = it.getDepth();
-            assert(idx < freeNodesVis.markers.size());
+            assert(idx < occupiedNodesVis.markers.size());
 
             geometry_msgs::Point cubeCenter;
             cubeCenter.x = x;
             cubeCenter.y = y;
             cubeCenter.z = z;
 
+            occupiedNodesVis.markers[idx].points.push_back(cubeCenter);
+            if (m_useHeightMap){
+              double minX, minY, minZ, maxX, maxY, maxZ;
+              m_octree->getMetricMin(minX, minY, minZ);
+              m_octree->getMetricMax(maxX, maxY, maxZ);
+
+              double h = (1.0 - std::min(std::max((cubeCenter.z-minZ)/ (maxZ - minZ), 0.0), 1.0)) *m_colorFactor;
+              occupiedNodesVis.markers[idx].colors.push_back(heightMapColor(h));
+            }
+
+#ifdef COLOR_OCTOMAP_SERVER
+            if (m_useColoredMap) {
+              std_msgs::ColorRGBA _color; _color.r = (r / 255.); _color.g = (g / 255.); _color.b = (b / 255.); _color.a = 1.0; // TODO/EVALUATE: potentially use occupancy as measure for alpha channel?
+              occupiedNodesVis.markers[idx].colors.push_back(_color);
+            }
+#endif
+          }
+
+          // insert into pointcloud:
+          if (publishPointCloud) {
+#ifdef COLOR_OCTOMAP_SERVER
+            PCLPoint _point = PCLPoint();
+            _point.x = x; _point.y = y; _point.z = z;
+            _point.r = r; _point.g = g; _point.b = b;
+            pclCloud.push_back(_point);
+#else
+            pclCloud.push_back(PCLPoint(x, y, z));
+#endif
+          }
+
+        }
+      } else{ // node not occupied => mark as free in 2D map if unknown so far
+        double z = it.getZ();
+        double half_size = it.getSize() / 2.0;
+        if (z + half_size > m_occupancyMinZ && z - half_size < m_occupancyMaxZ)
+        {
+          handleFreeNode(it);
+          if (inUpdateBBX)
+            handleFreeNodeInBBX(it);
+
+          if (publishFreeMarkerArray){
+            unsigned idx = it.getDepth();
+            assert(idx < freeNodesVis.markers.size());
+
+            geometry_msgs::Point cubeCenter;
+            cubeCenter.x = it.getX();
+            cubeCenter.y = it.getY();
+            cubeCenter.z = z;
             freeNodesVis.markers[idx].points.push_back(cubeCenter);
           }
-        }
 
+        }
       }
     }
   }
@@ -837,11 +1065,14 @@ bool OctomapServer::clearBBXSrv(BBXSrv::Request& req, BBXSrv::Response& resp){
   return true;
 }
 
-bool OctomapServer::resetSrv(std_srvs::Empty::Request& req, std_srvs::Empty::Response& resp) {
-  visualization_msgs::MarkerArray occupiedNodesVis;
-  occupiedNodesVis.markers.resize(m_treeDepth +1);
-  ros::Time rostime = ros::Time::now();
+void OctomapServer::clearOccupancy() {
   m_octree->clear();
+  m_lastHit.clear();
+  m_floorHeight.clear();
+  m_haveLastFloor = false;
+  m_lastCorrectionScan = ros::Time();
+  m_lastFullReproject = ros::WallTime();
+  m_lastTtlSweep = ros::WallTime();
   // clear 2D map:
   m_gridmap.data.clear();
   m_gridmap.info.height = 0.0;
@@ -849,6 +1080,13 @@ bool OctomapServer::resetSrv(std_srvs::Empty::Request& req, std_srvs::Empty::Res
   m_gridmap.info.resolution = 0.0;
   m_gridmap.info.origin.position.x = 0.0;
   m_gridmap.info.origin.position.y = 0.0;
+}
+
+bool OctomapServer::resetSrv(std_srvs::Empty::Request& req, std_srvs::Empty::Response& resp) {
+  visualization_msgs::MarkerArray occupiedNodesVis;
+  occupiedNodesVis.markers.resize(m_treeDepth +1);
+  ros::Time rostime = ros::Time::now();
+  clearOccupancy();
 
   ROS_INFO("Cleared octomap");
   publishAll(rostime);  // Note: This will return as the octree is empty
@@ -908,23 +1146,45 @@ void OctomapServer::publishFullOctoMap(const ros::Time& rostime) const{
 }
 
 
+void OctomapServer::postureCallback(const std_msgs::String::ConstPtr& message) {
+  int posture = 0;
+  double received = 0.0;
+  try {
+    boost::property_tree::ptree state;
+    std::istringstream input(message->data);
+    boost::property_tree::read_json(input, state);
+    posture = state.get<int>("basic");
+    received = state.get<double>("received");
+  } catch (const boost::property_tree::ptree_error&) {
+    posture = 0;
+  }
+  if (posture != m_posture || received - m_postureReceived > 0.3 || received < m_postureReceived) {
+    m_postureSince = ros::Time::now();
+    m_haveLastFloor = false;
+  }
+  m_posture = posture;
+  m_postureReceived = received;
+}
+
 void OctomapServer::splitIndoorGround(
     const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
     const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
-    PCLPointCloud& obstacles) {
+    PCLPointCloud& obstacles, const ros::Time& stamp) {
   // Fit relative to the robot position in the gravity-aligned map axes.
   // Body height changes with posture; a standing-only band can fit an
   // unrelated surface and mark the actual floor as occupied.
   const Eigen::Matrix4f baseToWorld = cloudToWorld * cloudToBase.inverse();
   Eigen::Matrix4f cloudToLevel = cloudToWorld;
   cloudToLevel.block<3, 1>(0, 3) -= baseToWorld.block<3, 1>(0, 3);
-  constexpr float maxFloorTilt = 0.20944f;  // 12 degrees
+  const float maxFloorTilt =
+      std::max(0.20944f, static_cast<float>(std::atan(m_maxRampSlope) + 0.06));
   PCLPointCloud::Ptr candidates(new PCLPointCloud);
   for (const auto& point : cloud) {
     if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
+    const auto base = (cloudToBase * point.getVector4fMap()).eval();
     const auto level = (cloudToLevel * point.getVector4fMap()).eval();
     const float range = std::hypot(level.x(), level.y());
-    if (range < 0.8f || range > 3.0f || level.z() < -0.70f || level.z() > -0.08f) continue;
+    if (range < 0.8f || range > 3.0f || base.z() < -0.70f || base.z() > -0.08f) continue;
     PCLPoint sample = point;
     sample.getVector3fMap() = level.head<3>();
     candidates->push_back(sample);
@@ -952,21 +1212,16 @@ void OctomapServer::splitIndoorGround(
     lower = lower.min(xy);
     upper = upper.max(xy);
   }
+  const float perpHeight = plane.values.size() == 4
+      ? plane.values[3] * (plane.values[2] >= 0.0f ? 1.0f : -1.0f)
+      : 0.0f;
   const bool valid = plane.values.size() == 4 && inliers.indices.size() >= 100 &&
       inliers.indices.size() * 4 >= candidates->size() &&
       std::abs(plane.values[2]) >= std::cos(maxFloorTilt) &&
       (upper - lower).minCoeff() >= 0.8f &&
-      plane.values[3] / plane.values[2] >= 0.08f &&
-      plane.values[3] / plane.values[2] <= 0.70f;
+      perpHeight >= 0.08f &&
+      perpHeight <= 0.72f;
   if (!valid) ROS_WARN_THROTTLE(2.0, "Indoor floor fit unavailable; using conservative body-height obstacle filter");
-  // Fit ramp candidates only where returns depart from the established floor.
-  constexpr float rampCellSize = 0.30f;
-  constexpr float groundBand = 0.03f;
-  using Cell = std::pair<int, int>;
-  const auto cellAt = [](const Eigen::Vector4f& point) -> Cell {
-    return {static_cast<int>(std::floor(point.x() / rampCellSize)),
-            static_cast<int>(std::floor(point.y() / rampCellSize))};
-  };
   const auto heightAbove = [](const pcl::ModelCoefficients& model,
                               const Eigen::Vector4f& point) {
     const auto& v = model.values;
@@ -984,7 +1239,14 @@ void OctomapServer::splitIndoorGround(
       const float height = heightAbove(plane, level);
       if (height <= -0.12f && height >= -0.50f) below->push_back(point);
     }
-    if (below->size() >= 100) {
+    // Heights refer to base_link at the robot centre. Use posture only to
+    // break an ambiguity between surfaces, never to manufacture a floor.
+    const double stateAge = ros::SteadyTime::now().toSec() - m_postureReceived;
+    const double expected = m_posture == 1 ? m_lyingBaseHeight : m_standingBaseHeight;
+    const bool supportedByPosture = (m_posture == 1 || m_posture == 6) &&
+        stateAge >= 0.0 && stateAge < 0.3 && (stamp - m_postureSince).toSec() >= 0.5 &&
+        std::abs(perpHeight - expected) <= 0.05;
+    if (below->size() >= 100 && !supportedByPosture) {
       pcl::PointIndices lowerInliers;
       pcl::ModelCoefficients lowerPlane;
       pcl::SACSegmentation<PCLPoint> lowerFit;
@@ -997,106 +1259,20 @@ void OctomapServer::splitIndoorGround(
       lowerFit.setMaxIterations(120);
       lowerFit.setInputCloud(below);
       lowerFit.segment(lowerInliers, lowerPlane);
+      const float lowerPerp = lowerPlane.values.size() == 4
+          ? lowerPlane.values[3] * (lowerPlane.values[2] >= 0.0f ? 1.0f : -1.0f)
+          : 0.0f;
       if (lowerPlane.values.size() == 4 && lowerInliers.indices.size() >= 100 &&
           lowerInliers.indices.size() * 4 >= below->size() &&
           std::abs(lowerPlane.values[2]) >= std::cos(maxFloorTilt) &&
-          lowerPlane.values[3] / lowerPlane.values[2] >= 0.20f &&
-          lowerPlane.values[3] / lowerPlane.values[2] <= 0.90f) {
+          lowerPerp >= 0.20f &&
+          lowerPerp <= 0.90f) {
         plane = lowerPlane;
         inliers = lowerInliers;
         ROS_INFO_THROTTLE(2.0, "Indoor floor: lower surface 0.12-0.50 m below the first fit selected");
       }
     }
   }
-  pcl::ModelCoefficients rampPlane;
-  std::set<Cell> flatCells;
-  std::set<Cell> rampCells;
-  if (valid) {
-    std::map<Cell, PCLPointCloud> cells;
-    for (const auto& point : cloud) {
-      if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
-      const auto level = (cloudToLevel * point.getVector4fMap()).eval();
-      const float range = std::hypot(level.x(), level.y());
-      if (range < 0.45f || range > 4.0f) continue;
-      PCLPoint sample = point;
-      sample.getVector3fMap() = level.head<3>();
-      cells[cellAt(level)].push_back(sample);
-    }
-    PCLPointCloud::Ptr surface(new PCLPointCloud);
-    for (auto& entry : cells) {
-      auto& points = entry.second;
-      if (points.size() < 3) continue;
-      auto lower = points.begin() + std::max<std::size_t>(1, points.size() / 5);
-      std::nth_element(points.begin(), lower, points.end(),
-                       [](const PCLPoint& a, const PCLPoint& b) { return a.z < b.z; });
-      const auto level = lower->getVector4fMap();
-      const float departure = heightAbove(plane, level);
-      if (std::abs(departure) <= groundBand) flatCells.insert(entry.first);
-      if (std::abs(departure) >= 0.045f && level.z() >= -1.2f && level.z() <= 0.8f)
-        surface->push_back(*lower);
-    }
-    if (surface->size() >= 6) {
-      pcl::PointIndices rampInliers;
-      pcl::SACSegmentation<PCLPoint> fit;
-      fit.setOptimizeCoefficients(true);
-      fit.setModelType(pcl::SACMODEL_PERPENDICULAR_PLANE);
-      fit.setMethodType(pcl::SAC_RANSAC);
-      fit.setAxis(Eigen::Vector3f::UnitZ());
-      fit.setEpsAngle(0.40f);
-      fit.setDistanceThreshold(groundBand);
-      fit.setMaxIterations(100);
-      fit.setInputCloud(surface);
-      fit.segment(rampInliers, rampPlane);
-      if (rampPlane.values.size() == 4) {
-        const float vertical = std::abs(rampPlane.values[2]);
-        if (vertical >= std::cos(0.40f) && vertical <= std::cos(0.12f)) {
-          std::map<Cell, PCLPoint> support;
-          std::vector<Cell> joins;
-          for (const int index : rampInliers.indices) {
-            const auto& point = (*surface)[index];
-            const auto level = point.getVector4fMap();
-            const Cell cell = cellAt(level);
-            support.emplace(cell, point);
-            const bool touchesFloor = flatCells.count({cell.first - 1, cell.second}) ||
-                flatCells.count({cell.first + 1, cell.second}) ||
-                flatCells.count({cell.first, cell.second - 1}) ||
-                flatCells.count({cell.first, cell.second + 1});
-            if (touchesFloor && std::abs(heightAbove(plane, level)) <= 0.08f)
-              joins.push_back(cell);
-          }
-          for (const Cell& join : joins) {
-            if (!support.count(join)) continue;
-            std::vector<Cell> component{join};
-            float inner = 4.0f;
-            float outer = 0.0f;
-            float maxDeparture = 0.0f;
-            for (std::size_t i = 0; i < component.size(); ++i) {
-              const Cell cell = component[i];
-              const PCLPoint point = support.at(cell);
-              support.erase(cell);
-              const float range = std::hypot(point.x, point.y);
-              inner = std::min(inner, range);
-              outer = std::max(outer, range);
-              maxDeparture = std::max(maxDeparture, std::abs(heightAbove(
-                  plane, point.getVector4fMap())));
-              for (int dx = -1; dx <= 1; ++dx) {
-                for (int dy = -1; dy <= 1; ++dy) {
-                  const Cell neighbor{cell.first + dx, cell.second + dy};
-                  if (support.count(neighbor) &&
-                      std::find(component.begin(), component.end(), neighbor) == component.end())
-                    component.push_back(neighbor);
-                }
-              }
-            }
-            if (component.size() >= 6 && outer - inner >= 0.60f && maxDeparture >= 0.10f)
-              rampCells.insert(component.begin(), component.end());
-          }
-        }
-      }
-    }
-  }
-  if (!rampCells.empty())
-    ROS_INFO_THROTTLE(2.0, "Indoor ramp support: %zu connected cells", rampCells.size());
   // Ground band around the fitted planes, widened with range. The part of the
   // height error that survives a per-scan floor fit grows with the distance a
   // beam travels while the body pitches, so a fixed band turns the far floor
@@ -1136,33 +1312,122 @@ void OctomapServer::splitIndoorGround(
     bandUsable = true;
     ROS_WARN_THROTTLE(2.0, "Indoor floor fit unavailable; reusing the last valid plane");
   }
+
+  // Fit traversable ramp and landing surfaces up to m_maxRampSlope (see ramp_profile.hpp).
+  const bool voxelized = m_octree != nullptr;
+  lite2_ramp::Settings rampSettings;
+  rampSettings.max_ramp_slope = m_maxRampSlope;
+  rampSettings.foot_tolerance_m = m_groundToleranceM;
+  rampSettings.voxelized = voxelized;
+  std::map<lite2_ramp::Cell, lite2_ramp::Line> radialLines;
+  std::set<lite2_ramp::Cell> rampCells;
   lite2_ground::Plane rampModel;
-  const bool hasRamp = bandUsable && !rampCells.empty() && rampPlane.values.size() == 4;
-  if (hasRamp) {
-    rampModel = lite2_ground::Plane{-rampPlane.values[0] / rampPlane.values[2],
-                                    -rampPlane.values[1] / rampPlane.values[2],
-                                    -rampPlane.values[3] / rampPlane.values[2]};
+  bool hasRamp = false;
+
+  if (bandUsable && m_maxRampSlope >= rampSettings.min_ramp_slope) {
+    const double maxProfileRange = voxelized
+        ? (m_maxRange > 0.0 ? m_maxRange + 0.5 : 12.5)
+        : 5.5;
+    const float maxCellRange = static_cast<float>(maxProfileRange);
+    std::vector<lite2_ground::Point> levelPoints;
+    levelPoints.reserve(cloud.size());
+    std::map<lite2_ramp::Cell, PCLPointCloud> cells;
+
+    for (const auto& point : cloud) {
+      if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
+      const auto level = (cloudToLevel * point.getVector4fMap()).eval();
+      const float range = std::hypot(level.x(), level.y());
+      if (range < 0.40f || range > static_cast<float>(maxProfileRange)) continue;
+      levelPoints.push_back(lite2_ground::Point{level.x(), level.y(), level.z()});
+      if (range >= 0.45f && range <= maxCellRange) {
+        PCLPoint sample = point;
+        sample.getVector3fMap() = level.head<3>();
+        cells[lite2_ramp::grid_cell(level.x(), level.y())].push_back(sample);
+      }
+    }
+
+    radialLines = lite2_ramp::fit_radial_ramps(
+        levelPoints, floorPlane, rampSettings, maxProfileRange, m_pointcloudMaxZ);
+
+    std::set<lite2_ramp::Cell> flatCells;
+    PCLPointCloud::Ptr surface(new PCLPointCloud);
+    for (auto& entry : cells) {
+      auto& points = entry.second;
+      if (!voxelized && points.size() < 3) continue;
+      auto low = points.begin() + points.size() / 5;
+      std::nth_element(points.begin(), low, points.end(),
+                       [](const PCLPoint& a, const PCLPoint& b) { return a.z < b.z; });
+      const lite2_ground::Point pt{low->x, low->y, low->z};
+      const double departure = lite2_ground::height_above(floorPlane, pt);
+      if (std::abs(departure) <= 0.04) flatCells.insert(entry.first);
+      if (std::abs(departure) >= 0.045 &&
+          low->z >= -1.5f && low->z <= static_cast<float>(m_pointcloudMaxZ)) {
+        surface->push_back(*low);
+      }
+    }
+
+    const std::size_t minSurface = voxelized ? 5u : 6u;
+    if (surface->size() >= minSurface) {
+      pcl::PointIndices rampInliers;
+      pcl::ModelCoefficients rampPlane;
+      pcl::SACSegmentation<PCLPoint> fit;
+      fit.setOptimizeCoefficients(true);
+      fit.setModelType(pcl::SACMODEL_PERPENDICULAR_PLANE);
+      fit.setMethodType(pcl::SAC_RANSAC);
+      fit.setAxis(Eigen::Vector3f::UnitZ());
+      fit.setEpsAngle(static_cast<float>(std::atan(m_maxRampSlope) + 0.06));
+      fit.setDistanceThreshold(0.035);
+      fit.setMaxIterations(120);
+      fit.setInputCloud(surface);
+      fit.segment(rampInliers, rampPlane);
+      if (rampPlane.values.size() == 4 && std::abs(rampPlane.values[2]) > 0.2f) {
+        rampModel = lite2_ground::Plane{-rampPlane.values[0] / rampPlane.values[2],
+                                        -rampPlane.values[1] / rampPlane.values[2],
+                                        -rampPlane.values[3] / rampPlane.values[2]};
+        std::map<lite2_ramp::Cell, lite2_ground::Point> inlierCells;
+        for (const int index : rampInliers.indices) {
+          const auto& pt = (*surface)[index];
+          inlierCells.emplace(lite2_ramp::grid_cell(pt.x, pt.y),
+                              lite2_ground::Point{pt.x, pt.y, pt.z});
+        }
+        rampCells = lite2_ramp::filter_ramp_cells(
+            inlierCells, flatCells, floorPlane, rampModel, rampSettings);
+        hasRamp = !rampCells.empty();
+      }
+    }
+    if (hasRamp) {
+      ROS_INFO_THROTTLE(2.0, "Indoor ramp support: %zu connected cells", rampCells.size());
+    }
   }
+
   for (const auto& point : cloud) {
     if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z)) continue;
     PCLPoint worldPoint = point;
     worldPoint.getVector3fMap() = (cloudToWorld * Eigen::Vector4f(point.x, point.y, point.z, 1.0f)).head<3>();
     if (worldPoint.x < m_pointcloudMinX || worldPoint.x > m_pointcloudMaxX ||
         worldPoint.y < m_pointcloudMinY || worldPoint.y > m_pointcloudMaxY) continue;
-    if (hasRamp) {
+    if (bandUsable) {
       const auto level = (cloudToLevel * point.getVector4fMap()).eval();
-      if (rampCells.count(cellAt(level))) {
-        const auto kind = lite2_ground::classify_point(
-            lite2_ground::Point{level.x(), level.y(), level.z()}, rampModel, band);
+      const lite2_ground::Point levelPt{level.x(), level.y(), level.z()};
+      if (hasRamp && rampCells.count(lite2_ramp::grid_cell(level.x(), level.y()))) {
+        const auto kind = lite2_ground::classify_point(levelPt, rampModel, band);
         if (kind == lite2_ground::Kind::Ground) ground.push_back(worldPoint);
         else if (kind == lite2_ground::Kind::Obstacle) obstacles.push_back(worldPoint);
         continue;
       }
-    }
-    if (bandUsable) {
-      const auto level = (cloudToLevel * point.getVector4fMap()).eval();
-      const auto kind = lite2_ground::classify_point(
-          lite2_ground::Point{level.x(), level.y(), level.z()}, floorPlane, band);
+      if (!radialLines.empty()) {
+        const double r = std::hypot(level.x(), level.y());
+        lite2_ramp::Line matchedLine;
+        if (lite2_ramp::lookup_radial_line(
+                radialLines, lite2_ramp::radial_cell(level.x(), level.y(), r, voxelized),
+                voxelized, matchedLine)) {
+          const auto kind = lite2_ramp::classify_on_line(levelPt, floorPlane, matchedLine, band);
+          if (kind == lite2_ground::Kind::Ground) ground.push_back(worldPoint);
+          else if (kind == lite2_ground::Kind::Obstacle) obstacles.push_back(worldPoint);
+          continue;
+        }
+      }
+      const auto kind = lite2_ground::classify_point(levelPt, floorPlane, band);
       if (kind == lite2_ground::Kind::Ground) ground.push_back(worldPoint);
       else if (kind == lite2_ground::Kind::Obstacle) obstacles.push_back(worldPoint);
       continue;
@@ -1513,23 +1778,49 @@ void OctomapServer::handleFreeNodeInBBX(const OcTreeT::iterator& it){
 }
 
 void OctomapServer::update2DMap(const OcTreeT::iterator& it, bool occupied){
-  // update 2D map (occupied always overrides):
+  update2DMapKey(it.getKey(), it.getIndexKey(), it.getDepth(), occupied, it.getZ(), it.getSize() / 2);
+}
 
-  if (it.getDepth() == m_maxTreeDepth){
-    unsigned idx = mapIdx(it.getKey());
+void OctomapServer::update2DMapKey(const octomap::OcTreeKey& key,
+                                   const octomap::OcTreeKey& indexKey,
+                                   unsigned depth, bool occupied, double z, double halfSize){
+  const auto inBand = [&](unsigned x, unsigned y) {
+    if (!m_groundRelativeProjection) return true;
+    const auto tile = m_floorHeight.find(floorTile(x, y));
+    // A wall can hide the floor under it. Keep classified hits in such tiles.
+    double floor = tile == m_floorHeight.end() ? 0.0 : tile->second;
+    if (tile == m_floorHeight.end() && occupied) {
+      if (x < 8 || y < 8 || x > 65527 || y > 65527) return true;
+      double lo = std::numeric_limits<double>::infinity(), hi = -lo;
+      for (int dx : {-8, 0, 8}) for (int dy : {-8, 0, 8}) {
+        if (!dx && !dy) continue;
+        auto n = m_floorHeight.find(floorTile(x+dx,y+dy));
+        if (n == m_floorHeight.end()) return true;
+        lo = std::min(lo, n->second);
+        hi = std::max(hi, n->second);
+      }
+      if (hi-lo > 0.04) return true;
+      floor = hi;
+    }
+    return z + halfSize > floor + m_occupancyMinZ && z - halfSize < floor + m_occupancyMaxZ;
+  };
+  // update 2D map (occupied always overrides):
+  if (depth == m_maxTreeDepth){
+    if (!inBand(key[0], key[1])) return;
+    unsigned idx = mapIdx(key);
     if (occupied)
-      m_gridmap.data[mapIdx(it.getKey())] = 100;
+      m_gridmap.data[idx] = 100;
     else if (m_gridmap.data[idx] == -1){
       m_gridmap.data[idx] = 0;
     }
 
   } else{
-    int intSize = 1 << (m_maxTreeDepth - it.getDepth());
-    octomap::OcTreeKey minKey=it.getIndexKey();
+    int intSize = 1 << (m_maxTreeDepth - depth);
     for(int dx=0; dx < intSize; dx++){
-      int i = (minKey[0]+dx - m_paddedMinKey[0])/m_multires2DScale;
+      int i = (indexKey[0]+dx - m_paddedMinKey[0])/m_multires2DScale;
       for(int dy=0; dy < intSize; dy++){
-        unsigned idx = mapIdx(i, (minKey[1]+dy - m_paddedMinKey[1])/m_multires2DScale);
+        if (!inBand(indexKey[0]+dx, indexKey[1]+dy)) continue;
+        unsigned idx = mapIdx(i, (indexKey[1]+dy - m_paddedMinKey[1])/m_multires2DScale);
         if (occupied)
           m_gridmap.data[idx] = 100;
         else if (m_gridmap.data[idx] == -1){
@@ -1538,8 +1829,6 @@ void OctomapServer::update2DMap(const OcTreeT::iterator& it, bool occupied){
       }
     }
   }
-
-
 }
 
 

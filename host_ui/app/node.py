@@ -521,7 +521,8 @@ class ControlNode:
         self.safety.clear_nav()
         if self.nav.state in ("following", "aligning"):
             self.nav.cancel(reason)
-        if self.exploration_state.get("state") in ("active", "paused"):
+        if (self.exploration_state.get("state") in ("active", "paused")
+                and self._stop_cancels_exploration()):
             # Use the caller's reason: a software fault must not be reported as
             # an operator stop, or the field log blames the operator for it.
             message = reason + "，探索已取消"
@@ -530,6 +531,14 @@ class ControlNode:
             self.add_event("warn", "exploration_cancel", message)
         self.add_event("warn", "stop", reason)
         return True, "已发送零速指令"
+
+    def _stop_cancels_exploration(self) -> bool:
+        """停车时是否把进行中的探索置为“已取消”。
+
+        机载运行时覆盖为 False：故障或操控端掉线只暂停任务（保留任务与终点），
+        恢复后自动续跑；只有人工取消或到达终点区域/标志才结束探索。
+        """
+        return True
 
     def clear_trail(self) -> None:
         with self._lock:
@@ -709,6 +718,13 @@ class ControlNode:
         self.add_event("info", "nav_cancel", message)
         return True, message
 
+    def _on_map_correction_replan(self, reason: str, grid: GridMap) -> None:
+        """地图回环/重建显著跳变时中止旧路径；子类可保持任务存活并在下一拍重规划。"""
+        self.cancel_nav(reason)
+        self.add_event("warn", "map_correction_replan",
+                       f"地图身份变化：{getattr(grid, 'map_identity', '')} "
+                       f"rev={getattr(grid, 'content_revision', 0)}")
+
     def plan_preview(self) -> list[list[float]]:
         """当前导航路径（给前端画线）。"""
         return [[round(px, 3), round(py, 3)] for px, py in self.nav.snapshot().path]
@@ -819,8 +835,8 @@ class ControlNode:
         xy = pose if self.config.get("explore.exploration_controller") == "sim_ported" else pose[:2]
         return self.explorer.next_goal(grid, xy, now)
 
-    def _submit_exploration_goal(self, target, pose):
-        return self._submit_goal(target[0], target[1], None, pose)
+    def _submit_exploration_goal(self, target, pose, yaw_deg=None):
+        return self._submit_goal(target[0], target[1], yaw_deg, pose)
 
     def _defer_frontier_failure(self, goal, now):
         return False

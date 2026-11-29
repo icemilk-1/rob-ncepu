@@ -32,6 +32,7 @@
 
 #include <ros/ros.h>
 #include <map>
+#include <unordered_map>
 #include <visualization_msgs/MarkerArray.h>
 #include <nav_msgs/OccupancyGrid.h>
 #include <std_msgs/ColorRGBA.h>
@@ -39,6 +40,7 @@
 // #include <moveit_msgs/CollisionObject.h>
 // #include <moveit_msgs/CollisionMap.h>
 #include <sensor_msgs/PointCloud2.h>
+#include <std_msgs/String.h>
 #include <std_srvs/Empty.h>
 #include <dynamic_reconfigure/server.h>
 #include <octomap_server/OctomapServerConfig.h>
@@ -178,6 +180,8 @@ protected:
 
   /// updates the downprojected 2D map as either occupied or free
   virtual void update2DMap(const OcTreeT::iterator& it, bool occupied);
+  void update2DMapKey(const octomap::OcTreeKey& key, const octomap::OcTreeKey& indexKey,
+                      unsigned depth, bool occupied, double z, double halfSize);
 
   inline unsigned mapIdx(int i, int j) const {
     return m_gridmap.info.width * j + i;
@@ -231,6 +235,7 @@ protected:
   double m_colorFactor;
 
   bool m_latchedTopics;
+  bool m_latched3DTopics;
   bool m_publishFreeSpace;
 
   double m_res;
@@ -248,10 +253,36 @@ protected:
   double m_minSizeX;
   double m_minSizeY;
   bool m_filterSpeckles;
+  // 2-D projection noise filter: connected occupied components of at most this
+  // many cells are published as free (0 = disabled). See projected_speckle.hpp.
+  unsigned m_projectedSpeckleMaxCells;
 
   bool m_filterGroundPlane;
   std::string m_sensorOriginFrame;
   bool m_indoorGroundRays;
+  ros::Subscriber m_postureSub;
+  ros::Publisher m_clearancePub;
+  double m_requiredClearance = 0.0;
+  struct FloorObservation { float height; ros::Time stamp; };
+  std::map<std::pair<int,int>, FloorObservation> m_recentFloor;
+  ros::Time m_floorScanStamp;
+  tf::Vector3 m_floorScanOrigin{0,0,0};
+  int m_posture = 0;
+  double m_postureReceived = 0.0;
+  ros::Time m_postureSince;
+  double m_lyingBaseHeight = 0.0, m_standingBaseHeight = 0.0;
+  void postureCallback(const std_msgs::String::ConstPtr& message);
+  bool m_groundRelativeProjection;
+  // Heights are indexed in world XY, eight octree cells per tile.
+  std::unordered_map<unsigned, double> m_floorHeight;
+  static unsigned floorTile(unsigned x, unsigned y) {
+    return ((x >> 3) << 16) | (y >> 3);
+  }
+  std::string m_correctionFrame;
+  tf::Transform m_mapEpochCorrection;
+  ros::Time m_lastCorrectionScan;
+  double m_resetTranslationM;
+  double m_resetRotationRad;
   // Ground band around the fitted floor plane, widened with range so floor
   // returns that a sweep- or pitch-induced error lifts at distance stay ground.
   double m_groundToleranceM;
@@ -260,6 +291,7 @@ protected:
   // drop-off, not floor, and must not be written as free space.
   double m_belowGroundToleranceM;
   double m_belowToleranceSlopePerM;
+  double m_maxRampSlope;
   // Last valid floor plane (level frame), reused for a short window when a
   // scan's own fit fails instead of a fixed body-frame band.
   bool m_haveLastFloor;
@@ -269,7 +301,7 @@ protected:
   ros::WallTime m_lastFloorWall;
   void splitIndoorGround(const PCLPointCloud& cloud, const Eigen::Matrix4f& cloudToBase,
                          const Eigen::Matrix4f& cloudToWorld, PCLPointCloud& ground,
-                         PCLPointCloud& obstacles);
+                         PCLPointCloud& obstacles, const ros::Time& stamp);
   double m_groundFilterDistance;
   double m_groundFilterAngle;
   double m_groundFilterPlaneDistance;
@@ -313,6 +345,7 @@ protected:
     }
   };
   std::map<octomap::OcTreeKey, double, TtlKeyLess> m_lastHit;
+  void clearOccupancy();
   void decayStaleOccupiedLeaves();
   bool m_useColoredMap;
 };

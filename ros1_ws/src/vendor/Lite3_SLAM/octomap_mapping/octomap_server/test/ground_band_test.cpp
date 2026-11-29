@@ -123,6 +123,11 @@ int main() {
     assert(top_obstacles == tops);
   }
 
+  for (double range = 3.0; range <= 6.0; range += 0.5) {
+    assert(lite2_ground::classify_point(Point{range, 0.0, 0.20}, level, defaults)
+           == Kind::Obstacle);
+  }
+
   // A near low obstacle stays an obstacle: 0.25 m tall box top at 2 m.
   {
     std::vector<Point> points = flat;

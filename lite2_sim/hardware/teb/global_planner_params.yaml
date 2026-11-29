@@ -15,5 +15,6 @@ GlobalPlanner:
   neutral_cost: 66
   cost_factor: 3.0
   publish_potential: true
-  orientation_mode: 0
-  orientation_window_size: 1
+  orientation_mode: 1  # Face forward along the global path.
+  # Average the path tangent across several cells on diagonal grid routes.
+  orientation_window_size: 5

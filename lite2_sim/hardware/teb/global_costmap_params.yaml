@@ -7,11 +7,22 @@
 # chosen on the known-free side by the existing explorer.
 #
 # rolling_window is false: the global map grows with the SLAM map metadata.
+# Throttle global inflation to match /projected_map (~1.4 Hz) and GlobalPlanner
+# (1.0 Hz) instead of inheriting the 10 Hz local controller rate on a 100x100 m grid.
+global_frame: map
+update_frequency: 2.0
+publish_frequency: 1.0
 width: 100
 height: 100
 rolling_window: false
 track_unknown_space: true
 always_send_full_costmap: false
+
+# Extend the soft cost gradient into the aisle so equal-length routes can
+# favor the center without marking narrow, traversable gaps as lethal.
+inflation_layer:
+  inflation_radius: 0.80
+  cost_scaling_factor: 4.0
 
 plugins:
   - {name: static_layer, type: "costmap_2d::StaticLayer"}

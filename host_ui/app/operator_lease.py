@@ -48,7 +48,9 @@ class OperatorLease:
             previous = self.id
             self.id = None
             self.since = None
-        host.stop_all("操控者已离开，自动任务已停止")
+        # 只报告"操控者离开"：机载运行时会保留任务并在操控端恢复后自动续跑，
+        # 上位机模式由 stop_all 追加"探索已取消"。避免现场日志误报任务结束。
+        host.stop_all("操控者已离开")
         host.add_event("info", "operator_release", f"客户端 {previous} 释放操控权")
         return True, "操控权已释放"
 

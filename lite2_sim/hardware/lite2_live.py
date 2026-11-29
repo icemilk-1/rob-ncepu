@@ -535,14 +535,14 @@ def bridge(control_socket_path=None):
         "~onboard_depth_topic",
         os.environ.get("AIRACE_ONBOARD_DEPTH_TOPIC",
                        load_perception_config().get(
-                           "depth_topic", "/camera/aligned_depth_to_color/image_raw")),
+                           "depth_topic", "/camera/depth/image_rect_raw")),
     )
     obstacle_topic = rospy.get_param(
         "~obstacle_topic",
         os.environ.get("AIRACE_OBSTACLE_TOPIC",
                        load_perception_config().get("obstacle_topic", "/airace/obstacles")),
     )
-    depth_input = {"last_stamp": None, "last_error": ""}
+    depth_input = {"last_stamp": None, "last_error": "", "dropped_timing_frames": 0}
 
     def onboard_depth_received(message):
         with lock:
@@ -551,8 +551,12 @@ def bridge(control_socket_path=None):
                     message, rospy.Time.now().to_sec(), time.monotonic(), depth_input["last_stamp"])
                 depth_input["last_error"] = ""
             except (ValueError, TypeError, AttributeError) as error:
-                control["depth_time"] = 0.0
                 depth_input["last_error"] = str(error)
+                if str(error) in ("late_depth_frame", "replayed_depth_stamp"):
+                    # Dropped frames cannot renew the last valid exposure.
+                    depth_input["dropped_timing_frames"] += 1
+                else:
+                    control["depth_time"] = 0.0
 
     if depth_topic:
         # 424x240 16UC1 depth frames are ~203 KB; ROS1 rospy defaults to 64 KB
@@ -1047,6 +1051,7 @@ def bridge(control_socket_path=None):
                                                else round(depth_age, 3)),
                                   depth_fresh=(depth_age is not None
                                                and 0.0 <= depth_age <= DEPTH_TIMEOUT_S),
+                                  depth_dropped_timing_frames=depth_input["dropped_timing_frames"],
                                   depth_error=depth_input.get("last_error", ""),
                                   depth_source=depth_topic or "/airace/depth_received",
                                   command_source="onboard_local" if onboard_lease is not None else "host_ros",
@@ -1151,9 +1156,8 @@ class Inputs(object):
         self.lock = threading.Lock()
         self.camera = None
         self.color = None
-        depth_topic = os.environ.get(
-            "AIRACE_ONBOARD_DEPTH_TOPIC",
-            load_perception_config().get("depth_topic", "/camera/aligned_depth_to_color/image_raw"))
+        # Trial point clouds project aligned pixels using color camera intrinsics.
+        depth_topic = os.environ.get("AIRACE_ALIGNED_DEPTH_TOPIC", "/camera/aligned_depth_to_color/image_raw")
         rospy.Subscriber("/airace/state", String, self.on_state, queue_size=1, tcp_nodelay=True)
         rospy.Subscriber(depth_topic, Image, self.on_depth, queue_size=1,
                          buff_size=8 * 1024 * 1024, tcp_nodelay=True)

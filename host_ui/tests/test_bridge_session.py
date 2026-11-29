@@ -83,7 +83,8 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
                  ros_ready=[True],
                  bridge_stop=threading.Event(),
                  sender=SimpleNamespace(sendto=sendto, getsockname=lambda: ("", 43893)),
-                 depth_topic="/camera/depth/image_rect_raw", depth_input={"last_stamp": None},
+                 depth_topic="/camera/depth/image_rect_raw",
+                 depth_input={"last_stamp": None, "dropped_timing_frames": 0},
                  onboard_lease=None, threading=threading, math=math,
                  stop_feedback=OnboardStopFeedback(),
                  last_onboard_output=[0.0, 0.0, 0.0], limit_acceleration=limit_acceleration,
@@ -120,9 +121,10 @@ def bridge_session(on_sleep=None, on_packet=None, owner_mode="host"):
     return world
 
 
-@pytest.mark.parametrize("stamp,data", [(999.9, b"12"), (999.0, b"1234"),
-                                        (1000.1, b"1234"), (999.8, b"1234")])
-def test_onboard_depth_invalid_or_replayed_frame_clears_the_gate(stamp, data):
+@pytest.mark.parametrize("stamp,data,dropped", [(999.9, b"12", False), (999.0, b"1234", True),
+                                               (1000.1, b"1234", False), (999.8, b"1234", True),
+                                               (999.7, b"1234", True)])
+def test_onboard_depth_rejects_invalid_frames_and_ages_through_timing_glitches(stamp, data, dropped):
     world = bridge_session()
 
     def receive(source_time, payload):
@@ -134,8 +136,13 @@ def test_onboard_depth_invalid_or_replayed_frame_clears_the_gate(stamp, data):
 
     receive(999.8, b"1234")
     assert world.control["depth_time"] == pytest.approx(world.clock.now - 0.2)
-    receive(stamp, data)
-    assert world.control["depth_time"] == 0.0
+    last_good = world.control["depth_time"]
+    for _ in range(3):
+        receive(stamp, data)
+        assert world.control["depth_time"] == (last_good if dropped else 0.)
+        world.clock.now += 0.11
+    assert not fresh(world.control["depth_time"], world.clock.now, DEPTH_TIMEOUT_S)
+    assert world.scope["depth_input"]["dropped_timing_frames"] == (3 if dropped else 0)
     receive(999.99, b"1234")
     assert world.control["depth_time"] == pytest.approx(world.clock.now - 0.01)
 
@@ -220,7 +227,7 @@ def test_depth_gap_holds_zero_then_recovers_or_releases():
     assert send(3)["ok"]
     world.control["depth_time"] = 0.0
     assert send(4)["held"] == "stale_depth"
-    world.clock.now += 0.51
+    world.clock.now += world.scope["DEPTH_TIMEOUT_S"] + 0.01
     world.state["received"] = world.feedback["command_received"] = world.clock.now
     with pytest.raises(ValueError, match="onboard_inputs_invalid"):
         send(5)

@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 import pytest
 
@@ -55,3 +57,21 @@ def test_shared_perception_file_is_not_masked_by_config_defaults(tmp_path, monke
     config_path.write_text('{"link": {"kind": "onboard"}}', encoding="utf-8")
     config = load_onboard_config(config_path)
     assert config.get("perception.depth_topic") == "/custom/aligned_depth"
+
+
+def test_shipped_navigation_uses_rectified_depth_and_rescue_uses_color_registration(monkeypatch):
+    from lite2_sim.hardware import perception_config
+
+    root = Path(__file__).resolve().parents[2]
+    raw = "/camera/depth/image_rect_raw"
+    monkeypatch.delenv("AIRACE_ONBOARD_DEPTH_TOPIC", raising=False)
+    assert perception_config.normalize({})["depth_topic"] == raw
+    assert Config().get("perception.depth_topic") == raw
+    assert perception_config.load(str(root / "lite2_sim/config/perception.json"))["depth_topic"] == raw
+    for name in ("config.json", "config.example.json"):
+        path = root / "host_ui" / name
+        assert json.loads(path.read_text(encoding="utf8"))["perception"]["depth_topic"] == raw
+        assert load_onboard_config(path).get("perception.depth_topic") == raw
+
+    launch = ET.parse(root / "lite2_sim/launch/rescue_vision.launch")
+    assert launch.find("arg[@name='depth_topic']").get("default") == "/camera/aligned_depth_to_color/image_raw"

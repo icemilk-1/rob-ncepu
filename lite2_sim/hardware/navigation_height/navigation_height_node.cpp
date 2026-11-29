@@ -20,14 +20,30 @@ class HeightNavigationNode {
   tf2_ros::Buffer tf_;
   tf2_ros::TransformListener listener_;
   ros::Subscriber map_sub_,tree_sub_,cloud_sub_;
-  ros::Publisher map_pub_,status_pub_;
+  ros::Publisher map_pub_,status_pub_,height_pub_;
   ros::Timer timer_;
   nav_msgs::OccupancyGrid::ConstPtr map_;
   octomap_msgs::Octomap::ConstPtr tree_message_;
   sensor_msgs::PointCloud2::ConstPtr cloud_;
   std::deque<sensor_msgs::PointCloud2::ConstPtr> clouds_;
   std::unique_ptr<octomap::OcTree> tree_;
+  std::deque<nav_msgs::OccupancyGrid::ConstPtr> pending_maps_;
+  std::deque<octomap_msgs::Octomap::ConstPtr> pending_trees_;
   ros::Time decoded_tree_stamp_,floor_stamp_;
+
+  // OctomapServer publishes both outputs for a scan with the same stamp.
+  // Keep the last complete pair while the next pair is in flight.
+  void pair_inputs() {
+    for(auto m=pending_maps_.rbegin();m!=pending_maps_.rend();++m) {
+      for(auto t=pending_trees_.rbegin();t!=pending_trees_.rend();++t) {
+        if((*m)->header.stamp==(*t)->header.stamp) {
+          map_=*m;
+          tree_message_=*t;
+          return;
+        }
+      }
+    }
+  }
   lite2_height::Plane floor_;
   lite2_height::Settings settings_;
   double max_floor_age_=0.8,max_map_age_=8.;
@@ -45,7 +61,47 @@ class HeightNavigationNode {
      <<",\"floor_rms_m\":"<<floor_.rms<<",\"floor_inliers\":"<<floor_.inliers<<"}";
     msg.data=s.str();status_pub_.publish(msg);
   }
+  void publish_heights(const std_msgs::Header& header,
+                       const lite2_height::Geometry& geometry,
+                       const lite2_height::Projection& projection) {
+    sensor_msgs::PointCloud2 message;
+    message.header=header;
+    message.height=1;
+    message.is_dense=false;
+    sensor_msgs::PointCloud2Modifier fields(message);
+    fields.setPointCloud2Fields(6,"x",1,sensor_msgs::PointField::FLOAT32,
+      "y",1,sensor_msgs::PointField::FLOAT32,"z",1,sensor_msgs::PointField::FLOAT32,
+      "first_occupied_z",1,sensor_msgs::PointField::FLOAT32,
+      "observed_free_height",1,sensor_msgs::PointField::FLOAT32,
+      "occupancy",1,sensor_msgs::PointField::FLOAT32);
+    const size_t count=projection.known_free+projection.occupied+projection.unknown;
+    if(!count) {
+      height_pub_.publish(message);
+      return;
+    }
+    fields.resize(count);
+    sensor_msgs::PointCloud2Iterator<float> x(message,"x"),y(message,"y"),z(message,"z");
+    sensor_msgs::PointCloud2Iterator<float> obstacle(message,"first_occupied_z");
+    sensor_msgs::PointCloud2Iterator<float> free_height(message,"observed_free_height");
+    sensor_msgs::PointCloud2Iterator<float> occupancy(message,"occupancy");
+    for(size_t index=0;index<projection.columns.size();index++) {
+      const auto& column=projection.columns[index];
+      if(!std::isfinite(column.floor_z))continue;
+      *x=geometry.ox+(index%geometry.width+.5)*geometry.resolution;
+      *y=geometry.oy+(index/geometry.width+.5)*geometry.resolution;
+      *z=column.floor_z;
+      *obstacle=column.first_occupied_z;
+      *free_height=column.observed_free_height;
+      *occupancy=projection.cells[index];
+      ++x;++y;++z;++obstacle;++free_height;++occupancy;
+    }
+    height_pub_.publish(message);
+  }
+
   void invalid(const std::string& reason) {
+    std_msgs::Header header;
+    header.frame_id=map_frame_;
+    publish_heights(header,{},{});
     status("invalid",reason);
     if(map_) {
       auto message=*map_;message.header.stamp=ros::Time(0);
@@ -114,6 +170,7 @@ class HeightNavigationNode {
       lite2_height::Geometry geometry{int(map_->info.width),int(map_->info.height),map_->info.resolution,
         map_->info.origin.position.x,map_->info.origin.position.y};
       auto projected=lite2_height::project(geometry,map_->data,leaves,floor_,{pose.x(),pose.y(),pose.z()},settings_);
+      publish_heights(map_->header,geometry,projected);
       auto message=*map_;message.data.swap(projected.cells);
       message.info.origin.orientation.x=message.info.origin.orientation.y=message.info.origin.orientation.z=0;
       message.info.origin.orientation.w=1.;map_pub_.publish(message);
@@ -132,9 +189,18 @@ class HeightNavigationNode {
     private_.param("max_floor_age_s",max_floor_age_,.8);
     private_.param("max_map_age_s",max_map_age_,8.);
     map_pub_=nh_.advertise<nav_msgs::OccupancyGrid>("/airace/navigation_map",1,true);
+    height_pub_=nh_.advertise<sensor_msgs::PointCloud2>("/airace/height_map",1,true);
     status_pub_=nh_.advertise<std_msgs::String>("/airace/navigation_map_status",1,true);
-    map_sub_=nh_.subscribe<nav_msgs::OccupancyGrid>("/projected_map",1,[this](const nav_msgs::OccupancyGrid::ConstPtr& m){map_=m;});
-    tree_sub_=nh_.subscribe<octomap_msgs::Octomap>("/octomap_full",1,[this](const octomap_msgs::Octomap::ConstPtr& m){tree_message_=m;});
+    map_sub_=nh_.subscribe<nav_msgs::OccupancyGrid>("/projected_map",1,[this](const nav_msgs::OccupancyGrid::ConstPtr& m){
+      pending_maps_.push_back(m);
+      if(pending_maps_.size()>4)pending_maps_.pop_front();
+      pair_inputs();
+    });
+    tree_sub_=nh_.subscribe<octomap_msgs::Octomap>("/octomap_full",1,[this](const octomap_msgs::Octomap::ConstPtr& m){
+      pending_trees_.push_back(m);
+      if(pending_trees_.size()>4)pending_trees_.pop_front();
+      pair_inputs();
+    });
     cloud_sub_=nh_.subscribe<sensor_msgs::PointCloud2>("/rslidar_points",1,[this](const sensor_msgs::PointCloud2::ConstPtr& m){
       cloud_=m;clouds_.push_back(m);while(clouds_.size()>12)clouds_.pop_front();});
     timer_=nh_.createTimer(ros::Duration(.2),&HeightNavigationNode::tick,this);

@@ -1,17 +1,19 @@
 # TEB 导航框架迁移报告（第一批）
 
 - 日期：2026-11-25
-- 依据：[原有与TEB目标架构双图](原有与TEB目标架构双图_20261125.html) · [TEB迁移架构对比图](TEB迁移架构对比图_20261125.html) · 用户 2026-11-25 执行计划（未知地图出发、TEB 只替换局部规划器）
+- 依据：[原有与TEB目标架构双图](diagrams/原有与TEB目标架构双图_20261125.html) · [TEB迁移架构对比图](diagrams/TEB迁移架构对比图_20261125.html) · 用户 2026-11-25 执行计划（未知地图出发、TEB 只替换局部规划器）
 - 状态：**第一批已部署到 Xavier（不启动自主运动）**。真机低速验收仍属 NEEDS-HW，由用户本人执行。
 
 > **机载执行更新**：TEB 是唯一的自主导航后端。GOTO、START、RACE 和探索短程目标均通过 move_base；目标成功由当前 action 确认。旧 nav.motion_source 和 teb_motion.enabled 配置会被忽略，网页已移除后端切换。部署入口 airace-nav-stack 自动启动 TEB，若覆盖配置或 socket 路径，请在两个服务共享的 /etc/airace/nav.env 设置 LITE2_CONFIG 或 AIRACE_TEB_EXPORT_SOCK。以下内容为早期迁移记录，其 custom 回退步骤已失效。当前修改尚待 Xavier 实机验收。
+
+> **TEB 唯一的口径范围**：上面那句"唯一"描述的是默认 `LITE2_PLANNER_BACKEND=teb` 的部署档。工作树里另有一条未部署的 CMU `local_planner`/`pathFollower` 备选轨道，走同一个 Unix socket 与同一套 SafetyCore 门禁，靠 `LITE2_PLANNER_BACKEND=cmu` / `LITE2_MAPPING_BACKEND=cmu` 才启用；默认值未变。详见 [CMU 导航轨 2026-11-29](CMU_NAVIGATION_TRACK_20261129.md)。
 
 ## 1. 阶段 0 事实（机器人与仓库核对）
 
 | 事实 | 结论 | 等级 |
 | --- | --- | --- |
 | Xavier 是否已装 TEB | `/opt/ros/melodic` 已装 `teb_local_planner 0.8.4`（plugin XML 生效），`move_base`、`global_planner`、`costmap_converter`、`mbf_*`、`interactive_markers`、`spatio_temporal_voxel_layer`、`navigation` 均在 | VERIFIED（2026-11-25 远端只读探测 + 空转加载） |
-| 仓库 vendor TEB 源码 | `ros1_ws/src/vendor/Lite3_Navigation/teb_local_planner` 为 0.9.1，**未使用、未改动**；机上运行 apt 0.8.4，参数按其语义写 | VERIFIED（版本文件） |
+| 仓库 vendor TEB 源码 | 原 `ros1_ws/src/vendor/Lite3_Navigation/teb_local_planner`（0.9.1，**未使用、未改动**）已于 2026-11-29 随该 vendor 树一起删除；机上运行 apt 0.8.4，参数按其语义写。本仓库 TEB 配置自 `lite2_sim/hardware/teb/` 起，不再依赖 vendor | VERIFIED（版本文件）/ 路径变更 OFFLINE-ONLY（未上机复验） |
 | `sob_layer` | 机上任何工作区都没有该包（jueying 工作区也没有）。vendor costmap 配置引用 `sob_layer::SobLayer`，move_base 一旦加载会失败 | VERIFIED（rospack 报 not found） |
 | 当前实际话题 | `/odom`、`/projected_map`、`/rslidar_points`、`/tf` 均有；`/cmd_vel` 迁移前不存在 | VERIFIED（rostopic list/info） |
 | Melodic StaticLayer `map_topic` | 支持（`libcostmap_2d.so` 含该参数名；`roslaunch --dump-params` 解析出 `/move_base/global_costmap/static_layer/map_topic: /projected_map`） | VERIFIED |
@@ -161,7 +163,7 @@
 
 1. **未知区语义变更为显式决定**：旧自研导航"未知可通行"，TEB 轨道改为 `track_unknown_space=true` + `allow_unknown=false`（未知视为不可通行），frontier 目标必须选在已知自由侧。这是用户 2026-11-25 计划的第 3 条约束，已写入配置注释；若现场出现"地图更新滞后导致路径全 blocked"，回退方式是临时把 `global_planner_params.yaml` 的 `allow_unknown` 改为 `true`，但必须记录为口径变更。
 2. **恢复行为关闭**：move_base 不再旋转/清代价地图恢复；失败即 abort → 运行时暂停。后续若要恢复，需逐项验收。
-3. **TEB 崩溃/停发速度**：运行时会因建议过期停车并暂停任务（`teb_suggestion_stale`），不会保留最后速度。
+3. **TEB 崩溃/停发速度**：运行时会因建议过期停车并暂停任务（`teb_suggestion_stale`），不会保留最后速度；该暂停属可恢复故障，建议恢复后自动续跑同一任务（2026-11-28 起，见 `NETWORK_DISCONNECT_TEST.md`）。
 4. **TF 时效现场调参项**：TEB `transform_tolerance: 0.5`，而 11-23 受压期实测 TF 平均 0.208 s、max 0.662 s；若现场出现 extrapolation 告警，可把该值提到 0.7（costmap 侧已是 1.0），属现场调参，记 NEEDS-HW。
 4. **部署同时带上了 11-24 未上线改动**：本地 runtime/node 树包含 RACE 赛道状态机、终点标志 H 识别与桥 `keepalive_frame` 加速度修复。这些代码此前只有离线证据（本次全量回归），本次随第一批一起部署到机载运行时；桥进程（`/home/ysc/airace_deployment_20261114/hardware/`）**未重启**，因此 keepalive 加速度修复要等桥重启后才真正生效（重启桥会触发 basic=8/9 固件保护，需按既有流程 `estop_reset(recover_protection)`，本批未做）。
 6. **现场配置保护**：`host_ui/config.json` 保留现场值（如 `nav_operator_timeout_s=3.0`、`limits`、`goal_snap_radius_m=0.8`），只新增 `teb_motion`。本地仓库的 `config.json` 与现场值不同，后续不要再整文件覆盖现场。
@@ -188,7 +190,7 @@
 
 ## 8. 回退
 
-- 运行时不启动 TEB：第三批后不再有 `motion_source=custom` 回退；TEB 未起时任务会因 `teb_suggestion_stale` 停车并暂停（fail-closed），不会自动切回自研跟踪。回退只能用下面的部署快照。
+- 运行时不启动 TEB：第三批后不再有 `motion_source=custom` 回退；TEB 未起时任务会因 `teb_suggestion_stale` 停车并暂停（fail-closed），不会自动切回自研跟踪。该暂停属可恢复故障：建议恢复后自动续跑同一任务，TEB 适配器始终不可连时重试 10 次后记 `task_auto_resume_failed` 并要求人工继续。回退只能用下面的部署快照。
 - 代码回退：远端解包 `/home/ysc/airace_p6_onboard/backup_pre_teb_20261125.tar.gz`；本地用 `F:\airace_archive\20261125_pre_teb\working_tree_tracked.patch` 与 `deployed_20261125/` 对照。
 
 ## 9. 本批边界（未做/后续）

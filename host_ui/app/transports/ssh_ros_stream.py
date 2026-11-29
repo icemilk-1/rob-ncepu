@@ -411,7 +411,7 @@ def ensure_runtime():
                 or publishers.get("/camera/depth/image_rect_raw")):
             jobs.append(("深度相机", ["bash", "-c",
                          ". /home/ysc/realsense-driver-jetson/devel/setup.bash && "
-                         "exec roslaunch realsense2_camera rs_camera_424_240.launch"],
+                         "exec roslaunch realsense2_camera rs_camera_424_240.launch depth_fps:=15 color_fps:=15 align_depth:=true"],
                          None, "/tmp/airace_camera_recovery.log"))
         for name, arguments, directory, log_path in jobs:
             try:
@@ -1218,12 +1218,15 @@ except Exception as error:
     emit("runtime", {"component": "IMU diagnostics",
                      "message": "IMU topic discovery failed: %s" % error})
 rospy.Subscriber("/camera/color/image_raw", Image,
-                 lambda message: image_received(message, "color"), queue_size=1)
+                 lambda message: image_received(message, "color"), queue_size=1,
+                 buff_size=8 * 1024 * 1024, tcp_nodelay=True)
 # 对齐深度（lite2_live 使用）与旧版 rect 深度都接受，只要有一个新鲜即可
 rospy.Subscriber("/camera/aligned_depth_to_color/image_raw", Image,
-                 lambda message: depth_image_received(message, "aligned"), queue_size=1)
+                 lambda message: depth_image_received(message, "aligned"), queue_size=1,
+                 buff_size=8 * 1024 * 1024, tcp_nodelay=True)
 rospy.Subscriber("/camera/depth/image_rect_raw", Image,
-                 lambda message: depth_image_received(message, "raw"), queue_size=1)
+                 lambda message: depth_image_received(message, "raw"), queue_size=1,
+                 buff_size=8 * 1024 * 1024, tcp_nodelay=True)
 rospy.Subscriber("/rslidar_points", PointCloud2, cloud_received, queue_size=1)
 #: 板载/雷达温度（Float32），只用于健康展示
 rospy.Subscriber("/temperature", Float32, temperature_received, queue_size=1)

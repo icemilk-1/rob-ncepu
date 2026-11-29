@@ -33,11 +33,16 @@ try:
 except ImportError:
     from lite2_sim.hardware import pose_gate
 
+try:
+    import map_ipc
+except ImportError:
+    from lite2_sim.hardware import map_ipc
+
 
 SCHEMA = 'lite2-onboard-ipc-v1'
 CANDIDATE_TOPIC = '/airace/onboard/candidate'
 STATUS_TOPIC = '/airace/onboard/ingress_status'
-MAX_CANDIDATE_BYTES = 128 * 1024
+MAX_CANDIDATE_BYTES = 128 * 1024  # per frame; a coalesced batch is split first
 
 
 class Timespec(ctypes.Structure):
@@ -134,7 +139,7 @@ def acquire_process_lock(path):
     return stream
 
 
-def map_payload(message, received, ros_now):
+def map_payload(message, received, ros_now, encode=True):
     info = message.info
     width, height = int(info.width), int(info.height)
     if width <= 0 or height <= 0 or len(message.data) != width * height:
@@ -165,7 +170,7 @@ def map_payload(message, received, ros_now):
                 width=width, height=height, resolution=float(info.resolution),
                 origin=dict(x=float(position.x), y=float(position.y), yaw_deg=yaw),
                 orientation_source=orientation_source, row_order='bottom',
-                data=base64.b64encode(raw).decode('ascii'), source_stamp_s=stamp,
+                data=base64.b64encode(raw).decode('ascii') if encode else raw, source_stamp_s=stamp,
                 age_s=age, received_monotonic_s=received,
                 session_id=0, content_revision=0, map_identity='')
 
@@ -236,7 +241,9 @@ class RosIngress(object):
                                      reason='', correction=None,
                                      pose_step=None, map_odom=None)
         self.sensors = {}
+        self.last_depth_stamp = None
         self.stats = dict(clouds=0, matched_clouds=0, tf_rejections=0,
+                          depth_dropped_timing_frames=0,
                           map_replacements=0, map_errors=0, ipc_connections=0,
                           ipc_disconnects=0, candidates=0, candidate_rejections=0)
         self.timing_samples = deque(maxlen=2000)
@@ -374,7 +381,8 @@ class RosIngress(object):
             if item is None:
                 continue
             try:
-                payload = map_payload(*item)
+                message, received, ros_now = item
+                payload = map_payload(message, received, ros_now, encode=False)
                 # The permissive vendor quaternion convention is scoped to its
                 # known projection topic. Any other source must supply a quaternion.
                 if (payload['orientation_source'].startswith('vendor_') and
@@ -415,16 +423,31 @@ class RosIngress(object):
             self.sensors['lidar'] = metadata
 
     def depth_received(self, message):
-        metadata = self.sensor_metadata(message, self.age_limit('depth_max_age', .5))
+        limit = self.age_limit('depth_max_age', .5)
+        metadata = self.sensor_metadata(message, limit)
         encoding = str(getattr(message, 'encoding', ''))
         frame = str(getattr(message.header, 'frame_id', ''))
         metadata['encoding'] = encoding
         metadata['encoding_valid'] = encoding in self.args.expected_depth_encodings
-        metadata['frame_valid'] = (not self.args.expected_depth_frame or
-                                   frame.lstrip('/') == self.args.expected_depth_frame.lstrip('/'))
-        metadata['valid'] = (metadata['valid'] and metadata['encoding_valid'] and
-                             metadata['frame_valid'])
+        metadata['frame_valid'] = bool(frame) and (
+            not self.args.expected_depth_frame or
+            frame.lstrip('/') == self.args.expected_depth_frame.lstrip('/'))
+        pixel_bytes = {'16UC1': 2, '32FC1': 4}.get(encoding, 0)
+        image_valid = (metadata['encoding_valid'] and metadata['frame_valid'] and
+                       pixel_bytes and message.width > 0 and message.height > 0 and
+                       message.step >= message.width * pixel_bytes and
+                       len(message.data) == message.step * message.height)
+        metadata['valid'] = bool(metadata['valid'] and image_valid)
         with self.lock:
+            stamp, age = metadata['source_stamp_s'], metadata['age_s']
+            if (image_valid and age is not None and age >= 0 and
+                    (age > limit or (self.last_depth_stamp is not None and
+                                     stamp <= self.last_depth_stamp))):
+                self.stats['depth_dropped_timing_frames'] += 1
+                if 'depth' in self.sensors:
+                    return
+            if metadata['valid']:
+                self.last_depth_stamp = stamp
             self.sensors['depth'] = metadata
 
     def odom_received(self, message):
@@ -681,21 +704,22 @@ class RosIngress(object):
             self.write_status()
             self.stop.wait(1.)
 
+    def sensor_snapshot(self, key, sample, now):
+        item = dict(sample)
+        elapsed = now - item['received_monotonic_s']
+        # Keep the original age/receipt pair for the IPC receiver.
+        age = None if item['age_s'] is None else item['age_s'] + elapsed
+        limit = (self.age_limit('depth_max_age', .5) if key == 'depth'
+                 else self.age_limit('lidar_max_age', .36))
+        item.update(current_age_s=age, valid=item['valid'] and age is not None and 0 <= age <= limit)
+        return item
+
     def input_loop(self):
         while not self.stop.wait(.025):
             with self.lock:
                 now = monotonic()
-                sensors = dict((key, dict(value)) for key, value in self.sensors.items())
-                for key, item in sensors.items():
-                    elapsed = now - item['received_monotonic_s']
-                    # Keep the original age/receipt pair. The receiver advances
-                    # that age on its own monotonic clock exactly once.
-                    current_age = None if item['age_s'] is None else item['age_s'] + elapsed
-                    item['current_age_s'] = current_age
-                    limit = (self.age_limit('depth_max_age', .5) if key == 'depth'
-                             else self.age_limit('lidar_max_age', .36))
-                    item['valid'] = (item['valid'] and current_age is not None and
-                                     0 <= current_age <= limit)
+                sensors = dict((key, self.sensor_snapshot(key, value, now))
+                               for key, value in self.sensors.items())
                 candidate_expired = now > self.candidate.get('valid_until_monotonic_s', 0)
                 if candidate_expired and not self.candidate_stopped:
                     self.candidate_stopped = True
@@ -754,10 +778,8 @@ class RosIngress(object):
         published = self._published_topics(now) if need_master_query else {}
         for name, (topic, observed) in checks.items():
             sample = None
-            if name == 'depth':
-                sample = dict(self.sensors.get('depth') or {})
-            elif name == 'lidar':
-                sample = dict(self.sensors.get('lidar') or {})
+            if name in ('depth', 'lidar') and observed:
+                sample = self.sensor_snapshot(name, self.sensors[name], monotonic())
             elif name == 'map':
                 sample = dict(self.map_metadata or {})
             elif name == 'obstacle':
@@ -803,11 +825,14 @@ class RosIngress(object):
             channel = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             channel.settimeout(.2)
             reader_stop = threading.Event()
+            capability = {}
+            map_buffer = None
             try:
                 channel.connect(self.args.socket)
                 with self.lock:
                     self.stats['ipc_connections'] += 1
-                reader = threading.Thread(target=self.read_candidates, args=(channel, reader_stop))
+                reader = threading.Thread(target=self.read_candidates,
+                                          args=(channel, reader_stop, capability))
                 reader.daemon = True
                 reader.start()
                 while not self.stop.is_set() and not reader_stop.is_set():
@@ -818,19 +843,44 @@ class RosIngress(object):
                         with self.lock:
                             self.sequence += 1
                             item['sequence'] = self.sequence
+                        if item['type'] == 'map':
+                            token = capability.pop('map_token', None)
+                            if token is not None and map_buffer is None:
+                                try:
+                                    map_buffer = map_ipc.GridBuffer.open_writer(token)
+                                except (IOError, OSError, ValueError):
+                                    pass  # this connection can still send inline maps
+                            self.encode_map_frame(item, map_buffer)
                         channel.sendall((json.dumps(item, allow_nan=False) + '\n').encode('utf-8'))
             except (socket.error, ValueError):
                 pass
             finally:
                 reader_stop.set()
                 channel.close()
+                if map_buffer is not None:
+                    map_buffer.close()
                 with self.lock:
                     self.stats['ipc_disconnects'] += 1
                     self.candidate_stopped = True
                 self.publish_candidate(zero_candidate('runtime_disconnected', monotonic()))
             self.stop.wait(.5)
 
-    def read_candidates(self, channel, reader_stop):
+    @staticmethod
+    def encode_map_frame(item, map_buffer):
+        payload = item['data']
+        raw = payload['data']
+        if map_buffer is not None and len(raw) <= map_ipc.CAPACITY:
+            try:
+                map_buffer.write(item['sequence'], raw)
+            except (IOError, OSError):
+                pass  # a concurrent read must not delay an outbound map
+            else:
+                del payload['data']
+                payload['shared_map_bytes'] = len(raw)
+                return
+        payload['data'] = base64.b64encode(raw).decode('ascii')
+
+    def read_candidates(self, channel, reader_stop, capability):
         buffer = b''
         try:
             while not self.stop.is_set() and not reader_stop.is_set():
@@ -841,12 +891,20 @@ class RosIngress(object):
                 if not chunk:
                     return
                 buffer += chunk
-                if len(buffer) > MAX_CANDIDATE_BYTES:
-                    raise ValueError('oversized_candidate_message')
                 while b'\n' in buffer:
                     line, buffer = buffer.split(b'\n', 1)
+                    # The cap applies to one frame, never to a coalesced batch:
+                    # complete frames are drained here, so only the unterminated
+                    # tail below can be an oversized message.
+                    if len(line) > MAX_CANDIDATE_BYTES:
+                        raise ValueError('oversized_candidate_message')
                     envelope = json.loads(line.decode('utf-8'))
                     kind = envelope.get('type')
+                    if kind == map_ipc.CAPABILITY:
+                        token = envelope.get('data')
+                        if isinstance(token, type(u'')):
+                            capability['map_token'] = token
+                        continue
                     if kind == 'navigation_status':
                         self.navigation_status_pub.publish(self.String(data=json.dumps(
                             envelope.get('data', {}), allow_nan=False)))
@@ -878,6 +936,11 @@ class RosIngress(object):
                         self.candidate_stopped = False
                         self.stats['candidates'] += 1
                     self.publish_candidate(candidate)
+                # An unterminated tail that outgrows one frame is garbage or an
+                # oversized producer; close exactly as before. Coalesced valid
+                # frames were all consumed above and never reach this check.
+                if len(buffer) > MAX_CANDIDATE_BYTES:
+                    raise ValueError('oversized_candidate_message')
         except (socket.error, ValueError, TypeError):
             return
         finally:
@@ -918,7 +981,7 @@ def main():
     # CLI > environment > shared JSON > built-in defaults.
     args.map_topic = args.map_topic or os.environ.get('AIRACE_MAP_TOPIC') or perception.get('map_topic', '/projected_map')
     args.depth_topic = args.depth_topic or os.environ.get('AIRACE_ONBOARD_DEPTH_TOPIC') or perception.get(
-        'depth_topic', '/camera/aligned_depth_to_color/image_raw')
+        'depth_topic', '/camera/depth/image_rect_raw')
     args.lidar_topic = args.lidar_topic or os.environ.get('AIRACE_LIDAR_TOPIC') or perception.get('lidar_topic', '/rslidar_points')
     args.obstacle_topic = args.obstacle_topic or os.environ.get('AIRACE_OBSTACLE_TOPIC') or perception.get('obstacle_topic', '/airace/obstacles')
     legacy_age = args.sensor_max_age

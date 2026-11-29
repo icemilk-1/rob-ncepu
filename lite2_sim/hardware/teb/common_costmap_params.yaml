@@ -13,15 +13,14 @@ update_frequency: 10.0
 publish_frequency: 5.0
 resolution: 0.10
 
-# Footprint is the vendor Lite3 polygon (0.60 x 0.40 m). The real body
-# envelope has NOT been measured on S0; treat the safety distance as
-# NEEDS-HW until the envelope calibration (S0 item 4) is done.
-footprint: [[-0.30, -0.20], [-0.30, 0.20], [0.30, 0.20], [0.30, -0.20]]
+# Operator-measured overall length x width: 0.60 x 0.30 m. The polygon
+# assumes base_link is centered. Frame offsets and braking remain unverified.
+footprint: [[-0.30, -0.15], [-0.30, 0.15], [0.30, 0.15], [0.30, -0.15]]
 footprint_padding: 0.05
 
-# Costs for cells inside the footprint come from the inflation layer.
+# Shared switch for both global and local obstacle inflation.
 inflation_layer:
-  enabled: true
+  enabled: false
   cost_scaling_factor: 5.0
   inflation_radius: 0.45
   inflate_unknown: false

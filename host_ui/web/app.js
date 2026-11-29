@@ -61,6 +61,8 @@
     exploration_goal: "control", exploration_complete: "control",
     exploration_cancel: "control", exploration_failed: "control",
     exploration_error: "control",
+    task_auto_resume_armed: "control", task_auto_resumed: "control",
+    task_auto_resume_failed: "control",
   };
   const EVENT_EVIDENCE = new Set([
     "estop", "estop_reset", "vendor_estop", "operator", "takeover", "claim", "release",
@@ -109,6 +111,7 @@
   const EXPLORATION_EVENT_TOASTS = new Set([
     "exploration_start", "exploration_paused", "exploration_complete",
     "exploration_cancel", "exploration_failed", "exploration_error",
+    "task_auto_resumed", "task_auto_resume_failed",
   ]);
   // 机载任务被安全预检拒绝时，把后端原因码翻译成现场可判断的中文提示；
   // 未收录的原因码原样显示，避免把传感器问题误报成规划失败。
@@ -878,9 +881,17 @@
     const stats = $("exploration-stats");
     const clearMap = $("map-clear");
     const configurationBlocked = !onboard || !state.connected
-      || state.readOnly || !canControl() || (state.contractMode && operatorMode() !== "mine")
-      || !!snapshot.nav?.active || ["accepted", "running", "paused"].includes(task?.state);
-    if (clearMap) clearMap.disabled = configurationBlocked;
+      || state.readOnly || !canControl() || (state.contractMode && operatorMode() !== "mine");
+    if (clearMap) {
+      const reason = configurationBlocked ? "请在机载控制台取得操控权"
+        : snapshot.runtime?.map_clear_block_reason
+          ?? (snapshot.nav?.active || ["accepted", "running", "paused"].includes(task?.state)
+            ? "请先取消当前导航或探索任务" : "");
+      clearMap.disabled = !!reason;
+      const hint = $("map-clear-hint");
+      hint.textContent = reason;
+      hint.classList.toggle("hidden", !onboard || !reason);
+    }
     const shadow = snapshot.navigation_shadow || {};
     mapView.setShadow(shadow.controllers || {});
     const shadowStatus = $("shadow-status");
@@ -1016,9 +1027,11 @@
       return;
     }
     if (!message) return;
-    const level = (code === "exploration_failed" || code === "exploration_error")
+    const level = (code === "exploration_failed" || code === "exploration_error"
+      || code === "task_auto_resume_failed")
       ? "error"
-      : (code === "exploration_start" || code === "exploration_complete") ? "ok" : "warn";
+      : (code === "exploration_start" || code === "exploration_complete"
+         || code === "task_auto_resumed") ? "ok" : "warn";
     toast(message, level);
   }
 
@@ -1632,8 +1645,19 @@
 
   function onNav(nav) {
     if (!nav) return;
+    const previousGoal = state.nav?.goal;
     state.nav = nav;
-    mapView.setPath(nav.path || []);
+    const livePlan = nav.path_source === "python_preview" ||
+      state.snapshot?.motion_source === "teb";
+    mapView.setPath(nav.active && !livePlan ? nav.path || [] : []);
+    if (!livePlan || !nav.active) mapView.setGlobalPlan([]);
+    else if (Object.prototype.hasOwnProperty.call(nav, "global_plan")) {
+      mapView.setGlobalPlan(nav.global_plan || []);
+    } else if (JSON.stringify(previousGoal) !== JSON.stringify(nav.goal)) {
+      mapView.setGlobalPlan([]);
+    }
+    const legend = $("route-legend");
+    if (legend) legend.textContent = livePlan ? "move_base 剩余全局路线" : "导航规划路线";
     mapView.setNavActive(!!nav.active);
     if (nav.goal) {
       mapView.setGoal({ x: nav.goal[0], y: nav.goal[1], yaw_deg: nav.goal[2] });

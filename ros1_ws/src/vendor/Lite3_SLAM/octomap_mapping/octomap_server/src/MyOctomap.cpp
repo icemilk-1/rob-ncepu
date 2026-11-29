@@ -27,6 +27,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include <chrono>
 #include <octomap_server/MyOctomap.h>
 
 #include <pcl/io/pcd_io.h>

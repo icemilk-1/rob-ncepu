@@ -1,0 +1,46 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: map
+    Frame Rate: 15
+  Displays:
+    - Class: rviz/Grid
+      Name: Ground grid
+      Enabled: true
+      Cell Size: 0.5
+    - Class: octomap_rviz_plugin/OccupancyGrid
+      Name: OctoMap occupied voxels
+      Enabled: true
+      Topic: /octomap_binary
+    - Class: rviz/PointCloud2
+      Name: Input scan
+      Enabled: true
+      Topic: /airace/local_terrain_input
+      Color Transformer: FlatColor
+      Color: 110; 175; 220
+      Style: Points
+      Size (Pixels): 2
+    - Class: rviz/PointCloud2
+      Name: Local obstacle marks
+      Enabled: true
+      Topic: /airace/terrain_obstacles
+      Color Transformer: FlatColor
+      Color: 255; 85; 35
+      Style: Points
+      Size (Pixels): 4
+    - Class: rviz/Map
+      Name: Navigation projection
+      Enabled: false
+      Topic: /projected_map
+      Alpha: 0.5
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Target Frame: base_link
+      Distance: 5
+      Pitch: 0.25
+      Yaw: 1.57
+      Focal Point: {X: 1.8, Y: 0, Z: 0}

@@ -5,8 +5,8 @@
 (function (global) {
   "use strict";
 
-  const BODY_LENGTH_M = 0.62;
-  const BODY_WIDTH_M = 0.45;
+  const BODY_LENGTH_M = 0.60;
+  const BODY_WIDTH_M = 0.30;
 
   function normalizeAngle(deg) {
     let d = deg % 360;
@@ -38,6 +38,7 @@
       this.trail = [];
       this.scan = [];
       this.path = [];
+      this.globalPlan = [];
       this.shadow = {};
       this.frontiers = [];
       this.goal = null;
@@ -286,6 +287,10 @@
       this.scan = Array.isArray(points) ? points : [];
     }
 
+    setGlobalPlan(path) {
+      this.globalPlan = Array.isArray(path) ? path : [];
+    }
+
     setPath(path) {
       this.path = Array.isArray(path) ? path : [];
     }
@@ -370,7 +375,8 @@
       if (this.options.grid && Math.abs(this.angle) < 0.00001) this._drawGrid();
       if (this.options.scan && this.scan.length) this._drawScan();
       if (this.options.trail && this.trail.length > 1) this._drawTrail();
-      if (this.path.length > 1) this._drawPath();
+      if (this.path.length > 1) this._drawPath(this.path, false);
+      if (this.globalPlan.length > 1) this._drawPath(this.globalPlan, true);
       this._drawShadow();
       if (this.frontiers.length) this._drawFrontiers();
       if (this.goal) this._drawGoal();
@@ -535,24 +541,55 @@
       }
     }
 
-    _drawPath() {
+    _drawPath(points, globalPlan) {
+      if (globalPlan && !this.pose) return;
+      let next = 1;
+      let projection = null;
+      if (this.pose && this.navActive) {
+        // Project the displayed robot onto the polyline, including sparse turns.
+        let nearest = Infinity;
+        for (let i = 1; i < points.length; i++) {
+          const [x, y] = points[i - 1];
+          const dx = points[i][0] - x, dy = points[i][1] - y;
+          const length2 = dx * dx + dy * dy;
+          if (!length2) continue;
+          const px = this.pose.x - x, py = this.pose.y - y;
+          const t = Math.max(0, Math.min(1, (px * dx + py * dy) / length2));
+          const distance2 = (px - t * dx) ** 2 + (py - t * dy) ** 2;
+          if (distance2 < nearest) {
+            nearest = distance2;
+            next = i;
+            projection = [x + t * dx, y + t * dy];
+          }
+        }
+      }
       const ctx = this.ctx;
-      const points = this.path;
       ctx.save();
       ctx.strokeStyle = "rgba(255,184,77,0.85)";
       ctx.lineWidth = 2;
       ctx.setLineDash([7, 5]);
       ctx.lineDashOffset = -(this._time * 0.02) % 12;
       ctx.beginPath();
-      points.forEach((point, index) => {
-        const p = this.worldToScreen(point[0], point[1]);
-        if (index === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      });
+      const start = this.pose && this.navActive
+        ? this.worldToScreen(this.pose.x, this.pose.y)
+        : this.worldToScreen(points[0][0], points[0][1]);
+      ctx.moveTo(start.x, start.y);
+      if (projection) {
+        const p = this.worldToScreen(projection[0], projection[1]);
+        ctx.lineTo(p.x, p.y);
+      }
+      for (let i = next; i < points.length; i++) {
+        const p = this.worldToScreen(points[i][0], points[i][1]);
+        ctx.lineTo(p.x, p.y);
+      }
       ctx.stroke();
       ctx.setLineDash([]);
+      if (globalPlan) {
+        ctx.restore();
+        return;
+      }
       ctx.fillStyle = "rgba(255,184,77,0.5)";
-      for (let i = 1; i < points.length - 1; i += 1) {
+      for (let i = next; i < points.length - 1; i += 1) {
         const p = this.worldToScreen(points[i][0], points[i][1]);
         ctx.beginPath();
         ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
