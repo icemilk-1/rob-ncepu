@@ -38,10 +38,18 @@ UNVERIFIED（有代码无运行证据）／NEEDS-HW（只能上真机判定）�
 对应 TEB 第四批（[TEB_MIGRATION_20261125.md](../subsystems/onboard/TEB_MIGRATION_20261125.md) §2.5）；
 证据分级仍为 OFFLINE-ONLY → NEEDS-HW，S0 仍未收口。
 
-- **场地 `nav.inflate_m`**：仓库默认 0.45 不变；Xavier 现场 copy 先试 `0.40`，仍卡再降到
-  `0.38`（最小安全档）；`0.35` 不写入常规配置，`0.30` 不采用。
-- **顺序**：先开启障碍门禁并完成机身包络标定，再调 `inflate`；不得把诊断模式写成
-  碰撞保护已启用。
+- **场地 `nav.inflate_m`**：**2026-11-29 操作员决定**——仓库默认档改为 **`0.30`**（`config.json` 与
+  `config.example.json` 同步），用于挤窄通道。这**推翻了 11-25 那版"最小安全档 0.38、`0.30` 不采用"**
+  的口径；`0.30` 低于机身 0.60×0.44 m 的外接半径 0.372 m，也就是说**车角不在膨胀保护区内**，
+  `normalize()` 每次启动都会发"低于机身外接半径……不得视为碰撞保护已覆盖"的告警，该告警属**预期噪声**、
+  不是配置错误。需要整车覆盖时显式回到 `0.45`（旧默认）或 `≥0.372`。
+- **`nav.inflate_m` 的作用域（容易踩）**：它只喂给**上位机侧**——`host_ui/app/nav.py` 的可达性/失败诊断
+  与探索重规划（`exploration_control.py`）。机载 move_base 的膨胀写死在
+  `lite2_sim/hardware/teb/common_costmap_params.yaml` 的 `inflation_radius: 0.45`（局部）与
+  `global_costmap_params.yaml` 的 `0.80`（全局），**改 config.json 不会改机上 costmap**；
+  要让窄通道在机载真正生效必须同时改这两个 yaml 并同步部署目录 + 重启（属真机参数，需单独授权）。
+- **顺序**：先开启障碍门禁并完成机身包络标定，再调 `inflate`；`inflate_m < 0.372` 时不得把 costmap
+  当成碰撞保护来汇报，只能依赖 TEB footprint + 障碍门禁 + 低速实机验收。
 - **新键就地补、不整文件覆盖**：`teb_motion.result_grace_s=1.0`、
   `explore.finish_region_min_goals=1`、`onboard.finish_marker` 五键
   （`min_goals`/`min_distance_m`/`finish_region_margin_m`/`require_image_valid`/
