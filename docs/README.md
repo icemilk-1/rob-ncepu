@@ -10,6 +10,7 @@
 | 当前验收状态与证据等级 | [验收状态矩阵](audit/验收状态矩阵_20261118.md) |
 | 当前架构与调用链 | [架构审计](design/architecture_audit.md) |
 | 长期结构治理 | [内聚/耦合治理路线图](design/cohesion_coupling_roadmap_20261122.md) |
+| 工作区目录归类（机载/上位机/离线评测/文档/工程支撑） | [workspace_taxonomy_20261129.md](design/workspace_taxonomy_20261129.md) |
 | 当前执行计划 | [TEB 迁移执行计划](design/plans/TEB迁移执行计划_20261125.md) · [ROS1 建图栈零拷贝与算力隔离计划](design/plans/ROS建图栈零拷贝与算力隔离执行计划_20261127.md) |
 | Nav2 影子轨道（实验，不接运动） | 已下线（2026-11-25 移除 `lite2_sim/nav2` 与 `nav2_motion`；轨道说明归档于 `F:\airace_archive\20261125_nav2_removed\nav2_shadow_track.md`。注意归档的只有那一份文档，验收证据一直在 `acceptance/evidence/nav2_shadow_20261122/`，已于 2026-11-29 随证据入库规则收窄一并提交） |
 | 自点云过滤与未知区语义 | [self_point_filter_plan.md](design/self_point_filter_plan.md) |

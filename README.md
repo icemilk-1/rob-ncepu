@@ -10,7 +10,7 @@
 | 位置 | 性质 | 处理 |
 | --- | --- | --- |
 | `lite2_sim/controllers/sensor_capture/navigation_core/` | 上位机与机载共用的导航算法；`exploration_adapters.py`、`sim_frontier_port.py` 是 MuJoCo 算法的 Host 侧适配 | 保留；`host_ui` 与机载运行时直接 import |
-| `navigation_benchmark/` | 按 `acceptance/`、`p5_real_bag/`、`p6_onboard/`、`scan_mujoco/` 分组；其中 `scan_mujoco/` 含两个 MuJoCo 脚本，其余为真机录包/验收与证据（`results/`） | 不能整包外迁 |
+| `navigation_benchmark/` | 按 `acceptance/`、`p5_real_bag/`、`p6_onboard/` 分组（原 `scan_mujoco/` 已在 `2745bd2` 整体移除）；`results/` 存真机录包/验收与证据 | 不能整包外迁 |
 | `lite2_sim/tools/replay_navigation.py`、`lite2_sim/hardware/replay_lite2_trial.py` | 离线回放入口 | 保留，随部署包发布 |
 
 规则：新增 MuJoCo 场景、`mujoco` 依赖、`run_mujoco` 入口或仿真运行目录，请放到外部仿真工作区；本仓库只保留共享算法、上位机/机载运行时和验收证据。仿真通过不等于实机通过。
@@ -30,7 +30,7 @@ airace_clean/
 │   ├── app/ web/ tools/ tests/ maps/
 │   └── packaging/            # Windows 桌面版打包脚本（build/install/.spec/TerminalWindow.cs）
 ├── research/                 # 视觉权重/夹具/离线证据、建图回放配置
-├── navigation_benchmark/     # 分组基准与回放（acceptance/ p5_real_bag/ p6_onboard/ scan_mujoco/）+ results/
+├── navigation_benchmark/     # 分组基准与回放（acceptance/ p5_real_bag/ p6_onboard/）+ results/
 ├── ros1_ws/src/              # 真机 ROS1 支撑包：vendor/Lite3_SLAM（octomap_mapping）、cmu_exploration 与 cmu_lite2_bridge
 ├── scripts/                  # 环境检查、时钟核查、catkin 链接、离线回归
 ├── deploy/lite2_autostart/   # 开机自启：systemd 模板、安装/回滚、Xavier 同步

@@ -11,9 +11,13 @@ Lite2 机器狗搜救导航工程。本仓库是 **ROS1/机载工作区**；官�
 | `lite2_sim/` | ROS1 包；被 `scripts/setup_catkin_ws.sh` 链接进 catkin `src/` |
 | `host_ui/` | `host_ui/app/paths.py:13` 的根锚点；launch 默认 `$(find lite2_sim)/../host_ui/config.json` |
 | `research/` | 被 `check_environment.py`、bundle 构建器和测试直接引用 |
-| `navigation_benchmark/` | 按 `acceptance/`、`p5_real_bag/`、`p6_onboard/`、`scan_mujoco/` 分 4 个子包；脚本用 `parents[2]` 定位根 |
+| `navigation_benchmark/` | 按 `acceptance/`、`p5_real_bag/`、`p6_onboard/` 分 3 个脚本子包（原 `scan_mujoco/` 已于 `2745bd2` 整体移除，不要再引用），另有 `results/` 存冻结验收账本；脚本用 `parents[2]` 定位根 |
+| `ros1_ws/src/` | 真机 ROS1 支撑包（`cmu_lite2_bridge/`、`vendor/Lite3_SLAM/`、`vendor/cmu_exploration/`）；经 `scripts/setup_catkin_ws.sh` 符号链接进 catkin，Xavier 上必须保持工作区根直接子目录；归类背景见 [workspace_taxonomy](docs/design/workspace_taxonomy_20261129.md) |
 | `scripts/` | `check_environment.py` 用 `parents[1]` 定位根 |
 | `docs/` | `docs/acceptance/` 是代码读取的证据路径，**不要改名** |
+
+`tmp/`（根 `.gitignore` 已屏蔽）与 `dist/`（若存在，部署产物，不入 git）**不属于以上路径契约**，
+是临时/构建产物目录，不参与工作区归类；四类速查见 [docs/design/workspace_taxonomy_20261129.md](docs/design/workspace_taxonomy_20261129.md)。
 
 其他固定路径：
 - `lite2_sim/controllers/sensor_capture` 必须在 `sys.path` 上（`navigation_core` 是顶层包）。
@@ -59,7 +63,10 @@ Lite2 机器狗搜救导航工程。本仓库是 **ROS1/机载工作区**；官�
 以下代码与仿真相邻，但被真机/上位机链路直接使用，**不得以"仿真"为由迁出**：
 
 - `lite2_sim/controllers/sensor_capture/navigation_core/`（含 `exploration_adapters.py`、`sim_frontier_port.py`）：`host_ui` 与机载运行时直接 import。
-- `navigation_benchmark/`：按子包拆分——`scan_mujoco/` 含两个依赖外部 MuJoCo 的脚本（`scan_race_benchmark.py`、`audit_flat_observation_coverage.py`），`p5_real_bag/`、`p6_onboard/`、`acceptance/` 含真机录包回放、部署与验收脚本（被 `host_ui` 或测试引用），不能整包外迁。
+- `navigation_benchmark/`：`scan_mujoco/`（曾含 `scan_race_benchmark.py`、`audit_flat_observation_coverage.py`
+  等 10 个外部 MuJoCo 脚本/文件）已在 `2745bd2` 整体移除，不要再新建或引用；剩余 `acceptance/`、`p5_real_bag/`、
+  `p6_onboard/` 是纯离线真机录包回放、部署与验收脚本（被 `host_ui` 或测试引用），不能整包外迁。
+  `acceptance/p3_1_finalize.py` 里残留的 "MuJoCo" 字样是历史验收报告正文，不是当前代码依赖，按证据分级约定不改动。
 - `lite2_sim/tools/replay_navigation.py`、`lite2_sim/hardware/replay_lite2_trial.py`：离线回放入口，随部署包发布。
 
 ## 常用命令
