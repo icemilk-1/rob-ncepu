@@ -146,7 +146,12 @@ def test_ros_ingress_caches_master_queries_until_ttl_or_geometry_change(monkeypa
     )
     node.preflight_started = 10.0
     node.preflight_timeout_s = 15.0
-    node.sensors = {"depth": {"valid": True}, "lidar": {"valid": True}}
+    # 生产样本由 sensor_metadata() 生成，必带 age_s 与 received_monotonic_s；
+    # 这里与下面 monkeypatch 的 monotonic()==12.0 对齐，使 elapsed/age 归零。
+    node.sensors = {
+        "depth": {"valid": True, "age_s": 0.0, "received_monotonic_s": 12.0},
+        "lidar": {"valid": True, "age_s": 0.0, "received_monotonic_s": 12.0},
+    }
     node.map_observed = True
     node.execution_observed = True
     node.map_metadata = {"width": 20, "height": 20}
