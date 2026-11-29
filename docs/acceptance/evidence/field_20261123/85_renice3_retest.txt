@@ -1,0 +1,20 @@
+﻿mark=1517157947
+=== depth hz 12s ===
+average rate: 15.181
+	min: 0.028s max: 0.143s std dev: 0.02279s window: 151
+average rate: 15.161
+	min: 0.028s max: 0.143s std dev: 0.02245s window: 161
+=== wait to fill 60s window ===
+=== stale counts since mark ===
+0
+0
+=== load/top5 ===
+11.38 12.40 12.10 11/953 17247
+  PID USER      NI %CPU COMMAND
+ 6282 ysc       10 88.5 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/octomap_server-11.log
+ 7213 root       0 81.5 python3 -u main.py
+23667 ysc        5 79.4 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 6198 ysc        0 46.5 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/velodyne_nodelet_manager-5.log
+ 6151 ysc      -10 41.5 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/camera-realsense2_camera_manager-1.log
+ 5853 ysc      -10 39.7 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+END

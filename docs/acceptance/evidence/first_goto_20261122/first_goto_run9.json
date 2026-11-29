@@ -1,0 +1,344 @@
+{
+  "started_at": "2018-01-29 00:07:05",
+  "base": "http://127.0.0.1:8720",
+  "distance_m": 1.0,
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_goto_distance_m": 2.0,
+    "min_battery_percent": 25.0,
+    "max_travel_m": 2.5,
+    "active": true
+  },
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": true,
+      "detail": "kind=onboard detail=机载 ROS 数据",
+      "at": 1517155626.609
+    },
+    {
+      "name": "状态帧增长",
+      "ok": true,
+      "detail": "125 -> 163",
+      "at": 1517155626.609
+    },
+    {
+      "name": "状态帧龄 ≤1.0s",
+      "ok": true,
+      "detail": "age=0.036 s",
+      "at": 1517155626.609
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": true,
+      "detail": "depth_age=0.092 s",
+      "at": 1517155626.609
+    },
+    {
+      "name": "定位有效",
+      "ok": true,
+      "detail": "reason=matched_at_cloud_stamp",
+      "at": 1517155626.609
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1517155626.609
+    },
+    {
+      "name": "电量满足首动下限",
+      "ok": true,
+      "detail": "50.0% ≥ 25%",
+      "at": 1517155626.609
+    },
+    {
+      "name": "first_motion profile 生效",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"max_forward_m_s\": 3.0, \"max_yaw_rad_s\": 3.0, \"max_goto_distance_m\": 2.0, \"min_battery_percent\": 25.0, \"max_travel_m\": 2.5, \"active\": true}",
+      "at": 1517155626.609
+    },
+    {
+      "name": "验收距离不超过机侧上限",
+      "ok": true,
+      "detail": "distance=1 m cap=2 m",
+      "at": 1517155626.609
+    },
+    {
+      "name": "取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517155626.806
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "已请求机载使能，等待厂商自动模式回执",
+      "at": 1517155627.115
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.084, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517155627.586
+    },
+    {
+      "name": "主 GOTO 任务受理",
+      "ok": true,
+      "detail": "已规划 2 个路径点",
+      "at": 1517155628.011
+    },
+    {
+      "name": "主 GOTO 到点 succeeded",
+      "ok": true,
+      "detail": "state=succeeded result=arrived",
+      "at": 1517155632.92
+    },
+    {
+      "name": "主 GOTO 停车距离记录",
+      "ok": true,
+      "detail": "0.058 m（判据待现场标定）",
+      "at": 1517155634.198
+    },
+    {
+      "name": "主 GOTO 停车后零速",
+      "ok": true,
+      "detail": "{\"linear\": 0.0, \"angular\": 0.0, \"source\": \"idle\", \"zero_reason\": \"no_input\", \"flags\": {}}",
+      "at": 1517155634.198
+    },
+    {
+      "name": "成功后退使能",
+      "ok": true,
+      "detail": "已撤销任务并请求零速，等待实机停车反馈",
+      "at": 1517155634.427
+    },
+    {
+      "name": "厂商确认停车 (sdk_stop_confirmed)",
+      "ok": false,
+      "detail": "{\"reason\": \"操作者解除执行授权\", \"issued_monotonic_s\": 541.246225765, \"candidate_zero\": true, \"sdk_stop_confirmed\": false, \"acknowledgement_scope\": \"local_bridge\", \"bridge_stop_accepted\": true, \"stop_id\": \"ceeee547c35b380709610b45\", \"motion_output_enabled\": true, \"reason_text\": \"操作者解除执行授权\"}",
+      "at": 1517155640.712
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "已请求机载使能，等待厂商自动模式回执",
+      "at": 1517155641.022
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.035, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517155641.53
+    },
+    {
+      "name": "断网停车 任务受理",
+      "ok": true,
+      "detail": "已规划 2 个路径点",
+      "at": 1517155641.943
+    },
+    {
+      "name": "断网后零速+任务暂停",
+      "ok": true,
+      "detail": "reason=operator_link_timeout 用时=0.5s",
+      "at": 1517155642.527
+    },
+    {
+      "name": "超时场景 取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517155642.722
+    },
+    {
+      "name": "清理前一任务",
+      "ok": true,
+      "detail": "任务已取消，已请求零速",
+      "at": 1517155642.965
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "机载控制租约已存在",
+      "at": 1517155643.127
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.029, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517155643.238
+    },
+    {
+      "name": "超时场景 任务受理",
+      "ok": true,
+      "detail": "已规划 2 个路径点",
+      "at": 1517155643.692
+    },
+    {
+      "name": "操作者超时后零速+任务暂停",
+      "ok": true,
+      "detail": "reason=operator_link_timeout 用时=2.2s",
+      "at": 1517155645.932
+    }
+  ],
+  "passed": 27,
+  "failed": 1,
+  "grades": {
+    "autonomous_goto_motion": "NEEDS-HW",
+    "manual_teleop_link": "VERIFIED 2026-11-21 (两小时交付记录)",
+    "obstacle_stop": "DEFERRED（操作员 2026-11-21 决定关闭障碍门禁，探索前部署 obstacle_sensor_node + 标定）"
+  },
+  "read_only": {
+    "link": {
+      "kind": "onboard",
+      "age_s": 0.036
+    },
+    "health": {
+      "execution_reason": "onboard_control_unavailable",
+      "armed": false,
+      "mode_confirmed": false,
+      "depth_age_s": 0.092,
+      "bridge_depth_age_s": 0.092,
+      "camera_depth_age_s": 0.092,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 22.301466654,
+        "heartbeat_sent": 2548,
+        "generation": 7,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.17,
+        "active": true,
+        "last_heartbeat": 533.316754748
+      },
+      "error_state": 0,
+      "battery_percent": 50.0,
+      "low_battery": false,
+      "temperature_c": null,
+      "temperature_source": null,
+      "joint_temperature_c": null,
+      "reconnect_attempts": 0,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": null
+      },
+      "system": {}
+    },
+    "battery": {
+      "percent": 50.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 6,
+    "first_motion": {
+      "enabled": true,
+      "max_forward_m_s": 3.0,
+      "max_yaw_rad_s": 3.0,
+      "max_goto_distance_m": 2.0,
+      "min_battery_percent": 25.0,
+      "max_travel_m": 2.5,
+      "active": true
+    }
+  },
+  "motion": {
+    "goto": {
+      "label": "主 GOTO",
+      "ok": true,
+      "task_id": "802e1b3937d1432998ddbe21c656cc9f",
+      "target": [
+        0.76,
+        0.018
+      ],
+      "ack": {
+        "ok": true,
+        "message": "已规划 2 个路径点",
+        "state": "running",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "task_id": "802e1b3937d1432998ddbe21c656cc9f",
+        "command_id": "6be2cec2095845a3b31efcbdb6c694b1",
+        "type": "ack",
+        "id": "ac36505ac4d84918b73ec0b119fa4fb3"
+      },
+      "state": "succeeded",
+      "result": "arrived",
+      "trail": [
+        [
+          -0.239,
+          0.013
+        ],
+        [
+          -0.25,
+          0.016
+        ],
+        [
+          -0.256,
+          0.032
+        ],
+        [
+          -0.193,
+          0.025
+        ],
+        [
+          -0.185,
+          0.016
+        ],
+        [
+          -0.151,
+          0.02
+        ],
+        [
+          -0.073,
+          0.034
+        ],
+        [
+          0.033,
+          0.01
+        ],
+        [
+          0.206,
+          0.036
+        ],
+        [
+          0.496,
+          0.04
+        ],
+        [
+          0.632,
+          0.021
+        ]
+      ],
+      "stop_distance_m": 0.058,
+      "zero_after_stop": true
+    },
+    "vendor_stop": {
+      "ok": false,
+      "last_stop": {
+        "reason": "操作者解除执行授权",
+        "issued_monotonic_s": 541.246225765,
+        "candidate_zero": true,
+        "sdk_stop_confirmed": false,
+        "acknowledgement_scope": "local_bridge",
+        "bridge_stop_accepted": true,
+        "stop_id": "ceeee547c35b380709610b45",
+        "motion_output_enabled": true,
+        "reason_text": "操作者解除执行授权"
+      }
+    },
+    "network_loss": {
+      "label": "断网停车",
+      "ok": true,
+      "state": "paused",
+      "reason": "operator_link_timeout",
+      "zero": true,
+      "latency_s": 0.5
+    },
+    "operator_timeout": {
+      "label": "操作者超时停车",
+      "ok": true,
+      "state": "paused",
+      "reason": "operator_link_timeout",
+      "latency_s": 2.2
+    }
+  }
+}

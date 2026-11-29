@@ -1,0 +1,48 @@
+﻿=== units ===
+MainPID=5598
+ExecMainStartTimestamp=Mon 2018-01-29 00:28:32 CST
+ActiveState=active
+MainPID=5599
+ActiveState=active
+=== octomap node ===
+6282 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/octomap_server-11.log
+exe=/home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node
+mapped lib:
+7f80865000-7f80b33000 r-xp 00000000 b3:81 1186228                        /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so
+7f80b33000-7f80b42000 ---p 002ce000 b3:81 1186228                        /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so
+=== patch presence in artifacts ===
+node_bin_octomapTTL=0
+lib_octomapTTL=1
+lib_nm_decaySym=3
+lib_hash:
+d98cbfd173fe5c49e7fa75cac227607b1096fd877d054f1b32cbbc1e47a30a32  /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so
+=== dynparam ===
+{'sensor_model_hit': 0.7, 'ground_filter_plane_distance': 0.07, 'full_reproject_interval_s': 5.0, 'occupancy_max_z': 1.5, 'compress_map': True, 'ttl_decay_range_m': 8.0, 'sensor_model_miss': 0.2, 'sensor_model_max_range': 12.0, 'filter_speckles': False, 'sensor_model_min_range': -1.0, 'sensor_model_min': 0.12, 'incremental_2D_projection': True, 'sensor_model_max': 0.85, 'occupied_ttl_s': 5.0, 'pointcloud_min_z': 0.15, 'ground_filter_distance': 0.04, 'groups': {'sensor_model_min_range': -1.0, 'sensor_model_max': 0.85, 'sensor_model_hit': 0.7, 'parent': 0, 'ground_filter_plane_distance': 0.07, 'incremental_2D_projection': True, 'pointcloud_max_z': 1.5, 'occupied_ttl_s': 5.0, 'pointcloud_min_z': 0.15, 'ground_filter_distance': 0.04, 'groups': {}, 'full_reproject_interval_s': 5.0, 'occupancy_max_z': 1.5, 'id': 0, 'sensor_model_min': 0.12, 'sensor_model_miss': 0.2, 'name': 'Default', 'parameters': {}, 'compress_map': True, 'ttl_decay_range_m': 8.0, 'max_depth': 16, 'state': True, 'ground_filter_angle': 0.15, 'filter_ground': False, 'occupancy_min_z': 0.0, 'sensor_model_max_range': 12.0, 'type': '', 'filter_speckles': False}, 'occupancy_min_z': 0.0, 'filter_ground': False, 'max_depth': 16, 'ground_filter_angle': 0.15, 'pointcloud_max_z': 1.5}
+=== baseline: map samples 3x5s ===
+seq: 481
+  secs: 1517157206
+  nsecs:  45378000
+seq: 493
+  secs: 1517157213
+  nsecs: 645736000
+seq: 503
+  secs: 1517157219
+  nsecs: 844676000
+=== hz 10s ===
+average rate: 1.624
+	min: 0.521s max: 0.671s std dev: 0.03811s window: 13
+average rate: 1.614
+	min: 0.521s max: 0.671s std dev: 0.03676s window: 15
+=== errors last 60s ===
+0
+=== journal tail ===
+1月 29 00:31:31 ysc-desktop run_nav_stack.sh[5598]: [ INFO] [1517157059.818329649]: octomap TTL: decayed 177 stale occupied leaves (ttl=5.0s, range=8.0m), pruned 196 keys
+1月 29 00:31:31 ysc-desktop run_nav_stack.sh[5598]: [ INFO] [1517157064.874047902]: octomap TTL: decayed 201 stale occupied leaves (ttl=5.0s, range=8.0m), pruned 203 keys
+1月 29 00:31:31 ysc-desktop run_nav_stack.sh[5598]: [ INFO] [1517157070.073746147]: octomap TTL: decayed 185 stale occupied leaves (ttl=5.0s, range=8.0m), pruned 195 keys
+1月 29 00:31:31 ysc-desktop run_nav_stack.sh[5598]: [ INFO] [1517157075.283141073]: octomap TTL: decayed 415 stale occupied leaves (ttl=5.0s, range=8.0m), pruned 186 keys
+1月 29 00:31:31 ysc-desktop run_nav_stack.sh[5598]: [ INFO] [1517157080.791571542]: octomap TTL: decayed 406 stale occupied leaves (ttl=5.0s, range=8.0m), pruned 503 keys
+1月 29 00:31:31 ysc-desktop run_nav_stack.sh[5598]: [ INFO] [1517157086.049594745]: octomap TTL: decayed 243 stale occupied leaves (ttl=5.0s, range=8.0m), pruned 516 keys
+=== status map/loc ===
+map_health= {"valid": true, "age_s": 2.158035301095879, "source_stamp": 1517157230.645442, "reason": ""}
+loc_valid= True exact_tf= True reason= matched_at_cloud_stamp
+=== END ===

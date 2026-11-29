@@ -1,0 +1,17 @@
+Replay logs: /tmp/airace-nav2-field.mvXwFhFJ
+Field inputs map=207x211 odom=odom->base_link cloud=27511 points in rslidar; local=120x120 global=207x211
+Robot in map (-0.451, -0.192) grid row=189 col=120
+Near-field costmap cells: traversable=167, occupied_or_inscribed=1092, unknown=142
+NavFn path: 32 poses
+Default Nav2 tree to disconnected MPPI output: vx=0.017 m/s, wz=0.004 rad/s
+START socket=/dev/shm/airace-nav2-export/airace-nav2.sock
+TICK t=0 samples=0 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+TICK t=10 samples=0 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+TICK t=20 samples=0 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+TICK t=30 samples=0 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+TICK t=40 samples=0 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+TICK t=50 samples=0 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+SUMMARY {"connected_ever": false, "status": {"enabled": true, "connected": false, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "connect:[Errno 2] No such file or directory", "result": null}, "sample_count": 0, "first_samples": [], "last_samples": [], "min_linear": null, "max_linear": null, "max_abs_angular": null, "max_age_s": null, "results": []}
+
+-- stderr --
+[sudo] ysc 的密码： 

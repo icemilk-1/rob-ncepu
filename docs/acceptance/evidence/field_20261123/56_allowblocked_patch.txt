@@ -1,0 +1,17 @@
+﻿=== patch ===
+goal_snap_allow_blocked=true written
+=== diff ===
+--- /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_allowblocked_pre_20261123	2018-01-29 01:35:33.591693948 +0800
++++ /home/ysc/airace_p6_onboard/source/host_ui/config.json	2018-01-29 01:38:04.766843357 +0800
+@@ -58,6 +58,7 @@
+     "adaptive_lookahead_time_s": 0.8,
+     "collision_horizon_s": 2.0,
+     "goal_snap_radius_m": 0.8,
++    "goal_snap_allow_blocked": true,
+     "inflate_m": 0.45,
+     "allow_unknown": true,
+     "motion_source": "custom"
+=== new hash/mtime ===
+31a858faceab068565682c762bcf728dd0325583f7aba3bd69580f3ab5c56978  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc 3514 2018-01-29 01:38:04.766843357 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== END ===

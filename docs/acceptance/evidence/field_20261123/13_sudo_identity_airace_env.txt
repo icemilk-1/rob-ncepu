@@ -1,0 +1,5 @@
+﻿=== sudo readlink /proc/7465/cwd ===
+=== sudo cat /etc/bridge_start ===
+=== sudo ls -la /etc/airace ===
+=== sudo cat /etc/airace/nav.env (secrets redacted) ===
+=== END ===

@@ -1,0 +1,12 @@
+﻿=== backup ===
+BACKUP_OK
+b8fe0653a6157d848ffc8085a2192b0d8acedbdc05050c26ba951f8925db10ee  /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_stale43_pre_20261123
+=== patch ===
+stale_s written 43.0
+=== clamp demo (deployed code) ===
+file stale_s = 43.0
+normalized stale_s = 2.0
+warnings = ['速度限幅已收敛到安全范围']
+=== new hash ===
+a537461eb18fce816cd77e0739631c1ca12b48b6dc2ed00b05ae7efa1fd49d48  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== END ===

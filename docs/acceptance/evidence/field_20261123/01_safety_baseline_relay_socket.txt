@@ -1,0 +1,68 @@
+﻿=== HOST ===
+ysc-desktop
+2018年 01月 29日 星期一 00:14:00 CST
+ 00:14:00 up 15 min,  1 user,  load average: 10.19, 9.92, 6.86
+=== systemctl show (order: vendor-bridge, nav-stack, web-console) ===
+--- unit: airace-vendor-bridge ---
+MainPID=5997
+ExecMainStartTimestamp=Sun 2018-01-28 23:58:25 CST
+Id=airace-vendor-bridge.service
+ActiveState=active
+SubState=running
+--- unit: airace-nav-stack ---
+MainPID=5999
+ExecMainStartTimestamp=Sun 2018-01-28 23:58:25 CST
+Id=airace-nav-stack.service
+ActiveState=active
+SubState=running
+--- unit: airace-web-console ---
+MainPID=6039
+ExecMainStartTimestamp=Sun 2018-01-28 23:58:25 CST
+Id=airace-web-console.service
+ActiveState=active
+SubState=running
+=== ss sport=:8720 ===
+State    Recv-Q    Send-Q        Local Address:Port        Peer Address:Port    
+LISTEN   0         128                 0.0.0.0:8720             0.0.0.0:*        users:(("python3.10",pid=6039,fd=9))
+=== /dev/shm/airace-nav2-export ===
+ls: 无法访问'/dev/shm/airace-nav2-export/': 没有那个文件或目录
+=== /dev/shm airace entries ===
+NO_AIRACE_SHM_ENTRY
+=== web-console unit text ===
+# /etc/systemd/system/airace-web-console.service
+[Unit]
+Description=Lite2 onboard HTTP control console
+After=network-online.target airace-nav-stack.service
+Wants=network-online.target
+BindsTo=airace-nav-stack.service
+PartOf=airace-nav-stack.service
+
+[Service]
+Type=simple
+User=ysc
+Group=ysc
+WorkingDirectory=/home/ysc/airace_p6_onboard/source
+Environment=HOME=/home/ysc
+Environment=AIRACE_SOURCE_ROOT=/home/ysc/airace_p6_onboard/source
+Environment=LITE2_WEB_HOST=0.0.0.0
+Environment=LITE2_WEB_PORT=8720
+Environment=LITE2_CONTROL_SOCKET=/home/ysc/.local/state/airace/onboard-control.sock
+Environment=LITE2_MODE=execute
+Environment=LITE2_REQUIRE_OBSTACLE_GUARD=0
+EnvironmentFile=-/etc/airace/nav.env
+Environment=LITE2_PYTHON=/home/ysc/airace_p6_onboard/venv/bin/python3.10
+EnvironmentFile=/etc/airace/web.env
+ExecStart=/home/ysc/airace_p6_onboard/source/deploy/lite2_autostart/run_web_console.sh
+Restart=on-failure
+RestartSec=2
+StartLimitIntervalSec=0
+KillSignal=SIGINT
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target
+=== NAV2 env refs in unit ===
+NO_NAV2_REF_IN_UNIT
+=== relay / launcher procs ===
+NO_RELAY_PROC
+=== END ===

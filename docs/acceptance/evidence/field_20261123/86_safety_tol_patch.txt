@@ -1,0 +1,36 @@
+﻿=== backup/values/events ===
+BACKUP_OK
+92eec7d817e6f57e181d4d2109aca50bb4fe2027414363527436f9b1416572cd  /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_safetytol_pre_20261123
+---before_values---
+---events_before_60min---
+0
+0
+END
+=== patch ===
+wrote: operator_timeout=3.0 tolerance=0.5 yaw_tol=25.0 (goal_snap kept)
+=== diff ===
+--- /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_safetytol_pre_20261123	2018-01-29 00:47:30.093712674 +0800
++++ /home/ysc/airace_p6_onboard/source/host_ui/config.json	2018-01-29 00:51:46.271049578 +0800
+@@ -38,7 +38,7 @@
+     "takeover_hold_s": 0.5,
+     "estop_reset_hold_s": 1.2,
+     "low_battery_percent": 20.0,
+-    "nav_operator_timeout_s": 1.5,
++    "nav_operator_timeout_s": 3.0,
+     "vendor_estop_on_estop": true,
+     "require_operator": true
+   },
+@@ -50,8 +50,8 @@
+     "enabled": true,
+     "max_speed_m_s": 1.92,
+     "max_yaw_rad_s": 1.0,
+-    "tolerance_m": 0.3,
+-    "yaw_tolerance_deg": 15.0,
++    "tolerance_m": 0.5,
++    "yaw_tolerance_deg": 25.0,
+     "lookahead_m": 0.6,
+     "adaptive_lookahead_enabled": true,
+     "adaptive_lookahead_min_m": 0.3,
+=== new hash ===
+e52aa47afbf94533ce5c66c5f2d858520e87cae5487c62071dd324dd44283239  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== END ===

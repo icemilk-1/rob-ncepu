@@ -1,0 +1,43 @@
+﻿=== build start 1517156498 ===
+cmd: make -C /home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server -j4
+make: 进入目录“/home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server”
+make: 警告：文件“Makefile”的修改时间在未来 811 秒后
+-- Using CATKIN_DEVEL_PREFIX: /home/ysc/jueying_mapping_localization_ws/devel
+-- Using CMAKE_PREFIX_PATH: /opt/ros/melodic
+-- This workspace overlays: /opt/ros/melodic
+-- Found PythonInterp: /usr/bin/python2 (found suitable version "2.7.17", minimum required is "2") 
+-- Using PYTHON_EXECUTABLE: /usr/bin/python2
+-- Using Debian Python package layout
+-- Using empy: /usr/bin/empy
+-- Using CATKIN_ENABLE_TESTING: ON
+-- Call enable_testing()
+-- Using CATKIN_TEST_RESULTS_DIR: /home/ysc/jueying_mapping_localization_ws/build/test_results
+-- Found gtest sources under '/usr/src/googletest': gtests will be built
+-- Found gmock sources under '/usr/src/googletest': gmock will be built
+-- Found PythonInterp: /usr/bin/python2 (found version "2.7.17") 
+-- Using Python nosetests: /usr/bin/nosetests-2.7
+-- catkin 0.7.26
+-- BUILD_SHARED_LIBS is on
+-- BUILD_SHARED_LIBS is on
+-- Using CATKIN_WHITELIST_PACKAGES: message_transformer_cpp_localization
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- ~~  traversing 1 packages in topological order:
+-- ~~  - message_transformer_cpp_localization
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- +++ processing catkin package: 'message_transformer_cpp_localization'
+-- ==> add_subdirectory(message_transformer_cpp_localization)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/ysc/jueying_mapping_localization_ws/build
+make[1]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[1]: *** 没有规则可制作目标“octomap/octomap_server/all”。 停止。
+make[1]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+Makefile:140: recipe for target 'all' failed
+make: *** [all] Error 2
+make: 离开目录“/home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server”
+make_rc=2
+=== binary ===
+7a7cf57bf5b1f741cd9b8dbf9c17957ed9db1c37083a487c25c8e7b342a37d2e  /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node
+-rwxrwxr-x 1 ysc ysc 179640 2018-01-29 00:44:08.054785837 +0800 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node
+=== END rc=2 1517156506 ===

@@ -1,0 +1,10 @@
+﻿MAP 423x477 res=0.050 stamp=1517157273.646 seq=568 occ_total=3397
+C0_AREA(-1.15,-5.52,r=0.5): occ=0 free=0 unk=316 n=316
+C0_AREA(r=1.0): occ=0 free=3 unk=1253 n=1256
+POSE 3.416 0.839 yaw=-0.5519
+SECTOR_CLUSTERS 4
+C0 cells=117 center=(4.49,0.31)
+C1 cells=41 center=(4.97,-0.76)
+C2 cells=15 center=(4.24,-0.62)
+DONE
+=== END ===

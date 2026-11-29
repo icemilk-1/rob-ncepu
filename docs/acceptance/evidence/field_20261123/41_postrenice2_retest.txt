@@ -1,0 +1,67 @@
+﻿=== depth hz (12 s) ===
+subscribed to [/camera/aligned_depth_to_color/image_raw]
+average rate: 24.686
+	min: 0.024s max: 0.094s std dev: 0.01694s window: 21
+average rate: 23.915
+	min: 0.021s max: 0.098s std dev: 0.01850s window: 45
+average rate: 25.236
+	min: 0.021s max: 0.098s std dev: 0.01586s window: 73
+average rate: 25.552
+	min: 0.000s max: 0.098s std dev: 0.01519s window: 99
+average rate: 25.528
+	min: 0.000s max: 0.098s std dev: 0.01570s window: 125
+average rate: 25.710
+	min: 0.000s max: 0.098s std dev: 0.01619s window: 151
+average rate: 26.085
+	min: 0.000s max: 0.098s std dev: 0.01624s window: 179
+average rate: 26.348
+	min: 0.000s max: 0.123s std dev: 0.01655s window: 208
+average rate: 26.614
+	min: 0.000s max: 0.123s std dev: 0.01608s window: 237
+average rate: 26.708
+	min: 0.000s max: 0.123s std dev: 0.01575s window: 264
+average rate: 26.160
+	min: 0.000s max: 0.140s std dev: 0.01735s window: 278
+hz_rc=124
+=== 15 loc frames ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.42877773155305476, "depth_age": 0.083, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 1 t=0s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.22982877317281236, "depth_age": 0.151, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 2 t=1s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2899870377532352, "depth_age": 0.055, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 3 t=3s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.25432035556332266, "depth_age": 0.02, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 4 t=4s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.436844736205785, "depth_age": 0.096, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 5 t=6s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.36818684315676364, "depth_age": 0.045, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 6 t=8s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3247191026866858, "depth_age": 0.055, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 7 t=9s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3001892558841064, "depth_age": 0.05, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 8 t=11s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2457291417840679, "depth_age": 0.05, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 9 t=12s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3867148462413752, "depth_age": 0.095, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 10 t=14s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.25524772485368885, "depth_age": 0.036, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 11 t=16s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5442244386649691, "depth_age": 0.083, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 12 t=17s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4020978820635719, "depth_age": 0.068, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 13 t=19s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2900954710030419, "depth_age": 0.053, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 14 t=20s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4611366912868107, "depth_age": 0.027, "depth_fresh": true, "armed": false, "out": [0.0, 0.0, "idle"], "nav": "cancelled", "basic": 1}
+--- R 15 t=22s ---
+=== load/top5 ===
+16.83 17.63 18.11 25/1099 6344
+  PID USER      NI %CPU COMMAND
+ 9288 ysc        0 95.9 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/velodyne_nodelet_manager-5.log
+ 9329 ysc       10 79.8 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+ 7465 root       0 72.1 python3 -u main.py
+  490 ysc        5 65.2 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 8864 ysc      -10 40.4 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+ 9272 ysc      -10 35.9 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/camera-realsense2_camera_manager-1.log
+17721 root       0 26.8 python3 -B /field/nav2/live_inputs.py ros2 /field/mirror
+=== END t=23s ===

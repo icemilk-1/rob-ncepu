@@ -1,0 +1,21 @@
+﻿MOVE t=1s pose=(3.42,0.85) occ_total=2204
+MOVE t=2s pose=(3.43,0.84) occ_total=2200
+MOVE t=3s pose=(3.40,0.85) occ_total=2205
+MOVE t=4s pose=(3.40,0.85) occ_total=2289
+MOVE t=5s pose=(3.40,0.85) occ_total=2327
+STOP pose=(3.40,0.85) traj_pts=6
+TRAJ_CLUSTERS=0 WALL_CLUSTERS=17
+NO_TRAJ_CLUSTER
+WALL_REF cells=274 center=(-7.08,2.24)
+T0 traj_occ=0 traj_unk=0 wall_occ=274 occ_total=2327
+TTL_LOG none
+T+5s traj_occ=0 traj_unk=0 wall_occ=274 occ_total=2232
+TTL_LOG none
+T+10s traj_occ=0 traj_unk=0 wall_occ=274 occ_total=2491
+TTL_LOG none
+T+15s traj_occ=0 traj_unk=0 wall_occ=269 occ_total=2867
+TTL_LOG none
+T+20s traj_occ=0 traj_unk=0 wall_occ=270 occ_total=3471
+TTL_LOG none
+DONE
+=== END ===

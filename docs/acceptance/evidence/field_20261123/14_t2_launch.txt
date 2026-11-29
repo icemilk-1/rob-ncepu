@@ -1,0 +1,8 @@
+﻿---launcher---
+1868 bash -c nohup sudo -S setsid bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live > /tmp/airace-nav2-field-20261123.log 2>&1 & sleep 8; echo ---launcher---; pgrep -af run_xavier_nav2_field || echo NO_LAUNCHER; echo ---docker-cli---; pgrep -af airace-nav2-field-test || echo NO_DOCKER_CLI; echo ---export---; ls -la /dev/shm/airace-nav2-export/ 2>&1; echo ---log---; head -40 /tmp/airace-nav2-field-20261123.log 2>&1
+---docker-cli---
+1868 bash -c nohup sudo -S setsid bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live > /tmp/airace-nav2-field-20261123.log 2>&1 & sleep 8; echo ---launcher---; pgrep -af run_xavier_nav2_field || echo NO_LAUNCHER; echo ---docker-cli---; pgrep -af airace-nav2-field-test || echo NO_DOCKER_CLI; echo ---export---; ls -la /dev/shm/airace-nav2-export/ 2>&1; echo ---log---; head -40 /tmp/airace-nav2-field-20261123.log 2>&1
+---export---
+ls: 无法访问'/dev/shm/airace-nav2-export/': 没有那个文件或目录
+---log---
+[sudo] ysc 的密码： 

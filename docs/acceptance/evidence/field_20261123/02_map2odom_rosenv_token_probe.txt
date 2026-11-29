@@ -1,0 +1,47 @@
+﻿=== map2odom proc ===
+ 9325   0 Sun Jan 28 23:59:00 2018 /usr/bin/python /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py __name:=map2odom_publisher __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/map2odom_publisher-9.log
+=== onboard proc ===
+6039 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+=== ros procs (rosmaster/hdl/octomap/map2odom) ===
+ 8679 /usr/bin/python /opt/ros/melodic/bin/rosmaster --core -p 11311 -w 3 __log:=/root/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/master.log
+ 9291 /opt/ros/melodic/lib/nodelet/nodelet load hdl_graph_slam/PrefilteringNodelet velodyne_nodelet_manager /velodyne_points:=/rslidar_points_self_filtered __name:=prefiltering_nodelet __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/prefiltering_nodelet-6.log
+ 9294 /opt/ros/melodic/lib/nodelet/nodelet load hdl_graph_slam/ScanMatchingOdometryNodelet velodyne_nodelet_manager __name:=scan_matching_odometry_nodelet __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/scan_matching_odometry_nodelet-7.log
+ 9303 /opt/ros/melodic/lib/nodelet/nodelet load hdl_graph_slam/HdlGraphSlamNodelet velodyne_nodelet_manager __name:=hdl_graph_slam_nodelet __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/hdl_graph_slam_nodelet-8.log
+ 9325 /usr/bin/python /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py __name:=map2odom_publisher __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/map2odom_publisher-9.log
+ 9329 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+=== bashrc ros lines ===
+119:source /opt/ros/melodic/setup.bash
+120:#source /home/ysc/elevation_map/devel/setup.bash
+121:#source ~/dispatch_ws/devel/setup.bash
+122:#source /home/ysc/ultrasound_ws/devel/setup.bash
+123:#source ~/peopleTracking-deeprobotics/devel/setup.bash
+124:#source /opt/ros/melodic/setup.bash
+125:source /home/ysc/catkin_overlay_ws/devel/setup.bash
+132:#export ROS_IP=192.168.1.103
+133:#export ROS_MASTER_URI=http://192.168.1.102:11311
+=== ws setup candidates ===
+/home/ysc/agent_a_nav2_workspace_20261122/install/setup.bash
+/home/ysc/airace_scan_real_20261117/devel/setup.bash
+/home/ysc/camera_ws/devel/setup.bash
+/home/ysc/catkin_overlay_ws/devel/setup.bash
+/home/ysc/Deeprobotics_mapping_localization_ws/devel/setup.bash
+/home/ysc/dispatch_ws/devel/setup.bash
+/home/ysc/height_map_ws/devel/setup.bash
+/home/ysc/jueying_mapping_localization_ws/devel/setup.bash
+/home/ysc/mapping_ws/devel/setup.bash
+/home/ysc/microphone-deeprobotics/devel/setup.bash
+/home/ysc/nav_ws/devel/setup.bash
+/home/ysc/peopleTracking-deeprobotics/devel/setup.bash
+/home/ysc/realsense-driver-jetson/devel/setup.bash
+/home/ysc/track_ball/devel/setup.bash
+/home/ysc/ultrasound_ws/devel/setup.bash
+NO_WS_SETUP_FOUND
+=== /etc/airace/web.env ===
+ls: 无法访问'/etc/airace/web.env': 权限不够
+WEBENV_NOT_READABLE
+=== /proc/<onboard>/environ readable? ===
+onboard_pid=6039
+PROC_ENVIRON_READABLE
+=== api no-auth probe ===
+http_code=403
+=== END ===

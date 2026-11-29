@@ -1,0 +1,161 @@
+... logging to /home/ysc/.ros/log/1c969e40-0444-11e8-bf5d-48b02d67567b/roslaunch-ysc-desktop-17017.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+[31mWARNING: disk usage in log directory [/home/ysc/.ros/log] is over 1GB.
+It's recommended that you use the 'rosclean' command.[0m
+]2;/home/ysc/airace_deployment_20261114/hardware/navigation_mapping.launch
+[1mstarted roslaunch server http://192.168.1.103:41881/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /cloud_node/angle_path: /home/ysc/jueying...
+ * /cloud_node/channel_path: /home/ysc/jueying...
+ * /cloud_node/curves_path: /home/ysc/jueying...
+ * /cloud_node/intensity_mode: 1
+ * /cloud_node/max_distance: 200
+ * /cloud_node/min_distance: 0.4
+ * /cloud_node/model: RS16
+ * /cloud_node/resolution_type: 0.5cm
+ * /hdl_graph_slam_nodelet/accum_distance_thresh: 3.0
+ * /hdl_graph_slam_nodelet/const_stddev_q: 0.1
+ * /hdl_graph_slam_nodelet/const_stddev_x: 0.5
+ * /hdl_graph_slam_nodelet/distance_thresh: 1.0
+ * /hdl_graph_slam_nodelet/enable_gps: False
+ * /hdl_graph_slam_nodelet/enable_imu_acceleration: False
+ * /hdl_graph_slam_nodelet/enable_imu_orientation: False
+ * /hdl_graph_slam_nodelet/fitness_score_thresh: 0.5
+ * /hdl_graph_slam_nodelet/fix_first_node: True
+ * /hdl_graph_slam_nodelet/fix_first_node_adaptive: True
+ * /hdl_graph_slam_nodelet/fix_first_node_stddev: 10 10 10 1 1 1
+ * /hdl_graph_slam_nodelet/floor_edge_robust_kernel: NONE
+ * /hdl_graph_slam_nodelet/floor_edge_stddev: 10.0
+ * /hdl_graph_slam_nodelet/g2o_solver_num_iterations: 20
+ * /hdl_graph_slam_nodelet/g2o_solver_type: lm_var_cholmod
+ * /hdl_graph_slam_nodelet/gps_edge_robust_kernel: NONE
+ * /hdl_graph_slam_nodelet/gps_edge_robust_kernel_size: 1.0
+ * /hdl_graph_slam_nodelet/gps_edge_stddev_xy: 20.0
+ * /hdl_graph_slam_nodelet/gps_edge_stddev_z: 5.0
+ * /hdl_graph_slam_nodelet/graph_update_interval: 1.5
+ * /hdl_graph_slam_nodelet/imu_acceleration_edge_robust_kernel: NONE
+ * /hdl_graph_slam_nodelet/imu_acceleration_edge_stddev: 1.0
+ * /hdl_graph_slam_nodelet/imu_orientation_edge_robust_kernel: NONE
+ * /hdl_graph_slam_nodelet/imu_orientation_edge_stddev: 1.0
+ * /hdl_graph_slam_nodelet/keyframe_delta_angle: 2.0
+ * /hdl_graph_slam_nodelet/keyframe_delta_trans: 1.0
+ * /hdl_graph_slam_nodelet/loop_closure_edge_robust_kernel: Huber
+ * /hdl_graph_slam_nodelet/loop_closure_edge_robust_kernel_size: 1.0
+ * /hdl_graph_slam_nodelet/map_cloud_resolution: 0.01
+ * /hdl_graph_slam_nodelet/map_cloud_update_interval: 3.0
+ * /hdl_graph_slam_nodelet/map_frame_id: map
+ * /hdl_graph_slam_nodelet/max_keyframes_per_update: 10
+ * /hdl_graph_slam_nodelet/max_stddev_q: 0.2
+ * /hdl_graph_slam_nodelet/max_stddev_x: 5.0
+ * /hdl_graph_slam_nodelet/min_edge_interval: 1.0
+ * /hdl_graph_slam_nodelet/min_stddev_q: 0.05
+ * /hdl_graph_slam_nodelet/min_stddev_x: 0.1
+ * /hdl_graph_slam_nodelet/odom_frame_id: odom
+ * /hdl_graph_slam_nodelet/odometry_edge_robust_kernel: NONE
+ * /hdl_graph_slam_nodelet/odometry_edge_robust_kernel_size: 1.0
+ * /hdl_graph_slam_nodelet/points_topic: /rslidar_points
+ * /hdl_graph_slam_nodelet/reg_correspondence_randomness: 20
+ * /hdl_graph_slam_nodelet/reg_max_correspondence_distance: 2.0
+ * /hdl_graph_slam_nodelet/reg_max_optimizer_iterations: 20
+ * /hdl_graph_slam_nodelet/reg_maximum_iterations: 64
+ * /hdl_graph_slam_nodelet/reg_nn_search_method: DIRECT7
+ * /hdl_graph_slam_nodelet/reg_num_threads: 3
+ * /hdl_graph_slam_nodelet/reg_resolution: 1
+ * /hdl_graph_slam_nodelet/reg_transformation_epsilon: 0.1
+ * /hdl_graph_slam_nodelet/reg_use_reciprocal_correspondences: False
+ * /hdl_graph_slam_nodelet/registration_method: FAST_VGICP
+ * /hdl_graph_slam_nodelet/use_const_inf_matrix: False
+ * /hdl_graph_slam_nodelet/var_gain_a: 20.0
+ * /host_ui/map_topic: /projected_map
+ * /octomap_server/frame_id: map
+ * /octomap_server/incremental_2D_projection: True
+ * /octomap_server/latch: True
+ * /octomap_server/occupancy_max_z: 1.5
+ * /octomap_server/occupancy_min_z: 0.0
+ * /octomap_server/pointcloud_max_z: 1.5
+ * /octomap_server/pointcloud_min_z: 0.15
+ * /octomap_server/resolution: 0.05
+ * /octomap_server/sensor_model/max_range: 12.0
+ * /octomap_server/sensor_model_hit: 0.7
+ * /octomap_server/sensor_model_max: 0.85
+ * /octomap_server/sensor_model_min: 0.12
+ * /octomap_server/sensor_model_miss: 0.2
+ * /prefiltering_nodelet/base_link_frame: base_link
+ * /prefiltering_nodelet/distance_far_thresh: 100.0
+ * /prefiltering_nodelet/distance_near_thresh: 0.4
+ * /prefiltering_nodelet/downsample_method: VOXELGRID
+ * /prefiltering_nodelet/downsample_resolution: 0.1
+ * /prefiltering_nodelet/outlier_removal_method: RADIUS
+ * /prefiltering_nodelet/radius_min_neighbors: 2
+ * /prefiltering_nodelet/radius_radius: 0.5
+ * /prefiltering_nodelet/statistical_mean_k: 30
+ * /prefiltering_nodelet/statistical_stddev: 1.2
+ * /prefiltering_nodelet/use_distance_filter: True
+ * /rosdistro: melodic
+ * /rosversion: 1.14.6
+ * /rslidar_node/cut_angle: 0
+ * /rslidar_node/device_ip: 192.168.1.201
+ * /rslidar_node/difop_port: 7788
+ * /rslidar_node/model: RS16
+ * /rslidar_node/msop_port: 6699
+ * /scan_matching_odometry_nodelet/downsample_method: NONE
+ * /scan_matching_odometry_nodelet/downsample_resolution: 0.1
+ * /scan_matching_odometry_nodelet/keyframe_delta_angle: 1.0
+ * /scan_matching_odometry_nodelet/keyframe_delta_time: 10000.0
+ * /scan_matching_odometry_nodelet/keyframe_delta_trans: 0.25
+ * /scan_matching_odometry_nodelet/max_acceptable_angle: 1.0
+ * /scan_matching_odometry_nodelet/max_acceptable_trans: 1.0
+ * /scan_matching_odometry_nodelet/odom_frame_id: odom
+ * /scan_matching_odometry_nodelet/points_topic: /rslidar_points
+ * /scan_matching_odometry_nodelet/reg_correspondence_randomness: 20
+ * /scan_matching_odometry_nodelet/reg_max_correspondence_distance: 2.0
+ * /scan_matching_odometry_nodelet/reg_max_optimizer_iterations: 20
+ * /scan_matching_odometry_nodelet/reg_maximum_iterations: 64
+ * /scan_matching_odometry_nodelet/reg_nn_search_method: DIRECT7
+ * /scan_matching_odometry_nodelet/reg_num_threads: 3
+ * /scan_matching_odometry_nodelet/reg_resolution: 1.0
+ * /scan_matching_odometry_nodelet/reg_transformation_epsilon: 0.1
+ * /scan_matching_odometry_nodelet/reg_use_reciprocal_correspondences: False
+ * /scan_matching_odometry_nodelet/registration_method: FAST_VGICP
+ * /scan_matching_odometry_nodelet/transform_thresholding: False
+ * /use_sim_time: False
+
+NODES
+  /
+    base_laser_tf_broadcaster (tf2_ros/static_transform_publisher)
+    cloud_node (rslidar_pointcloud/cloud_node)
+    hdl_graph_slam_nodelet (nodelet/nodelet)
+    map2odom_publisher (hdl_graph_slam/map2odom_publisher.py)
+    octomap_server (octomap_server/octomap_server_node)
+    prefiltering_nodelet (nodelet/nodelet)
+    rslidar_node (rslidar_driver/rslidar_node)
+    scan_matching_odometry_nodelet (nodelet/nodelet)
+    velodyne_nodelet_manager (nodelet/nodelet)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11311[0m
+]2;/home/ysc/airace_deployment_20261114/hardware/navigation_mapping.launch http://127.0.0.1:11311
+[1mprocess[rslidar_node-1]: started with pid [17070][0m
+[1mprocess[cloud_node-2]: started with pid [17071][0m
+[1mprocess[base_laser_tf_broadcaster-3]: started with pid [17080][0m
+[1mprocess[velodyne_nodelet_manager-4]: started with pid [17089][0m
+[1mprocess[prefiltering_nodelet-5]: started with pid [17092][0m
+[1mprocess[scan_matching_odometry_nodelet-6]: started with pid [17095][0m
+[1mprocess[hdl_graph_slam_nodelet-7]: started with pid [17100][0m
+[1mprocess[map2odom_publisher-8]: started with pid [17104][0m
+[1mprocess[octomap_server-9]: started with pid [17110][0m
+[33m[ WARN] [1517157546.844054512]: Nothing to publish, octree is empty[0m
+[0m[ INFO] [1517157546.488853737]: Initializing nodelet with 6 worker threads.[0m
+downsample: VOXELGRID 0.1
+outlier_removal: RADIUS 0.5 - 2
+downsample: NONE
+registration: FAST_VGICP
+construct solver: lm_var_cholmod
+# Using CHOLMOD poseDim -1 landMarkDim -1 blockordering 1
+done
+registration: FAST_VGICP
+the rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'

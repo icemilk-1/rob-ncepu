@@ -1,0 +1,11 @@
+﻿=== pids/nice ===
+  PID  NI COMMAND
+ 5853   0 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+ 6151   0 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/camera-realsense2_camera_manager-1.log
+ 6271   0 /usr/bin/python /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py __name:=map2odom_publisher __log:=/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/map2odom_publisher-10.log
+ 6282   0 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/octomap_server-11.log
+23667   0 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+=== stale events last 60s (before) ===
+0
+0
+END

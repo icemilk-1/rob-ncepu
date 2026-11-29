@@ -1,0 +1,201 @@
+﻿=== cmake configure whitelist=octomap_server 1517156539 ===
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-6.3/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-6.3/VTKTargets.cmake"
+but not all the files it references.
+
+CMake Warning at /opt/ros/melodic/share/catkin/cmake/catkin_package.cmake:166 (message):
+  catkin_package() DEPENDS on 'octomap' but neither 'octomap_INCLUDE_DIRS'
+  nor 'octomap_LIBRARIES' is defined.
+Call Stack (most recent call first):
+  /opt/ros/melodic/share/catkin/cmake/catkin_package.cmake:102 (_catkin_package)
+  octomap/octomap_server/CMakeLists.txt:37 (catkin_package)
+
+
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/ysc/jueying_mapping_localization_ws/build
+cmake_rc=0
+=== make octomap_server ===
+make: 进入目录“/home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server”
+make: 警告：文件“Makefile”的修改时间在未来 753 秒后
+-- Using CATKIN_DEVEL_PREFIX: /home/ysc/jueying_mapping_localization_ws/devel
+-- Using CMAKE_PREFIX_PATH: /opt/ros/melodic
+-- This workspace overlays: /opt/ros/melodic
+-- Found PythonInterp: /usr/bin/python2 (found suitable version "2.7.17", minimum required is "2") 
+-- Using PYTHON_EXECUTABLE: /usr/bin/python2
+-- Using Debian Python package layout
+-- Using empy: /usr/bin/empy
+-- Using CATKIN_ENABLE_TESTING: ON
+-- Call enable_testing()
+-- Using CATKIN_TEST_RESULTS_DIR: /home/ysc/jueying_mapping_localization_ws/build/test_results
+-- Found gtest sources under '/usr/src/googletest': gtests will be built
+-- Found gmock sources under '/usr/src/googletest': gmock will be built
+-- Found PythonInterp: /usr/bin/python2 (found version "2.7.17") 
+-- Using Python nosetests: /usr/bin/nosetests-2.7
+-- catkin 0.7.26
+-- BUILD_SHARED_LIBS is on
+-- BUILD_SHARED_LIBS is on
+-- Using CATKIN_WHITELIST_PACKAGES: octomap_server
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- ~~  traversing 1 packages in topological order:
+-- ~~  - octomap_server
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- +++ processing catkin package: 'octomap_server'
+-- ==> add_subdirectory(octomap/octomap_server)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- The imported target "vtkRenderingPythonTkWidgets" references the file
+   "/usr/lib/aarch64-linux-gnu/libvtkRenderingPythonTkWidgets.so"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-6.3/VTKTargets.cmake"
+but not all the files it references.
+
+-- The imported target "vtk" references the file
+   "/usr/bin/vtk"
+but this file does not exist.  Possible reasons include:
+* The file was deleted, renamed, or moved to another location.
+* An install or uninstall procedure did not complete successfully.
+* The installation package was faulty and contained
+   "/usr/lib/cmake/vtk-6.3/VTKTargets.cmake"
+but not all the files it references.
+
+CMake Warning at /opt/ros/melodic/share/catkin/cmake/catkin_package.cmake:166 (message):
+  catkin_package() DEPENDS on 'octomap' but neither 'octomap_INCLUDE_DIRS'
+  nor 'octomap_LIBRARIES' is defined.
+Call Stack (most recent call first):
+  /opt/ros/melodic/share/catkin/cmake/catkin_package.cmake:102 (_catkin_package)
+  octomap/octomap_server/CMakeLists.txt:37 (catkin_package)
+
+
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/ysc/jueying_mapping_localization_ws/build
+make[1]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_gencfg.dir/build.make”的修改时间在未来 99481537 秒后
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_gencfg.dir/build.make”的修改时间在未来 99481537 秒后
+[  5%] Generating dynamic reconfigure files from cfg/OctomapServer.cfg: /home/ysc/jueying_mapping_localization_ws/devel/include/octomap_server/OctomapServerConfig.h /home/ysc/jueying_mapping_localization_ws/devel/lib/python2.7/dist-packages/octomap_server/cfg/OctomapServerConfig.py
+Generating reconfiguration files for OctomapServer in octomap_server
+Wrote header file in /home/ysc/jueying_mapping_localization_ws/devel/include/octomap_server/OctomapServerConfig.h
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[  5%] Built target octomap_server_gencfg
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server.dir/flags.make”的修改时间在未来 735 秒后
+Scanning dependencies of target octomap_server
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server.dir/flags.make”的修改时间在未来 734 秒后
+[ 11%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_server.dir/src/OctomapServer.cpp.o
+[ 17%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_server.dir/src/OctomapServerMultilayer.cpp.o
+[ 23%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_server.dir/src/TrackingOctomapServer.cpp.o
+[ 29%] Linking CXX shared library /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[ 29%] Built target octomap_server
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_saver.dir/flags.make”的修改时间在未来 626 秒后
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_nodelet.dir/flags.make”的修改时间在未来 627 秒后
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_static.dir/flags.make”的修改时间在未来 627 秒后
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_multilayer.dir/flags.make”的修改时间在未来 626 秒后
+Scanning dependencies of target octomap_saver
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+Scanning dependencies of target octomap_server_static
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_saver.dir/flags.make”的修改时间在未来 626 秒后
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_static.dir/flags.make”的修改时间在未来 627 秒后
+[ 35%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_saver.dir/src/octomap_saver.cpp.o
+[ 41%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_server_static.dir/src/octomap_server_static.cpp.o
+Scanning dependencies of target octomap_server_multilayer
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_multilayer.dir/flags.make”的修改时间在未来 626 秒后
+[ 47%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_server_multilayer.dir/src/octomap_server_multilayer.cpp.o
+Scanning dependencies of target octomap_server_nodelet
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_nodelet.dir/flags.make”的修改时间在未来 627 秒后
+[ 52%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_server_nodelet.dir/src/octomap_server_nodelet.cpp.o
+[ 58%] Linking CXX executable /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_saver
+[ 64%] Linking CXX executable /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_static
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[ 64%] Built target octomap_saver
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_tracking_server_node.dir/flags.make”的修改时间在未来 612 秒后
+Scanning dependencies of target octomap_tracking_server_node
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_tracking_server_node.dir/flags.make”的修改时间在未来 612 秒后
+[ 70%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_tracking_server_node.dir/src/octomap_tracking_server_node.cpp.o
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[ 70%] Built target octomap_server_static
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_node.dir/flags.make”的修改时间在未来 610 秒后
+Scanning dependencies of target octomap_server_node
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 进入目录“/home/ysc/jueying_mapping_localization_ws/build”
+make[2]: 警告：文件“octomap/octomap_server/CMakeFiles/octomap_server_node.dir/flags.make”的修改时间在未来 610 秒后
+[ 76%] Building CXX object octomap/octomap_server/CMakeFiles/octomap_server_node.dir/src/octomap_server_node.cpp.o
+[ 82%] Linking CXX shared library /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server_nodelet.so
+[ 88%] Linking CXX executable /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_multilayer
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[ 88%] Built target octomap_server_nodelet
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[ 88%] Built target octomap_server_multilayer
+[ 94%] Linking CXX executable /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_tracking_server_node
+[100%] Linking CXX executable /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[100%] Built target octomap_tracking_server_node
+make[2]: 警告：检测到时钟错误。您的创建可能是不完整的。
+make[2]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+[100%] Built target octomap_server_node
+make[1]: 离开目录“/home/ysc/jueying_mapping_localization_ws/build”
+make: 警告：检测到时钟错误。您的创建可能是不完整的。
+make: 离开目录“/home/ysc/jueying_mapping_localization_ws/build/octomap/octomap_server”
+make_rc=0
+=== binary ===
+7717e6fec92e1ceb50fb99c353dd4adc1984c3aee83b830e7e2dbdb5ffd99eec  /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node
+-rwxrwxr-x 1 ysc ysc 179640 2018-01-29 00:26:01.782873490 +0800 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node
+=== restore original whitelist ===
+-- ~~  - message_transformer_cpp_localization
+-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-- +++ processing catkin package: 'message_transformer_cpp_localization'
+-- ==> add_subdirectory(message_transformer_cpp_localization)
+-- Using these message generators: gencpp;geneus;genlisp;gennodejs;genpy
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/ysc/jueying_mapping_localization_ws/build
+restore_rc=0
+=== END rc=0 1517156772 ===

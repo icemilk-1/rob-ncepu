@@ -1,0 +1,1245 @@
+{
+  "summary": "Independently re-audit 辅助1号 T1 read-only Xavier field check: conclusions, missed fields, runtime semantics",
+  "agentCount": 8,
+  "logs": [
+    "反驳 6 条 T1 结论 + 全字段普查 + 字段语义落地（8 个只读 agent）",
+    "[claims:2b-docker-blocked] Note: claude-haiku-5-5 (the safety classifier) was unavailable (timed out) when reviewing this subagent's work. Please carefully verify the subagent's actions and output before acting on them.",
+    "[claims:3-no-flip-in-12-frames] Note: claude-haiku-5-5 (the safety classifier) was unavailable (server error) when reviewing this subagent's work. Please carefully verify the subagent's actions and output before acting on them.",
+    "6/6 条结论完成核验，6 条被判需要修正"
+  ],
+  "result": {
+    "claims_checked": 6,
+    "disputed_count": 6,
+    "claims": [
+      {
+        "conclusion": "T1 列举的原始数字全部属实（三个 airace-* unit 本 boot 23:58:25 active、8720 LISTEN、estop=false、armed=false、output=0/idle、电量 89%），但\"安全基线 VERIFIED\"这一综合结论说过头，且漏看了若干决定语义的字段：(1) readiness.observer_only=true、arm_allowed=false、velocity_allowed=false、velocity_blocking 含 obstacle_input_error，obstacle_guard.mode=diagnostic_only/ready=false → 这是\"全部运动门关闭的安全-OFF/观察者态\"，不是\"安全就绪\"；(2) posture.action=lie、message 明确\"姿态指令已提交，等待机器人确认\"、age_s≈481.8，叠加 safety.output.zero_reason=mode_not_ready 与 execution/health.mode_confirmed=false → 机器人并未被证实处于可运动（站立）姿态，output=0 是\"模式未就绪\"而非\"待命空闲\"；(3) \"无任务\"不精确：onboard_tasks.active_task_id=1795433730314-10-8c0abdf0cbd9b8 指向一条 state=paused 的 GOTO（result=客户端断开，零速），navigation.goal_id 同值，台账 124 条中 25 条非终态（20 interrupted）；(4) 协作板 FREEZE-4 要求的桥侧三项（hash b7b29921 + lstart + execution.limits=3.0/3.0/3.0）T1 完全没核——证据里没有任何 lite2_live.py 的 sha256、也没有 bridge 侧 execution_guard 限额；status 里的 limits(3.0/3.0) 与 first_motion(3.0/3.0) 是 onboard 侧配置，build_identity=44bc8fd8 是 onboard 构建，都不是桥 hash；(5) bridge.service（root PID 7465 main.py）作为第四个服务未在\"三 unit\"中列出，其 exe 不可读→身份 BLOCKED。结论：verdict=OVERSTATED；正确做法是把\"原始可观测事实\"与\"安全就绪/验收\"拆开分级，并显式写出桥侧缺口。证据窗口边界：/api/status 仅 12 帧/~13.3 s 静止窗口、单一 boot，不能外推为稳定性或就绪。",
+        "verdict": "OVERSTATED",
+        "grade_agree": "拆分评级：①\"三个 airace-* unit 本 boot（init 23:58:12 / units 23:58:25）active + 8720 LISTEN + estop=false/armed=false/output=0/电量89%\"作为原始可观测事实 = VERIFIED，但仅限该 boot + 12 帧/~13.3 s 静止窗口；②\"安全基线\"作为安全就绪/验收口径 = 不成立（说过头），实为 observer_only 全门关闭态，应写成\"安全-OFF/观察者态 VERIFIED（不是 S0 验收）\"；③桥侧 FREEZE-4（lite2_live.py hash b7b29921 + lstart + execution.limits=3.0/3.0/3.0）= UNVERIFIED/BLOCKED（未取证）；④S0 现场安全项 = NEEDS-HW。",
+        "evidence_checked": [
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\01_safety_baseline_relay_socket.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_analysis.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt (python -I 解析 12 帧原文，未 import 任何仓库模块)",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\09_pid7465_identity_load.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\11_bridge_service_unit.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_docker_ps.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123 (Grep 全目录检索 b7b29921 / execution.limits / execution_guard / sha256 / lite2_live)"
+        ],
+        "problems": [
+          {
+            "issue": "“安全基线 VERIFIED”措辞会被读成“S0 安全项已验收/可运动已放行”，但 /api/status 的 readiness 整块 12/12 帧显示 observer_only=true、arm_allowed=false、velocity_allowed=false，且 velocity_blocking 含 obstacle_input_error——这是“全部运动门关闭、仅观察者”的安全-OFF 态，不是安全就绪。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_analysis.md",
+            "evidence_quote": "\"observer_only\": true, \"stage\": \"LOCALIZATION_READY\", \"mode\": \"execute\", \"arm_allowed\": false, \"velocity_allowed\": false, \"arm_blocking\": [\"operator_link_timeout\"], \"velocity_blocking\": [\"operator_link_timeout\", \"control_lease_missing\", \"execution_not_armed\", \"obstacle_input_error\"], \"obstacle_source\": \"input_error\", \"obstacle_guard\": { \"mode\": \"diagnostic_only\", \"source\": \"input_error\", \"ready\": false }（帧1/帧12 readiness 原文一致）",
+            "impact_on_T2_T3_T4": "T2 若据此认为安全基线“已通过”而推进运动/relay 接线属误读；实际所有运动仍被 operator_link_timeout + control_lease_missing + execution_not_armed + obstacle_input_error 四重门禁挡住。T3/T4 判据不能以“安全基线 VERIFIED”为前提。",
+            "suggested_fix": "把该行改为“安全状态可观测性 VERIFIED（全部运动门关闭/observer_only/未 armed）”，并在正文显式声明“这不是 S0 验收，不代表可运动，S0 安全项仍 NEEDS-HW”，同时列出 readiness 四重 blocking。"
+          },
+          {
+            "issue": "SUMMARY §1 只写“output=0”，漏了 posture 整块：posture.action=lie、state=ok、message 明写“姿态指令已提交，等待机器人确认”、age_s≈481.8（12 帧一致）。既未证明机器人处于可运动（站立）姿态，也未提该姿态指令 8 分钟未被确认。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+            "evidence_quote": "\"posture\":{\"state\":\"ok\",\"action\":\"lie\",\"message\":\"姿态指令已提交，等待机器人确认\",\"since\":507.9419257,\"age_s\":481.8}（像素字节 UTF-8 解码后；SAMPLE 1..12 的 posture.action 均为 lie）",
+            "impact_on_T2_T3_T4": "T2 任何真机首动前必须先站立并确认姿态；若按 T1“安全基线已 VERIFIED”直接发运动，机器人仍处 lie/待确认态。T3 的定位连续性结论也建立在静止趴姿，不能代表站立运动。",
+            "suggested_fix": "新增 posture 小节：明确 action=lie、等待固件确认、age≈481.8 s；把“首动前需执行并确认站立姿态”列为 T2 前置条件；不要把 map pose 静止误当姿态就绪。"
+          },
+          {
+            "issue": "SUMMARY 报了 output=0/idle，但漏了 zero_reason 与 mode_confirmed：safety.output.zero_reason=mode_not_ready，execution.mode_confirmed=false，health.mode_confirmed=false（bridge_ok=true）。output 为零的原因是“控制模式未就绪/未确认”，不是“待命空闲”。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_analysis.md",
+            "evidence_quote": "\"zero_reason\": \"mode_not_ready\"（safety.output，帧1/帧12）；\"armed\": false, \"mode_confirmed\": false, \"reason\": \"onboard_control_unavailable\"（execution 块，帧1/帧12）",
+            "impact_on_T2_T3_T4": "T2/T3 若把 output=0 理解为“已就绪但空闲”，会在 mode 未确认时误判可下发；真实阻滞是 mode_not_ready + mode_confirmed=false，与 posture=lie 一致。",
+            "suggested_fix": "在 §1 增加 zero_reason=mode_not_ready、mode_confirmed=false、health.bridge_ok=true，并解释“output=0 出自模式未就绪，而非空闲待发”。"
+          },
+          {
+            "issue": "obstacle 门禁状态完全未在 SUMMARY 出现：readiness.obstacle_guard.mode=diagnostic_only、ready=false、source=input_error，且 unit env 为 LITE2_REQUIRE_OBSTACLE_GUARD=0。CLAUDE.md 明确“不得把诊断模式写成碰撞保护已启用”，T1 却以“安全基线 VERIFIED”一笔带过。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\01_safety_baseline_relay_socket.txt",
+            "evidence_quote": "Environment=LITE2_REQUIRE_OBSTACLE_GUARD=0（unit 原文）；配合 03_api_status_analysis.md：\"obstacle_guard\": { \"mode\": \"diagnostic_only\", \"source\": \"input_error\", \"ready\": false }",
+            "impact_on_T2_T3_T4": "T2/T3 进入自主探索前必须先部署 obstacle_sensor_node + 实测包络标定 + 重新开启门禁；T1 的遗漏会让人误以为测距/碰撞保护在位。velocity_blocking 里的 obstacle_input_error 也不会自动消失。",
+            "suggested_fix": "在安全小节写明“障碍门禁=diagnostic_only、input_error、未启用”，并列出恢复前置（部署传感器+标定+回头开），且声明不能表述为“碰撞保护已启用”。"
+          },
+          {
+            "issue": "协作板 FREEZE-4 硬约束要求桥侧确认 hash b7b29921 + lstart + execution.limits=3.0/3.0/3.0 之前禁止任何运动，但 T1 全程未核桥侧这三项：证据内没有 lite2_live.py 的 sha256，没有 bridge 侧 execution_guard 限额，全文检索无 b7b29921；SUMMARY 唯一的 sha256 是 map2odom（0093a70c…）。status 的 limits(3.0/3.0) 与 first_motion(3.0/3.0) 是 onboard 侧配置，build_identity=44bc8fd8… 是 onboard 构建，均非桥 hash。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\09_pid7465_identity_load.txt",
+            "evidence_quote": "vendor_bridge_mainpid=5997 / 5997     1 ysc      Sun Jan 28 23:58:25 2018 python3 -u lite2_live.py bridge --onboard-control-socket /home/ysc/.local/state/airace/onboard-control.sock（仅 ps，无 sha256/limits）；全目录 grep b7b29921 / execution_guard / execution.limits 无命中",
+            "impact_on_T2_T3_T4": "这是最关键的缺口：T1“VERIFIED”若被 T2 当作运动前置已满足，会在桥未确认 hash/lstart/execution.limits=3.0/3.0/3.0 的情况下推进运动，直接违反 FREEZE-4。",
+            "suggested_fix": "补取 lite2_live.py 的 sha256（期望 b7b29921…）、其 lstart，以及桥侧 execution_guard 的 3.0/3.0/3.0 限额；在拿到前把“桥身份/限额”标 UNVERIFIED/BLOCKED，并写明“禁止任何运动直到桥侧三项确认”。"
+          },
+          {
+            "issue": "SUMMARY 称“无任务”不精确：onboard_tasks.active_task_id 已设置，且指向一条 state=paused 的 GOTO（result=客户端断开，零速），navigation.goal_id 同值；台账 124 条含 25 条非终态（20 interrupted + 1 paused）。这是本 boot 内（planned_at≈494.8 s 单调≈00:06）由曾被连接的客户端留下、断连后暂停的 GOTO，不是干净的空任务态。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+            "evidence_quote": "\"active_task_id\":\"1795433730314-10-8c0abdf0cbd9b8\"；匹配任务 {\"kind\":\"GOTO\",\"request\":{\"x\":2.009620307690045,\"y\":-2.280930651909131,...},\"state\":\"paused\",\"result\":\"客户端断开，零速\"}；navigation.goal_id=1795433730314-10-8c0abdf0cbd9b8；tasks 计数 states=Counter({'failed':43,'rejected':28,'cancelled':28,'interrupted':20,'succeeded':4,'paused':1})",
+            "impact_on_T2_T3_T4": "T2 启动 Nav2 relay / T3 发起新目标前，若不显式清掉 paused GOTO 与 stale goal_id/active_task_id，会出现任务态歧义或旧目标残留，影响“新任务从干净态开始”的判据。",
+            "suggested_fix": "把“无任务”改为“nav.active=false、nav.state=cancelled，但台账存在 paused GOTO + active_task_id/goal_id 非空、25 条非终态”，并把“运行前清零/收尾 paused 任务”列为 T2 前置。"
+          },
+          {
+            "issue": "电池阈值表述需按实际配置更正：live 的 first_motion.min_battery_percent=0.0（阶段限制已按 2026-11-22 决定删除），safety_config.low_battery_percent=20.0，health.low_battery=false。任务提示里的“≥25%”是代码默认值，不是当前生效门限；T1 只报 89% 未给 low=false 与门限，读者无法判断是否构成电池阻滞。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+            "evidence_quote": "\"first_motion\":{\"enabled\":true,\"max_forward_m_s\":3.0,\"max_yaw_rad_s\":3.0,\"max_goto_distance_m\":0.0,\"min_battery_percent\":0.0,\"max_travel_m\":0.0,\"active\":true}；health \"battery_percent\":89.0,\"low_battery\":false；safety_config \"low_battery_percent\":20.0",
+            "impact_on_T2_T3_T4": "影响较小（89% 高于任何门限，无电池阻滞），但若照抄“≥25%”会与现场实际配置（0=关闭、安全下限 20）冲突，误导 T2 的能耗/续航判断。",
+            "suggested_fix": "改为“电量 89%、low=false；first_motion.min_battery_percent=0（阶段限制已删）、safety 下限 20%，无电池阻滞”，不要引用 25% 默认值。"
+          },
+          {
+            "issue": "“三 unit”未涵盖第四个服务 bridge.service(/etc/bridge_start, root PID 7465 python3 -u main.py)，其 exe/cwd 因权限不可读。若它才是厂商 SDK 低层桥，则其二进制身份未取证，属 BLOCKED。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\11_bridge_service_unit.txt",
+            "evidence_quote": "ExecStart=/bin/bash -ic \"/etc/bridge_start\"（bridge.service unit）；配合 09_pid7465_identity_load.txt：7465 1 root 0 Sun Jan 28 23:58:30 2018 Sl python3 -u main.py，/proc/7465/exe 权限不够、sudo 需要密码",
+            "impact_on_T2_T3_T4": "T2 若需确认运动链路每个进程的身份/hash，bridge.service 这一环无法确认（BLOCKED），不能计入“已核对”。",
+            "suggested_fix": "在 §1 明确“三 unit = airace-vendor-bridge / nav-stack / web-console，另存在 bridge.service(root)”，并标注其身份 BLOCKED（需 root 读 exe/hash）。"
+          }
+        ],
+        "notes": "复核方法：Read/Grep + `python -I -` 以 stdin 读程序、仅解析本地证据文本，未 import 任何仓库业务模块、未写任何文件、未运行 pytest/coverage、未 SSH/未连 192.168.1.103、未做任何运动。说明：posture.message 在文件里是 UTF-8 字节（\\xe5\\xa7\\xbf...），此前控制台显示为乱码是代码页问题，解码即“姿态指令已提交，等待机器人确认”。证据窗口边界：/api/status 仅 12 帧、~13.3 s、单一 boot、静止态，12 帧无翻转不外推为稳定/就绪。对 T1 的肯定：三 unit 本 boot 23:58:25 active、8720 LISTEN、estop=false、armed=false、output=0、电量 89% 等原始数字均核实属实；问题在于“安全基线 VERIFIED”的语义外延与漏看了 posture/mode_not_ready/mode_confirmed/obstacle_guard/active_task_id/桥侧 FREEZE-4。若只保留“原始可观测事实”并补齐缺口，T1 的只读取证本身是合格且有用的。"
+      },
+      {
+        "conclusion": "原始观测本身准确（00:14:00 ps/socket 快照无 relay、无 /dev/shm/airace-nav2-export、08 无 AIRACE_NAV2*、03 的 12/12 帧 http_code=200 且 12 次 'connect:[Errno 2] No such file or directory'）。但由此得出\"本次开机后 Nav2/relay 从未启动\"并自评 VERIFIED 属于说过头：证据只覆盖 ps/socket 的单一时刻 00:14:00 与 ~00:16:17–00:16:31 的 12 帧窗口，仅约 2.5 分钟，而非 23:58:25 起的整个 boot；docker ps 与 journalctl 均未取得（BLOCKED），无法排除\"启动后崩溃/被清理\"。另外\"last_error 是裸 ENOENT → 不是配置路径错/无需改配置\"是逻辑跳跃：AF_UNIX connect 的 ENOENT 对\"未启动\"和\"路径写错/relay 在别处监听\"完全同形；而 relay 默认 socket 是容器内 /field/export/airace-nav2.sock，host 可见性依赖 /dev/shm/airace-nav2-export:/field/export 挂载 + 启动 cmd_vel_relay，但仓库脚本两者都没有（2047B launcher 无该挂载、shadow.launch.py 不启动 relay、*.sh 无 /field/export），且部署版 launcher 为 2429B(bak_relay_20261122) 内容不在证据中\"。正确写法应为\"观察窗口内当前未运行=VERIFIED\"，\"本 boot 是否曾启动=UNVERIFIED\"，\"socket 路径已对齐/无需改配置=UNVERIFIED\"。",
+        "grade_agree": "观察窗口内\"当前未运行\"=VERIFIED；\"本 boot 从未启动\"=UNVERIFIED（缺 docker ps/journalctl，见 BLOCKED）；\"onboard socket 路径已正确/无需改配置\"=UNVERIFIED",
+        "evidence_checked": [
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_analysis.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\01_safety_baseline_relay_socket.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\02_map2odom_rosenv_token_probe.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\04_map2odom_files_proc.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\06_context_config_releases.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\07_launcher_release_sockets.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\08_navstack_env_nav2.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_docker_ps.txt",
+          "f:\\airace_clean\\lite2_sim\\onboard\\nav2_suggestion.py",
+          "f:\\airace_clean\\lite2_sim\\nav2\\cmd_vel_relay.py",
+          "f:\\airace_clean\\lite2_sim\\nav2\\run_xavier_nav2_field.sh",
+          "f:\\airace_clean\\lite2_sim\\nav2\\run_field_replay.sh",
+          "f:\\airace_clean\\lite2_sim\\nav2\\shadow.launch.py",
+          "f:\\airace_clean\\lite2_sim\\onboard\\runtime.py",
+          "f:\\airace_clean\\host_ui\\app\\config.py",
+          "f:\\airace_clean\\docs\\design\\nav2_shadow_track.md"
+        ],
+        "problems": [
+          {
+            "issue": "以单个 ps/socket 时刻加 12 帧（约 2.5 分钟）推出'本 boot 从未启动'，越过证据窗口边界，无法排除启动后崩溃/被清理",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md",
+            "evidence_quote": "**结论**：本次开机后 Nav2 容器/relay 从未启动（socket 目录都未创建），`last_error` 是裸 ENOENT，不是超时/协议错。",
+            "impact_on_T2_T3_T4": "对 T2：启动动作本身不变，但须在报告改口径为'观察窗口内未运行'，并补一步启动前核查（docker ps/journalctl 有无先前崩溃），否则会把'窗口内没在跑'误当'从未跑过'；T3（map2odom 补丁）、T4（TF/定位验收）无影响",
+            "suggested_fix": "改写为'观察窗口（ps/socket 00:14:00 快照 + 12 帧 ~00:16:17–00:16:31）内 relay/容器未运行=VERIFIED；本 boot 是否曾启动=UNVERIFIED（缺 sudo docker ps / journalctl，见 BLOCKED）'，并显式标注窗口起止"
+          },
+          {
+            "issue": "把'裸 ENOENT 而非超时/协议错'当作'不是配置路径错'、进而'无需改配置'，逻辑不成立：AF_UNIX connect 在'未启动'与'路径写错/relay 在别处监听'下都产生 ENOENT；且 relay 默认 socket 是容器内 /field/export/airace-nav2.sock，host 可见需 /dev/shm/airace-nav2-export:/field/export 挂载 + 启动 cmd_vel_relay，而仓库脚本两者都缺，部署版 launcher(2429B) 内容不在证据中",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md",
+            "evidence_quote": "onboard 侧 socket 路径已正确指向 `/dev/shm/airace-nav2-export/airace-nav2.sock`，无需改配置",
+            "impact_on_T2_T3_T4": "对 T2 是直接风险：若部署版 run_xavier_nav2_field.sh 未挂载 /field/export 或未启动 cmd_vel_relay，则 T2 启动容器后 host 侧仍不会出现 socket，nav2.connected 永远 false，会陷入'启动了却没连上'的假故障；T3/T4 无影响",
+            "suggested_fix": "将'路径正确/无需改配置'降为 UNVERIFIED；T2 启动前读部署版 run_xavier_nav2_field.sh/run_field_replay.sh，确认含 `/dev/shm/airace-nav2-export:/field/export` 挂载且启动 cmd_vel_relay（或设 AIRACE_NAV2_EXPORT_SOCK 对齐）；启动后以 `ls -l /dev/shm/airace-nav2-export/airace-nav2.sock` 与 status nav2.connected=true 复核。代码事实：cmd_vel_relay.py:34 `DEFAULT_SOCKET = \"/field/export/airace-nav2.sock\"`；nav2_suggestion.py:129 `self._last_error = \"connect:%s\" % error`（任何 connect 失败同形）；仓库 launcher 挂载块无 /field/export、shadow.launch.py 不启 relay、*.sh 无 /field/export 命中"
+          },
+          {
+            "issue": "ps 与 unix socket 快照只记录哨兵 NO_RELAY_PROC / socket 列表，未记录实际 ps/ss 命令行与过滤方式，快照覆盖范围（全表 vs pgrep 过滤、是否漏掉短时进程）不可审计",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\01_safety_baseline_relay_socket.txt",
+            "evidence_quote": "=== relay / launcher procs ===\nNO_RELAY_PROC",
+            "impact_on_T2_T3_T4": "对 T2/T3/T4 无实质影响（不影响启动/补丁/验收动作），仅削弱'未运行'这一证据的可复核性",
+            "suggested_fix": "在同一证据段落盘实际命令（如 `ps -ef | grep -E 'cmd_vel_relay|run_xavier_nav2' | grep -v grep` 与 `ss -xl`），便于他人复现判断"
+          }
+        ],
+        "notes": "只读复核：未修改任何仓库文件、未运行 pytest/coverage/test_offline、未 SSH/未连机器人；仅 Read/Grep 本地证据与仓库代码，未用 python 执行业务模块。时钟域：全程只用采样序号/相对秒/sha256/lstart，未用 wall 时间排序。计数核对：03 原始文件 12 个 '=== SAMPLE i' 标记、12 个 'No such file or directory'、12 个 http_code=200，与 §3 相符。证据窗口边界：ps/socket 快照时刻 00:14:00（01 头 '00:14:00 up 15 min'），12 帧 API 采样约 00:16:17–00:16:31（06 top '00:16:17 up 18 min'），窗口约 2.5 分钟，远短于 23:58:25 起的整个 boot，故不能外推'从未启动'。结论：观测(S)成立，但 S→'从未启动 VERIFIED' 与 S→'路径正确' 两处推断越界，整体判 OVERSTATED。",
+        "verdict": "OVERSTATED"
+      },
+      {
+        "conclusion": "§2b 的事实内核成立：`docs/acceptance/evidence/field_20261123/03_docker_ps.txt` 是真实的 `dial unix /var/run/docker.sock: connect: permission denied`，不是\"空列表被当成无权\"；`sudo -n` 也确实返回\"需要密码\"。但整体结论说过头，三点：(1) \"ysc 不在 docker 组\"是推断而非取证——证据里没有任何 `id`/`getent group docker`/docker.sock stat，同一个 permission denied 同样可由 socket 为 root:root 0600 造成；(2) 把一次 CLI 失败直接定级为\"容器状态 BLOCKED\"过早——`systemctl show -p ActiveState,SubState docker`、`pgrep -af 'dockerd|containerd|containerd-shim'`、`/proc/*/cgroup` 反查、`/sys/fs/cgroup/*/docker`、`journalctl -u docker`、`stat /var/run/docker.sock` 等免 sudo 只读途径一条都没试，而 09 文件自己就演示过读 `/proc/<pid>/cgroup` 可行（只对一个非 docker pid 用了）；(3) 只有\"relay 未启动\"是 VERIFIED，\"容器未运行\"没有任何证据，两者不能混为一谈。正确分级应为 UNVERIFIED（取证受限）；docker CLI 子路线在无密码条件下可标 BLOCKED，但必须把失败逐条落盘后才成立。tar 那句\"未见已导入证据\"字面没有越界（它陈述的是证据缺口，不是\"未导入\"），但不可证伪且容易被读成\"未导入\"，应改为\"无法核实\"，并引用 release 目录里可读的 launcher 与 `live_nav2_exploration.log`。另外：03_docker_ps.txt 与 09/10/11 均未进 SUMMARY 的证据索引；03 分析里 12/12 帧 `map_correction_currently_fresh=false` + `pose_gate.mode=shadow` 未在 SUMMARY 单列；10 文件里 `/hdl_graph_slam/odom2pub` 35 s 无新消息而 map→odom 链 net delay 仅 ~0.05 s——这两条会实质影响 T3 的判据和补丁层面选择。",
+        "verdict": "OVERSTATED",
+        "grade_agree": "UNVERIFIED（容器运行态未取证；docker CLI 子路线在当前无密码条件下可标 BLOCKED，但免 sudo 只读途径未穷尽）；\"ysc 不在 docker 组\"应标 UNVERIFIED/待取证",
+        "evidence_checked": [
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_docker_ps.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/01_safety_baseline_relay_socket.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/02_map2odom_rosenv_token_probe.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_api_status_analysis.md（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_api_status_samples.txt（仅 Grep 检索 map_correction_currently_fresh / mode=shadow / map_correction_age_s，未逐帧通读）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/04_map2odom_files_proc.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/05_tf_hz.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/06_context_config_releases.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/07_launcher_release_sockets.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/08_navstack_env_nav2.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/09_pid7465_identity_load.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/10_tf_monitor_odom2pub.txt（全文）",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/11_bridge_service_unit.txt（全文）"
+        ],
+        "problems": [
+          {
+            "issue": "把一次 `sudo -n` 失败拔高为\"容器运行态 BLOCKED\"，且未尝试任何免 sudo 只读替代途径。证据目录内 09 号文件自己演示过可读 `/proc/<pid>/cgroup`（只对 7465 用了），说明该反查方法可用却从未用于 docker；SUMMARY §2 声称的\"ps 全表\"在 01 里也只落成 `NO_RELAY_PROC` 标记，没有保留 ps 输出，无法证明搜过 dockerd/containerd-shim。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md",
+            "evidence_quote": "- **容器镜像/容器运行态未取证 → BLOCKED**：`sudo -n docker ps` 报\"需要密码\"；`docker ps`（用户态）报 permission denied（不在 docker 组）；`/etc/airace/` 目录 700 root 不可读（但已通过 `/proc/<pid>/environ` 旁证 NAV2 环境变量不存在）",
+            "impact_on_T2_T3_T4": "T2 会把容器状态当成不可知而直接启动 relay/容器；若已有容器仍在运行，可能重复启动、抢同一个 export socket 或覆盖日志。T2 也可能为一条本可免 sudo 回答的查询占用一次现场 sudo 窗口。T3/T4 若把\"容器未运行\"当既定前提，则超出证据——目前只有\"relay 未启动\"是 VERIFIED（/dev/shm 目录不存在、nav2.connected=false 12/12、无 launcher 进程）。",
+            "suggested_fix": "降为 UNVERIFIED，并先跑/落盘：`systemctl show -p ActiveState,SubState docker`；`pgrep -af 'dockerd|containerd|containerd-shim'`；`ls -l /var/run/docker.sock`；`for p in /proc/[0-9]*; do grep -l docker \"$p/cgroup\" 2>/dev/null; done`；`ls -d /sys/fs/cgroup/*/docker 2>/dev/null`；`ss -xp | grep docker`；可读时 `journalctl -u docker -b --no-pager | tail -60`。同时保存 `ps -eo pid,ppid,user,lstart,args | grep -Ei 'docker|containerd|nav2|relay'` 的原始输出，替代只有标记的 NO_RELAY_PROC。以上逐条失败后才把 CLI 路线标 BLOCKED，并把每条错误输出写进 03_docker_ps.txt。"
+          },
+          {
+            "issue": "\"ysc 不在 docker 组\"是未经取证的推断。03_docker_ps.txt 只记录了两条命令（sudo -n docker ps、用户态 docker ps），没有任何 `id`/`groups`/`getent group docker`/socket stat；permission denied 同样能由 `/var/run/docker.sock` 为 0600 root:root 产生。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_docker_ps.txt",
+            "evidence_quote": "Got permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get http://%2Fvar%2Frun%2Fdocker.sock/v1.39/containers/json: dial unix /var/run/docker.sock: connect: permission denied",
+            "impact_on_T2_T3_T4": "T2 可能按\"把 ysc 加入 docker 组\"来处理（这是机器人侧写操作，还要重新登录甚至重启会话），而真实原因可能是 socket 所有权；错误归因会让 T2 走错修复方向，也会污染 T4 验收文档（把推断写成事实）。此外报错类型本身说明 socket 存在且 daemon 在监听，不能据此推断\"没有容器在跑\"。",
+            "suggested_fix": "补三行证据：`id -nG`、`getent group docker`、`stat -c '%A %U:%G %n' /var/run/docker.sock`。若无法补，就把句子改为\"用户态 docker CLI 被拒（未确认是不在 docker 组，还是 socket 仅 root 可读）\"，不要在 VERIFIED 级文档里写未经取证的组关系。"
+          },
+          {
+            "issue": "证据索引漏列 2b 的唯一支撑文件，以及 09/10/11 三个已存在文件。SUMMARY 的索引表从 08 直接跳到 tmp 副本，读者无法从 SUMMARY 追溯到 2b 的原始输出；10 号文件里含与 T3 直接相关的数据却完全没被正文引用或分析。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md",
+            "evidence_quote": "| `08_navstack_env_nav2.txt` | 两 unit 进程环境 NAV2 变量核查 |\n| `tmp/field_20261123/map2odom_publisher.py` | 机器人侧文件只读副本（sha256 一致） |",
+            "impact_on_T2_T3_T4": "T2/T3 按索引取证据会漏掉 03_docker_ps.txt 和 09/10/11。其中 10 的数据（odom2pub 35 s 无消息、map→odom 链 net delay ~0.05 s）直接关系到 T3\"稀疏 map→odom\"的前提是否成立；09/11 则给出 root 进程 7465 属于 bridge.service，T1 正文未提及。",
+            "suggested_fix": "索引补 `03_docker_ps.txt`、`09_pid7465_identity_load.txt`、`10_tf_monitor_odom2pub.txt`、`11_bridge_service_unit.txt`；在 §2b 与 §3/§4 相应结论处引用。若 10 尚未分析，就在 SUMMARY 里显式标\"已采集、未分析，留待 T3\"，不要让读者以为不存在。"
+          },
+          {
+            "issue": "\"未见已导入证据\"字面上没有越界（是证据缺口陈述，不是\"未导入\"断言），可以接受；但它不可证伪、容易被读成\"未导入\"，而且 release 目录里有可读的 launcher 和历史运行日志，本来就能给出镜像名/容器名与历史运行事实，T1 没有引用。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md",
+            "evidence_quote": "T2 启动容器前建议先由有 sudo 的终端确认 `docker images` 里 `nav2-arm64`/相关镜像存在（release 目录有 `nav2-arm64.tar` 274 MB，未见已导入证据）",
+            "impact_on_T2_T3_T4": "T2 可能把\"未见证据\"读成\"未导入\"，从而重复 `docker load`（多数情况下无害但浪费现场时间），或反向推断需要重建镜像。release 里的镜像标签能直接让 T2 写对 `docker images` 的过滤条件。T3/T4 无直接依赖，但会影响 T2 的启动步骤设计。",
+            "suggested_fix": "改为\"镜像是否已导入无法核实（docker CLI 被拒）；`nav2-arm64.tar` 是发布包，不等于已加载到 daemon；启动前用 `docker images` 确认\"，并引用 `releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh`（2429 B，可读）里的镜像名，以及 `live_nav2_exploration.log`（9619 B，`-rw-rw-r--`，可读）中历史容器/镜像行；同时标注这些日志只证明历史运行，不证明当前已导入。"
+          },
+          {
+            "issue": "SUMMARY §3 只写 `map_correction_valid=true` 与\"陈旧属预期\"，漏列 12/12 帧 `map_correction_currently_fresh=false` 和 `pose_gate.mode=shadow`。这两个字段改变了\"valid 无翻转\"的含义：valid 是在校正已陈旧 ~936→950 s、pose gate 处于 shadow（仅观察、不门禁）的情况下成立的。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_api_status_analysis.md",
+            "evidence_quote": "\"map_correction_currently_fresh\": false, ... \"mode\": \"shadow\"",
+            "impact_on_T2_T3_T4": "T3 若沿用\"valid 连续 10 s + exact_tf=true\"作为通过判据，会在 correction 已陈旧约 15 分钟、freshness=false、gate 为 shadow 的情况下\"通过\"——判据测不到目标问题（稀疏校正）。T4 验收也可能据此判\"已修复\"。窗口边界：这只覆盖 13.3 s 静止窗口，不覆盖运动/回环，这一点 SUMMARY 已正确声明，但没有声明 freshness/shadow。",
+            "suggested_fix": "SUMMARY §3 明确写出：`map_correction_currently_fresh=false`（12/12）、`pose_gate.mode=shadow`、`map_correction_age_s` 936→950 单调增长，并解释 valid=true 来自 `original_graph_correction_valid` 的保持而非新鲜校正。T3 判据加入 freshness/校正年龄阈值，或在 shadow 模式下说明 valid 不代表门禁在生效。"
+          },
+          {
+            "issue": "10 文件显示 25 s 内 map→odom 链可用、Net delay avg 0.011–0.054 s（max 0.11 s），而同文件 `/hdl_graph_slam/odom2pub` 35 s 全是 \"no new messages\"。这与\"map2odom 稀疏发布导致 TF 陈旧/翻转，需 10 Hz 重播补丁\"的前提没有对齐，T1 没有解释（该文件甚至未进索引）。不能据此断定补丁无用，但足以要求 T3 先核实频率再选补丁层。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/10_tf_monitor_odom2pub.txt",
+            "evidence_quote": "Net delay     avg = 0.0110676: max = 0.11103 ... no new messages",
+            "impact_on_T2_T3_T4": "T3 的 10 Hz 重播补丁可能作用在非瓶颈层：若瓶颈是 odom2pub 长时间无新校正，重播旧变换不会产生新信息；若 map2odom 已按某频率重播，补丁是重复劳动。T4 的\"TF 频率/翻转\"验收指标需据此重新定义（测发布频率还是测校正新鲜度）。",
+            "suggested_fix": "T1 在 SUMMARY 里把这组数据列出并给出解释或标\"未分析\"；T3 动手前先只读测 `rostopic hz /tf`（过滤 map→odom）与 `rostopic hz /hdl_graph_slam/odom2pub`，确认 map2odom 实际发布机制与 odom2pub 间隔，再决定补丁在 publisher 层还是校正源层。"
+          }
+        ],
+        "notes": "核查过程为纯只读：仅 Read/Grep，未运行 pytest/coverage/test_offline，未 SSH、未连接 192.168.1.103、未做任何运动或 git 写操作；未使用 python -I（03_api_status_samples.txt 仅用 Grep 计数，未逐帧通读）。对质询的三条回答：① BLOCKED 的核心事实有据——03_docker_ps.txt 是真实的 dial permission denied，不是空列表被当成无权，所以\\\"权限被拒\\\"这半句我不能反驳；② 但 BLOCKED 的定性说过早：免 sudo 途径一条未试，而 09 已证明 /proc/<pid>/cgroup 可读；③ \\\"未见已导入证据\\\"字面未越界（是证据缺口陈述），不属于\\\"未取证=未导入\\\"的断言，但措辞低信息量、易被误读，且 release 目录内有可读的 launcher 与 live_nav2_exploration.log 未利用。数字核对：07 中 nav2-arm64.tar 为 274882560 B，SUMMARY 写\\\"274 MB\\\"（十进制）无误，不构成 WRONG_NUMBER。窗口边界：2b 不涉及时间窗口；§3 的 12 帧/13.3 s 只是静止窗口，\\\"未翻转\\\"不能外推到运动或回环，SUMMARY 已就此声明，但没有声明 map_correction_currently_fresh=false 与 shadow 模式这两个限定条件。另注：SUMMARY 中\\\"/etc/airace/ 目录 700 root\\\"同样只有\\\"权限不够\\\"的报错，没有 `ls -ld` 佐证 mode/owner，属同类推断，建议一并补证或改措辞。"
+      },
+      {
+        "conclusion": "复核结论：T1 行 3 的窄口径计数属实——12 帧内所列 15 个字段相邻变化 0 次，nav2.connected=false + ENOENT 12/12，safety 离散状态 12/12 恒定。但把这个结果读成“昨晚 0.1–0.5 s 级 valid 翻转未复现/定位稳定”超出证据：12 个采样点间隔 1.18–1.35 s（≈0.74–0.85 Hz，Nyquist≈0.4 Hz），看不见亚秒翻转；窗口实际是 13.895 s（server_time 首末差，uptime 960.9→974.8 亦 13.9 s；原文“13.3 s”错误），且全程静止、无回环、无运动。其次，valid=true 的机制被写反：map_correction_age_s 936.29→950.17 s 单调增长、map_correction_currently_fresh=false 12/12、odom2pub 35 s 0 帧；valid=true 来自原版 map2odom 以 10 Hz 用 rospy.Time.now() 重播 boot+24.6 s 的缓存校正，不是“建图栈全新/校正持续可用”，也不是补丁生效。第三，“无任务”与 12/12 帧 active_task_id=1795433730314-10-8c0abdf0cbd9b8（GOTO paused）矛盾；全字段中 link.sensors.odometry.valid 帧1=false→帧2–12=true，“无翻转”只对 15 字段成立；“导航 READY”也只是 navigation.state=READY，readiness.stage=LOCALIZATION_READY 且 arm/velocity 被 operator_link_timeout 阻塞。故 T1 行 3 只能以“该 13.9 s 静止窗口、12 个采样点、15 个字段”的窄口径记 VERIFIED；稳定性/“未复现”应降为 UNVERIFIED，需 ≥10 Hz 长窗口复测。",
+        "verdict": "SCOPE_TOO_BROAD",
+        "grade_agree": "窄口径 VERIFIED（12 个离散采样点内 15 字段恒定、nav2 12/12 false、safety 离散状态恒定）；“昨晚翻转未复现/定位稳定”应为 UNVERIFIED；“无任务”应为 UNSUPPORTED；窗口应记 13.9 s 而非 13.3 s。",
+        "evidence_checked": [
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_analysis.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\01_safety_baseline_relay_socket.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\04_map2odom_files_proc.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\05_tf_hz.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\06_context_config_releases.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\07_launcher_release_sockets.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\08_navstack_env_nav2.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\09_pid7465_identity_load.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\10_tf_monitor_odom2pub.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\11_bridge_service_unit.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\13_t2_task_ledger_baseline.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\15_t2_gates_load_tasks.txt",
+          "f:\\airace_clean\\tmp\\field_20261123\\map2odom_publisher.py",
+          "f:\\airace_clean\\docs\\design\\coordination_board.md"
+        ],
+        "problems": [
+          {
+            "issue": "窗口时长“13.3 s”与自身数据不符：03_api_status_analysis.md 列出的 11 个 server_time 差求和为 13.895 s；原始样本首末 server_time 1517156082.219→1517156096.114（13.895 s）、uptime 960.9→974.8（13.9 s），且文件末行是 '=== END t=15s ==='。应写 13.9 s（客户循环约 15 s），不是 13.3 s。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_analysis.md",
+            "evidence_quote": "`1.336, 1.352, 1.268, 1.332, 1.301, 1.264, 1.234, 1.178, 1.249, 1.180, 1.201` (s)",
+            "impact_on_T2_T3_T4": "T2/T3/T4 若引用“13.3 s 窗口”，窗口被低估约 0.6 s；定性不变，但验收记录与原始时间戳不一致，复算会被打回。",
+            "suggested_fix": "把 SUMMARY 行 3、§3 标题/正文、第 100 行及 T2 含义中的 13.3 s 统一改为 13.9 s，并注明 12 个瞬时点、11 个间隔、客户采样循环 15 s；逐帧 t_s 列不要用整数标签当实际秒，改用累计 server_time。"
+          },
+          {
+            "issue": "“未复现/稳定”超出采样能力：帧间隔 1.18–1.35 s（≈0.74–0.85 Hz，Nyquist≈0.4 Hz），昨晚翻转尺度 0.1–0.5 s（2–10 Hz）。12 个瞬时点全 true 只说明这 12 个点没翻转，不能排除间隔内翻转；按独立同分布粗算，0/12 也只能排除约 >20% 时间占比的持续翻转，且窗口静止、无回环、无运动。窗口限定不等于采样限定。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md",
+            "evidence_quote": "昨晚\"map→odom 稀疏发布导致 valid 反复翻转\"在本 boot 的 12 帧窗口内**未复现**（重启后建图栈全新，`graph_activity_age_s` 极小，校正持续可用）",
+            "impact_on_T2_T3_T4": "T3：不能据此关闭翻转根因或宣称已修，应保持 OPEN；T2：relay 启动后的对比必须用 ≥10 Hz 采样；T4：运动/回环稳定性完全未覆盖。",
+            "suggested_fix": "改写为“12 个采样点（间隔 1.18–1.35 s）均为 true，未做连续观测”；T3 用 ≥10 Hz 轮询 /api/status ≥60 s，最好在 ingress 增加 valid/exact_tf 翻转计数器并输出事件时间，报告最大采样间隔。"
+          },
+          {
+            "issue": "valid=true 的机制写错：原文归因于“建图栈全新、graph_activity_age_s 极小、校正持续可用”，但原始字段 map_correction_age_s 936.29→950.17 s 单调增长、map_correction_currently_fresh=false 12/12，且 10_tf_monitor_odom2pub.txt 显示 /hdl_graph_slam/odom2pub 35 s 0 帧（34 行 no new messages）。valid=true 实际来自原版 map2odom 每 0.1 s 用 rospy.Time.now() 重播 boot+24.6 s 的缓存校正，使 cloud stamp 的 exact TF lookup 成功；它不是建图/回环新鲜，也不是补丁生效。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+            "evidence_quote": "\"map_correction_currently_fresh\":false,\"map_correction_reason\":\"original_graph_correction_valid\"",
+            "impact_on_T2_T3_T4": "T3：必须保持根因 OPEN，不能把 valid=true 当修复证据；T2：relay 启动后 valid 仍 true 不代表建图健康；T4：运动期需独立检查 map_correction 新鲜度与回环。",
+            "suggested_fix": "在 §3 判读前加一句：“valid=true = exact_cloud_stamp_tf lookup 成功；map2odom 以 10 Hz 重播最近一次（boot+24.6 s）缓存校正，map_correction_age_s 936→950 s、currently_fresh=false；因此 valid=true 不代表建图/回环新鲜，也不能作为 10 Hz 补丁生效证据”。并在 §3 引用 10_tf_monitor_odom2pub.txt。"
+          },
+          {
+            "issue": "同一 SUMMARY 内部矛盾：行 4 仍写“10 Hz 补丁未部署”，暗示 T3 有补丁待部署；但同一文件的 T1b 与本地副本代码证明原版就是 rospy.Rate(10.0) + sendTransform(..., rospy.Time.now(), ...) 的缓存重播，不存在待部署补丁（T1b 原文：“原版本来即 10 Hz 缓存重播……不存在‘待部署补丁’”）。sha256 0093a70c 只证明文件未被改动，不能推出补丁待部署。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md",
+            "evidence_quote": "sha256 `0093a70c…`（**10 Hz 补丁未部署**）",
+            "impact_on_T2_T3_T4": "T3：会重复评估/部署一个不存在的补丁任务，状态描述前后不一致；T2、T4 无直接影响。",
+            "suggested_fix": "把行 4 改为“厂商原版即 10 Hz 缓存重播；sha256 0093a70c 与本地副本一致；无待部署补丁；T3 关闭，根因 OPEN”，并删除或标注 §3 判读中的“校正持续可用”。"
+          },
+          {
+            "issue": "“无任务”不成立：/api/status 12/12 帧 onboard.active_task_id=1795433730314-10-8c0abdf0cbd9b8，对应 GOTO 任务 state=paused（result=客户端断开，零速），navigation.goal_id 同值；nav.tracking 还保留 monotonic 495.74 s 的陈旧跟踪块，controller_command=[0.3641754108632911,-0.4]、candidate.raw_navigation_suggestion 同值（safety_core_suggestion 仍 [0,0]、output=0）。正确表述是“无速度输出、无活跃运动，但存在 paused 活跃任务指针”。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+            "evidence_quote": "\"task_id\":\"1795433730314-10-8c0abdf0cbd9b8\",\"kind\":\"GOTO\",\"request\":{\"x\":2.009620307690045,\"y\":-2.280930651909131,\"command\":\"GOTO\",\"task_id\":\"1795433730314-10-8c0abdf0cbd9b8\",\"command_id\":\"1795433730314-11-dbc26b9b72c94\"},\"state\":\"paused\",\"result\":\"客户端断开，零速\"",
+            "impact_on_T2_T3_T4": "T2：后续 13/15 证据已因 active_task_id=paused 把 T2 门禁判 FAIL 并停手；T1“无任务”若被直接采用会导致误启动。T4：恢复/新目标前必须显式处理 paused 任务及陈旧 tracking 的非零 controller_command。T3 无影响。",
+            "suggested_fix": "把行 1/行 3 的“无任务”改为“无运动输出；active_task_id=1795433730314…（GOTO, paused），navigation.goal_id 同值；nav.tracking 为 495.7 s 陈旧块，controller_command 非零但被 safety_core 置零”；T2 前置门禁保留 paused→停手规则。"
+          },
+          {
+            "issue": "“无翻转”只对所列 15 字段成立，不是全状态普查：link.sensors.odometry.valid 在帧1=false、帧2–12=true（窗口内实际发生 1 次 valid 翻转）；onboard.candidate 在帧4缺失 task_id/task_state/safety_core_zero_reason/raw_navigation_suggestion 4 个键。全字段扁平化共 3768 个叶子、261 个发生变化（已确认含上述非 15 字段变化，其余多为 age/counter/pose 等时变量），但 03_api_status_analysis.md 未列出这些变化。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+            "evidence_quote": "\"frame\":\"odom\",\"source_stamp_s\":1517156081.647038,\"valid\":false",
+            "impact_on_T2_T3_T4": "T2/T3：15 字段表不能当全状态 flip census，1 Hz 也能捕捉持续性翻转；T4：运动前若宣称安全稳定，需同时要求 link.sensors（odometry/depth/lidar）全 valid。",
+            "suggested_fix": "把“无翻转”限定为“所列 15 个字段”；在分析中增加全字段变化清单（至少列出非数值型/状态型变化），单列 link.sensors.odometry.valid 帧1 翻转与帧4 candidate 缺键。"
+          },
+          {
+            "issue": "“导航 READY”省略关键限定：navigation.state=READY 只是导航子系统状态；同一帧 readiness.stage=LOCALIZATION_READY、arm_allowed=false、velocity_allowed=false、arm_blocking=[operator_link_timeout]，且 nav.state=cancelled。将其写成“导航 READY”容易被 T2/T4 读成可运动。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt",
+            "evidence_quote": "\"stage\":\"LOCALIZATION_READY\",\"mode\":\"execute\",\"arm_allowed\":false,\"velocity_allowed\":false,\"arm_blocking\":[\"operator_link_timeout\"]",
+            "impact_on_T2_T3_T4": "T4：不能把 READY 当运动就绪；T2：relay 启动不等于可运动；T3：无影响。",
+            "suggested_fix": "改为“navigation.state=READY，但 readiness.stage=LOCALIZATION_READY、arm/velocity_allowed=false、blocking=operator_link_timeout；nav.state=cancelled”。"
+          }
+        ],
+        "notes": "只读复核：未运行 pytest/coverage/test_offline，未 SSH、未连机器人、未写仓库文件；仅用 python -I 解析本地证据文本（未 import 本仓库业务模块）。复核期间 SUMMARY.md 被并发追加 T1b/T2 章节（09–15 新证据文件出现，行号不可信）；但 T1 §3 与行 3 的“13.3 s/无任务/校正持续可用”文本在再次读取时仍存在（第 100 行也仍写 13.3 s，且 13.3 在 SUMMARY 出现 5 次）。T1b 已自行更正“原版即 10 Hz 重播、无需补丁、根因 OPEN”，我的复核与 T1b 一致，问题在于 T1 表格/§3 未回填。时间排序只用了采样序号/server_time、uptime、sha256、lstart，未用 wall 时间。另：safety.counters.ticks/zero_outputs、teleop.age_s 等单调量在 12 帧中变化属预期，未计为翻转；map2odom 本地副本 sha256 复算为 0093a70cab5f5c6bf1f0e6545261bb1d2828c31d94f5fa99a7ec055a5ac19307，与证据一致。未读 02/12/14/03_docker_ps，容器层不在本次行 3 判定范围。"
+      },
+      {
+        "conclusion": "核心数字经原始证据复核全部成立：02_map2odom_rosenv_token_probe.txt 第 2 行给出“PID 9325 / NI 0 / lstart Sun Jan 28 23:59:00 2018”，04 给出 1093 B 与 sha256 0093a70cab5f5c6bf1f0e6545261bb1d2828c31d94f5fa99a7ec055a5ac19307；本地副本我用 Get-FileHash 复核为同一 sha256、同大小 1093 B；01/09 的 init 23:58:12、units 23:58:25 使 lstart 23:59:00 可判为本次 boot 之后的新进程。因此“当前进程身份 + 文件身份 + 副本一致”三项是 VERIFIED，§4 没有数字错。问题在于 T1 把推断和陈旧行动项一起装进 VERIFIED：(a)“renice -10 已随重启消失”的证据链是当前进程属性（新 PID/lstart、nice=0）加协作板上的历史记录，证据目录里没有 PID 21826/renice 的操作记录，应写成推断；(b) rosnode 的 odom2pub 订阅是单次拓扑快照，不能证明“结构未变”，也不区分补丁；(c)“10 Hz 补丁未部署”已被 T3 修订作废——原版代码本身就是 rospy.Rate(10.0)，把“未部署”写成待办会误导 T3 去打无依据补丁。另有包装缺陷：§4 只引 04，但 nice/lstart 只在 02；副本实际在 gitignored 的仓库根 tmp/（索引表头却写成证据目录），本地哈希校验未落成证据文件。结论：事实层 SUPPORTED，但自评 VERIFIED 的覆盖范围过宽，判 OVERSTATED；正确分级是窄口径 VERIFIED（仅当前进程属性与文件哈希），其余改为推断/按 T3 修订改写。",
+        "verdict": "OVERSTATED",
+        "grade_agree": "VERIFIED（仅限当前进程属性与文件哈希；“renice 已随重启消失”降为基于进程属性的推断；“10 Hz 补丁未部署”按 T3 修订作废/改写）",
+        "evidence_checked": [
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/01_safety_baseline_relay_socket.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/02_map2odom_rosenv_token_probe.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_api_status_samples.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_api_status_analysis.md",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_docker_ps.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/04_map2odom_files_proc.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/05_tf_hz.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/06_context_config_releases.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/07_launcher_release_sockets.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/08_navstack_env_nav2.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/09_pid7465_identity_load.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/10_tf_monitor_odom2pub.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/11_bridge_service_unit.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/12_sudo_docker_ps_images.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/13_sudo_identity_airace_env.txt",
+          "f:/airace_clean/docs/acceptance/evidence/field_20261123/09_t2_precheck_launcher.txt",
+          "f:/airace_clean/scripts/test_offline.py",
+          "f:/airace_clean/tmp/field_20261123/map2odom_publisher.py",
+          "f:/airace_clean/docs/design/coordination_board.md",
+          "f:/airace_clean/.gitignore"
+        ],
+        "problems": [
+          {
+            "issue": "§4 的“10 Hz 补丁未部署”及末句“T3 补丁仍未部署”把已被撤销的补丁写成待办。原版 map2odom_publisher.py 本身就是 rospy.Rate(10.0) 每拍 Time.now() 重播（本地副本第 35 行）；协作板 T3 已修订为撤销该补丁。哈希只能证明文件是原版，不能推出“有一个必要补丁尚未部署”。",
+            "evidence_file": "f:/airace_clean/tmp/field_20261123/map2odom_publisher.py",
+            "evidence_quote": "rate = rospy.Rate(10.0)",
+            "impact_on_T2_T3_T4": "T3：若照 SUMMARY 末句执行，会对厂商文件打无依据补丁，违反冻结窗口决定；T2：无直接影响；T4：无直接影响。",
+            "suggested_fix": "改写 §4 为“文件为厂商原版 0093a70c…；原版已 10 Hz 重播，原 T3 补丁已撤销”；删除/改写末句“T3 补丁仍未部署”，并交叉引用 docs/design/coordination_board.md 的 T3 修订。"
+          },
+          {
+            "issue": "副本持久性：SUMMARY 的证据索引把副本列在 docs/acceptance/evidence/field_20261123/ 表下，实际文件在仓库根 f:/airace_clean/tmp/field_20261123/（.gitignore:35 忽略 tmp/），且审查期间该目录新增 scripts/s11–s15（19:52–19:55），正被并发使用；本地 sha256 一致性只写在 SUMMARY，没有任何证据文件记录校验输出。T3 已把该副本当作原版代码的设计依据。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md",
+            "evidence_quote": "| `tmp/field_20261123/map2odom_publisher.py` | 机器人侧文件只读副本（sha256 一致） |",
+            "impact_on_T2_T3_T4": "T3：设计依据只存在于易被清理的 gitignored scratch，丢失后需再上机器人取原版；T4/审计：证据不可复现；T2：同目录并发脚本有覆盖/清理风险。",
+            "suggested_fix": "把副本复制（不是移动）到 docs/acceptance/evidence/field_20261123/files/map2odom_publisher.py，写 SHA256SUMS/校验输出并更新索引；保留 tmp 副本供现有引用。注意 evidence/ 也被 .gitignore:12 忽略，持久性靠证据归档/打包。"
+          },
+          {
+            "issue": "§4 的 lstart/nice/命令三项只在 02_map2odom_rosenv_token_probe.txt 的 ps 行里；§4 末尾却只引 04。04 只有 map2odom_pid=9325 和 rosnode info，没有 NI/STARTED。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/04_map2odom_files_proc.txt",
+            "evidence_quote": "=== map2odom process cwd/env ===\nmap2odom_pid=9325",
+            "impact_on_T2_T3_T4": "T2/T3：审计时按 §4 引用的 04 无法复核 nice=0/lstart；T2 可能重复查询或误判进程新旧；T4 无直接影响。",
+            "suggested_fix": "§4 证据改为“02（ps: PID/NI/STARTED）+ 04（stat/sha256/rosnode）+ 01/09（boot 基准）”；并把该 ps 行附到 04 或新增 04b。"
+          },
+          {
+            "issue": "“昨晚 renice -10 已随重启消失”的操作级依据不在证据目录：目录里只有当前 PID 9325 / NI 0 / lstart；PID 21826 与 renice -10 只在 docs/design/coordination_board.md 的计划记录里。结论可作为推断，但应写明“当前进程是本次 boot 新进程，nice=0，故昨晚对 21826 的 renice 不再作用于它（除非再次执行）”，而不是操作记录。",
+            "evidence_file": "f:/airace_clean/docs/design/coordination_board.md",
+            "evidence_quote": "只做了运行期 `renice -10`（PID 21826）；**明日先 `renice 0` 复原**",
+            "impact_on_T2_T3_T4": "T2：无需执行 renice 0（结论仍成立，但依据是进程属性）；T3：若需优先级必须重新执行并记录，不能假定仍为 -10；T4：无直接影响。",
+            "suggested_fix": "按上述措辞改写；同时引 02 的 ps 行与 01/09 的 boot 时间；在证据目录补一条当前 map2odom 进程的 ps 截取（并说明现有 04 无全表，不能单独证明 21826 不存在）。"
+          },
+          {
+            "issue": "rosnode 的 sub /hdl_graph_slam/odom2pub 只是单次拓扑快照，不能证明“结构未变”，也不能区分补丁是否部署（原版和任何 10 Hz 重播版都会订阅该 topic）；哈希才是唯一证据。§4 还把 /octomap_server、/self_filter_crop_box、/velodyne_nodelet_manager 列为“订阅方”——它们是 /tf 的消费者；按 10，odom2pub 的订阅者只有 /p6_onboard_ros_ingress 和 /map2odom_publisher，/velodyne_nodelet_manager 是 publisher。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/10_tf_monitor_odom2pub.txt",
+            "evidence_quote": "Publishers: \n * /velodyne_nodelet_manager (http://192.168.1.103:38603/)\n\nSubscribers: \n * /p6_onboard_ros_ingress (http://192.168.1.103:39151/)\n * /map2odom_publisher (http://192.168.1.103:37419/)",
+            "impact_on_T2_T3_T4": "T3：不要用拓扑“未变”推导补丁状态；T2：无直接影响；T4：无。",
+            "suggested_fix": "把 rosnode info 降为“当前拓扑快照（与订阅 odom2pub/发布 /tf 的原版一致，不具区分力）”；修正订阅方列表；补丁状态只用 sha256。"
+          },
+          {
+            "issue": "§2 用 mtime 把 release launcher 判为“最新”并写“今日 00:04”，这与 §5 自己的“时钟域不可靠”矛盾；跨 boot 的 mtime 不能排序。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md",
+            "evidence_quote": "2018-01-29 01:04:57（最新，含 `…bak_relay_20261122` 备份，今日 00:04 改动痕迹）",
+            "impact_on_T2_T3_T4": "T2：若按 mtime 选 launcher，可能选错发布根；T3：无直接影响；T4：无。",
+            "suggested_fix": "删去“最新/今日”的 wall 判断；改用路径 releases/ + `bak_relay_20261122` 文件名 + sha256 作为依据；保留“正式发布根待用户确认”。"
+          },
+          {
+            "issue": "§5 用“文件 mtime 晚于当前 wall 时间”推断“本 boot 期间时钟跳变”，但 01/06 的 boot 时间自洽（23:58–23:59），未来时间戳完全可以来自上一 boot 的时钟域（协作板记录上一进程 lstart 01:15:50）。§4 本身没有用 ctime 排序，结论不受影响；但这条因果解释是过度推断。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/SUMMARY.md",
+            "evidence_quote": "多个源文件/launcher 的 mtime 落在“当前时间之后”（如 map2odom ctime 00:23:19 vs 采样时 ~00:16），说明本 boot 期间系统时钟发生过跳变",
+            "impact_on_T2_T3_T4": "T2/T3：不应据 mtime 跨源排序；T4：无。",
+            "suggested_fix": "改为“时间戳来自多个时钟 epoch，跨 epoch 比较无效；只使用同一 boot 内的 lstart/uptime 相对关系”；除非给出 uptime vs wall 的跳变点证据，否则删除“本 boot 期间跳变”。"
+          },
+          {
+            "issue": "副本持久性评估：test_offline.py 只在 ROOT/tmp 下建 offline-tests-* 并用 TemporaryDirectory 清理自己的子目录，不会删 tmp/field_20261123 或其它兄弟目录；因此“测试并发删除”风险基本为零。真正的风险是 tmp 是共享 scratch（审查期间同目录新增 scripts/s11–s15），且被 gitignore。",
+            "evidence_file": "f:/airace_clean/scripts/test_offline.py",
+            "evidence_quote": "    with tempfile.TemporaryDirectory(prefix=\"offline-tests-\", dir=scratch) as temporary:",
+            "impact_on_T2_T3_T4": "T2/T3：测试不会删副本；但并发脚本/手工清理可能覆盖或删除；T3 设计依据应转档。",
+            "suggested_fix": "不要把 test_offline 列为删除风险；在 SUMMARY 增加“副本位于 gitignored scratch，建议转档”的说明；转档到证据目录（复制）。"
+          },
+          {
+            "issue": "§3 写窗口 ~13.3 s，实际 server_time 首末 1517156082.219→1517156096.114 = 13.895 s（03_api_status_analysis.md 的 11 个间隔之和也是 13.895）；窗口边界应写 13.9 s。",
+            "evidence_file": "f:/airace_clean/docs/acceptance/evidence/field_20261123/03_api_status_analysis.md",
+            "evidence_quote": "`1.336, 1.352, 1.268, 1.332, 1.301, 1.264, 1.234, 1.178, 1.249, 1.180, 1.201` (s)",
+            "impact_on_T2_T3_T4": "T3/T4：窗口结论仍只是静止样本，不是稳定性证明；数字误差会削弱边界表述。",
+            "suggested_fix": "改为“12 帧/13.9 s（server_time 1517156082.219→1517156096.114）”；保留“T3 仍需运动期连续验证”的边界。"
+          }
+        ],
+        "notes": "复核方式：只读；未运行 pytest/coverage/test_offline，未 SSH/未连机器人，未写任何文件。用 python -I 解析 03_api_status_samples.txt 的 12 帧（server_time 1517156082.219→1517156096.114，13.895 s；loc.valid/exact_tf/reason/nav2/estop/armed 等 12/12 无翻转），并用 Get-FileHash 读本地副本。补充：09-13 是 SUMMARY 之后（19:49-19:53）新增的 T1b/T2 预检文件，未进 SUMMARY 索引；10_tf_monitor_odom2pub.txt 显示 /hdl_graph_slam/odom2pub 在 35 s 内“no new messages”、tf_monitor 平均延迟约 0.05 s，正对应 T3 修订后的“CPU 饱和致 10 Hz 循环停摆”假设，建议 T3 直接读 10，而不是依赖 §4 的补丁叙述。审查期间 tmp/field_20261123/scripts/ 新增 s11-s15（19:52-19:55），证明共享工作树有并发写入，副本目录不是稳定归档。注意 evidence/（.gitignore:12）与 tmp/（.gitignore:35）都不进 git，转档只能靠证据目录/归档包保证持久性。§4 关于“renice 消失”和“副本哈希一致”的核心事实我都能承认；反驳点仅在推断措辞、T3 补丁条目的时效性、证据引用/落盘方式和两处 wall-time 排序。"
+      },
+      {
+        "conclusion": "T1 §5 对原始观测的描述基本属实（tf_echo 有 12 个输出、无 Failure、位姿近常量；/projected_map 单窗口 1.37–1.48 Hz；loadavg/nproc 读数正确），但结论整体说过头：(1) ROS1 melodic 的 tf_echo 用 ros::Time() 取最新变换并打印变换自身 stamp，结构上不会因数据陈旧抛 ExtrapolationException，所以\"无外推\"不能证明\"12 s 内 map→odom 持续新鲜\"，T3 用它作判据无效；(2) 同期 map_correction_age_s 从 936→950 s 单调增、source_stamp 恒定、currently_fresh=false 12/12、odom2pub 35 s 零帧，而 map2odom 以 10 Hz + Time.now() 重播，\"位姿稳定\"是静止+冻结校正的必然结果，不是定位健康或校正新鲜的证据；(3) \"12 s\"是 timeout 命令时长，tf_echo 数据跨度只有 10.398 s；(4) \"与 CPU 饱和一致\"是无对照的单窗口相关性假说，且漏看 /api/status 的 map_health.age_s 1.26–2.41 s（对 0.3 m GOTO 已超过整个行程）与 pose_gate.mode=shadow（valid 不校验位姿连续性）；(5) 03 与 05 是分开的采样会话、RTC 时钟域不可靠，T3 的\"tf_echo 10 s + valid 10 s + exact_tf\"组合判据没有同一窗口证据。因此 §5 不能整体判 VERIFIED，应按事实/推论拆分分级；运动/回环期结论属 NEEDS-HW。窗口边界：/api/status 12 帧、server_time 跨度 13.895 s、静止；tf_echo 12 个变换时间戳、跨度 10.398 s；/projected_map hz 约 11 s；三段不是同一窗口。",
+        "verdict": "OVERSTATED",
+        "grade_agree": "拆分如下：(a) tf_echo 命令在 12 s 内输出 12 个采样、时间戳跨度 10.398 s、无 \"Failure at/Exception thrown:\" —— VERIFIED（仅\"链路/重播存活\"事实，不是 12 s 数据窗）；(b) /projected_map 1.37–1.48 Hz（15 个间隔/约 11 s） —— VERIFIED（单窗口）；(c) \"map→odom 持续新鲜 / 无外推可作 T3 判据\" —— UNVERIFIED（tf_echo 用 ros::Time() 查最新，工具不会因陈旧抛外推；底层校正 936→950 s 未更新、currently_fresh=false、odom2pub 35 s 零帧）；(d) \"位姿稳定\" —— VERIFIED 但仅指静止+冻结校正下 compose 出的位姿近常量，不等于定位健康；(e) \"与 CPU 饱和一致\" —— UNVERIFIED（单窗口相关，无负载对照）；(f) loadavg 9.08/9.70/7.20、nproc=6 —— VERIFIED，但\"T2 加压后仍可用\"未取证（T2 后未采 /projected_map hz 与 map_health.age_s）；(g) 运动/回环期稳定 —— NEEDS-HW。",
+        "evidence_checked": [
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\SUMMARY.md（复核时 SHA256 AFF52918DC01C1B926669A099FBE5F04F99C9CF7F6C3E3FFD2C16D188CDAC56E；§5 原文未变，含后追加的 T1b/T2 段）",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\05_tf_hz.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt（用 python -I 解析 12 帧 JSON）",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_analysis.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\06_context_config_releases.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\09_pid7465_identity_load.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\10_tf_monitor_odom2pub.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\15_t2_gates_load_tasks.txt",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\18_postlaunch_status_analysis.md",
+          "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\04_map2odom_files_proc.txt",
+          "f:\\airace_clean\\tmp\\field_20261123\\map2odom_publisher.py",
+          "f:\\airace_clean\\lite2_sim\\hardware\\onboard_ros_ingress.py（localization/correction_health/pose_gate，约 500–650 行）",
+          "f:\\airace_clean\\lite2_sim\\onboard\\transport.py（map_health 与 valid 逻辑，约 240–290 行）",
+          "f:\\airace_clean\\lite2_sim\\onboard\\readiness.py（map_invalid 影响，约 45–85 行）",
+          "f:\\airace_clean\\lite2_sim\\hardware\\navigation_mapping.launch",
+          "f:\\airace_clean\\lite2_sim\\nav2\\live_inputs.py（map stamp 改写，约 90–110 行）",
+          "f:\\airace_clean\\host_ui\\app\\transports\\ssh_ros.py（map_age 计算，约 1180–1190 行）",
+          "f:\\airace_clean\\docs\\design\\coordination_board.md",
+          "上游 ros/geometry melodic-devel tf/src/tf_echo.cpp（WebFetch 核对，2026-11-23）"
+        ],
+        "problems": [
+          {
+            "issue": "tf_echo 判据语义被高估：ROS1 melodic 的 tf_echo 调 lookupTransform(source, target, ros::Time(), ...)（零时刻=最新可用），并打印变换自身 stamp_；它从不按当前时刻查询，所以只要链存在就不会因数据陈旧抛 ExtrapolationException（失败时输出 'Failure at ... / Exception thrown:'）。'无 ExtrapolationException' 不能推出 '12 s 内 map→odom 持续新鲜'；T3 的 'tf_echo 当前时间连续 10 s 不 extrapolate' 用该工具不可验证。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\05_tf_hz.txt；上游源码 ros/geometry melodic-devel tf/src/tf_echo.cpp（2026-11-23 联网核对）",
+            "evidence_quote": "本地：`At time 1517156125.346` … `At time 1517156135.744` … `tf_echo_rc=124`；上游：`echoListener.tf.lookupTransform(source_frameid, target_frameid, ros::Time(), echo_transform);` / `std::cout << \"At time \" << echo_transform.stamp_.toSec() << std::endl;` / `std::cout << \"Failure at \"<< ros::Time::now() << std::endl;`",
+            "impact_on_T2_T3_T4": "T3：'连续 10 s 不外推'不是新鲜度判据，按现判据会给出假阳性；必须改用 tf_monitor/显式 now() 查询。T4：发目标前的'定位新鲜'不能以 tf_echo 输出为依据。",
+            "suggested_fix": "tf_echo 降级为链路/重播存活烟雾测试；T3 判据改为 tf_monitor map odom 的 avg 与 max delay（明确定义阈值），或脚本按 rospy.Time.now() 每 0.2 s lookup map→base_link 并记录 now−stamp 连续 ≥10 s；同时记录 /api/status 的 localization.age_s、exact_tf、map_correction_age_s/source_stamp。"
+          },
+          {
+            "issue": "tf_echo 的连续输出是 10 Hz 缓存重播，不是校正新鲜：map2odom 原版每拍用 rospy.Time.now() 重发最后一次 odom2pub 校正（Rate(10.0)），所以 TF 时间戳永远前进；同期 map_correction_age_s 从 936.288 s 单调增到 950.172 s、source_stamp 恒为 1517155145.927633、currently_fresh=false 12/12，odom2pub 35 s 零帧。'位姿稳定'与'校正已约 15.6 分钟未更新'可以同时成立；§3 的 pose 与 tf_echo 同源（ingress 也 lookup map→base_link），'与 §3 一致'不是独立互证。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt、03_api_status_analysis.md、10_tf_monitor_odom2pub.txt、f:\\airace_clean\\tmp\\field_20261123\\map2odom_publisher.py",
+            "evidence_quote": "`\"map_correction_age_s\":936.2880797395136` … `\"map_correction_currently_fresh\":false` … `\"map_correction_source_stamp_s\":1517155145.927633`；`no new messages`（×34）＋`hz_rc=124`；`rate = rospy.Rate(10.0)` / `self.broadcaster.sendTransform(pos, quat, rospy.Time.now(), odom_frame_id, map_frame_id)`",
+            "impact_on_T2_T3_T4": "T3/T4：静止窗口无法预测运动期新 odom2pub 到达时 map→odom 的跳变；T4 发目标前的 map_correction 基线必须是 source_stamp+age，不是 'tf_echo 稳定'。T2 加压后若校正源仍零帧，不能据此说定位已修复。",
+            "suggested_fix": "§5 改写为 'TF 链存活、10 Hz 重播最后一帧校正；底层校正 936→950 s 未更新且窗口内无新 odom2pub'。T3/T4 证据包加入发目标前与运动中每帧 map_correction_age_s、map_correction_source_stamp_s、currently_fresh、pose_gate step_m；source_stamp 变化时记录位姿跳变。"
+          },
+          {
+            "issue": "地图频率数值属实，但漏看 /api/status 自身的端到端地图龄：map_health.age_s 12 帧为 1.257–2.405 s（均值≈1.73 s），mapping.map_age_s 相同；这比 /projected_map 的 0.677–0.802 s 发布间隔大 1.5–3 倍。'与 CPU 饱和一致'只是无负载对照的单窗口相关性。T4 在 0.3 m/s 下 1.73 s≈0.52 m 底图龄，已超过 0.3 m 的单次 GOTO；full_reproject_interval_s=5.0 又使被清格残影最长可留约 5 s（≈1.5 m）。此外 live_inputs.py 把 map.header.stamp 改写成最新 TF 时间戳，Nav2 消费端无法用消息 stamp 判陈旧，必须在 ROS1 侧量。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt、05_tf_hz.txt；f:\\airace_clean\\lite2_sim\\hardware\\navigation_mapping.launch；f:\\airace_clean\\lite2_sim\\nav2\\live_inputs.py",
+            "evidence_quote": "`\"map_health\":{\"valid\":true,\"age_s\":2.1698326523418245,\"source_stamp\":1517156080.04476,\"reason\":\"\"}`；`\"mapping\":{\"map_saved\":null,\"mode\":\"system_managed\",\"map_loaded\":true,\"map_age_s\":2.1698326523418245,\"auto_state\":\"updating\"}`；`average rate: 1.381`；`<param name=\"full_reproject_interval_s\" value=\"5.0\" />`；`message.header.stamp = state[\"last_tf_stamp\"]`",
+            "impact_on_T2_T3_T4": "T4：底图陈旧度可能大于整个 0.3 m 行程（新增障碍最坏约 0.8 s/0.24 m；被清格残影最长约 5 s/1.5 m；且消费端 stamp 被改写为新鲜）。T2：启动容器后没有复采 /projected_map hz 或 map_health.age_s（18 号 60 帧只有 localization 字段），加压后的地图龄完全未测。",
+            "suggested_fix": "§5 补一行端到端地图龄 1.26–2.41 s。T2/T4 同窗口记录 /projected_map hz、/api/status map_health.age_s、ROS1 侧 map 文件 mtime 差；不要用 Nav2 镜像后的 header.stamp 判陈旧。若运动期 map_age>1 s 或 hz<1 Hz，作为 T4 前置失败。"
+          },
+          {
+            "issue": "T3 的组合判据没有同一窗口证据：03 号是独立的 12×1 Hz REST 采样（server_time 1517156082.219–1517156096.114），05 号是另一条 tf_echo/hz 命令；两段是分开的命令会话，且 SUMMARY §5 自己说明 RTC 时钟域紊乱、壁钟不可跨源排序，因此不能把它们拼成一个共同 10 s 窗口。现有证据中没有任何一处在同一窗口同时记录 tf_echo/tf_monitor + localization.valid + exact_tf。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt、05_tf_hz.txt、SUMMARY.md（§5 时钟域备注）",
+            "evidence_quote": "`=== sampling /api/status 12 x ~1 Hz ===`；`\"server_time\":1517156082.219`；`=== tf_echo map base_link (timeout 12) ===`；`At time 1517156125.346`；SUMMARY：`只采用 sha256、lstart 与 boot 时间的相对关系做时序判断`",
+            "impact_on_T2_T3_T4": "T3：§3 行 53 要求 'tf_echo 连续 10 s + valid 连续 10 s + exact_tf=true 组合验证'，现有分开采样的证据不能满足；必须重采同一窗口。",
+            "suggested_fix": "T2/T3 复采时把 tf_monitor、/api/status 1 Hz、/projected_map hz 放进同一 30–60 s 窗口，记录相对秒与各源起止；报告分别写窗口边界，不跨源拼接。"
+          },
+          {
+            "issue": "漏看 pose_gate.mode=shadow：ingress 只有在 AIRACE_POSE_GATE=arm 时才把越界结果转成 localization.valid=false；本部署 mode=shadow，因此 valid=true 只表示按 cloud stamp 的 TF lookup 成功（且 map_correction_valid 为真），不表示位姿连续性通过。T3 的 '运动期 valid 无 0.1–0.5 s 级翻转' 与 T4 的 '单拍跳变>0.3 m/15°' 在 shadow 模式下不会自动触发停车或置 invalid。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\03_api_status_samples.txt（`\"accepted\":true,\"mode\":\"shadow\"`）、f:\\airace_clean\\lite2_sim\\hardware\\onboard_ros_ingress.py",
+            "evidence_quote": "`\"accepted\":true,\"mode\":\"shadow\"`；`gate_mode = os.environ.get('AIRACE_POSE_GATE', 'shadow').strip().lower()`；`if (getattr(self, 'pose_gate_mode', 'off') == 'arm'` … `payload.update(valid=False,`",
+            "impact_on_T2_T3_T4": "T3/T4：'valid 无翻转'不能作为运动安全判据；必须检查 pose_gate.accepted/reason/step_m/offset_m，并明确当前只是告警。若要自动停车需另行授权切 arm（属配置/安全变更，本复核不执行）。",
+            "suggested_fix": "T3/T4 证据表加入 pose_gate.mode、accepted、reason、step_m、offset_m；中止判据注明 shadow=仅告警，依赖操作员目视+物理急停；是否切 AIRACE_POSE_GATE=arm 由用户单独决定并重采。"
+          },
+          {
+            "issue": "CPU 饱和数据属实（loadavg 9.08/9.70/7.20、nproc=6、%Cpu 71.0 us/13.3 id），但 T1 只把它写成 '背景风险'，没有把 T2 加压后的量化复采定为取证项；现有 T2 证据也没有 /projected_map hz 或 map_health.age_s（18 号 60 帧只有 localization 字段），容器在 ~15 s 后因探针模式退出，启动瞬间的 valid=false 只在 SUMMARY 叙述、detail 未赶上采样。另外 T1b 的 '平均延迟 0.070–0.074 s ≤0.1 s 健康基线；最大 0.128–0.145 s' 与 10 号原文不符：broadcaster Max Delay 最大 0.166459 s、链路 Net delay max 0.112653 s；只报平均值会漏掉 >0.1 s 的尖峰，且 '≤0.1 s' 未定义 avg 还是 max。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\06_context_config_releases.txt、15_t2_gates_load_tasks.txt、18_postlaunch_status_analysis.md、10_tf_monitor_odom2pub.txt、SUMMARY.md（T1b 行）",
+            "evidence_quote": "`6` / `9.08 9.70 7.20 24/864 24256` / `%Cpu(s): 71.0 us, 10.4 sy,  0.3 ni, 13.3 id`；`采样期间容器已自行退出`；`loc_valid=true 帧数=60 / 60`；`Node: unknown_publisher 30.1137 Hz, Average Delay: 0.0778325 Max Delay: 0.166459`；`Net delay     avg = 0.0536177: max = 0.112653`",
+            "impact_on_T2_T3_T4": "T2：加压后地图/定位/延迟的取证缺口仍在，且启动瞬间的翻转未落原始帧；T3：'≤0.1 s' 的 avg/max 未定且 max 已超；T4：HOLD 合理，静止 12 s 的观测不能作为运动前提。",
+            "suggested_fix": "T2 验收表加入启动前后同窗口：loadavg/nproc、/projected_map hz、map_health.age_s、tf_monitor avg+max delay、map_correction source_stamp/age、localization 翻转计数；valid=false 的原始帧按 ≥2 Hz 或事件日志落盘。T3 阈值改为 'avg≤0.1 s 且 max≤0.15 s' 或按实测重定；T1b 最大延迟改为 0.166 s。"
+          },
+          {
+            "issue": "数字口径：'12 s 连续'是 timeout 命令时长；tf_echo 输出的变换时间戳仅 1517156125.346→1517156135.744 = 10.398 s，共 12 个采样/11 个间隔（首个 0.399 s，其余约 1.0 s，含一个 1.100 s）。T3 的 '连续 10 s' 只富余 0.398 s，且前约 0.6 s 在等待首个变换。",
+            "evidence_file": "f:\\airace_clean\\docs\\acceptance\\evidence\\field_20261123\\05_tf_hz.txt",
+            "evidence_quote": "`=== tf_echo map base_link (timeout 12) ===`；`At time 1517156125.346`；`At time 1517156135.744`；`tf_echo_rc=124`",
+            "impact_on_T2_T3_T4": "T3：10 s 判据余量被夸大；报告应写 10.398 s 数据跨度而不是 12 s。",
+            "suggested_fix": "改为 '命令超时 12 s；输出时间戳跨度 10.398 s（12 采样，首间隔 0.399 s）'；T3 采样至少 20 s 留余量。"
+          }
+        ],
+        "notes": "复核为只读：未改任何仓库文件、未跑 pytest/coverage/test_offline、未 SSH/未连接机器人；只做本地 Read/Grep、python -I 解析证据、以及上游 tf_echo 源码核对。SUMMARY.md 在我复核期间被并发更新（会话开始时读到的是无 T1b/T2 的 101 行版本，现为含追加段的版本；§5 与表格第 5 行原文未变），T1b/T2 段仅作下游影响使用。窗口边界：/api/status 为 12 帧、server_time 跨度 13.895 s，全静止；tf_echo 为 12 个变换时间戳、跨度 10.398 s；/projected_map hz 约 11 s；三段不是同一窗口；12 帧/10.4 s 内无翻转不等于运动或回环时稳定。T2 的\"启动加压瞬间 valid=false\"目前只有 SUMMARY 叙述，18 号 60 帧全 valid=true 且容器已退出，原始翻转帧未落盘，不能算 VERIFIED。T1b 的窄结论（map2odom 重播循环存活、odom2pub 静止零帧）有 tf_monitor/时间戳推进支持；本复核反对的是 §5 把\"无外推\"当作新鲜度判据以及\"与 CPU 饱和一致\"的因果措辞。"
+      }
+    ],
+    "sweeps": [
+      {
+        "lens": "全字段普查（反驳者视角）：12 帧 /api/status 全叶子枚举 + 逐字段跨帧取值 + 与 SUMMARY/03_api_status_analysis 的讨论覆盖比对（只读，无 pytest/SSH/运动；用 python -I 一次性解析，未 import 业务模块）",
+        "changed_fields": [
+          "server_time = 1517156082.219 → 1517156083.555 → … → 1517156096.114（跨度 13.895 s）",
+          "uptime_s = 960.9 → 962.2 → … → 974.8（Δ13.9 s）",
+          "counters.frames = 29640,29679,29724,29767,29808,29852,29890,29924,29961,29996,30033,30066",
+          "counters.frame_hz = 26.0,29.3,31.5,33.9,31.5,32.8,32.8,27.3,29.5,29.8,30.3,29.0",
+          "counters.control_hz = 17.4,15.8,14.1,14.3,16.3,16.8,17.6,17.7,18.1,18.8,19.4,18.5",
+          "counters.broadcast_hz = 7.8,7.5,7.1,6.6,6.4,6.2,6.1,6.3,6.5,6.6,7.0,7.2",
+          "safety.counters.ticks = 19274,19294,19313,19333,19356,19377,19400,19421,19443,19465,19488,19509",
+          "safety.counters.zero_outputs = 18549,18569,18588,18608,18631,18652,18675,18696,18718,18740,18763,18784",
+          "safety.teleop.age_s = 484.679 → 486.014 → 487.335 → … → 498.564（Δ13.885 s）",
+          "operator.lease_age_s = 173.62 → 174.96 → … → 187.52（Δ13.90 s）",
+          "localization.age_s = 0.568,0.306,0.341,0.224,0.259,0.253,0.213,0.158,0.235,0.274,0.264,0.153",
+          "localization.map_correction_age_s = 936.288 → 937.622 → … → 950.172（Δ13.884 s，单调增）",
+          "localization.x/y/yaw_deg = x -0.2932…-0.2890, y -0.0260…-0.0199, yaw -1.994…-1.964°（微动，非真静止到小数级）",
+          "pose.x/y/yaw = 与 localization.x/y/yaw_deg 同源同值（12 帧同范围微动）",
+          "execution.depth_age_s = 0.078,0.181,0.080,0.043,0.061,0.077,0.069,0.050,0.072,0.050,0.104,0.054（depth_fresh 恒 true）",
+          "health.control_session.heartbeat_sent = 4813 → 4819 → … → 4882；last_heartbeat = 989.685 → … → 1003.523",
+          "map_health.age_s = 2.170,2.405,1.540,1.926,1.257,1.853,1.614,1.455,1.836,1.670,1.264,1.757",
+          "frame.age_s = 0.072,0.043,0.055,0.023,0.046,0.034,0.101,0.040,0.026,0.086,0.040,0.050",
+          "frame.rpy_deg[0..2] = roll 0.376…0.415, pitch -0.690…-0.608, yaw_deg -1.717…-1.685（微动）",
+          "localization.pose_gate.map_odom.{dt_s,step_m,sample_stamp_s,baseline_stamp_s} 变化；would_accept=true/accepted=true/state=tracking/reason=within_bounds/streak=0/offset_m=0.0 恒定",
+          "localization.pose_gate.pose_step.{dt_s,offset_m,step_m,sample_stamp_s,baseline_stamp_s} 变化；would_accept/accepted/state/reason 恒定",
+          "onboard.candidate.{task_id,task_state,safety_core_zero_reason,raw_navigation_suggestion} 仅第 4 帧整体缺失（其余 11 帧恒定）——这是唯一的结构性缺键",
+          "link.ingress.queue_replacements.state = 8943→…→9044；.sensors = 483→493；.execution = 217→224",
+          "link.ingress.candidates = 18792→…→19039；clouds = 9398→9549；matched_clouds = 9217→9370",
+          "link.candidate.{created_monotonic_s,valid_until_monotonic_s,sequence} 变化；link.execution.state.{rpy_deg,angular,velocity_*,received} 变化（姿态/时间）",
+          "link.ingress.last_localization.{x,y,yaw_deg,map_pose_*,odom_pose_*,pose_gate.*} 与 localization.* 对应字段同步微动/推进",
+          "onboard.control_samples[].{compute_s,interval_s,monotonic_s} 变化（滚动 10 条）；link.ingress.recent_timing_samples[].{lidar_to_pose_s,tf_lookup_s,source_stamp_s} 变化",
+          "小计：261 个叶子（170 组）帧间变化，其中 174 个为时钟/年龄/计数器类，87 个为姿态/四元数/rpy 微动与第 4 帧 candidate 缺键；3507 个叶子（617 组）12/12 恒定"
+        ],
+        "unexamined_fields": [
+          {
+            "path": "localization.map_correction_currently_fresh / map_correction_current_max_age_s",
+            "value_12_frames": "currently_fresh=false 12/12；current_max_age_s=8.0 12/12；map_correction_age_s 936.288→950.172",
+            "why_it_matters": "校正 valid=true 但'不新鲜'，age 是阈值的约 117 倍。SUMMARY §3 写'校正持续可用'，与此字段直接矛盾；该字段只在第1/12帧原始块出现，全文无一处解读。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "localization.pose_gate.correction.*（sample_stamp_s / reason / dt_s / offset_m / step_m / samples）",
+            "value_12_frames": "sample_stamp_s=1517155145.927633 冻结 12/12；reason=violation_reason='baseline_established'；dt_s/offset_m/step_m=null；streak=0；correction_stats.samples=1,resets=1,last_reset_reason='initial'",
+            "why_it_matters": "correction 层只有 1 个 baseline 样本、本窗口从未评估新校正。SUMMARY'pose_gate 三层均 tracking/within_bounds'对 correction 层不成立；'无翻转'是零输入结果，不是稳健性证据。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.velocity_blocking[]",
+            "value_12_frames": "12/12 = [operator_link_timeout, control_lease_missing, execution_not_armed, obstacle_input_error]（顺序恒定）",
+            "why_it_matters": "T1 仅在第1/12帧原块打印，正文未解读；obstacle_input_error 与操作端/租约/未 arm 并列为非零速度阻塞之一，是 T4 的关键。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.blocking.velocity",
+            "value_12_frames": "12/12 = 'operator_link_timeout'",
+            "why_it_matters": "readiness.py:93 只取 velocity_blocking[0]，把 obstacle_input_error 藏在数组里；只读这个单值会误判'唯一阻塞=操作端超时'。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.arm_blocking[] / readiness.arm_allowed",
+            "value_12_frames": "arm_blocking 12/12=['operator_link_timeout']；arm_allowed=false 12/12（障碍不在 arm 阻塞内）",
+            "why_it_matters": "readiness.py 明确障碍只影响非零速度诊断、不阻塞 arm/posture；即无障碍源也能 arm，不能把 obstacle 当作 arm 前置。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.obstacle_guard.mode / .source / .ready",
+            "value_12_frames": "{mode:'diagnostic_only', source:'input_error', ready:false} 12/12",
+            "why_it_matters": "diagnostic_only 正是 LITE2_REQUIRE_OBSTACLE_GUARD=0 的直接结果（__main__.py:196-197）；ready=false 说明门禁从未就绪。原文只在原块出现、未讨论。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.obstacle_source / readiness.obstacle_affects",
+            "value_12_frames": "obstacle_source='input_error' 12/12；obstacle_affects='nonzero_velocity_only' 12/12",
+            "why_it_matters": "底层 input_error 实为 'no_observation'（无观测/无源），字段名易被读成传感器故障；affects 限定只挡非零速度，零速不评估。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.velocity_allowed / readiness.observer_only / readiness.mode / readiness.stage",
+            "value_12_frames": "velocity_allowed=false 12/12；arm_allowed=false 12/12；observer_only=true 12/12；mode='execute' 12/12；stage='LOCALIZATION_READY' 12/12",
+            "why_it_matters": "readiness.py 文档明说本模块不授权运动；stage=LOCALIZATION_READY 由 arm_allowed=false(operator_link_timeout) 触发（readiness.py:77-78），不是定位未就绪（localization.valid=true）。把它当'定位阶段'会误读。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "link.execution.obstacle_guard",
+            "value_12_frames": "{calibrated:false, input_error:'no_observation', mode:'diagnostic_only', reason:'not_evaluated', source_missing:true, velocity_guard_ready:false} 12/12",
+            "why_it_matters": "这是 readiness.obstacle_* 的底层真值，藏在 link.execution 内；T1 完全没提。calibrated=false + source_missing=true 才是障碍链根因。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "link.ingress.preflight.state",
+            "value_12_frames": "'timeout' 12/12（timeout_s=15.0，started_monotonic_s=46.727）",
+            "why_it_matters": "预检整体超时；同时 depth/lidar/map topic 均 ok，只有 obstacle publisher_missing，指向障碍源缺失是预检不通过主因。T1 未提。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "link.ingress.preflight.topics.obstacle",
+            "value_12_frames": "{state:'publisher_missing', topic:'/airace/obstacles', observed:true, sample.source_missing:true, sample.velocity_guard_ready:false, sample.mode:'diagnostic_only', sample.reason:'not_evaluated'} 12/12",
+            "why_it_matters": "/airace/obstacles 无发布者，是 obstacle_input_error=no_observation 的直接来源；observed=true 只表示预检看到 topic 名，不等于有数据。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "topics.obstacles",
+            "value_12_frames": "true 12/12（topics.map/odom/tf 也均 true）",
+            "why_it_matters": "顶层 topics.obstacles=true 是能力/配置标志，不是有障碍数据的证据；与 preflight publisher_missing 并列会误导 T4。T1 未提该块。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "onboard.last_stop.sdk_stop_confirmed",
+            "value_12_frames": "false 12/12；acknowledgement_scope='local_bridge', bridge_stop_accepted=true, candidate_zero=true, stop_id='7d9762272e9cf5261c00f435', issued_monotonic_s=506.180, reason='趴下前自动解除使能'",
+            "why_it_matters": "最后一次 stop 只在本地桥确认，厂商 SDK 零速未确认（与 memory 的 sdk_stop_confirmed OPEN 一致）。T1 未提。",
+            "affects_motion": "operator_state",
+            "severity": "major"
+          },
+          {
+            "path": "link.execution.stop_feedback",
+            "value_12_frames": "{status:'feedback_insufficient', zero_sent_monotonic_s:506.176, vendor_zero_confirmed_monotonic_s:null, stop_id:'7d9762272e9cf5261c00f435'} 12/12",
+            "why_it_matters": "独立佐证厂商零速反馈不足，停机确认链未闭合；停的是本地桥而不是厂商确认。",
+            "affects_motion": "operator_state",
+            "severity": "major"
+          },
+          {
+            "path": "onboard.stage_observer",
+            "value_12_frames": "{stage_id:'S0', state:'waiting_for_observation', stage_passed:false, motion_gate_validated:false, completion_evidence:'pending_field_evaluator', observer_only:true, attempts:0, source:'navigation_core.race_stages.RaceStageManager'} 12/12",
+            "why_it_matters": "即 CLAUDE.md 的 S0 现场验收门；明确未通过、运动门未验证，但 T1 未提。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "nav.tracking.phase / controller_command / timestamp_monotonic_s",
+            "value_12_frames": "phase='following', controller_command=-0.4, goal_distance_m=3.158, timestamp_monotonic_s=495.744（较采样 ~989.8 陈旧约 494 s）, velocity_feedback_m_s=-0.0035 12/12",
+            "why_it_matters": "nav.state=cancelled 与 tracking.phase=following 并存；tracking 是陈旧快照。只读 nav.state 会漏掉仍存在的旧路径与 -0.4 控制指令。",
+            "affects_motion": "operator_state",
+            "severity": "major"
+          },
+          {
+            "path": "frame.velocity_body / velocity_world / link.execution.state.velocity_*",
+            "value_12_frames": "frame.velocity_body=[-0.0273,0.0024,0.1044]；velocity_world=[-0.0238,0.0034,0.1052]；link.execution.state 同值；frame.motion=0,gait=0；12/12 恒定",
+            "why_it_matters": "静止/零输出窗口里厂商帧速度恒定非零（世界系 z≈0.105），提示速度字段未随静止刷新或为估计量；不能据此说'在动'，但说明 frame 速度不能当零速证据。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "safety.output.zero_reason / safety.output.flags",
+            "value_12_frames": "zero_reason='mode_not_ready' 12/12；flags.basic=1, flags.ready_basic=6 12/12；frame.mode_ready=false 12/12",
+            "why_it_matters": "零输出原因是 mode_not_ready（vendor basic=1≠ready_basic=6），不是 estop、也不只是'无操作端'。T1 只写 output=0/idle。",
+            "affects_motion": "operator_state",
+            "severity": "major"
+          },
+          {
+            "path": "safety.counters",
+            "value_12_frames": "ticks 19274→19509；zero_outputs 18549→18784；clamped=0；ticks-zero_outputs≡725 12/12",
+            "why_it_matters": "逐间隔 Δticks≡Δzero（12 段全等），是零输出一致性的补充证据；T1 未引用。",
+            "affects_motion": "timing",
+            "severity": "minor"
+          },
+          {
+            "path": "safety.estop_engages / safety.estop_reason",
+            "value_12_frames": "estop_engages=0 12/12；estop_reason='' 12/12",
+            "why_it_matters": "自 boot 从未触发急停计数，与 estop=false 互补；T1 只报 estop=false。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "nav_config.max_speed_m_s / max_yaw_rad_s / motion_source",
+            "value_12_frames": "max_speed_m_s=0.5, max_yaw_rad_s=0.4, tolerance_m=0.3, inflate_m=0.45, allow_unknown=true, motion_source='nav2' 12/12",
+            "why_it_matters": "与 CLAUDE.md 所述当前导航档 1.0 m/s / 0.5 rad/s 不符（观测 0.5 / 0.4）；T1 未提 nav_config。",
+            "affects_motion": "timing",
+            "severity": "major"
+          },
+          {
+            "path": "limits.* 与 link.execution.limits.*",
+            "value_12_frames": "顶层 limits: max_forward=3.0, max_reverse=1.0, max_yaw=3.0, max_accel=0.6, max_yaw_accel=1.0, teleop=0.84/0.85；桥侧 link.execution.limits: max_forward=3.0, max_reverse=3.0, max_yaw=3.0；12/12",
+            "why_it_matters": "顶层 max_reverse=1.0 与桥侧 max_reverse=3.0 不一致；桥侧已到 3.0，与 CLAUDE.md '桥侧 execution_guard 2.0 需再部署'的表述也对不上，需确认哪层为准。T1 未提。",
+            "affects_motion": "timing",
+            "severity": "major"
+          },
+          {
+            "path": "first_motion.active / first_motion.max_*",
+            "value_12_frames": "enabled=true, active=true, max_forward_m_s=3.0, max_yaw_rad_s=3.0, max_goto_distance_m=0.0, min_battery_percent=0.0, max_travel_m=0.0 12/12",
+            "why_it_matters": "阶段限制为 0（关闭）符合现场决定，但 first_motion.active=true 仍成立，易被误读为'首动限制生效'。T1 未提。",
+            "affects_motion": "operator_state",
+            "severity": "major"
+          },
+          {
+            "path": "capabilities",
+            "value_12_frames": "{arm:true, posture:true, vendor_estop:true, sensors:false, mapping:false, reconnect:true} 12/12",
+            "why_it_matters": "sensors=false/mapping=false 与 lidar/depth valid、mapping.auto_state=updating 并存 → 这是命令能力开关，不是数据健康。T1 未提。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "mapping.* / map.describe.* / map.loaded",
+            "value_12_frames": "auto_state='updating', mode='system_managed', map_loaded=true, map_saved=null；map.describe={map_identity:'projected_map', resolution:0.05, width:183, height:324, origin(-3.7,-12), content_revision:0, session_id:0}；map.loaded=true 12/12",
+            "why_it_matters": "建图在更新、地图已载入；T1 只说 /projected_map 频率，未提 session_id/content_revision 恒 0 与 auto_state。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "counters.scan_points / odometer_m / trail_points / clients",
+            "value_12_frames": "scan_points=0, odometer_m=0.54, trail_points=16, clients=0 12/12",
+            "why_it_matters": "lidar 有效但 scan_points=0、里程 0.54 m 却静止，属诊断计数器语义未明；T1 未提。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "link.ingress.tf_rejections / map_replacements / map_errors / candidate_rejections / ipc_*",
+            "value_12_frames": "tf_rejections=605, map_replacements=0, map_errors=0, candidate_rejections=0, ipc_connections=1, ipc_disconnects=0, timing_sample_count=2000 12/12",
+            "why_it_matters": "累计 605 次 TF 拒绝是定位稳健性的负面指标；T1 未提。",
+            "affects_motion": "timing",
+            "severity": "minor"
+          },
+          {
+            "path": "link.execution.control.stream_attached / armed / mode_confirmed / last_lease_release",
+            "value_12_frames": "stream_attached=false, armed=false, mode_confirmed=false, last_lease_release='explicit_stop', requested_at=0.0 12/12",
+            "why_it_matters": "租约以显式 stop 释放、流未附着，是 execution.reason=onboard_control_unavailable 的底层；T1 未提。",
+            "affects_motion": "operator_state",
+            "severity": "minor"
+          },
+          {
+            "path": "link.execution.command_source / source_port",
+            "value_12_frames": "command_source='onboard_local', source_port=43893 12/12",
+            "why_it_matters": "当前指令源是机载本地而非 nav2（nav2 未连），与 nav.motion_source=nav2 形成层间差异；T1 未提。",
+            "affects_motion": "operator_state",
+            "severity": "minor"
+          },
+          {
+            "path": "health.control_session.*",
+            "value_12_frames": "active=true, generation=7, started_at=24.2395, paused_reason='', heartbeat_sent 4813→4882 12/12(active)",
+            "why_it_matters": "控制会话存活、心跳在发，与 execution.armed=false 并存；T1 未提。",
+            "affects_motion": "timing",
+            "severity": "minor"
+          },
+          {
+            "path": "posture.*",
+            "value_12_frames": "state='ok', action='lie', since=507.94, message='姿态指令已提交，等待机器人确认'，age_s 481.8→495.7 12/12",
+            "why_it_matters": "趴下姿态已提交并 ok，与 last_stop.reason='趴下前自动解除使能' 对应，解释 armed=false/零输出；T1 未提。",
+            "affects_motion": "operator_state",
+            "severity": "minor"
+          },
+          {
+            "path": "recording.active",
+            "value_12_frames": "false 12/12（rows=0，dropped 全 0，queued=0，write_errors=0）",
+            "why_it_matters": "录制全程关闭，符合'不在机器人侧写文件'的只读约束，可作审计证据；T1 未提。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "events[0]",
+            "value_12_frames": "{seq:60, level:'warn', code:'stop', ts:1517155928.510, time:'00:12:08.510', message:'客户端断开，零速'} 12/12",
+            "why_it_matters": "唯一保留事件：客户端断开触发零速；早于采样 server_time（~00:14:42）约 154 s，seq 恒 60。T1 未提事件块。",
+            "affects_motion": "operator_state",
+            "severity": "minor"
+          },
+          {
+            "path": "exploration / onboard.rescue / onboard.vision_worker",
+            "value_12_frames": "exploration.state='idle', frontiers=0, goals_visited=0, algorithm='unified_frontier_v1', since=29.252；rescue.state='idle', retries=0；vision_worker{dropped:0, errors:0, pending:0, isolated_from_navigation_tick:true} 12/12",
+            "why_it_matters": "无探索目标、视觉 worker 干净，与'无任务'表述相关但属另一层；T1 未提。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "link.ingress.motion_output_enabled / shadow / link.motion_output_enabled / onboard.shadow",
+            "value_12_frames": "link.ingress.motion_output_enabled=false, shadow=true, sdk_publishers_created=0；同时 link.motion_output_enabled=true, onboard.shadow=false, runtime.shadow=false 12/12",
+            "why_it_matters": "层间语义：runtime 处于 execute（motion_output_enabled=true, shadow=false），但 ingress/candidate 仍 shadow；T1 未区分，易把整机当影子。",
+            "affects_motion": "operator_state",
+            "severity": "minor"
+          }
+        ],
+        "number_checks": [
+          "时间跨度复算：11 个 server_time 差 = [1.336,1.352,1.268,1.332,1.301,1.264,1.234,1.178,1.249,1.180,1.201]，求和 = 13.895 s；首末 server_time 差 = 1517156096.114-1517156082.219 = 13.895 s；uptime_s 960.9→974.8 = 13.9 s。三法一致，真实窗口 13.9 s。",
+          "SUMMARY 两处 '~13.3 s'（总览 #3 与 §3 首行）不可复现，比实测少约 0.6 s；03_api_status_analysis.md 自己的间隔列表求和就是 13.895 s，两文件互相矛盾。结论应为 13.9 s（约 4.5% 偏差）。",
+          "safety.counters 同步性：ticks 19274→19509（+235），zero_outputs 18549→18784（+235）；每帧 ticks-zero_outputs≡725；逐间隔 Δticks=Δzero=[20,19,20,23,21,23,21,22,22,23,21]，12/12 段全部严格相等；clamped=0。按累计计数器口径，窗口内每个 tick 都产生零输出——比单看 output=0 更强的零输出一致性证据。",
+          "tick 速率 235/13.895 ≈ 16.9 Hz，与 counters.control_hz 自报 14.1–19.4 同量级，互不矛盾。",
+          "t 标签是粗化值：标签 t=4 处实际累计仅 3.956 s；标签最大 14、END t=15，而真实末帧累计 13.895 s。不得用标签算时长。",
+          "map_correction_age_s 936.288→950.172，增量 13.884 s ≈ 窗口 13.895 s；current_max_age_s=8.0 → age 为阈值约 117 倍，currently_fresh=false 与数值自洽。",
+          "pose_gate.correction.sample_stamp_s 恒为 1517155145.927633（=map_correction_source_stamp_s），到采样时已陈旧 936–950 s；samples=1、resets=1、last_reset_reason='initial'、dt_s/offset_m/step_m=null → 本窗口 0 个新校正样本，'无翻转'为零输入窗口结果，不能外推运动/回环稳定性。",
+          "12 帧均 http_code=200；请求耗时 0.1498–0.2874 s（analysis 写 0.15–0.29 s，相符）；相邻帧间隔 1.178–1.352 s（analysis 写 1.18–1.35，相符）。",
+          "全字段普查规模：38 个顶层键；叶子并集 3768（含数组元素），折叠数组下标后 787 组；261 个叶子帧间变化（170 组），3507 个叶子 12/12 恒定（617 组）。变化的 261 个中 174 个是时钟/年龄/计数器类，87 个是姿态/四元数/rpy 微动与第 4 帧 candidate 缺键。",
+          "任务账本数值：onboard.tasks 与 onboard_tasks.tasks 均 124 条且 12 帧逐字节不变；active_task_id=1795433730314-10-8c0abdf0cbd9b8，与 navigation.goal_id 相同，末条 task state=paused、result='客户端断开，零速'。SUMMARY §1/§3 的'无任务'与同文件 T2 门禁（paused/124 条）自相矛盾。",
+          "证据在复核期间被并发改动：SUMMARY.md 从 11745 B@19:46:51 变为 15619 B@19:56:03（新增 T1b/T2 段），本次以 15619 B 版本为准；03_api_status_analysis.md 与 03_api_status_samples.txt 未变（14107 B@19:45 / 1411026 B@19:44，sha 未复核）。"
+        ],
+        "overall": "总体：定位/安全字段的逐帧恒定性基本属实，但 T1 的“解读”把三件事说过头了；且 12 帧窗口是零输入窗口，不能支撑“校正持续可用/定位稳健”。\n\n1) 窗口与结论边界。真实窗口是 13.895 s（11 个 server_time 间隔求和=首末差=13.895，uptime 跨 13.9），不是 SUMMARY 两处写的 ~13.3 s；analysis 自己的间隔表求和也是 13.895，两文件矛盾。12 帧均 200、请求 0.15–0.29 s。所谓“12/12 无翻转”只是在 13.9 s 静止窗口内成立：localization.valid/exact_tf/reason 确为 12/12 恒定，但 pose_gate.correction 层的 sample_stamp_s 冻结在 1517155145.927633、samples=1、dt/offset/step=null、reason=baseline_established，且 map_correction_currently_fresh=false 12/12、age 936–950 s 是 8 s 阈值的约 117 倍（T1b 又记录 odom2pub 35 s 零帧）。也就是说本窗口没有可评估的新校正，valid 不翻转是“没有输入可翻”，不是稳健性证据；SUMMARY §3 的“校正持续可用”“pose_gate 三层均 tracking/within_bounds”与字段直接冲突（correction 层是 baseline_established、只有 1 个样本）。\n\n2) 被漏看但重要的字段（完整清单见 unexamined_fields，均在 12/12 恒定、且只出现在第1/12帧原块或根本未出现）：readiness.velocity_blocking 含 obstacle_input_error、obstacle_guard.mode=diagnostic_only/source=input_error/ready=false、obstacle_source=input_error、obstacle_affects=nonzero_velocity_only、velocity_allowed=false、arm_blocking 仅 operator_link_timeout；底层 link.execution.obstacle_guard={calibrated:false,input_error:'no_observation',mode:'diagnostic_only',reason:'not_evaluated',source_missing:true,velocity_guard_ready:false}；link.ingress.preflight.state='timeout' + topics.obstacle.state='publisher_missing'（/airace/obstacles 无发布者）；onboard.last_stop.sdk_stop_confirmed=false + link.execution.stop_feedback.status='feedback_insufficient'/vendor_zero_confirmed=null；onboard.stage_observer stage_id=S0、stage_passed=false、motion_gate_validated=false；safety.output.zero_reason=mode_not_ready、flags.basic=1/ready_basic=6；safety.counters 的 725 恒定差与逐段同步增长；nav_config、limits/桥侧 limits、first_motion、capabilities、mapping/map.describe、counters.scan_points、tf_rejections=605、control_session、posture=lie、recording=false、events、exploration/rescue/vision_worker、以及 nav.tracking 的陈旧 following/-0.4 快照。另外“无任务”不正确：active_task_id 非空且 paused、账本 124 条（同文件 T2 段已自行矛盾）。\n\n3) 障碍门禁与 T4 的影响（只陈述，不改动、不操作）。链路上 12/12 的证据是：无 /airace/obstacles 发布者 → preflight.state=timeout、topics.obstacle.state=publisher_missing → 桥侧 obstacle_guard.input_error='no_observation'、calibrated=false、source_missing=true、velocity_guard_ready=false → readiness.obstacle_source='input_error'、guard.mode='diagnostic_only'/ready=false，并把 obstacle_input_error 以 nonzero_velocity_only 放进 velocity_blocking，velocity_allowed=false。与 CLAUDE.md“门禁已关闭”的关系：LITE2_REQUIRE_OBSTACLE_GUARD=0 已在本帧环境里（samples 第10行），而 obstacle_guard.mode='diagnostic_only' 正是该环境变量为 0 时 __main__.py:196-197 的直接结果；但 readiness.derive（readiness.py:64-66）不读这个开关，只要 guard.input_error 为真就无条件把 obstacle_input_error 列入 velocity_blocking，所以“行政上关闭门禁”不会让诊断字段变干净。反过来，这个 false 也不等于“T4 不能动”：readiness.py 自述不授权运动，GOTO 的实际授权在 runtime._can_execute_navigation（只看 task 类型/状态、estop、操作端是否陈旧），而非零速度的障碍检查在 transport.send_velocity→input_fault 里由 require_obstacle_guard 控制（runtime.py:218-219 从同一 env 读，=0 时整段障碍检查跳过）。因此更准确的说法是：只要障碍源仍缺失，T4 发目标前后 status 会一直显示 velocity_allowed=false / obstacle_input_error（即使补齐 operator link、lease、arm 也不清除）；但真正是否挡运动，取决于桥侧执行门与实际授权链，在 LITE2_REQUIRE_OBSTACLE_GUARD=0 下障碍并非强制前置。即“T4 必须先有障碍输入源否则永远 false”只对诊断字段成立、对是否真被挡不成立；反之“门禁关闭=障碍不再出现在状态里”也不成立。现场必须按“状态说被挡、执行层却可能放行”这一不对称来理解，勿把 velocity_allowed=false 当成运动已被阻止，也勿把 diagnostic_only 当成碰撞保护已启用。上述执行层行为来自本仓库源码阅读，未在机器人上验证（无 arm/无运动、未核对部署态源码哈希），应记 UNVERIFIED/NEEDS-HW；状态字段本身在该 13.9 s 静止窗口内为 VERIFIED。\n\n4) 其他数字/一致性缺口：nav_config.max_speed=0.5、max_yaw=0.4 与 CLAUDE.md 的 1.0/0.5 不符；顶层 limits.max_reverse=1.0 与桥侧 link.execution.limits.max_reverse=3.0 不一致，桥侧已报 3.0（与“桥侧 2.0 需再部署”表述也对不上）；frame.velocity_body/world 在静止窗口恒定非零（世界系 z≈0.105）；scan_points=0、odometer_m=0.54 与静止/有效雷达并存。以上均为 12/12 恒定或明确记录，T1 未讨论。证据窗口边界重申：12 帧、13.9 s、静止、零新校正输入，任何“稳定/可用”结论只限此窗口，外推到运动/回环均无效。"
+      },
+      {
+        "lens": "反驳者视角：T1 字段语义与结论独立复核（只读源码 lite2_sim/ 与 host_ui/ + 12 帧原始证据）",
+        "changed_fields": [
+          "safety.counters.ticks: 19274→19509（单调 +235）",
+          "safety.counters.zero_outputs: 18549→18784（+235，等于 ticks 增量 → 每拍都归零）",
+          "safety.teleop.age_s: 484.68→498.56（+13.9 s）",
+          "localization.map_correction_age_s: 936.29→950.17（+13.88 s 单调，无新校正到达）",
+          "localization.age_s: 0.57/0.31/0.34/0.22/0.26/0.25/0.21/0.16/0.23/0.27/0.26/0.15（均<0.6）",
+          "localization.x: -0.29062→-0.29105; y: -0.02178→-0.02234; yaw_deg: -1.99→-1.96（静止亚毫米级微动）",
+          "localization.source_stamp_s/odom_stamp_s/cloud_stamp_s: 1517156081.647→1517156095.947（ROS 时基推进 14.30 s）",
+          "localization.received_monotonic_s: 989.627→1003.637; pose_monotonic_s: 989.202→1003.502",
+          "localization.graph_activity_age_s: 0.035→0.009（各帧<2.0，恒 active）",
+          "localization.pose_gate.map_odom.step_m: 0.00161…0.00255; pose_step.step_m: 0.00168…0.00179; offset_m(预算):0.3532→0.3546",
+          "readiness.at_monotonic_s: 989.83→1003.70"
+        ],
+        "unexamined_fields": [
+          {
+            "path": "safety.output.flags.basic",
+            "value_12_frames": "1（12/12 恒定）",
+            "why_it_matters": "flags.basic 只在 SafetyCore 的 mode_not_ready 分支被写入（host_ui/app/state.py:237-240）。basic=1 与配置 ready_basic=6 不等：安全性 tick 判 mode_not_ready 归零，arm 前置也要求 basic==ready_basic（host_ui/app/safety_gate.py:50-51），运行时 stand 动作更是明确注释 basic=1 才是可起立的『趴下』态（lite2_sim/onboard/runtime.py:777）。即 T1 采到的机器人处于未站起/非力控就绪态，T4 若不先站到 basic=6 就无法 arm。SUMMARY §1 只写 output=0/armed=false，漏了这个会直接卡住 T4 的字段。",
+            "affects_motion": "blocks_motion",
+            "severity": "blocker"
+          },
+          {
+            "path": "safety.output.flags.ready_basic",
+            "value_12_frames": "6（12/12 恒定）",
+            "why_it_matters": "ready_basic 是目标码而非状态（config.py:42 注释 basic==6 视为站立/力控可运动；types.py:49-51 basic==6 表示已站立进入力控/可运动；safety_gate.py:50-51 用它做 arm 前置）。它只在与当前 basic 不等（mode_not_ready）时才出现于 flags（state.py:239-240）。因此 T1 同时出现 basic=1 与 ready_basic=6 本身就是『不满足运动就绪』的铁证，不能把 ready_basic=6 读成『已就绪』。",
+            "affects_motion": "blocks_motion",
+            "severity": "blocker"
+          },
+          {
+            "path": "safety.output.zero_reason",
+            "value_12_frames": "mode_not_ready（12/12 恒定）",
+            "why_it_matters": "取值枚举（host_ui/app/state.py 的 tick）：\"\"（放行/移动中）、estop(223)、posture(227)、state_timeout(232)、link_down(235)、mode_not_ready(238)、joystick_takeover(246)、deadman(259)、no_input(266)。FAULTS=estop/state_timeout/link_down/mode_not_ready/joystick_takeover 会计入 zero_outputs（state.py:76、313-314）。首次真机 GOTO『到点停车零速 VERIFIED』用的是 no_input（docs/acceptance/first_goto_20261122.md:15）。本窗口 mode_not_ready 是因为 basic≠6，而不是故障。",
+            "affects_motion": "operator_state",
+            "severity": "major"
+          },
+          {
+            "path": "localization.pose_gate.mode",
+            "value_12_frames": "shadow（12/12 恒定）",
+            "why_it_matters": "默认就是 shadow（lite2_sim/hardware/onboard_ros_ingress.py:228-231，AIRACE_POSE_GATE 默认 shadow，gate_shadow=mode!='arm'）。shadow 下三路 gate 的 _verdict 强制 accepted=True（lite2_sim/hardware/pose_gate.py:202-203），ingress 只有在 arm 模式才会把 gate 拒绝写成 valid=False（onboard_ros_ingress.py:620-623）。所以 shadow 下 pose_gate 只记录、绝不阻断输出/运动/valid。协作板 §8 的『位姿单拍跳变>0.3m 或>15°（pose_gate 判据）』无法由代码自动触发，现场只能人工中止。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "blocker"
+          },
+          {
+            "path": "localization.pose_gate.accepted/reason（shadow 但阈值也不符 §8）",
+            "value_12_frames": "accepted=true，各层 tracking/within_bounds（12/12）",
+            "why_it_matters": "即便把 pose_gate 切成 arm，代码默认阈值也不是 §8 的 0.3m/15°：CorrectionGate STEP_M=0.50、STEP_DEG=10.0、RATE_M_S=2.0、RATE_DEG_S=45（pose_gate.py:56-59）；PoseStepGate 预算=2.0*dt+0.15（pose_gate.py:67-68，506）；MapOdomConsistency 0.5 m/s+0.5m slack（pose_gate.py:72-73）。0.3m 的单拍在任何一层都不会被判越界（0.1s 时 PoseStep 预算约 0.35m）。所以 §8 的数值判据只能靠人盯 /api/status 的 pose_gate 字段，不能依赖 gate。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "blocker"
+          },
+          {
+            "path": "map2odom_publisher.py（vendor 重播循环）—— 第三条解释",
+            "value_12_frames": "N/A（源码语义核对；部署文件 sha256 0093A70C…、1093 B）",
+            "why_it_matters": "机器上部署的 map2odom_publisher.py（本地副本哈希实测 0093A70C…，与 SUMMARY 记录一致、1093 B）本身就是 10 Hz 重播：主循环 rospy.Rate(10.0)（tmp/field_20261123/map2odom_publisher.py:35-38），每拍 sendTransform(..., rospy.Time.now(), odom_frame, map_frame)（:28），首帧前发 identity（:18）。所以 map→odom 在任意近期点云 stamp 上都有 TF，即使 odom2pub 早已沉默。反证：若没有 10 Hz 重播，最后一次 map→odom 样本是 936 s 前（map_correction_age），在现在的 cloud stamp 上 lookup 必然 ExtrapolationException、exact_tf=false；实际 exact_tf=true 12/12，只能由重播解释（另有独立 static map→odom 发布者的假设未被证据支持）。因此 SUMMARY §4/§5『10 Hz 重播补丁未部署』与它自己拷回的文件内容矛盾，也与协作板 T3 修订（docs/design/coordination_board.md:19,22,34『厂商原版本就是 Rate(10.0) 每拍 Time.now() 重播，撤销冗余补丁』）矛盾。",
+            "affects_motion": "timing",
+            "severity": "blocker"
+          },
+          {
+            "path": "localization.valid / map_correction_currently_fresh",
+            "value_12_frames": "valid=true 12/12；map_correction_currently_fresh=false 12/12；map_correction_age≈936→950 s",
+            "why_it_matters": "valid 的判定是 correction_was_fresh（到达时新鲜）且无 ROS 时钟跳变（onboard_ros_ingress.py:554-564），完全不要求校正现在仍新鲜；transport 侧只在 map_correction_valid 为假、或定位 age>0.6 时改判 invalid（lite2_sim/onboard/transport.py:263-276）。所以 valid=true 只说明『TF 在点云 stamp 上可用 + 上一次校正到达时新鲜』，并不说明地图校正正在更新——本次校正已陈旧 936 s。静止无害，但运动期把 936 s 旧校正 10 Hz 重播，等价于纯里程计推算，valid 无法反映地图漂移。",
+            "affects_motion": "timing",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.obstacle_guard.mode",
+            "value_12_frames": "diagnostic_only（12/12 恒定）",
+            "why_it_matters": "桥侧 lite2_sim/hardware/lite2_live.py:48 定义 OBSTACLE_GATE_ENABLED=(AIRACE_OBSTACLE_GATE!='0')，:913 写入 mode='motion_guard' if OBSTACLE_GATE_ENABLED else 'diagnostic_only'；readiness.py:97 优先取桥上报的 mode，取不到时 obstacle!=ok 也回落 diagnostic_only。故 mode=diagnostic_only 直接证明桥的 AIRACE_OBSTACLE_GATE=0（与 CLAUDE.md 操作员决定一致），即障碍门禁未开、不构成碰撞保护。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.obstacle_source / readiness.obstacle_guard.source",
+            "value_12_frames": "input_error（12/12 恒定）",
+            "why_it_matters": "readiness._obstacle_state 第一优先级就是『guard.input_error 为真 → input_error』（lite2_sim/onboard/readiness.py:16-17）；桥的 input_error = obstacles['error']（lite2_live.py:901、910），默认值就是字符串 'no_observation'（lite2_live.py:124），解析失败才是异常串（:555）。由于 input_error 恒为真且先于 reason 判断，readiness 实际上区分不了『从未收到观测』与『解码失败』，也永远不会报 gate_disabled。T1 的真因是根本没部署 obstacle_sensor_node、没有观测，不是解码错误。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.velocity_blocking（obstacle_input_error 在 arm 之后是否挡速度）",
+            "value_12_frames": "含 obstacle_input_error（12/12 恒定，另有 operator_link_timeout/control_lease_missing/execution_not_armed）",
+            "why_it_matters": "readiness.py:64-66 只要 obstacle∈(input_error/missing/stale/no_observation) 就无条件把 obstacle_<state> 塞进 velocity_blocking，与 arm/门禁开关无关。但 readiness 自述『不授权运动、只是可解释诊断』（readiness.py:1-6），velocity_allowed 在代码里仅被前端显示（host_ui/web/app.js:2172），没有任何运动链消费它。真正挡速度的是桥（lite2_live.py:917-963，且整体被 OBSTACLE_GATE_ENABLED 包住）与 transport 的 input_fault（transport.py:302，且仅 require_obstacle_guard 且 nonzero 请求时）。因此：arm 之后在当前门禁关闭档，桥不会因 obstacle_input_error 挡真实速度；只有 readiness 显示仍为阻塞——T4 若拿 velocity_allowed 当运动权威会误判。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.obstacle_affects",
+            "value_12_frames": "nonzero_velocity_only（12/12，硬编码）",
+            "why_it_matters": "readiness.py:95 是常量，表达 P0 契约：障碍状态只用于非零速度诊断，永不阻断 arm/posture（readiness.py:32-33 文档串）。桥侧同样只在 reason=='enabled'（已武装且已下发）且门禁开启时评估障碍（lite2_live.py:917），且 send 时只对『v 或 w 非零』做 stale/change 检查（:958-963）——停车（零速）永远放行。transport 也用 include_motion_guard=nonzero_request（transport.py:329、644）。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "minor"
+          },
+          {
+            "path": "LITE2_REQUIRE_OBSTACLE_GUARD（transport 层障碍门禁环境变量）",
+            "value_12_frames": "N/A（证据未采集该变量；08_navstack_env_nav2.txt 只查了 AIRACE_NAV2*）",
+            "why_it_matters": "runtime.py:218-219 用 LITE2_REQUIRE_OBSTACLE_GUARD 决定传入 transport 的 require_obstacle_guard；transport.input_fault 只有在该值为真且请求非零时才返回 obstacle_input_*（transport.py:302-307）。T1 证据证明了桥侧 AIRACE_OBSTACLE_GATE=0（通过 mode=diagnostic_only），但没有采集运行进程的 LITE2_REQUIRE_OBSTACLE_GUARD。因此『arm 之后 obstacle_input_error 是否会被 transport 层清零速度』在本证据下 UNVERIFIED；若它仍是默认 1，transport 仍会在非零请求时把 candidate 清零。",
+            "affects_motion": "blocks_motion",
+            "severity": "major"
+          },
+          {
+            "path": "readiness.observer_only",
+            "value_12_frames": "true（12/12，硬编码常量）",
+            "why_it_matters": "readiness.py:85 无条件写 observer_only=True（runtime.py:194 的 stage 快照同理）。它只声明『这份 readiness 是观察者视图、本身不下发命令』，与当前是否有人在控制无关；因此 observer_only=true 与 mode=execute 并存是正常组合，不代表无人可控制，也不携带任何租约信息。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "readiness.mode=execute + 谁握控制租约 + 8720 单客户端",
+            "value_12_frames": "mode=execute（12/12）；owns_control=false、velocity_blocking 含 control_lease_missing；execution.reason=onboard_control_unavailable（12/12）",
+            "why_it_matters": "mode=execute 仅表示 motion_output_enabled=True（runtime.py:1774），即运行时接在 OnboardExecutionTransport→控制 socket→厂商桥；租约由 bridge_armed/owns_control 决定（transport.py:559-568），无 token 时桥上 onboard_lease_fault 返回 onboard_control_unavailable（lite2_live.py:607-609），与样本 execution.reason 一致。单客户端是双层的：WebSocketHub max_clients=1，新连接用 4001 顶掉旧的（host_ui/app/server.py:135-160），且桥 acquire 在 token/armed 已存在时直接拒（lite2_live.py:736）。所以『谁在观察』=readiness 恒为观察者；『谁握租约』=当前没人；一旦唯一操作端连上并 arm，它在 basic=6 前提下握租约，第二个 WS 客户端会把第一个顶掉并释放操控权+全停（first_goto §2.4）。",
+            "affects_motion": "operator_state",
+            "severity": "major"
+          },
+          {
+            "path": "localization.reason",
+            "value_12_frames": "matched_at_cloud_stamp（12/12 恒定）",
+            "why_it_matters": "成功路径在 onboard_ros_ingress.py:607-608 写 matched_at_cloud_stamp；失败写 no_fresh_timestamp_matched_tf，detail∈{missing_lidar, stale_or_future_lidar, no_new_timestamp_matched_tf, <TF 异常串>}（:640-649）；arm 模式被 gate 拒时 reason=gate reason（:622-623）。transport 侧再改判：invalid/exact_tf 假→no_fresh_timestamp_matched_tf；map_correction_valid 假→map_correction_reason（original_graph_correction_valid / graph_correction_precedes_ros_clock_jump / original_graph_correction_invalid_at_receipt / original_graph_correction_missing）；age>0.6→matched_pose_expired；兜底 map_correction_invalid（transport.py:263-276）。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "localization.source / exact_tf",
+            "value_12_frames": "source=exact_cloud_stamp_tf、exact_tf=true（12/12 恒定）",
+            "why_it_matters": "这两个值要求以点云原始 stamp 成功 lookupTransform('map','base_link')（onboard_ros_ingress.py:598），并同时查 odom→base_link 与 odom→frame（:599-600）；即依赖 map→odom 在该点云 stamp 上可用。因为 map→odom 由 10 Hz 重播连续供给（见 map2odom 条目），所以静止期 12/12 exact_tf=true 成立；但它只证明 TF 链在点云 stamp 上可用，不证明校正新鲜。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "localization.graph_active / graph_activity_age_s",
+            "value_12_frames": "graph_active=true、graph_activity_age_s 0.009–0.035（12/12 active）",
+            "why_it_matters": "graph_activity 来自 read_until 建图输入的接收时刻（onboard_ros_ingress.py:447-459；:543-546 注释明确它是慢诊断、不参与 valid），与 odom2pub 校正新鲜度是两件事。SUMMARY §3『graph_activity_age_s 极小→校正持续可用』属于错误归因：本窗口校正其实陈旧 936 s。graph_active 只说明建图输入在流，不说明 map→odom 在被更新。",
+            "affects_motion": "informational",
+            "severity": "minor"
+          },
+          {
+            "path": "AIRACE_OBSTACLE_GATE ↔ readiness.obstacle_guard.mode 映射",
+            "value_12_frames": "mode=diagnostic_only ⇒ AIRACE_OBSTACLE_GATE=0（12/12 旁证）",
+            "why_it_matters": "这是把操作员决定（AIRACE_OBSTACLE_GATE=0、LITE2_REQUIRE_OBSTACLE_GUARD=0）落到现场证据的映射：桥 mode 直接由 OBSTACLE_GATE_ENABLED 决定（lite2_live.py:48、913），readiness 原样透传。所以 mode=diagnostic_only 可作为『障碍门禁关闭』的 VERIFIED 旁证；但 transport 侧对应变量未采（见上条）。探索前必须部署 obstacle_sensor_node+标定并重开，不能把 diagnostic_only 当碰撞保护。",
+            "affects_motion": "gate_only_diagnostic",
+            "severity": "major"
+          },
+          {
+            "path": "localization.age_s vs LOCALIZATION_MAX_AGE_S",
+            "value_12_frames": "0.15–0.57（均<0.6，12/12 放行）",
+            "why_it_matters": "age_s 是 transport 的 sample_age=now-received_monotonic_s（transport.py:29-32、255），不是 TF/校正年龄；valid 门槛 age>0.6 才改判 matched_pose_expired（transport.py:273-276；LOCALIZATION_MAX_AGE_S=0.6，perception_config.py:13）。首帧 0.567 已占预算 95%，在 load 9/6 核、准备起容器再加压的条件下，运动/负载期 age 越界翻成 matched_pose_expired 的风险不为零——13.9 s 静止窗口的 12/12 不能外推到 T4。",
+            "affects_motion": "timing",
+            "severity": "minor"
+          }
+        ],
+        "number_checks": [
+          "map_correction_age_s 936.288→950.172 差 13.884 s；11 个 server_time 间隔合计 13.895 s。二者≈相等 ⇒ 窗口内没有新校正到达（odom2pub 全程沉默，不是静止期够用），与我『exact_tf 靠 10 Hz 重播而非 odom2pub』的结论一致。",
+          "SUMMARY 写『共 ~13.3 s』不准确：逐帧 server_time 差求和为 13.895 s（≈13.9 s）。窗口边界应按 13.9 s 记。",
+          "safety.counters.ticks 19274→19509 差 235；zero_outputs 18549→18784 差 235（完全相等）。因 mode_not_ready 属于 FAULTS（state.py:76、313-314），每拍都计一次零输出 ⇒ 整个窗口确实全程零速且持续 basic≠6，与 flags.basic=1 互证。",
+          "localization.source_stamp_s 推进 14.30 s（1517156081.647→1517156095.947），而 server_time 推进仅 13.895 s —— ROS 时基与 wall/采样时基差约 0.4 s。这进一步说明 source_stamp 不能当 wall 时间用（RTC=2018 时钟域紊乱），只能按采样序号/相对秒排序。",
+          "pose_gate.pose_step.offset_m=0.353234 ≈ 2.0*dt(0.101617)+0.15=0.353234 ⇒ offset_m 是允许预算不是实测跳变；实测 step_m=0.00168 远低于预算，PoseStep 报 within_bounds 合理。",
+          "pose_gate.map_odom：dt_s≈0.90、step_m≈0.0016→0.0025、offset_m=0.0，均在容忍内；说明窗口内 map 位移与 odom 位移一致，无平滑漂移迹象（但仅静止窗口）。",
+          "localization.age_s 最大值 0.5676（首帧）/LOCALIZATION_MAX_AGE_S 0.6 ≈ 94.6%，已贴近上限；其余多帧 0.15–0.34。valid 在该窗口成立但裕度小。",
+          "graph_activity_age_s 0.009–0.035 << graph_limit 2.0 ⇒ graph_active=true；但该量来自 read_until 输入，与 map_correction_age_s=936 s（>> current_limit 8 s，currently_fresh=false）无因果关系，SUMMARY 的归因需纠正。",
+          "本地复盘哈希复核：Get-FileHash 实测 tmp/field_20261123/map2odom_publisher.py = 0093A70CAB5F5C6BF1F0E6545261BB1D2828C31D94F5FA99A7EC055A5AC19307、1093 B，与 SUMMARY 记录的机器人侧 sha256 完全一致 ⇒ 机器人部署文件就是含 Rate(10.0) 的 10 Hz 重播版本，非『未打补丁的稀疏版』。"
+        ],
+        "overall": "有，而且有几处会让 T4 现场判断直接出错：①safety.output.zero_reason=mode_not_ready + flags.basic=1/ready_basic=6 说明机器人是未站起（basic≠6）态，T4 不先站到 basic=6 就无法 arm，而 SUMMARY 只写『导航 READY』隐去了这一卡点；②readiness.observer_only=true 是硬编码、velocity_allowed 只是诊断，obstacle_input_error 恒在 velocity_blocking 里但当前桥门禁关闭并不会真挡速度——把 readiness 当运动权威会误判；③pose_gate 处于 shadow（只记录、accepted 恒真），§8 的『>0.3m/>15° pose_gate 判据』既不会自动中止、代码默认阈值也不是 0.3/15，现场只能人工中止；④最易被误读的是 localization.valid/exact_tf=true 12/12——它不是定位/校正新鲜，而是 936 s 旧校正被 map2odom 厂商原版 10 Hz（Rate(10.0)+Time.now()，哈希 0093A70C）重播所致，SUMMARY『10 Hz 补丁未部署却 valid』的立论前提与其自己拷回的源码和协作板 T3 修订相矛盾；T4 若把这些字段当作『可动+定位新鲜』，前提就错了。"
+      }
+    ],
+    "handoff": {
+      "to_辅助1号": [
+        {
+          "conclusion": "T1 列举的原始数字全部属实（三个 airace-* unit 本 boot 23:58:25 active、8720 LISTEN、estop=false、armed=false、output=0/idle、电量 89%），但\"安全基线 VERIFIED\"这一综合结论说过头，且漏看了若干决定语义的字段：(1) readiness.observer_only=true、arm_allowed=false、velocity_allowed=false、velocity_blocking 含 obstacle_input_error，obstacle_guard.mode=diagnostic_only/ready=false → 这是\"全部运动门关闭的安全-OFF/观察者态\"，不是\"安全就绪\"；(2) posture.action=lie、message 明确\"姿态指令已提交，等待机器人确认\"、age_s≈481.8，叠加 safety.output.zero_reason=mode_not_ready 与 execution/health.mode_confirmed=false → 机器人并未被证实处于可运动（站立）姿态，output=0 是\"模式未就绪\"而非\"待命空闲\"；(3) \"无任务\"不精确：onboard_tasks.active_task_id=1795433730314-10-8c0abdf0cbd9b8 指向一条 state=paused 的 GOTO（result=客户端断开，零速），navigation.goal_id 同值，台账 124 条中 25 条非终态（20 interrupted）；(4) 协作板 FREEZE-4 要求的桥侧三项（hash b7b29921 + lstart + execution.limits=3.0/3.0/3.0）T1 完全没核——证据里没有任何 lite2_live.py 的 sha256、也没有 bridge 侧 execution_guard 限额；status 里的 limits(3.0/3.0) 与 first_motion(3.0/3.0) 是 onboard 侧配置，build_identity=44bc8fd8 是 onboard 构建，都不是桥 hash；(5) bridge.service（root PID 7465 main.py）作为第四个服务未在\"三 unit\"中列出，其 exe 不可读→身份 BLOCKED。结论：verdict=OVERSTATED；正确做法是把\"原始可观测事实\"与\"安全就绪/验收\"拆开分级，并显式写出桥侧缺口。证据窗口边界：/api/status 仅 12 帧/~13.3 s 静止窗口、单一 boot，不能外推为稳定性或就绪。",
+          "verdict": "OVERSTATED",
+          "grade_should_be": "拆分评级：①\"三个 airace-* unit 本 boot（init 23:58:12 / units 23:58:25）active + 8720 LISTEN + estop=false/armed=false/output=0/电量89%\"作为原始可观测事实 = VERIFIED，但仅限该 boot + 12 帧/~13.3 s 静止窗口；②\"安全基线\"作为安全就绪/验收口径 = 不成立（说过头），实为 observer_only 全门关闭态，应写成\"安全-OFF/观察者态 VERIFIED（不是 S0 验收）\"；③桥侧 FREEZE-4（lite2_live.py hash b7b29921 + lstart + execution.limits=3.0/3.0/3.0）= UNVERIFIED/BLOCKED（未取证）；④S0 现场安全项 = NEEDS-HW。",
+          "issues": [
+            "“安全基线 VERIFIED”措辞会被读成“S0 安全项已验收/可运动已放行”，但 /api/status 的 readiness 整块 12/12 帧显示 observer_only=true、arm_allowed=false、velocity_allowed=false，且 velocity_blocking 含 obstacle_input_error——这是“全部运动门关闭、仅观察者”的安全-OFF 态，不是安全就绪。｜T2-T4 影响: T2 若据此认为安全基线“已通过”而推进运动/relay 接线属误读；实际所有运动仍被 operator_link_timeout + control_lease_missing + execution_not_armed + obstacle_input_error 四重门禁挡住。T3/T4 判据不能以“安全基线 VERIFIED”为前提。",
+            "SUMMARY §1 只写“output=0”，漏了 posture 整块：posture.action=lie、state=ok、message 明写“姿态指令已提交，等待机器人确认”、age_s≈481.8（12 帧一致）。既未证明机器人处于可运动（站立）姿态，也未提该姿态指令 8 分钟未被确认。｜T2-T4 影响: T2 任何真机首动前必须先站立并确认姿态；若按 T1“安全基线已 VERIFIED”直接发运动，机器人仍处 lie/待确认态。T3 的定位连续性结论也建立在静止趴姿，不能代表站立运动。",
+            "SUMMARY 报了 output=0/idle，但漏了 zero_reason 与 mode_confirmed：safety.output.zero_reason=mode_not_ready，execution.mode_confirmed=false，health.mode_confirmed=false（bridge_ok=true）。output 为零的原因是“控制模式未就绪/未确认”，不是“待命空闲”。｜T2-T4 影响: T2/T3 若把 output=0 理解为“已就绪但空闲”，会在 mode 未确认时误判可下发；真实阻滞是 mode_not_ready + mode_confirmed=false，与 posture=lie 一致。",
+            "obstacle 门禁状态完全未在 SUMMARY 出现：readiness.obstacle_guard.mode=diagnostic_only、ready=false、source=input_error，且 unit env 为 LITE2_REQUIRE_OBSTACLE_GUARD=0。CLAUDE.md 明确“不得把诊断模式写成碰撞保护已启用”，T1 却以“安全基线 VERIFIED”一笔带过。｜T2-T4 影响: T2/T3 进入自主探索前必须先部署 obstacle_sensor_node + 实测包络标定 + 重新开启门禁；T1 的遗漏会让人误以为测距/碰撞保护在位。velocity_blocking 里的 obstacle_input_error 也不会自动消失。",
+            "协作板 FREEZE-4 硬约束要求桥侧确认 hash b7b29921 + lstart + execution.limits=3.0/3.0/3.0 之前禁止任何运动，但 T1 全程未核桥侧这三项：证据内没有 lite2_live.py 的 sha256，没有 bridge 侧 execution_guard 限额，全文检索无 b7b29921；SUMMARY 唯一的 sha256 是 map2odom（0093a70c…）。status 的 limits(3.0/3.0) 与 first_motion(3.0/3.0) 是 onboard 侧配置，build_identity=44bc8fd8… 是 onboard 构建，均非桥 hash。｜T2-T4 影响: 这是最关键的缺口：T1“VERIFIED”若被 T2 当作运动前置已满足，会在桥未确认 hash/lstart/execution.limits=3.0/3.0/3.0 的情况下推进运动，直接违反 FREEZE-4。",
+            "SUMMARY 称“无任务”不精确：onboard_tasks.active_task_id 已设置，且指向一条 state=paused 的 GOTO（result=客户端断开，零速），navigation.goal_id 同值；台账 124 条含 25 条非终态（20 interrupted + 1 paused）。这是本 boot 内（planned_at≈494.8 s 单调≈00:06）由曾被连接的客户端留下、断连后暂停的 GOTO，不是干净的空任务态。｜T2-T4 影响: T2 启动 Nav2 relay / T3 发起新目标前，若不显式清掉 paused GOTO 与 stale goal_id/active_task_id，会出现任务态歧义或旧目标残留，影响“新任务从干净态开始”的判据。",
+            "电池阈值表述需按实际配置更正：live 的 first_motion.min_battery_percent=0.0（阶段限制已按 2026-11-22 决定删除），safety_config.low_battery_percent=20.0，health.low_battery=false。任务提示里的“≥25%”是代码默认值，不是当前生效门限；T1 只报 89% 未给 low=false 与门限，读者无法判断是否构成电池阻滞。｜T2-T4 影响: 影响较小（89% 高于任何门限，无电池阻滞），但若照抄“≥25%”会与现场实际配置（0=关闭、安全下限 20）冲突，误导 T2 的能耗/续航判断。",
+            "“三 unit”未涵盖第四个服务 bridge.service(/etc/bridge_start, root PID 7465 python3 -u main.py)，其 exe/cwd 因权限不可读。若它才是厂商 SDK 低层桥，则其二进制身份未取证，属 BLOCKED。｜T2-T4 影响: T2 若需确认运动链路每个进程的身份/hash，bridge.service 这一环无法确认（BLOCKED），不能计入“已核对”。"
+          ]
+        },
+        {
+          "conclusion": "原始观测本身准确（00:14:00 ps/socket 快照无 relay、无 /dev/shm/airace-nav2-export、08 无 AIRACE_NAV2*、03 的 12/12 帧 http_code=200 且 12 次 'connect:[Errno 2] No such file or directory'）。但由此得出\"本次开机后 Nav2/relay 从未启动\"并自评 VERIFIED 属于说过头：证据只覆盖 ps/socket 的单一时刻 00:14:00 与 ~00:16:17–00:16:31 的 12 帧窗口，仅约 2.5 分钟，而非 23:58:25 起的整个 boot；docker ps 与 journalctl 均未取得（BLOCKED），无法排除\"启动后崩溃/被清理\"。另外\"last_error 是裸 ENOENT → 不是配置路径错/无需改配置\"是逻辑跳跃：AF_UNIX connect 的 ENOENT 对\"未启动\"和\"路径写错/relay 在别处监听\"完全同形；而 relay 默认 socket 是容器内 /field/export/airace-nav2.sock，host 可见性依赖 /dev/shm/airace-nav2-export:/field/export 挂载 + 启动 cmd_vel_relay，但仓库脚本两者都没有（2047B launcher 无该挂载、shadow.launch.py 不启动 relay、*.sh 无 /field/export），且部署版 launcher 为 2429B(bak_relay_20261122) 内容不在证据中\"。正确写法应为\"观察窗口内当前未运行=VERIFIED\"，\"本 boot 是否曾启动=UNVERIFIED\"，\"socket 路径已对齐/无需改配置=UNVERIFIED\"。",
+          "verdict": "OVERSTATED",
+          "grade_should_be": "观察窗口内\"当前未运行\"=VERIFIED；\"本 boot 从未启动\"=UNVERIFIED（缺 docker ps/journalctl，见 BLOCKED）；\"onboard socket 路径已正确/无需改配置\"=UNVERIFIED",
+          "issues": [
+            "以单个 ps/socket 时刻加 12 帧（约 2.5 分钟）推出'本 boot 从未启动'，越过证据窗口边界，无法排除启动后崩溃/被清理｜T2-T4 影响: 对 T2：启动动作本身不变，但须在报告改口径为'观察窗口内未运行'，并补一步启动前核查（docker ps/journalctl 有无先前崩溃），否则会把'窗口内没在跑'误当'从未跑过'；T3（map2odom 补丁）、T4（TF/定位验收）无影响",
+            "把'裸 ENOENT 而非超时/协议错'当作'不是配置路径错'、进而'无需改配置'，逻辑不成立：AF_UNIX connect 在'未启动'与'路径写错/relay 在别处监听'下都产生 ENOENT；且 relay 默认 socket 是容器内 /field/export/airace-nav2.sock，host 可见需 /dev/shm/airace-nav2-export:/field/export 挂载 + 启动 cmd_vel_relay，而仓库脚本两者都缺，部署版 launcher(2429B) 内容不在证据中｜T2-T4 影响: 对 T2 是直接风险：若部署版 run_xavier_nav2_field.sh 未挂载 /field/export 或未启动 cmd_vel_relay，则 T2 启动容器后 host 侧仍不会出现 socket，nav2.connected 永远 false，会陷入'启动了却没连上'的假故障；T3/T4 无影响",
+            "ps 与 unix socket 快照只记录哨兵 NO_RELAY_PROC / socket 列表，未记录实际 ps/ss 命令行与过滤方式，快照覆盖范围（全表 vs pgrep 过滤、是否漏掉短时进程）不可审计｜T2-T4 影响: 对 T2/T3/T4 无实质影响（不影响启动/补丁/验收动作），仅削弱'未运行'这一证据的可复核性"
+          ]
+        },
+        {
+          "conclusion": "§2b 的事实内核成立：`docs/acceptance/evidence/field_20261123/03_docker_ps.txt` 是真实的 `dial unix /var/run/docker.sock: connect: permission denied`，不是\"空列表被当成无权\"；`sudo -n` 也确实返回\"需要密码\"。但整体结论说过头，三点：(1) \"ysc 不在 docker 组\"是推断而非取证——证据里没有任何 `id`/`getent group docker`/docker.sock stat，同一个 permission denied 同样可由 socket 为 root:root 0600 造成；(2) 把一次 CLI 失败直接定级为\"容器状态 BLOCKED\"过早——`systemctl show -p ActiveState,SubState docker`、`pgrep -af 'dockerd|containerd|containerd-shim'`、`/proc/*/cgroup` 反查、`/sys/fs/cgroup/*/docker`、`journalctl -u docker`、`stat /var/run/docker.sock` 等免 sudo 只读途径一条都没试，而 09 文件自己就演示过读 `/proc/<pid>/cgroup` 可行（只对一个非 docker pid 用了）；(3) 只有\"relay 未启动\"是 VERIFIED，\"容器未运行\"没有任何证据，两者不能混为一谈。正确分级应为 UNVERIFIED（取证受限）；docker CLI 子路线在无密码条件下可标 BLOCKED，但必须把失败逐条落盘后才成立。tar 那句\"未见已导入证据\"字面没有越界（它陈述的是证据缺口，不是\"未导入\"），但不可证伪且容易被读成\"未导入\"，应改为\"无法核实\"，并引用 release 目录里可读的 launcher 与 `live_nav2_exploration.log`。另外：03_docker_ps.txt 与 09/10/11 均未进 SUMMARY 的证据索引；03 分析里 12/12 帧 `map_correction_currently_fresh=false` + `pose_gate.mode=shadow` 未在 SUMMARY 单列；10 文件里 `/hdl_graph_slam/odom2pub` 35 s 无新消息而 map→odom 链 net delay 仅 ~0.05 s——这两条会实质影响 T3 的判据和补丁层面选择。",
+          "verdict": "OVERSTATED",
+          "grade_should_be": "UNVERIFIED（容器运行态未取证；docker CLI 子路线在当前无密码条件下可标 BLOCKED，但免 sudo 只读途径未穷尽）；\"ysc 不在 docker 组\"应标 UNVERIFIED/待取证",
+          "issues": [
+            "把一次 `sudo -n` 失败拔高为\"容器运行态 BLOCKED\"，且未尝试任何免 sudo 只读替代途径。证据目录内 09 号文件自己演示过可读 `/proc/<pid>/cgroup`（只对 7465 用了），说明该反查方法可用却从未用于 docker；SUMMARY §2 声称的\"ps 全表\"在 01 里也只落成 `NO_RELAY_PROC` 标记，没有保留 ps 输出，无法证明搜过 dockerd/containerd-shim。｜T2-T4 影响: T2 会把容器状态当成不可知而直接启动 relay/容器；若已有容器仍在运行，可能重复启动、抢同一个 export socket 或覆盖日志。T2 也可能为一条本可免 sudo 回答的查询占用一次现场 sudo 窗口。T3/T4 若把\"容器未运行\"当既定前提，则超出证据——目前只有\"relay 未启动\"是 VERIFIED（/dev/shm 目录不存在、nav2.connected=false 12/12、无 launcher 进程）。",
+            "\"ysc 不在 docker 组\"是未经取证的推断。03_docker_ps.txt 只记录了两条命令（sudo -n docker ps、用户态 docker ps），没有任何 `id`/`groups`/`getent group docker`/socket stat；permission denied 同样能由 `/var/run/docker.sock` 为 0600 root:root 产生。｜T2-T4 影响: T2 可能按\"把 ysc 加入 docker 组\"来处理（这是机器人侧写操作，还要重新登录甚至重启会话），而真实原因可能是 socket 所有权；错误归因会让 T2 走错修复方向，也会污染 T4 验收文档（把推断写成事实）。此外报错类型本身说明 socket 存在且 daemon 在监听，不能据此推断\"没有容器在跑\"。",
+            "证据索引漏列 2b 的唯一支撑文件，以及 09/10/11 三个已存在文件。SUMMARY 的索引表从 08 直接跳到 tmp 副本，读者无法从 SUMMARY 追溯到 2b 的原始输出；10 号文件里含与 T3 直接相关的数据却完全没被正文引用或分析。｜T2-T4 影响: T2/T3 按索引取证据会漏掉 03_docker_ps.txt 和 09/10/11。其中 10 的数据（odom2pub 35 s 无消息、map→odom 链 net delay ~0.05 s）直接关系到 T3\"稀疏 map→odom\"的前提是否成立；09/11 则给出 root 进程 7465 属于 bridge.service，T1 正文未提及。",
+            "\"未见已导入证据\"字面上没有越界（是证据缺口陈述，不是\"未导入\"断言），可以接受；但它不可证伪、容易被读成\"未导入\"，而且 release 目录里有可读的 launcher 和历史运行日志，本来就能给出镜像名/容器名与历史运行事实，T1 没有引用。｜T2-T4 影响: T2 可能把\"未见证据\"读成\"未导入\"，从而重复 `docker load`（多数情况下无害但浪费现场时间），或反向推断需要重建镜像。release 里的镜像标签能直接让 T2 写对 `docker images` 的过滤条件。T3/T4 无直接依赖，但会影响 T2 的启动步骤设计。",
+            "SUMMARY §3 只写 `map_correction_valid=true` 与\"陈旧属预期\"，漏列 12/12 帧 `map_correction_currently_fresh=false` 和 `pose_gate.mode=shadow`。这两个字段改变了\"valid 无翻转\"的含义：valid 是在校正已陈旧 ~936→950 s、pose gate 处于 shadow（仅观察、不门禁）的情况下成立的。｜T2-T4 影响: T3 若沿用\"valid 连续 10 s + exact_tf=true\"作为通过判据，会在 correction 已陈旧约 15 分钟、freshness=false、gate 为 shadow 的情况下\"通过\"——判据测不到目标问题（稀疏校正）。T4 验收也可能据此判\"已修复\"。窗口边界：这只覆盖 13.3 s 静止窗口，不覆盖运动/回环，这一点 SUMMARY 已正确声明，但没有声明 freshness/shadow。",
+            "10 文件显示 25 s 内 map→odom 链可用、Net delay avg 0.011–0.054 s（max 0.11 s），而同文件 `/hdl_graph_slam/odom2pub` 35 s 全是 \"no new messages\"。这与\"map2odom 稀疏发布导致 TF 陈旧/翻转，需 10 Hz 重播补丁\"的前提没有对齐，T1 没有解释（该文件甚至未进索引）。不能据此断定补丁无用，但足以要求 T3 先核实频率再选补丁层。｜T2-T4 影响: T3 的 10 Hz 重播补丁可能作用在非瓶颈层：若瓶颈是 odom2pub 长时间无新校正，重播旧变换不会产生新信息；若 map2odom 已按某频率重播，补丁是重复劳动。T4 的\"TF 频率/翻转\"验收指标需据此重新定义（测发布频率还是测校正新鲜度）。"
+          ]
+        },
+        {
+          "conclusion": "复核结论：T1 行 3 的窄口径计数属实——12 帧内所列 15 个字段相邻变化 0 次，nav2.connected=false + ENOENT 12/12，safety 离散状态 12/12 恒定。但把这个结果读成“昨晚 0.1–0.5 s 级 valid 翻转未复现/定位稳定”超出证据：12 个采样点间隔 1.18–1.35 s（≈0.74–0.85 Hz，Nyquist≈0.4 Hz），看不见亚秒翻转；窗口实际是 13.895 s（server_time 首末差，uptime 960.9→974.8 亦 13.9 s；原文“13.3 s”错误），且全程静止、无回环、无运动。其次，valid=true 的机制被写反：map_correction_age_s 936.29→950.17 s 单调增长、map_correction_currently_fresh=false 12/12、odom2pub 35 s 0 帧；valid=true 来自原版 map2odom 以 10 Hz 用 rospy.Time.now() 重播 boot+24.6 s 的缓存校正，不是“建图栈全新/校正持续可用”，也不是补丁生效。第三，“无任务”与 12/12 帧 active_task_id=1795433730314-10-8c0abdf0cbd9b8（GOTO paused）矛盾；全字段中 link.sensors.odometry.valid 帧1=false→帧2–12=true，“无翻转”只对 15 字段成立；“导航 READY”也只是 navigation.state=READY，readiness.stage=LOCALIZATION_READY 且 arm/velocity 被 operator_link_timeout 阻塞。故 T1 行 3 只能以“该 13.9 s 静止窗口、12 个采样点、15 个字段”的窄口径记 VERIFIED；稳定性/“未复现”应降为 UNVERIFIED，需 ≥10 Hz 长窗口复测。",
+          "verdict": "SCOPE_TOO_BROAD",
+          "grade_should_be": "窄口径 VERIFIED（12 个离散采样点内 15 字段恒定、nav2 12/12 false、safety 离散状态恒定）；“昨晚翻转未复现/定位稳定”应为 UNVERIFIED；“无任务”应为 UNSUPPORTED；窗口应记 13.9 s 而非 13.3 s。",
+          "issues": [
+            "窗口时长“13.3 s”与自身数据不符：03_api_status_analysis.md 列出的 11 个 server_time 差求和为 13.895 s；原始样本首末 server_time 1517156082.219→1517156096.114（13.895 s）、uptime 960.9→974.8（13.9 s），且文件末行是 '=== END t=15s ==='。应写 13.9 s（客户循环约 15 s），不是 13.3 s。｜T2-T4 影响: T2/T3/T4 若引用“13.3 s 窗口”，窗口被低估约 0.6 s；定性不变，但验收记录与原始时间戳不一致，复算会被打回。",
+            "“未复现/稳定”超出采样能力：帧间隔 1.18–1.35 s（≈0.74–0.85 Hz，Nyquist≈0.4 Hz），昨晚翻转尺度 0.1–0.5 s（2–10 Hz）。12 个瞬时点全 true 只说明这 12 个点没翻转，不能排除间隔内翻转；按独立同分布粗算，0/12 也只能排除约 >20% 时间占比的持续翻转，且窗口静止、无回环、无运动。窗口限定不等于采样限定。｜T2-T4 影响: T3：不能据此关闭翻转根因或宣称已修，应保持 OPEN；T2：relay 启动后的对比必须用 ≥10 Hz 采样；T4：运动/回环稳定性完全未覆盖。",
+            "valid=true 的机制写错：原文归因于“建图栈全新、graph_activity_age_s 极小、校正持续可用”，但原始字段 map_correction_age_s 936.29→950.17 s 单调增长、map_correction_currently_fresh=false 12/12，且 10_tf_monitor_odom2pub.txt 显示 /hdl_graph_slam/odom2pub 35 s 0 帧（34 行 no new messages）。valid=true 实际来自原版 map2odom 每 0.1 s 用 rospy.Time.now() 重播 boot+24.6 s 的缓存校正，使 cloud stamp 的 exact TF lookup 成功；它不是建图/回环新鲜，也不是补丁生效。｜T2-T4 影响: T3：必须保持根因 OPEN，不能把 valid=true 当修复证据；T2：relay 启动后 valid 仍 true 不代表建图健康；T4：运动期需独立检查 map_correction 新鲜度与回环。",
+            "同一 SUMMARY 内部矛盾：行 4 仍写“10 Hz 补丁未部署”，暗示 T3 有补丁待部署；但同一文件的 T1b 与本地副本代码证明原版就是 rospy.Rate(10.0) + sendTransform(..., rospy.Time.now(), ...) 的缓存重播，不存在待部署补丁（T1b 原文：“原版本来即 10 Hz 缓存重播……不存在‘待部署补丁’”）。sha256 0093a70c 只证明文件未被改动，不能推出补丁待部署。｜T2-T4 影响: T3：会重复评估/部署一个不存在的补丁任务，状态描述前后不一致；T2、T4 无直接影响。",
+            "“无任务”不成立：/api/status 12/12 帧 onboard.active_task_id=1795433730314-10-8c0abdf0cbd9b8，对应 GOTO 任务 state=paused（result=客户端断开，零速），navigation.goal_id 同值；nav.tracking 还保留 monotonic 495.74 s 的陈旧跟踪块，controller_command=[0.3641754108632911,-0.4]、candidate.raw_navigation_suggestion 同值（safety_core_suggestion 仍 [0,0]、output=0）。正确表述是“无速度输出、无活跃运动，但存在 paused 活跃任务指针”。｜T2-T4 影响: T2：后续 13/15 证据已因 active_task_id=paused 把 T2 门禁判 FAIL 并停手；T1“无任务”若被直接采用会导致误启动。T4：恢复/新目标前必须显式处理 paused 任务及陈旧 tracking 的非零 controller_command。T3 无影响。",
+            "“无翻转”只对所列 15 字段成立，不是全状态普查：link.sensors.odometry.valid 在帧1=false、帧2–12=true（窗口内实际发生 1 次 valid 翻转）；onboard.candidate 在帧4缺失 task_id/task_state/safety_core_zero_reason/raw_navigation_suggestion 4 个键。全字段扁平化共 3768 个叶子、261 个发生变化（已确认含上述非 15 字段变化，其余多为 age/counter/pose 等时变量），但 03_api_status_analysis.md 未列出这些变化。｜T2-T4 影响: T2/T3：15 字段表不能当全状态 flip census，1 Hz 也能捕捉持续性翻转；T4：运动前若宣称安全稳定，需同时要求 link.sensors（odometry/depth/lidar）全 valid。",
+            "“导航 READY”省略关键限定：navigation.state=READY 只是导航子系统状态；同一帧 readiness.stage=LOCALIZATION_READY、arm_allowed=false、velocity_allowed=false、arm_blocking=[operator_link_timeout]，且 nav.state=cancelled。将其写成“导航 READY”容易被 T2/T4 读成可运动。｜T2-T4 影响: T4：不能把 READY 当运动就绪；T2：relay 启动不等于可运动；T3：无影响。"
+          ]
+        },
+        {
+          "conclusion": "核心数字经原始证据复核全部成立：02_map2odom_rosenv_token_probe.txt 第 2 行给出“PID 9325 / NI 0 / lstart Sun Jan 28 23:59:00 2018”，04 给出 1093 B 与 sha256 0093a70cab5f5c6bf1f0e6545261bb1d2828c31d94f5fa99a7ec055a5ac19307；本地副本我用 Get-FileHash 复核为同一 sha256、同大小 1093 B；01/09 的 init 23:58:12、units 23:58:25 使 lstart 23:59:00 可判为本次 boot 之后的新进程。因此“当前进程身份 + 文件身份 + 副本一致”三项是 VERIFIED，§4 没有数字错。问题在于 T1 把推断和陈旧行动项一起装进 VERIFIED：(a)“renice -10 已随重启消失”的证据链是当前进程属性（新 PID/lstart、nice=0）加协作板上的历史记录，证据目录里没有 PID 21826/renice 的操作记录，应写成推断；(b) rosnode 的 odom2pub 订阅是单次拓扑快照，不能证明“结构未变”，也不区分补丁；(c)“10 Hz 补丁未部署”已被 T3 修订作废——原版代码本身就是 rospy.Rate(10.0)，把“未部署”写成待办会误导 T3 去打无依据补丁。另有包装缺陷：§4 只引 04，但 nice/lstart 只在 02；副本实际在 gitignored 的仓库根 tmp/（索引表头却写成证据目录），本地哈希校验未落成证据文件。结论：事实层 SUPPORTED，但自评 VERIFIED 的覆盖范围过宽，判 OVERSTATED；正确分级是窄口径 VERIFIED（仅当前进程属性与文件哈希），其余改为推断/按 T3 修订改写。",
+          "verdict": "OVERSTATED",
+          "grade_should_be": "VERIFIED（仅限当前进程属性与文件哈希；“renice 已随重启消失”降为基于进程属性的推断；“10 Hz 补丁未部署”按 T3 修订作废/改写）",
+          "issues": [
+            "§4 的“10 Hz 补丁未部署”及末句“T3 补丁仍未部署”把已被撤销的补丁写成待办。原版 map2odom_publisher.py 本身就是 rospy.Rate(10.0) 每拍 Time.now() 重播（本地副本第 35 行）；协作板 T3 已修订为撤销该补丁。哈希只能证明文件是原版，不能推出“有一个必要补丁尚未部署”。｜T2-T4 影响: T3：若照 SUMMARY 末句执行，会对厂商文件打无依据补丁，违反冻结窗口决定；T2：无直接影响；T4：无直接影响。",
+            "副本持久性：SUMMARY 的证据索引把副本列在 docs/acceptance/evidence/field_20261123/ 表下，实际文件在仓库根 f:/airace_clean/tmp/field_20261123/（.gitignore:35 忽略 tmp/），且审查期间该目录新增 scripts/s11–s15（19:52–19:55），正被并发使用；本地 sha256 一致性只写在 SUMMARY，没有任何证据文件记录校验输出。T3 已把该副本当作原版代码的设计依据。｜T2-T4 影响: T3：设计依据只存在于易被清理的 gitignored scratch，丢失后需再上机器人取原版；T4/审计：证据不可复现；T2：同目录并发脚本有覆盖/清理风险。",
+            "§4 的 lstart/nice/命令三项只在 02_map2odom_rosenv_token_probe.txt 的 ps 行里；§4 末尾却只引 04。04 只有 map2odom_pid=9325 和 rosnode info，没有 NI/STARTED。｜T2-T4 影响: T2/T3：审计时按 §4 引用的 04 无法复核 nice=0/lstart；T2 可能重复查询或误判进程新旧；T4 无直接影响。",
+            "“昨晚 renice -10 已随重启消失”的操作级依据不在证据目录：目录里只有当前 PID 9325 / NI 0 / lstart；PID 21826 与 renice -10 只在 docs/design/coordination_board.md 的计划记录里。结论可作为推断，但应写明“当前进程是本次 boot 新进程，nice=0，故昨晚对 21826 的 renice 不再作用于它（除非再次执行）”，而不是操作记录。｜T2-T4 影响: T2：无需执行 renice 0（结论仍成立，但依据是进程属性）；T3：若需优先级必须重新执行并记录，不能假定仍为 -10；T4：无直接影响。",
+            "rosnode 的 sub /hdl_graph_slam/odom2pub 只是单次拓扑快照，不能证明“结构未变”，也不能区分补丁是否部署（原版和任何 10 Hz 重播版都会订阅该 topic）；哈希才是唯一证据。§4 还把 /octomap_server、/self_filter_crop_box、/velodyne_nodelet_manager 列为“订阅方”——它们是 /tf 的消费者；按 10，odom2pub 的订阅者只有 /p6_onboard_ros_ingress 和 /map2odom_publisher，/velodyne_nodelet_manager 是 publisher。｜T2-T4 影响: T3：不要用拓扑“未变”推导补丁状态；T2：无直接影响；T4：无。",
+            "§2 用 mtime 把 release launcher 判为“最新”并写“今日 00:04”，这与 §5 自己的“时钟域不可靠”矛盾；跨 boot 的 mtime 不能排序。｜T2-T4 影响: T2：若按 mtime 选 launcher，可能选错发布根；T3：无直接影响；T4：无。",
+            "§5 用“文件 mtime 晚于当前 wall 时间”推断“本 boot 期间时钟跳变”，但 01/06 的 boot 时间自洽（23:58–23:59），未来时间戳完全可以来自上一 boot 的时钟域（协作板记录上一进程 lstart 01:15:50）。§4 本身没有用 ctime 排序，结论不受影响；但这条因果解释是过度推断。｜T2-T4 影响: T2/T3：不应据 mtime 跨源排序；T4：无。",
+            "副本持久性评估：test_offline.py 只在 ROOT/tmp 下建 offline-tests-* 并用 TemporaryDirectory 清理自己的子目录，不会删 tmp/field_20261123 或其它兄弟目录；因此“测试并发删除”风险基本为零。真正的风险是 tmp 是共享 scratch（审查期间同目录新增 scripts/s11–s15），且被 gitignore。｜T2-T4 影响: T2/T3：测试不会删副本；但并发脚本/手工清理可能覆盖或删除；T3 设计依据应转档。",
+            "§3 写窗口 ~13.3 s，实际 server_time 首末 1517156082.219→1517156096.114 = 13.895 s（03_api_status_analysis.md 的 11 个间隔之和也是 13.895）；窗口边界应写 13.9 s。｜T2-T4 影响: T3/T4：窗口结论仍只是静止样本，不是稳定性证明；数字误差会削弱边界表述。"
+          ]
+        },
+        {
+          "conclusion": "T1 §5 对原始观测的描述基本属实（tf_echo 有 12 个输出、无 Failure、位姿近常量；/projected_map 单窗口 1.37–1.48 Hz；loadavg/nproc 读数正确），但结论整体说过头：(1) ROS1 melodic 的 tf_echo 用 ros::Time() 取最新变换并打印变换自身 stamp，结构上不会因数据陈旧抛 ExtrapolationException，所以\"无外推\"不能证明\"12 s 内 map→odom 持续新鲜\"，T3 用它作判据无效；(2) 同期 map_correction_age_s 从 936→950 s 单调增、source_stamp 恒定、currently_fresh=false 12/12、odom2pub 35 s 零帧，而 map2odom 以 10 Hz + Time.now() 重播，\"位姿稳定\"是静止+冻结校正的必然结果，不是定位健康或校正新鲜的证据；(3) \"12 s\"是 timeout 命令时长，tf_echo 数据跨度只有 10.398 s；(4) \"与 CPU 饱和一致\"是无对照的单窗口相关性假说，且漏看 /api/status 的 map_health.age_s 1.26–2.41 s（对 0.3 m GOTO 已超过整个行程）与 pose_gate.mode=shadow（valid 不校验位姿连续性）；(5) 03 与 05 是分开的采样会话、RTC 时钟域不可靠，T3 的\"tf_echo 10 s + valid 10 s + exact_tf\"组合判据没有同一窗口证据。因此 §5 不能整体判 VERIFIED，应按事实/推论拆分分级；运动/回环期结论属 NEEDS-HW。窗口边界：/api/status 12 帧、server_time 跨度 13.895 s、静止；tf_echo 12 个变换时间戳、跨度 10.398 s；/projected_map hz 约 11 s；三段不是同一窗口。",
+          "verdict": "OVERSTATED",
+          "grade_should_be": "拆分如下：(a) tf_echo 命令在 12 s 内输出 12 个采样、时间戳跨度 10.398 s、无 \"Failure at/Exception thrown:\" —— VERIFIED（仅\"链路/重播存活\"事实，不是 12 s 数据窗）；(b) /projected_map 1.37–1.48 Hz（15 个间隔/约 11 s） —— VERIFIED（单窗口）；(c) \"map→odom 持续新鲜 / 无外推可作 T3 判据\" —— UNVERIFIED（tf_echo 用 ros::Time() 查最新，工具不会因陈旧抛外推；底层校正 936→950 s 未更新、currently_fresh=false、odom2pub 35 s 零帧）；(d) \"位姿稳定\" —— VERIFIED 但仅指静止+冻结校正下 compose 出的位姿近常量，不等于定位健康；(e) \"与 CPU 饱和一致\" —— UNVERIFIED（单窗口相关，无负载对照）；(f) loadavg 9.08/9.70/7.20、nproc=6 —— VERIFIED，但\"T2 加压后仍可用\"未取证（T2 后未采 /projected_map hz 与 map_health.age_s）；(g) 运动/回环期稳定 —— NEEDS-HW。",
+          "issues": [
+            "tf_echo 判据语义被高估：ROS1 melodic 的 tf_echo 调 lookupTransform(source, target, ros::Time(), ...)（零时刻=最新可用），并打印变换自身 stamp_；它从不按当前时刻查询，所以只要链存在就不会因数据陈旧抛 ExtrapolationException（失败时输出 'Failure at ... / Exception thrown:'）。'无 ExtrapolationException' 不能推出 '12 s 内 map→odom 持续新鲜'；T3 的 'tf_echo 当前时间连续 10 s 不 extrapolate' 用该工具不可验证。｜T2-T4 影响: T3：'连续 10 s 不外推'不是新鲜度判据，按现判据会给出假阳性；必须改用 tf_monitor/显式 now() 查询。T4：发目标前的'定位新鲜'不能以 tf_echo 输出为依据。",
+            "tf_echo 的连续输出是 10 Hz 缓存重播，不是校正新鲜：map2odom 原版每拍用 rospy.Time.now() 重发最后一次 odom2pub 校正（Rate(10.0)），所以 TF 时间戳永远前进；同期 map_correction_age_s 从 936.288 s 单调增到 950.172 s、source_stamp 恒为 1517155145.927633、currently_fresh=false 12/12，odom2pub 35 s 零帧。'位姿稳定'与'校正已约 15.6 分钟未更新'可以同时成立；§3 的 pose 与 tf_echo 同源（ingress 也 lookup map→base_link），'与 §3 一致'不是独立互证。｜T2-T4 影响: T3/T4：静止窗口无法预测运动期新 odom2pub 到达时 map→odom 的跳变；T4 发目标前的 map_correction 基线必须是 source_stamp+age，不是 'tf_echo 稳定'。T2 加压后若校正源仍零帧，不能据此说定位已修复。",
+            "地图频率数值属实，但漏看 /api/status 自身的端到端地图龄：map_health.age_s 12 帧为 1.257–2.405 s（均值≈1.73 s），mapping.map_age_s 相同；这比 /projected_map 的 0.677–0.802 s 发布间隔大 1.5–3 倍。'与 CPU 饱和一致'只是无负载对照的单窗口相关性。T4 在 0.3 m/s 下 1.73 s≈0.52 m 底图龄，已超过 0.3 m 的单次 GOTO；full_reproject_interval_s=5.0 又使被清格残影最长可留约 5 s（≈1.5 m）。此外 live_inputs.py 把 map.header.stamp 改写成最新 TF 时间戳，Nav2 消费端无法用消息 stamp 判陈旧，必须在 ROS1 侧量。｜T2-T4 影响: T4：底图陈旧度可能大于整个 0.3 m 行程（新增障碍最坏约 0.8 s/0.24 m；被清格残影最长约 5 s/1.5 m；且消费端 stamp 被改写为新鲜）。T2：启动容器后没有复采 /projected_map hz 或 map_health.age_s（18 号 60 帧只有 localization 字段），加压后的地图龄完全未测。",
+            "T3 的组合判据没有同一窗口证据：03 号是独立的 12×1 Hz REST 采样（server_time 1517156082.219–1517156096.114），05 号是另一条 tf_echo/hz 命令；两段是分开的命令会话，且 SUMMARY §5 自己说明 RTC 时钟域紊乱、壁钟不可跨源排序，因此不能把它们拼成一个共同 10 s 窗口。现有证据中没有任何一处在同一窗口同时记录 tf_echo/tf_monitor + localization.valid + exact_tf。｜T2-T4 影响: T3：§3 行 53 要求 'tf_echo 连续 10 s + valid 连续 10 s + exact_tf=true 组合验证'，现有分开采样的证据不能满足；必须重采同一窗口。",
+            "漏看 pose_gate.mode=shadow：ingress 只有在 AIRACE_POSE_GATE=arm 时才把越界结果转成 localization.valid=false；本部署 mode=shadow，因此 valid=true 只表示按 cloud stamp 的 TF lookup 成功（且 map_correction_valid 为真），不表示位姿连续性通过。T3 的 '运动期 valid 无 0.1–0.5 s 级翻转' 与 T4 的 '单拍跳变>0.3 m/15°' 在 shadow 模式下不会自动触发停车或置 invalid。｜T2-T4 影响: T3/T4：'valid 无翻转'不能作为运动安全判据；必须检查 pose_gate.accepted/reason/step_m/offset_m，并明确当前只是告警。若要自动停车需另行授权切 arm（属配置/安全变更，本复核不执行）。",
+            "CPU 饱和数据属实（loadavg 9.08/9.70/7.20、nproc=6、%Cpu 71.0 us/13.3 id），但 T1 只把它写成 '背景风险'，没有把 T2 加压后的量化复采定为取证项；现有 T2 证据也没有 /projected_map hz 或 map_health.age_s（18 号 60 帧只有 localization 字段），容器在 ~15 s 后因探针模式退出，启动瞬间的 valid=false 只在 SUMMARY 叙述、detail 未赶上采样。另外 T1b 的 '平均延迟 0.070–0.074 s ≤0.1 s 健康基线；最大 0.128–0.145 s' 与 10 号原文不符：broadcaster Max Delay 最大 0.166459 s、链路 Net delay max 0.112653 s；只报平均值会漏掉 >0.1 s 的尖峰，且 '≤0.1 s' 未定义 avg 还是 max。｜T2-T4 影响: T2：加压后地图/定位/延迟的取证缺口仍在，且启动瞬间的翻转未落原始帧；T3：'≤0.1 s' 的 avg/max 未定且 max 已超；T4：HOLD 合理，静止 12 s 的观测不能作为运动前提。",
+            "数字口径：'12 s 连续'是 timeout 命令时长；tf_echo 输出的变换时间戳仅 1517156125.346→1517156135.744 = 10.398 s，共 12 个采样/11 个间隔（首个 0.399 s，其余约 1.0 s，含一个 1.100 s）。T3 的 '连续 10 s' 只富余 0.398 s，且前约 0.6 s 在等待首个变换。｜T2-T4 影响: T3：10 s 判据余量被夸大；报告应写 10.398 s 数据跨度而不是 12 s。"
+          ]
+        }
+      ],
+      "missed_fields": [
+        "localization.map_correction_currently_fresh / map_correction_current_max_age_s = currently_fresh=false 12/12；current_max_age_s=8.0 12/12；map_correction_age_s 936.288→950.172｜gate_only_diagnostic｜校正 valid=true 但'不新鲜'，age 是阈值的约 117 倍。SUMMARY §3 写'校正持续可用'，与此字段直接矛盾；该字段只在第1/12帧原始块出现，全文无一处解读。",
+        "localization.pose_gate.correction.*（sample_stamp_s / reason / dt_s / offset_m / step_m / samples） = sample_stamp_s=1517155145.927633 冻结 12/12；reason=violation_reason='baseline_established'；dt_s/offset_m/step_m=null；streak=0；correction_stats.samples=1,resets=1,last_reset_reason='initial'｜gate_only_diagnostic｜correction 层只有 1 个 baseline 样本、本窗口从未评估新校正。SUMMARY'pose_gate 三层均 tracking/within_bounds'对 correction 层不成立；'无翻转'是零输入结果，不是稳健性证据。",
+        "readiness.velocity_blocking[] = 12/12 = [operator_link_timeout, control_lease_missing, execution_not_armed, obstacle_input_error]（顺序恒定）｜gate_only_diagnostic｜T1 仅在第1/12帧原块打印，正文未解读；obstacle_input_error 与操作端/租约/未 arm 并列为非零速度阻塞之一，是 T4 的关键。",
+        "readiness.blocking.velocity = 12/12 = 'operator_link_timeout'｜gate_only_diagnostic｜readiness.py:93 只取 velocity_blocking[0]，把 obstacle_input_error 藏在数组里；只读这个单值会误判'唯一阻塞=操作端超时'。",
+        "readiness.arm_blocking[] / readiness.arm_allowed = arm_blocking 12/12=['operator_link_timeout']；arm_allowed=false 12/12（障碍不在 arm 阻塞内）｜gate_only_diagnostic｜readiness.py 明确障碍只影响非零速度诊断、不阻塞 arm/posture；即无障碍源也能 arm，不能把 obstacle 当作 arm 前置。",
+        "readiness.obstacle_guard.mode / .source / .ready = {mode:'diagnostic_only', source:'input_error', ready:false} 12/12｜gate_only_diagnostic｜diagnostic_only 正是 LITE2_REQUIRE_OBSTACLE_GUARD=0 的直接结果（__main__.py:196-197）；ready=false 说明门禁从未就绪。原文只在原块出现、未讨论。",
+        "readiness.obstacle_source / readiness.obstacle_affects = obstacle_source='input_error' 12/12；obstacle_affects='nonzero_velocity_only' 12/12｜gate_only_diagnostic｜底层 input_error 实为 'no_observation'（无观测/无源），字段名易被读成传感器故障；affects 限定只挡非零速度，零速不评估。",
+        "readiness.velocity_allowed / readiness.observer_only / readiness.mode / readiness.stage = velocity_allowed=false 12/12；arm_allowed=false 12/12；observer_only=true 12/12；mode='execute' 12/12；stage='LOCALIZATION_READY' 12/12｜gate_only_diagnostic｜readiness.py 文档明说本模块不授权运动；stage=LOCALIZATION_READY 由 arm_allowed=false(operator_link_timeout) 触发（readiness.py:77-78），不是定位未就绪（localization.valid=true）。把它当'定位阶段'会误读。",
+        "link.execution.obstacle_guard = {calibrated:false, input_error:'no_observation', mode:'diagnostic_only', reason:'not_evaluated', source_missing:true, velocity_guard_ready:false} 12/12｜gate_only_diagnostic｜这是 readiness.obstacle_* 的底层真值，藏在 link.execution 内；T1 完全没提。calibrated=false + source_missing=true 才是障碍链根因。",
+        "link.ingress.preflight.state = 'timeout' 12/12（timeout_s=15.0，started_monotonic_s=46.727）｜gate_only_diagnostic｜预检整体超时；同时 depth/lidar/map topic 均 ok，只有 obstacle publisher_missing，指向障碍源缺失是预检不通过主因。T1 未提。",
+        "link.ingress.preflight.topics.obstacle = {state:'publisher_missing', topic:'/airace/obstacles', observed:true, sample.source_missing:true, sample.velocity_guard_ready:false, sample.mode:'diagnostic_only', sample.reason:'not_evaluated'} 12/12｜gate_only_diagnostic｜/airace/obstacles 无发布者，是 obstacle_input_error=no_observation 的直接来源；observed=true 只表示预检看到 topic 名，不等于有数据。",
+        "onboard.last_stop.sdk_stop_confirmed = false 12/12；acknowledgement_scope='local_bridge', bridge_stop_accepted=true, candidate_zero=true, stop_id='7d9762272e9cf5261c00f435', issued_monotonic_s=506.180, reason='趴下前自动解除使能'｜operator_state｜最后一次 stop 只在本地桥确认，厂商 SDK 零速未确认（与 memory 的 sdk_stop_confirmed OPEN 一致）。T1 未提。",
+        "link.execution.stop_feedback = {status:'feedback_insufficient', zero_sent_monotonic_s:506.176, vendor_zero_confirmed_monotonic_s:null, stop_id:'7d9762272e9cf5261c00f435'} 12/12｜operator_state｜独立佐证厂商零速反馈不足，停机确认链未闭合；停的是本地桥而不是厂商确认。",
+        "onboard.stage_observer = {stage_id:'S0', state:'waiting_for_observation', stage_passed:false, motion_gate_validated:false, completion_evidence:'pending_field_evaluator', observer_only:true, attempts:0, source:'navigation_core.race_stages.RaceStageManager'} 12/12｜gate_only_diagnostic｜即 CLAUDE.md 的 S0 现场验收门；明确未通过、运动门未验证，但 T1 未提。",
+        "nav.tracking.phase / controller_command / timestamp_monotonic_s = phase='following', controller_command=-0.4, goal_distance_m=3.158, timestamp_monotonic_s=495.744（较采样 ~989.8 陈旧约 494 s）, velocity_feedback_m_s=-0.0035 12/12｜operator_state｜nav.state=cancelled 与 tracking.phase=following 并存；tracking 是陈旧快照。只读 nav.state 会漏掉仍存在的旧路径与 -0.4 控制指令。",
+        "safety.output.zero_reason / safety.output.flags = zero_reason='mode_not_ready' 12/12；flags.basic=1, flags.ready_basic=6 12/12；frame.mode_ready=false 12/12｜operator_state｜零输出原因是 mode_not_ready（vendor basic=1≠ready_basic=6），不是 estop、也不只是'无操作端'。T1 只写 output=0/idle。",
+        "nav_config.max_speed_m_s / max_yaw_rad_s / motion_source = max_speed_m_s=0.5, max_yaw_rad_s=0.4, tolerance_m=0.3, inflate_m=0.45, allow_unknown=true, motion_source='nav2' 12/12｜timing｜与 CLAUDE.md 所述当前导航档 1.0 m/s / 0.5 rad/s 不符（观测 0.5 / 0.4）；T1 未提 nav_config。",
+        "limits.* 与 link.execution.limits.* = 顶层 limits: max_forward=3.0, max_reverse=1.0, max_yaw=3.0, max_accel=0.6, max_yaw_accel=1.0, teleop=0.84/0.85；桥侧 link.execution.limits: max_forward=3.0, max_reverse=3.0, max_yaw=3.0；12/12｜timing｜顶层 max_reverse=1.0 与桥侧 max_reverse=3.0 不一致；桥侧已到 3.0，与 CLAUDE.md '桥侧 execution_guard 2.0 需再部署'的表述也对不上，需确认哪层为准。T1 未提。",
+        "first_motion.active / first_motion.max_* = enabled=true, active=true, max_forward_m_s=3.0, max_yaw_rad_s=3.0, max_goto_distance_m=0.0, min_battery_percent=0.0, max_travel_m=0.0 12/12｜operator_state｜阶段限制为 0（关闭）符合现场决定，但 first_motion.active=true 仍成立，易被误读为'首动限制生效'。T1 未提。",
+        "safety.output.flags.basic = 1（12/12 恒定）｜blocks_motion｜flags.basic 只在 SafetyCore 的 mode_not_ready 分支被写入（host_ui/app/state.py:237-240）。basic=1 与配置 ready_basic=6 不等：安全性 tick 判 mode_not_ready 归零，arm 前置也要求 basic==ready_basic（host_ui/app/safety_gate.py:50-51），运行时 stand 动作更是明确注释 basic=1 才是可起立的『趴下』态（lite2_sim/onboard/runtime.py:777）。即 T1 采到的机器人处于未站起/非力控就绪态，T4 若不先站到 basic=6 就无法 arm。SUMMARY §1 只写 output=0/armed=false，漏了这个会直接卡住 T4 的字段。",
+        "safety.output.flags.ready_basic = 6（12/12 恒定）｜blocks_motion｜ready_basic 是目标码而非状态（config.py:42 注释 basic==6 视为站立/力控可运动；types.py:49-51 basic==6 表示已站立进入力控/可运动；safety_gate.py:50-51 用它做 arm 前置）。它只在与当前 basic 不等（mode_not_ready）时才出现于 flags（state.py:239-240）。因此 T1 同时出现 basic=1 与 ready_basic=6 本身就是『不满足运动就绪』的铁证，不能把 ready_basic=6 读成『已就绪』。",
+        "safety.output.zero_reason = mode_not_ready（12/12 恒定）｜operator_state｜取值枚举（host_ui/app/state.py 的 tick）：\"\"（放行/移动中）、estop(223)、posture(227)、state_timeout(232)、link_down(235)、mode_not_ready(238)、joystick_takeover(246)、deadman(259)、no_input(266)。FAULTS=estop/state_timeout/link_down/mode_not_ready/joystick_takeover 会计入 zero_outputs（state.py:76、313-314）。首次真机 GOTO『到点停车零速 VERIFIED』用的是 no_input（docs/acceptance/first_goto_20261122.md:15）。本窗口 mode_not_ready 是因为 basic≠6，而不是故障。",
+        "localization.pose_gate.mode = shadow（12/12 恒定）｜gate_only_diagnostic｜默认就是 shadow（lite2_sim/hardware/onboard_ros_ingress.py:228-231，AIRACE_POSE_GATE 默认 shadow，gate_shadow=mode!='arm'）。shadow 下三路 gate 的 _verdict 强制 accepted=True（lite2_sim/hardware/pose_gate.py:202-203），ingress 只有在 arm 模式才会把 gate 拒绝写成 valid=False（onboard_ros_ingress.py:620-623）。所以 shadow 下 pose_gate 只记录、绝不阻断输出/运动/valid。协作板 §8 的『位姿单拍跳变>0.3m 或>15°（pose_gate 判据）』无法由代码自动触发，现场只能人工中止。",
+        "localization.pose_gate.accepted/reason（shadow 但阈值也不符 §8） = accepted=true，各层 tracking/within_bounds（12/12）｜gate_only_diagnostic｜即便把 pose_gate 切成 arm，代码默认阈值也不是 §8 的 0.3m/15°：CorrectionGate STEP_M=0.50、STEP_DEG=10.0、RATE_M_S=2.0、RATE_DEG_S=45（pose_gate.py:56-59）；PoseStepGate 预算=2.0*dt+0.15（pose_gate.py:67-68，506）；MapOdomConsistency 0.5 m/s+0.5m slack（pose_gate.py:72-73）。0.3m 的单拍在任何一层都不会被判越界（0.1s 时 PoseStep 预算约 0.35m）。所以 §8 的数值判据只能靠人盯 /api/status 的 pose_gate 字段，不能依赖 gate。",
+        "map2odom_publisher.py（vendor 重播循环）—— 第三条解释 = N/A（源码语义核对；部署文件 sha256 0093A70C…、1093 B）｜timing｜机器上部署的 map2odom_publisher.py（本地副本哈希实测 0093A70C…，与 SUMMARY 记录一致、1093 B）本身就是 10 Hz 重播：主循环 rospy.Rate(10.0)（tmp/field_20261123/map2odom_publisher.py:35-38），每拍 sendTransform(..., rospy.Time.now(), odom_frame, map_frame)（:28），首帧前发 identity（:18）。所以 map→odom 在任意近期点云 stamp 上都有 TF，即使 odom2pub 早已沉默。反证：若没有 10 Hz 重播，最后一次 map→odom 样本是 936 s 前（map_correction_age），在现在的 cloud stamp 上 lookup 必然 ExtrapolationException、exact_tf=false；实际 exact_tf=true 12/12，只能由重播解释（另有独立 static map→odom 发布者的假设未被证据支持）。因此 SUMMARY §4/§5『10 Hz 重播补丁未部署』与它自己拷回的文件内容矛盾，也与协作板 T3 修订（docs/design/coordination_board.md:19,22,34『厂商原版本就是 Rate(10.0) 每拍 Time.now() 重播，撤销冗余补丁』）矛盾。",
+        "localization.valid / map_correction_currently_fresh = valid=true 12/12；map_correction_currently_fresh=false 12/12；map_correction_age≈936→950 s｜timing｜valid 的判定是 correction_was_fresh（到达时新鲜）且无 ROS 时钟跳变（onboard_ros_ingress.py:554-564），完全不要求校正现在仍新鲜；transport 侧只在 map_correction_valid 为假、或定位 age>0.6 时改判 invalid（lite2_sim/onboard/transport.py:263-276）。所以 valid=true 只说明『TF 在点云 stamp 上可用 + 上一次校正到达时新鲜』，并不说明地图校正正在更新——本次校正已陈旧 936 s。静止无害，但运动期把 936 s 旧校正 10 Hz 重播，等价于纯里程计推算，valid 无法反映地图漂移。",
+        "readiness.obstacle_guard.mode = diagnostic_only（12/12 恒定）｜gate_only_diagnostic｜桥侧 lite2_sim/hardware/lite2_live.py:48 定义 OBSTACLE_GATE_ENABLED=(AIRACE_OBSTACLE_GATE!='0')，:913 写入 mode='motion_guard' if OBSTACLE_GATE_ENABLED else 'diagnostic_only'；readiness.py:97 优先取桥上报的 mode，取不到时 obstacle!=ok 也回落 diagnostic_only。故 mode=diagnostic_only 直接证明桥的 AIRACE_OBSTACLE_GATE=0（与 CLAUDE.md 操作员决定一致），即障碍门禁未开、不构成碰撞保护。",
+        "readiness.obstacle_source / readiness.obstacle_guard.source = input_error（12/12 恒定）｜gate_only_diagnostic｜readiness._obstacle_state 第一优先级就是『guard.input_error 为真 → input_error』（lite2_sim/onboard/readiness.py:16-17）；桥的 input_error = obstacles['error']（lite2_live.py:901、910），默认值就是字符串 'no_observation'（lite2_live.py:124），解析失败才是异常串（:555）。由于 input_error 恒为真且先于 reason 判断，readiness 实际上区分不了『从未收到观测』与『解码失败』，也永远不会报 gate_disabled。T1 的真因是根本没部署 obstacle_sensor_node、没有观测，不是解码错误。",
+        "readiness.velocity_blocking（obstacle_input_error 在 arm 之后是否挡速度） = 含 obstacle_input_error（12/12 恒定，另有 operator_link_timeout/control_lease_missing/execution_not_armed）｜gate_only_diagnostic｜readiness.py:64-66 只要 obstacle∈(input_error/missing/stale/no_observation) 就无条件把 obstacle_<state> 塞进 velocity_blocking，与 arm/门禁开关无关。但 readiness 自述『不授权运动、只是可解释诊断』（readiness.py:1-6），velocity_allowed 在代码里仅被前端显示（host_ui/web/app.js:2172），没有任何运动链消费它。真正挡速度的是桥（lite2_live.py:917-963，且整体被 OBSTACLE_GATE_ENABLED 包住）与 transport 的 input_fault（transport.py:302，且仅 require_obstacle_guard 且 nonzero 请求时）。因此：arm 之后在当前门禁关闭档，桥不会因 obstacle_input_error 挡真实速度；只有 readiness 显示仍为阻塞——T4 若拿 velocity_allowed 当运动权威会误判。",
+        "LITE2_REQUIRE_OBSTACLE_GUARD（transport 层障碍门禁环境变量） = N/A（证据未采集该变量；08_navstack_env_nav2.txt 只查了 AIRACE_NAV2*）｜blocks_motion｜runtime.py:218-219 用 LITE2_REQUIRE_OBSTACLE_GUARD 决定传入 transport 的 require_obstacle_guard；transport.input_fault 只有在该值为真且请求非零时才返回 obstacle_input_*（transport.py:302-307）。T1 证据证明了桥侧 AIRACE_OBSTACLE_GATE=0（通过 mode=diagnostic_only），但没有采集运行进程的 LITE2_REQUIRE_OBSTACLE_GUARD。因此『arm 之后 obstacle_input_error 是否会被 transport 层清零速度』在本证据下 UNVERIFIED；若它仍是默认 1，transport 仍会在非零请求时把 candidate 清零。",
+        "readiness.mode=execute + 谁握控制租约 + 8720 单客户端 = mode=execute（12/12）；owns_control=false、velocity_blocking 含 control_lease_missing；execution.reason=onboard_control_unavailable（12/12）｜operator_state｜mode=execute 仅表示 motion_output_enabled=True（runtime.py:1774），即运行时接在 OnboardExecutionTransport→控制 socket→厂商桥；租约由 bridge_armed/owns_control 决定（transport.py:559-568），无 token 时桥上 onboard_lease_fault 返回 onboard_control_unavailable（lite2_live.py:607-609），与样本 execution.reason 一致。单客户端是双层的：WebSocketHub max_clients=1，新连接用 4001 顶掉旧的（host_ui/app/server.py:135-160），且桥 acquire 在 token/armed 已存在时直接拒（lite2_live.py:736）。所以『谁在观察』=readiness 恒为观察者；『谁握租约』=当前没人；一旦唯一操作端连上并 arm，它在 basic=6 前提下握租约，第二个 WS 客户端会把第一个顶掉并释放操控权+全停（first_goto §2.4）。",
+        "localization.reason = matched_at_cloud_stamp（12/12 恒定）｜gate_only_diagnostic｜成功路径在 onboard_ros_ingress.py:607-608 写 matched_at_cloud_stamp；失败写 no_fresh_timestamp_matched_tf，detail∈{missing_lidar, stale_or_future_lidar, no_new_timestamp_matched_tf, <TF 异常串>}（:640-649）；arm 模式被 gate 拒时 reason=gate reason（:622-623）。transport 侧再改判：invalid/exact_tf 假→no_fresh_timestamp_matched_tf；map_correction_valid 假→map_correction_reason（original_graph_correction_valid / graph_correction_precedes_ros_clock_jump / original_graph_correction_invalid_at_receipt / original_graph_correction_missing）；age>0.6→matched_pose_expired；兜底 map_correction_invalid（transport.py:263-276）。",
+        "localization.source / exact_tf = source=exact_cloud_stamp_tf、exact_tf=true（12/12 恒定）｜gate_only_diagnostic｜这两个值要求以点云原始 stamp 成功 lookupTransform('map','base_link')（onboard_ros_ingress.py:598），并同时查 odom→base_link 与 odom→frame（:599-600）；即依赖 map→odom 在该点云 stamp 上可用。因为 map→odom 由 10 Hz 重播连续供给（见 map2odom 条目），所以静止期 12/12 exact_tf=true 成立；但它只证明 TF 链在点云 stamp 上可用，不证明校正新鲜。",
+        "AIRACE_OBSTACLE_GATE ↔ readiness.obstacle_guard.mode 映射 = mode=diagnostic_only ⇒ AIRACE_OBSTACLE_GATE=0（12/12 旁证）｜gate_only_diagnostic｜这是把操作员决定（AIRACE_OBSTACLE_GATE=0、LITE2_REQUIRE_OBSTACLE_GUARD=0）落到现场证据的映射：桥 mode 直接由 OBSTACLE_GATE_ENABLED 决定（lite2_live.py:48、913），readiness 原样透传。所以 mode=diagnostic_only 可作为『障碍门禁关闭』的 VERIFIED 旁证；但 transport 侧对应变量未采（见上条）。探索前必须部署 obstacle_sensor_node+标定并重开，不能把 diagnostic_only 当碰撞保护。"
+      ],
+      "number_recomputes": [
+        "时间跨度复算：11 个 server_time 差 = [1.336,1.352,1.268,1.332,1.301,1.264,1.234,1.178,1.249,1.180,1.201]，求和 = 13.895 s；首末 server_time 差 = 1517156096.114-1517156082.219 = 13.895 s；uptime_s 960.9→974.8 = 13.9 s。三法一致，真实窗口 13.9 s。",
+        "SUMMARY 两处 '~13.3 s'（总览 #3 与 §3 首行）不可复现，比实测少约 0.6 s；03_api_status_analysis.md 自己的间隔列表求和就是 13.895 s，两文件互相矛盾。结论应为 13.9 s（约 4.5% 偏差）。",
+        "safety.counters 同步性：ticks 19274→19509（+235），zero_outputs 18549→18784（+235）；每帧 ticks-zero_outputs≡725；逐间隔 Δticks=Δzero=[20,19,20,23,21,23,21,22,22,23,21]，12/12 段全部严格相等；clamped=0。按累计计数器口径，窗口内每个 tick 都产生零输出——比单看 output=0 更强的零输出一致性证据。",
+        "tick 速率 235/13.895 ≈ 16.9 Hz，与 counters.control_hz 自报 14.1–19.4 同量级，互不矛盾。",
+        "t 标签是粗化值：标签 t=4 处实际累计仅 3.956 s；标签最大 14、END t=15，而真实末帧累计 13.895 s。不得用标签算时长。",
+        "map_correction_age_s 936.288→950.172，增量 13.884 s ≈ 窗口 13.895 s；current_max_age_s=8.0 → age 为阈值约 117 倍，currently_fresh=false 与数值自洽。",
+        "pose_gate.correction.sample_stamp_s 恒为 1517155145.927633（=map_correction_source_stamp_s），到采样时已陈旧 936–950 s；samples=1、resets=1、last_reset_reason='initial'、dt_s/offset_m/step_m=null → 本窗口 0 个新校正样本，'无翻转'为零输入窗口结果，不能外推运动/回环稳定性。",
+        "12 帧均 http_code=200；请求耗时 0.1498–0.2874 s（analysis 写 0.15–0.29 s，相符）；相邻帧间隔 1.178–1.352 s（analysis 写 1.18–1.35，相符）。",
+        "全字段普查规模：38 个顶层键；叶子并集 3768（含数组元素），折叠数组下标后 787 组；261 个叶子帧间变化（170 组），3507 个叶子 12/12 恒定（617 组）。变化的 261 个中 174 个是时钟/年龄/计数器类，87 个是姿态/四元数/rpy 微动与第 4 帧 candidate 缺键。",
+        "任务账本数值：onboard.tasks 与 onboard_tasks.tasks 均 124 条且 12 帧逐字节不变；active_task_id=1795433730314-10-8c0abdf0cbd9b8，与 navigation.goal_id 相同，末条 task state=paused、result='客户端断开，零速'。SUMMARY §1/§3 的'无任务'与同文件 T2 门禁（paused/124 条）自相矛盾。",
+        "证据在复核期间被并发改动：SUMMARY.md 从 11745 B@19:46:51 变为 15619 B@19:56:03（新增 T1b/T2 段），本次以 15619 B 版本为准；03_api_status_analysis.md 与 03_api_status_samples.txt 未变（14107 B@19:45 / 1411026 B@19:44，sha 未复核）。",
+        "map_correction_age_s 936.288→950.172 差 13.884 s；11 个 server_time 间隔合计 13.895 s。二者≈相等 ⇒ 窗口内没有新校正到达（odom2pub 全程沉默，不是静止期够用），与我『exact_tf 靠 10 Hz 重播而非 odom2pub』的结论一致。",
+        "SUMMARY 写『共 ~13.3 s』不准确：逐帧 server_time 差求和为 13.895 s（≈13.9 s）。窗口边界应按 13.9 s 记。",
+        "safety.counters.ticks 19274→19509 差 235；zero_outputs 18549→18784 差 235（完全相等）。因 mode_not_ready 属于 FAULTS（state.py:76、313-314），每拍都计一次零输出 ⇒ 整个窗口确实全程零速且持续 basic≠6，与 flags.basic=1 互证。",
+        "localization.source_stamp_s 推进 14.30 s（1517156081.647→1517156095.947），而 server_time 推进仅 13.895 s —— ROS 时基与 wall/采样时基差约 0.4 s。这进一步说明 source_stamp 不能当 wall 时间用（RTC=2018 时钟域紊乱），只能按采样序号/相对秒排序。",
+        "pose_gate.pose_step.offset_m=0.353234 ≈ 2.0*dt(0.101617)+0.15=0.353234 ⇒ offset_m 是允许预算不是实测跳变；实测 step_m=0.00168 远低于预算，PoseStep 报 within_bounds 合理。",
+        "pose_gate.map_odom：dt_s≈0.90、step_m≈0.0016→0.0025、offset_m=0.0，均在容忍内；说明窗口内 map 位移与 odom 位移一致，无平滑漂移迹象（但仅静止窗口）。",
+        "localization.age_s 最大值 0.5676（首帧）/LOCALIZATION_MAX_AGE_S 0.6 ≈ 94.6%，已贴近上限；其余多帧 0.15–0.34。valid 在该窗口成立但裕度小。",
+        "graph_activity_age_s 0.009–0.035 << graph_limit 2.0 ⇒ graph_active=true；但该量来自 read_until 输入，与 map_correction_age_s=936 s（>> current_limit 8 s，currently_fresh=false）无因果关系，SUMMARY 的归因需纠正。",
+        "本地复盘哈希复核：Get-FileHash 实测 tmp/field_20261123/map2odom_publisher.py = 0093A70CAB5F5C6BF1F0E6545261BB1D2828C31D94F5FA99A7EC055A5AC19307、1093 B，与 SUMMARY 记录的机器人侧 sha256 完全一致 ⇒ 机器人部署文件就是含 Rate(10.0) 的 10 Hz 重播版本，非『未打补丁的稀疏版』。"
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Claims"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Sweep"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "claims:1-safety-baseline",
+      "phaseIndex": 1,
+      "phaseTitle": "Claims",
+      "agentId": "a46cf2ba6de755c2c",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679371,
+      "queuedAt": 1795434679345,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "T1 列举的原始数字全部属实（三个 airace-* unit 本 boot 23:58…",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795434898967,
+      "tokens": 40169,
+      "toolCalls": 22,
+      "durationMs": 219595,
+      "resultPreview": "{\"conclusion\":\"T1 列举的原始数字全部属实（三个 airace-* unit 本 boot 23:58:25 active、8720 LISTEN、estop=false、armed=false、output=0/idle、电量 89%），但\\\"安全基线 VERIFIED\\\"这一综合结论说过头，且漏看了若干决定语义的字段：(1) readiness.observer_only=true、arm_allowed=false、velocity_allowed=false、velocity_blocking 含 obstacle_input_error，obstacle_guard.mode=diagnostic_only/ready=false → 这是\\\"全部运动门关闭的安全-OFF/观察者态\\\"，不是\\\"安全就绪\\\"；(2) posture.action=lie、messa…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "claims:2a-relay-never-started",
+      "phaseIndex": 1,
+      "phaseTitle": "Claims",
+      "agentId": "a044f1a416c507f50",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679371,
+      "queuedAt": 1795434679345,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "原始观测本身准确（00:14:00 ps/socket 快照无 relay、无 /dev/…",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795434772161,
+      "tokens": 40086,
+      "toolCalls": 30,
+      "durationMs": 91623,
+      "resultPreview": "{\"conclusion\":\"原始观测本身准确（00:14:00 ps/socket 快照无 relay、无 /dev/shm/airace-nav2-export、08 无 AIRACE_NAV2*、03 的 12/12 帧 http_code=200 且 12 次 'connect:[Errno 2] No such file or directory'）。但由此得出\\\"本次开机后 Nav2/relay 从未启动\\\"并自评 VERIFIED 属于说过头：证据只覆盖 ps/socket 的单一时刻 00:14:00 与 ~00:16:17–00:16:31 的 12 帧窗口，仅约 2.5 分钟，而非 23:58:25 起的整个 boot；docker ps 与 journalctl 均未取得（BLOCKED），无法排除\\\"启动后崩溃/被清理\\\"。另外\\\"last_error 是裸 ENO…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "claims:2b-docker-blocked",
+      "phaseIndex": 1,
+      "phaseTitle": "Claims",
+      "agentId": "af7b15f91f656c3a6",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679371,
+      "queuedAt": 1795434679345,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "§2b 的事实内核成立：`docs/acceptance/evidence/field_2026112…",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795434813057,
+      "tokens": 39654,
+      "toolCalls": 21,
+      "durationMs": 132519,
+      "resultPreview": "{\"conclusion\":\"§2b 的事实内核成立：`docs/acceptance/evidence/field_20261123/03_docker_ps.txt` 是真实的 `dial unix /var/run/docker.sock: connect: permission denied`，不是\\\"空列表被当成无权\\\"；`sudo -n` 也确实返回\\\"需要密码\\\"。但整体结论说过头，三点：(1) \\\"ysc 不在 docker 组\\\"是推断而非取证——证据里没有任何 `id`/`getent group docker`/docker.sock stat，同一个 permission denied 同样可由 socket 为 root:root 0600 造成；(2) 把一次 CLI 失败直接定级为\\\"容器状态 BLOCKED\\\"过早——`systemctl show -p A…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "claims:3-no-flip-in-12-frames",
+      "phaseIndex": 1,
+      "phaseTitle": "Claims",
+      "agentId": "aa5003a97aea61bba",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679371,
+      "queuedAt": 1795434679345,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "复核结论：T1 行 3 的窄口径计数属实——12 帧内所列 15 个字段相…",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795435259142,
+      "tokens": 39706,
+      "toolCalls": 44,
+      "durationMs": 578603,
+      "resultPreview": "{\"conclusion\":\"复核结论：T1 行 3 的窄口径计数属实——12 帧内所列 15 个字段相邻变化 0 次，nav2.connected=false + ENOENT 12/12，safety 离散状态 12/12 恒定。但把这个结果读成“昨晚 0.1–0.5 s 级 valid 翻转未复现/定位稳定”超出证据：12 个采样点间隔 1.18–1.35 s（≈0.74–0.85 Hz，Nyquist≈0.4 Hz），看不见亚秒翻转；窗口实际是 13.895 s（server_time 首末差，uptime 960.9→974.8 亦 13.9 s；原文“13.3 s”错误），且全程静止、无回环、无运动。其次，valid=true 的机制被写反：map_correction_age_s 936.29→950.17 s 单调增长、map_correction_currently_fr…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "claims:4-map2odom",
+      "phaseIndex": 1,
+      "phaseTitle": "Claims",
+      "agentId": "ac99e71dc7fde56bd",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679372,
+      "queuedAt": 1795434679345,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "核心数字经原始证据复核全部成立：02_map2odom_rosenv_token_pr…",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795435066151,
+      "tokens": 39717,
+      "toolCalls": 37,
+      "durationMs": 385612,
+      "resultPreview": "{\"conclusion\":\"核心数字经原始证据复核全部成立：02_map2odom_rosenv_token_probe.txt 第 2 行给出“PID 9325 / NI 0 / lstart Sun Jan 28 23:59:00 2018”，04 给出 1093 B 与 sha256 0093a70cab5f5c6bf1f0e6545261bb1d2828c31d94f5fa99a7ec055a5ac19307；本地副本我用 Get-FileHash 复核为同一 sha256、同大小 1093 B；01/09 的 init 23:58:12、units 23:58:25 使 lstart 23:59:00 可判为本次 boot 之后的新进程。因此“当前进程身份 + 文件身份 + 副本一致”三项是 VERIFIED，§4 没有数字错。问题在于 T1 把推断和陈旧行动项一起装进 VER…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "claims:5-tf-map-cpu",
+      "phaseIndex": 1,
+      "phaseTitle": "Claims",
+      "agentId": "a61e3685053ee29ff",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679372,
+      "queuedAt": 1795434679345,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "T1 §5 对原始观测的描述基本属实（tf_echo 有 12 个输出、无 Fa…",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795436203563,
+      "tokens": 40751,
+      "toolCalls": 78,
+      "durationMs": 1523024,
+      "resultPreview": "{\"conclusion\":\"T1 §5 对原始观测的描述基本属实（tf_echo 有 12 个输出、无 Failure、位姿近常量；/projected_map 单窗口 1.37–1.48 Hz；loadavg/nproc 读数正确），但结论整体说过头：(1) ROS1 melodic 的 tf_echo 用 ros::Time() 取最新变换并打印变换自身 stamp，结构上不会因数据陈旧抛 ExtrapolationException，所以\\\"无外推\\\"不能证明\\\"12 s 内 map→odom 持续新鲜\\\"，T3 用它作判据无效；(2) 同期 map_correction_age_s 从 936→950 s 单调增、source_stamp 恒定、currently_fresh=false 12/12、odom2pub 35 s 零帧，而 map2odom 以 10 Hz + Ti…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "sweep:census",
+      "phaseIndex": 2,
+      "phaseTitle": "Sweep",
+      "agentId": "a1337ddda8e8ec6a1",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679372,
+      "queuedAt": 1795434679345,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "全字段普查（反驳者视角）：12 帧 /api/status 全叶子枚举 + 逐…",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795435192700,
+      "tokens": 41176,
+      "toolCalls": 33,
+      "durationMs": 513327,
+      "resultPreview": "{\"lens\":\"全字段普查（反驳者视角）：12 帧 /api/status 全叶子枚举 + 逐字段跨帧取值 + 与 SUMMARY/03_api_status_analysis 的讨论覆盖比对（只读，无 pytest/SSH/运动；用 python -I 一次性解析，未 import 业务模块）\",\"changed_fields\":[\"server_time = 1517156082.219 → 1517156083.555 → … → 1517156096.114（跨度 13.895 s）\",\"uptime_s = 960.9 → 962.2 → … → 974.8（Δ13.9 s）\",\"counters.frames = 29640,29679,29724,29767,29808,29852,29890,29924,29961,29996,30033,30066\",\"counters…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "sweep:semantics",
+      "phaseIndex": 2,
+      "phaseTitle": "Sweep",
+      "agentId": "acf7cec07e5dccf28",
+      "model": "deepseek-v4.1-flash-1017[1m]",
+      "state": "done",
+      "startedAt": 1795434679372,
+      "queuedAt": 1795434679346,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "反驳者视角：T1 字段语义与结论独立复核（只读源码 lite2_sim/ …",
+      "promptPreview": "工作目录 f:\\airace_clean。这是对辅助1号（airace-clean-02）T1 只读体检结论的独立复核，硬约束：\n- 只读。禁止修改/新建/删除任何仓库文件；禁止 git 写操作。\n- 禁止运行 pytest/coverage/test_offline；禁止 SSH、禁止连接机器人 192.168.1.103、禁止任何真机或运动动作。\n- 允许：Read/Glob/Grep、只读 git log/diff/show、以及只用 python -I 跑一次性解析本地证据文本（如 03_api_status_samples.txt）——不得 import 本仓库任何业务模块，不得写文件。\n证据文件都在 docs/acceptance/evidence/field_20261123/：SUMMARY.md（结论）、03_api_status_analysis.md（逐帧表）、03_…",
+      "promptFramed": true,
+      "lastProgressAt": 1795434961975,
+      "tokens": 40770,
+      "toolCalls": 60,
+      "durationMs": 281472,
+      "resultPreview": "{\"lens\":\"反驳者视角：T1 字段语义与结论独立复核（只读源码 lite2_sim/ 与 host_ui/ + 12 帧原始证据）\",\"changed_fields\":[\"safety.counters.ticks: 19274→19509（单调 +235）\",\"safety.counters.zero_outputs: 18549→18784（+235，等于 ticks 增量 → 每拍都归零）\",\"safety.teleop.age_s: 484.68→498.56（+13.9 s）\",\"localization.map_correction_age_s: 936.29→950.17（+13.88 s 单调，无新校正到达）\",\"localization.age_s: 0.57/0.31/0.34/0.22/0.26/0.25/0.21/0.16/0.23/0.27/0.26/0.1…"
+    }
+  ],
+  "totalTokens": 322029,
+  "totalToolCalls": 325
+}

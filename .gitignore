@@ -10,8 +10,11 @@ __pycache__/
 runs/
 sessions/
 onboard_data/
-evidence/
+/evidence/
 *.log
+# Acceptance evidence is versioned; its raw .log dumps are cited by the analysis
+# docs, so re-include them under docs/acceptance/evidence/ only.
+!docs/acceptance/evidence/**/*.log
 # Test/runtime map bundles (tests are expected to redirect their data root)
 /host_ui/maps/mapped_*/
 # Untracked third-party bundle kept outside version control

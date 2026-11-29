@@ -1,0 +1,7 @@
+﻿---liboctomap---
+--- /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server_nodelet.so
+--- /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so
+---ldd_node---
+	liboctomap_server.so => /opt/ros/melodic/lib/liboctomap_server.so (0x0000007fa2622000)
+	liboctomap.so.1.9 => /opt/ros/melodic/lib/liboctomap.so.1.9 (0x0000007fa2071000)
+END

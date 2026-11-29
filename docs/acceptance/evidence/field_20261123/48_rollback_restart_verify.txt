@@ -1,0 +1,39 @@
+﻿=== unit ===
+MainPID=17693
+NRestarts=0
+ExecMainStartTimestamp=Mon 2018-01-29 01:27:42 CST
+ActiveState=active
+=== nice table ===
+  PID  NI                  STARTED COMMAND
+ 8864   0 Sun Jan 28 23:58:54 2018 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+ 9272   0 Sun Jan 28 23:59:00 2018 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/camera-realsense2_camera_manager-1.log
+ 9325   0 Sun Jan 28 23:59:00 2018 /usr/bin/python /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py __name:=map2odom_publisher __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/map2odom_publisher-9.log
+ 9329   0 Sun Jan 28 23:59:00 2018 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+17693   0 Mon Jan 29 01:27:42 2018 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+=== files ===
+c4e761837ab45c8e8b2dfe39bed62c912a4c3023f18b78eeb937379ce624c5f9  /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+55aa1e4724144d36f619e87fd8332a87cd6f59869d4a24ef3b8955c0056272d6  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc  3443 2018-01-29 01:06:15.510440519 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw-rw-r-- 1 ysc ysc 18593 2018-01-29 00:48:49.000000000 +0800 /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+=== config nav2_motion ===
+{
+ "enabled": true,
+ "fresh_s": 0.2,
+ "result_actionable_s": 0.0,
+ "silence_reconnect_s": 0.0,
+ "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock",
+ "stale_s": 0.3
+}
+nav.motion_source= nav2
+=== status reads ===
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- V 1 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- V 2 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- V 3 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- V 4 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- V 5 ---
+=== END ===

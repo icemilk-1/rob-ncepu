@@ -1,0 +1,40 @@
+﻿=== current octomap params (grep) ===
+{'groups': {'sensor_model_min_range': -1.0, 'sensor_model_max': 0.85, 'sensor_model_hit': 0.7, 'parent': 0, 'ground_filter_plane_distance': 0.07, 'filter_speckles': False, 'pointcloud_max_z': 1.5, 'pointcloud_min_z': 0.15, 'ground_filter_distance': 0.04, 'groups': {}, 'full_reproject_interval_s': 20.0, 'occupancy_max_z': 1.5, 'id': 0, 'sensor_model_min': 0.12, 'sensor_model_miss': 0.2, 'name': 'Default', 'parameters': {}, 'compress_map': True, 'max_depth': 16, 'state': True, 'ground_filter_angle': 0.15, 'filter_ground': False, 'occupancy_min_z': 0.0, 'sensor_model_max_range': 12.0, 'type': '', 'incremental_2D_projection': True}, 'sensor_model_min_range': -1.0, 'sensor_model_miss': 0.2, 'filter_ground': False, 'ground_filter_plane_distance': 0.07, 'incremental_2D_projection': True, 'compress_map': True, 'sensor_model_max': 0.85, 'pointcloud_min_z': 0.15, 'occupancy_max_z': 1.5, 'ground_filter_distance': 0.04, 'filter_speckles': False, 'ground_filter_angle': 0.15, 'sensor_model_hit': 0.7, 'full_reproject_interval_s': 20.0, 'pointcloud_max_z': 1.5, 'occupancy_min_z': 0.0, 'sensor_model_max_range': 12.0, 'max_depth': 16, 'sensor_model_min': 0.12}
+=== set 30.0 ===
+the rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'
+rc=0
+=== verify ===
+{'groups': {'sensor_model_min_range': -1.0, 'sensor_model_max': 0.85, 'sensor_model_hit': 0.7, 'parent': 0, 'ground_filter_plane_distance': 0.07, 'filter_speckles': False, 'pointcloud_max_z': 1.5, 'pointcloud_min_z': 0.15, 'ground_filter_distance': 0.04, 'groups': {}, 'full_reproject_interval_s': 30.0, 'occupancy_max_z': 1.5, 'id': 0, 'sensor_model_min': 0.12, 'sensor_model_miss': 0.2, 'name': 'Default', 'parameters': {}, 'compress_map': True, 'max_depth': 16, 'state': True, 'ground_filter_angle': 0.15, 'filter_ground': False, 'occupancy_min_z': 0.0, 'sensor_model_max_range': 12.0, 'type': '', 'incremental_2D_projection': True}, 'sensor_model_min_range': -1.0, 'sensor_model_miss': 0.2, 'filter_ground': False, 'ground_filter_plane_distance': 0.07, 'incremental_2D_projection': True, 'compress_map': True, 'sensor_model_max': 0.85, 'pointcloud_min_z': 0.15, 'occupancy_max_z': 1.5, 'ground_filter_distance': 0.04, 'filter_speckles': False, 'ground_filter_angle': 0.15, 'sensor_model_hit': 0.7, 'full_reproject_interval_s': 30.0, 'pointcloud_max_z': 1.5, 'occupancy_min_z': 0.0, 'sensor_model_max_range': 12.0, 'max_depth': 16, 'sensor_model_min': 0.12}
+=== nice/state of map2odom ===
+  PID  NI %CPU                  STARTED COMMAND
+ 9325 -10  1.8 Sun Jan 28 23:59:00 2018 /usr/bin/python /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py __name:=map2odom_publisher __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/map2odom_publisher-9.log
+=== 10 frames FULL detail ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5489253750647549, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 1 t=1s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3753510960841595, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 2 t=2s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.34823959943787486, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 3 t=4s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5042348244651293, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 4 t=5s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4419322217881927, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 5 t=7s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5121193311215393, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 6 t=9s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.34927437253281823, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 7 t=10s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.42327072697389667, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 8 t=12s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5746878300396929, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 9 t=14s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5578012012774707, "nav2_connected": true, "nav_state": "idle", "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "navigation_state": "READY"}
+--- S 10 t=16s ---
+=== top5/load ===
+22.16 21.44 19.08 36/1096 21659
+  PID USER     %CPU COMMAND
+ 9288 ysc       102 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/velodyne_nodelet_manager-5.log
+ 9329 ysc      80.3 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+ 7465 root     73.1 python3 -u main.py
+14679 ysc      63.5 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 8864 ysc      40.7 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+=== END t=17s ===

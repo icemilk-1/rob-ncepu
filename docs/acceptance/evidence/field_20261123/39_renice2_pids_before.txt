@@ -1,0 +1,13 @@
+﻿---realsense---
+3244 bash -c echo ---realsense---; pgrep -af realsense2_camera | head -5; echo ---octomap---; pgrep -af octomap_server_node | head -3; echo ---webconsole---; pgrep -af lite2_sim.onboard | head -3; echo ---nice_before---; ps -eo pid,nice,args 2>/dev/null | grep -E realsense2_camera|octomap_server_node|lite2_sim.onboard | grep -v grep; echo ---END---
+9002 /usr/bin/python /opt/ros/melodic/bin/roslaunch --wait realsense2_camera rs_camera_424_240.launch
+9272 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/camera-realsense2_camera_manager-1.log
+9282 /opt/ros/melodic/lib/nodelet/nodelet load realsense2_camera/RealSenseNodeFactory realsense2_camera_manager __name:=realsense2_camera __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/camera-realsense2_camera-2.log
+---octomap---
+3244 bash -c echo ---realsense---; pgrep -af realsense2_camera | head -5; echo ---octomap---; pgrep -af octomap_server_node | head -3; echo ---webconsole---; pgrep -af lite2_sim.onboard | head -3; echo ---nice_before---; ps -eo pid,nice,args 2>/dev/null | grep -E realsense2_camera|octomap_server_node|lite2_sim.onboard | grep -v grep; echo ---END---
+9329 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+---webconsole---
+490 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+3244 bash -c echo ---realsense---; pgrep -af realsense2_camera | head -5; echo ---octomap---; pgrep -af octomap_server_node | head -3; echo ---webconsole---; pgrep -af lite2_sim.onboard | head -3; echo ---nice_before---; ps -eo pid,nice,args 2>/dev/null | grep -E realsense2_camera|octomap_server_node|lite2_sim.onboard | grep -v grep; echo ---END---
+---nice_before---
+---END---

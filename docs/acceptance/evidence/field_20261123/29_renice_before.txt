@@ -1,0 +1,10 @@
+﻿---map2odom---
+3111 bash -c echo ---map2odom---; pgrep -af map2odom_publisher; echo ---ingress---; pgrep -af onboard_ros_ingress; echo ---nice---; ps -o pid,nice,lstart,args -p $(pgrep -f map2odom_publisher | head -1) -p $(pgrep -f onboard_ros_ingress | head -1) 2>&1; echo ---END---
+9325 /usr/bin/python /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py __name:=map2odom_publisher __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/map2odom_publisher-9.log
+---ingress---
+3111 bash -c echo ---map2odom---; pgrep -af map2odom_publisher; echo ---ingress---; pgrep -af onboard_ros_ingress; echo ---nice---; ps -o pid,nice,lstart,args -p $(pgrep -f map2odom_publisher | head -1) -p $(pgrep -f onboard_ros_ingress | head -1) 2>&1; echo ---END---
+8864 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+---nice---
+  PID  NI                  STARTED COMMAND
+ 3111   0 Mon Jan 29 01:00:45 2018 bash -c echo ---map2odom---; pgrep -af map2odom_publisher; echo ---ingress---; pgrep -af onboard_ros_ingress; echo ---nice---; ps -o pid,nice,lstart,args -p $(pgrep -f map2odom_publisher | head -1) -p $(pgrep -f onboard_ros_ingress | head -1) 2>&1; echo ---END---
+---END---

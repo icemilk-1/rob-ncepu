@@ -1,0 +1,46 @@
+﻿=== container alive? ===
+17512 docker run --rm --name airace-nav2-field-test --network none --cap-drop ALL --security-opt no-new-privileges --cpus 4 --memory 2500m --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/nav2:/field/nav2:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/tests:/field/tests:ro --volume /dev/shm/airace-nav2.2vDcArGE:/field/mirror:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/python-deps:/field/python-deps:ro --volume /dev/shm/airace-nav2-export:/field/export --env PYTHONPATH=/field/python-deps --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/bringup:/field/bringup:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/dependencies/extracted:/field/deps:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_controller.so:/root/nav2_ws/install/nav2_mppi_controller/lib/libmppi_controller.so:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_critics.so:/root/nav2_ws/install/nav2_mppi_controller/lib/libmppi_critics.so:ro --env AMENT_PREFIX_PATH=/field/deps/opt/ros/humble:/field/bringup --env LD_LIBRARY_PATH=/field/deps/opt/ros/humble/lib:/field/deps/usr/lib/aarch64-linux-gnu:/field/deps/lib/aarch64-linux-gnu --env AIRACE_NAV2_SETUP=/root/nav2_ws/install/setup.bash --env AIRACE_NAV2_EXPLORE_TEST=false --env AIRACE_NAV2_SKIP_PROBE=1 --env AIRACE_NAV2_REPLAY_RATE=0.25 --env AIRACE_NAV2_OBSERVE_S=0 --entrypoint /bin/bash ghcr.io/ros-navigation/nav2_docker:humble-field-arm64 /field/nav2/run_field_replay.sh --live
+=== relay.log tail ===
+[INFO] [1517157728.431289615] [airace_nav2.airace_nav2_cmd_vel_relay]: relay listening on /field/export/airace-nav2.sock
+=== export ===
+总用量 12
+drwxrwxrwx 2 root root  120 1月  29 00:42 .
+drwxrwxrwt 4 root root  100 1月  29 00:42 ..
+srw-rw-rw- 1 root root    0 1月  29 00:42 airace-nav2.sock
+-rw-r--r-- 1 root root 5711 1月  29 00:45 input.log
+-rw-r--r-- 1 root root    0 1月  29 00:42 nav2.log
+-rw-r--r-- 1 root root  121 1月  29 00:42 relay.log
+=== 12 fresh frames ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517157928.571623087 but the latest data is at time 1517157927.874629974, when looking up transform from frame [base_link] to frame [map]", "age_s": null, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 1 t=1s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5179630208613162, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 2 t=2s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.380046355399827, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 3 t=3s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.40903447597611375, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 4 t=5s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3507290487946193, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 5 t=6s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.39578493413091564, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 6 t=8s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5229240771459445, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 7 t=9s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3268129271941689, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 8 t=11s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.32080120659793465, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 9 t=12s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.253466193076747, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 10 t=13s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.35758206489344957, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 11 t=15s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2329256251246079, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0}
+--- T 12 t=16s ---
+=== loadavg/top5 ===
+20.24 15.75 12.37 47/1071 20454
+  PID USER     %CPU                  STARTED COMMAND
+ 9288 ysc       101 Sun Jan 28 23:59:00 2018 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/velodyne_nodelet_manager-5.log
+ 9329 ysc      90.4 Sun Jan 28 23:59:00 2018 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+ 7465 root     80.3 Sun Jan 28 23:58:30 2018 python3 -u main.py
+ 6039 ysc      74.9 Sun Jan 28 23:58:25 2018 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 8864 ysc      41.9 Sun Jan 28 23:58:54 2018 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+=== END t=17s ===

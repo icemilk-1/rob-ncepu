@@ -1,0 +1,235 @@
+{
+  "started_at": "2018-01-29 00:13:53",
+  "base": "http://127.0.0.1:8720",
+  "distance_m": 1.0,
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 1.0,
+    "max_yaw_rad_s": 0.5,
+    "max_goto_distance_m": 2.0,
+    "min_battery_percent": 25.0,
+    "max_travel_m": 2.5,
+    "active": true
+  },
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": true,
+      "detail": "kind=onboard detail=机载 ROS 数据",
+      "at": 1517156035.307
+    },
+    {
+      "name": "状态帧增长",
+      "ok": true,
+      "detail": "6600 -> 6631",
+      "at": 1517156035.307
+    },
+    {
+      "name": "状态帧龄 ≤1.0s",
+      "ok": true,
+      "detail": "age=0.033 s",
+      "at": 1517156035.307
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": true,
+      "detail": "depth_age=0.035 s",
+      "at": 1517156035.307
+    },
+    {
+      "name": "定位有效",
+      "ok": true,
+      "detail": "reason=matched_at_cloud_stamp",
+      "at": 1517156035.307
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1517156035.307
+    },
+    {
+      "name": "电量满足首动下限",
+      "ok": true,
+      "detail": "87.0% ≥ 25%",
+      "at": 1517156035.307
+    },
+    {
+      "name": "first_motion profile 生效",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"max_forward_m_s\": 1.0, \"max_yaw_rad_s\": 0.5, \"max_goto_distance_m\": 2.0, \"min_battery_percent\": 25.0, \"max_travel_m\": 2.5, \"active\": true}",
+      "at": 1517156035.307
+    },
+    {
+      "name": "验收距离不超过机侧上限",
+      "ok": true,
+      "detail": "distance=1 m cap=2 m",
+      "at": 1517156035.307
+    },
+    {
+      "name": "取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517156035.579
+    },
+    {
+      "name": "清理前一任务",
+      "ok": true,
+      "detail": "任务已取消，已请求零速",
+      "at": 1517156035.763
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "机载控制租约已存在",
+      "at": 1517156036.022
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.074, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517156036.101
+    },
+    {
+      "name": "主 GOTO 任务受理",
+      "ok": true,
+      "detail": "已规划 3 个路径点",
+      "at": 1517156036.438
+    },
+    {
+      "name": "主 GOTO 到点 succeeded",
+      "ok": false,
+      "detail": "state=failed result=blocked",
+      "at": 1517156041.277
+    }
+  ],
+  "passed": 14,
+  "failed": 1,
+  "grades": {
+    "autonomous_goto_motion": "NEEDS-HW",
+    "manual_teleop_link": "VERIFIED 2026-11-21 (两小时交付记录)",
+    "obstacle_stop": "DEFERRED（操作员 2026-11-21 决定关闭障碍门禁，探索前部署 obstacle_sensor_node + 标定）"
+  },
+  "read_only": {
+    "link": {
+      "kind": "onboard",
+      "age_s": 0.033
+    },
+    "health": {
+      "execution_reason": "enabled",
+      "armed": true,
+      "mode_confirmed": true,
+      "depth_age_s": 0.035,
+      "bridge_depth_age_s": 0.035,
+      "camera_depth_age_s": 0.035,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 22.945166817,
+        "heartbeat_sent": 4582,
+        "generation": 8,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.131,
+        "active": true,
+        "last_heartbeat": 942.124952188
+      },
+      "error_state": 0,
+      "battery_percent": 87.0,
+      "low_battery": false,
+      "temperature_c": null,
+      "temperature_source": null,
+      "joint_temperature_c": null,
+      "reconnect_attempts": 0,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": null
+      },
+      "system": {}
+    },
+    "battery": {
+      "percent": 87.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 6,
+    "first_motion": {
+      "enabled": true,
+      "max_forward_m_s": 1.0,
+      "max_yaw_rad_s": 0.5,
+      "max_goto_distance_m": 2.0,
+      "min_battery_percent": 25.0,
+      "max_travel_m": 2.5,
+      "active": true
+    }
+  },
+  "motion": {
+    "goto": {
+      "label": "主 GOTO",
+      "ok": false,
+      "task_id": "a2a2a658ccdd4d72b1dfb6c1683ca847",
+      "target": [
+        1.617,
+        0.402
+      ],
+      "ack": {
+        "ok": true,
+        "message": "已规划 3 个路径点",
+        "state": "running",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "task_id": "a2a2a658ccdd4d72b1dfb6c1683ca847",
+        "command_id": "70090143dfda4ed6ab09aab59ad777ff",
+        "type": "ack",
+        "id": "630994d56c8446f69113cc7ddb359f77"
+      },
+      "state": "failed",
+      "result": "blocked",
+      "trail": [
+        [
+          0.665,
+          0.089
+        ],
+        [
+          0.661,
+          0.087
+        ],
+        [
+          0.634,
+          0.083
+        ],
+        [
+          0.617,
+          0.085
+        ],
+        [
+          0.6,
+          0.073
+        ],
+        [
+          0.581,
+          0.067
+        ],
+        [
+          0.468,
+          0.022
+        ],
+        [
+          0.435,
+          0.007
+        ],
+        [
+          0.44,
+          0.01
+        ],
+        [
+          0.449,
+          0.014
+        ],
+        [
+          0.445,
+          0.012
+        ]
+      ]
+    }
+  }
+}

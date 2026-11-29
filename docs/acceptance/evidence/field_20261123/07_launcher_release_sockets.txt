@@ -1,0 +1,43 @@
+﻿=== launcher mtimes ===
+-rw-rw-r-- 1 ysc ysc 3858 2018-01-29 00:42:55.183613188 +0800 /home/ysc/agent_a_nav2_field_test/nav2/run_xavier_nav2_field.sh
+-rw-rw-r-- 1 ysc ysc 3398 2018-01-29 00:13:49.751250861 +0800 /home/ysc/agent_a_nav2_syntax/run_xavier_nav2_field.sh
+-rwxrwxr-x 1 ysc ysc 2429 2018-01-29 01:04:57.548816356 +0800 /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh
+=== release dir top level ===
+总用量 445764
+drwx------ 12 ysc ysc      4096 1月  29  2018 .
+drwxrwxr-x 12 ysc ysc      4096 1月  29  2018 ..
+drwxrwxr-x  3 ysc ysc      4096 1月  29  2018 bringup
+drwxrwxr-x  5 ysc ysc      4096 1月  29  2018 dependencies
+-rw-rw-r--  1 ysc ysc  95432635 1月  29  2018 field.bag
+-rw-rw-r--  1 ysc ysc      9619 1月  29  2018 live_nav2_exploration.log
+drwxrwxr-x  4 ysc ysc      4096 1月  29  2018 log
+drwxr-xr-x  4 ysc ysc      4096 11月  7  2026 mppi-release
+drwxrwxr-x  2 ysc ysc      4096 1月  29  2018 nav2
+-rw-rw-r--  1 ysc ysc 274882560 1月  29  2018 nav2-arm64.tar
+drwxrwxr-x  5 ysc ysc      4096 1月  29  2018 python-deps
+drwxr-xr-x  4 ysc ysc      4096 10月 26  2022 root
+drwxrwxr-x  2 ysc ysc      4096 1月  29  2018 ros2_standing
+-rw-rw-r--  1 ysc ysc  38887608 1月  29  2018 ros2_standing.tar.gz
+drwxrwxr-x  2 ysc ysc      4096 1月  29  2018 ros2_yhNyjRBN
+-rw-rw-r--  1 ysc ysc    139402 1月  29  2018 rosbags-0.10.11-py3-none-any.whl
+-rw-rw-r--  1 ysc ysc    122472 1月  29  2018 ros-melodic-pointcloud-to-laserscan_1.4.1-1bionic.20221025.210349_arm64.deb
+-rwxrwxr-x  1 ysc ysc      2429 1月  29  2018 run_xavier_nav2_field.sh
+-rw-rw-r--  1 ysc ysc      2363 1月  29 00:04 run_xavier_nav2_field.sh.bak_relay_20261122
+-rw-rw-r--  1 ysc ysc      2897 1月  29  2018 run_xavier_slam_field.sh
+-rw-rw-r--  1 ysc ysc  46840714 1月  29  2018 standing_field.bag
+-rw-rw-r--  1 ysc ysc       298 1月  29  2018 standing_nav2_exploration.log
+-rw-rw-r--  1 ysc ysc       406 1月  29  2018 standing_nav2_result.log
+-rw-rw-r--  1 ysc ysc       132 1月  29  2018 standing_slam_result.log
+drwxrwxr-x  2 ysc ysc      4096 1月  29  2018 tests
+-rw-rw-r--  1 ysc ysc     45571 1月  29  2018 typing_extensions-4.16.0-py3-none-any.whl
+-rw-rw-r--  1 ysc ysc      1690 1月  29  2018 xavier_slam_field.launch
+=== image/tar artifacts in release (depth 2) ===
+/home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/nav2-arm64.tar
+/home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/dependencies/runtime.tar
+/home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/ros2_standing.tar.gz
+=== unix sockets with airace ===
+u_str             LISTEN              0                    0                                                              /tmp/airace-p6-ingress.sock 44171                                                * 0                                  
+u_str             LISTEN              0                    0                                       /home/ysc/.local/state/airace/onboard-control.sock 50288                                                * 0                                  
+=== ingress socket ===
+srw------- 1 ysc ysc 0 1月  28 23:58 /tmp/airace-p6-ingress.sock
+=== END ===

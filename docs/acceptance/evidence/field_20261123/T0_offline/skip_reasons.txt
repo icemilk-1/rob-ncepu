@@ -1,0 +1,44 @@
+==== lite2_sim/tests ==== 
+.......s................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 52%]
+...................sssssss.............................................. [ 70%]
+........................................................................ [ 88%]
+.................................................                        [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] lite2_sim\tests\test_autostart_render.py:13: requires Linux Bash
+SKIPPED [4] lite2_sim\tests\test_onboard_shadow_config.py:37: the WSL launcher requires Linux ext4 paths
+SKIPPED [1] lite2_sim\tests\test_onboard_shadow_config.py:55: the WSL launcher requires Linux ext4 paths
+SKIPPED [1] lite2_sim\tests\test_onboard_single_owner.py:11: WSL/Linux Runtime integration
+SKIPPED [1] lite2_sim\tests\test_onboard_single_owner.py:19: WSL/Linux Runtime integration
+401 passed, 8 skipped in 22.64s
+Exception ignored in atexit callback: <function cleanup_numbered_dir at 0x000001FA6F589A80>
+Traceback (most recent call last):
+  File "F:\Anaconda3\Lib\site-packages\_pytest\pathlib.py", line 375, in cleanup_numbered_dir
+    cleanup_dead_symlinks(root)
+  File "F:\Anaconda3\Lib\site-packages\_pytest\pathlib.py", line 360, in cleanup_dead_symlinks
+    if not left_dir.resolve().exists():
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\Anaconda3\Lib\pathlib.py", line 860, in exists
+    self.stat(follow_symlinks=follow_symlinks)
+  File "F:\Anaconda3\Lib\pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\20793\\AppData\\Local\\Temp\\pytest-of-20793\\pytest-current'
+ 
+==== host_ui/tests ==== 
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 42%]
+........................................................................ [ 51%]
+........................................................s............... [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+...............................................                          [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] host_ui\tests\test_navigation_real_data_replay.py:43: historical robot telemetry is stored outside the checkout
+838 passed, 1 skipped, 1 deselected in 29.75s

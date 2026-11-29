@@ -1,0 +1,128 @@
+﻿=== file stat ===
+-rwxrwxrwx 1 ysc ysc 1093 2021-03-24 20:31:01.000000000 +0800 /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py
+  文件：/home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py
+  大小：1093      	块：8          IO 块：4096   普通文件
+设备：b381h/45953d	Inode：5320575     硬链接：1
+权限：(0777/-rwxrwxrwx)  Uid：( 1000/     ysc)   Gid：( 1000/     ysc)
+最近访问：2026-11-18 21:49:23.508519434 +0800
+最近更改：2021-03-24 20:31:01.000000000 +0800
+最近改动：2018-01-29 00:23:19.336977063 +0800
+创建时间：-
+=== sha256 ===
+0093a70cab5f5c6bf1f0e6545261bb1d2828c31d94f5fa99a7ec055a5ac19307  /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py
+=== map2odom process cwd/env ===
+map2odom_pid=9325
+/home/ysc/.ros
+ROS_DISTRO=melodic
+ROS_HOSTNAME=192.168.1.103
+ROS_IP=192.168.1.103
+ROS_LOG_FILENAME=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/roslaunch-ysc-desktop-8800.log
+ROS_MASTER_URI=http://127.0.0.1:11311
+ROS_PYTHON_VERSION=2
+PYTHONPATH=/home/ysc/jueying_mapping_localization_ws/devel/lib/python2.7/dist-packages:/opt/ros/melodic/lib/python2.7/dist-packages
+ROS_ROOT=/opt/ros/melodic/share/ros
+ROS_PACKAGE_PATH=/home/ysc/jueying_mapping_localization_ws/src:/opt/ros/melodic/share
+ROS_ETC_DIR=/opt/ros/melodic/etc/ros
+ROS_VERSION=1
+=== rosnode info /map2odom_publisher ===
+--------------------------------------------------------------------------------
+Node [/map2odom_publisher]
+Publications: 
+ * /rosout [rosgraph_msgs/Log]
+ * /tf [tf2_msgs/TFMessage]
+
+Subscriptions: 
+ * /hdl_graph_slam/odom2pub [geometry_msgs/TransformStamped]
+
+Services: 
+ * /map2odom_publisher/get_loggers
+ * /map2odom_publisher/set_logger_level
+
+
+contacting node http://192.168.1.103:37419/ ...
+Pid: 9325
+Connections:
+ * topic: /rosout
+    * to: /rosout
+    * direction: outbound (37305 - 192.168.1.103:53016) [15]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /p6_onboard_ros_ingress
+    * direction: outbound (37305 - 192.168.1.103:53014) [8]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /self_filter_crop_box
+    * direction: outbound (37305 - 192.168.1.103:53018) [12]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /octomap_server
+    * direction: outbound (37305 - 192.168.1.103:53020) [13]
+    * transport: TCPROS
+ * topic: /tf
+    * to: /velodyne_nodelet_manager
+    * direction: outbound (37305 - 192.168.1.103:53036) [14]
+    * transport: TCPROS
+ * topic: /hdl_graph_slam/odom2pub
+    * to: /velodyne_nodelet_manager (http://192.168.1.103:38603/)
+    * direction: inbound
+    * transport: TCPROS
+
+=== rosnode list ===
+/Dispatch
+/airace_vendor_bridge
+/base_laser_tf_broadcaster
+/bridge_server_7465_1517155121035
+/camera/realsense2_camera
+/camera/realsense2_camera_manager
+/cloud_node
+/hdl_graph_slam_nodelet
+/map2odom_publisher
+/octomap_server
+/p6_onboard_ros_ingress
+/prefiltering_nodelet
+/rosout
+/rslidar_node
+/scan_matching_odometry_nodelet
+/self_filter_crop_box
+/velodyne_nodelet_manager
+=== nav2 workspace dir ===
+总用量 16
+drwxr-xr-x 5 root root 4096 1月  29  2018 build
+drwxr-xr-x 5 root root 4096 1月  29  2018 install
+drwxr-xr-x 4 root root 4096 1月  29  2018 log
+drwxrwxr-x 5 ysc  ysc  4096 1月  29  2018 src
+=== run_xavier_nav2_field.sh locations ===
+/home/ysc/agent_a_nav2_field_test/nav2/run_xavier_nav2_field.sh
+/home/ysc/agent_a_nav2_syntax/run_xavier_nav2_field.sh
+/home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh
+FIND_FOUND_NOTHING
+=== /etc/airace listing + nav.env readability ===
+ls: 无法打开目录'/etc/airace/': 权限不够
+NAVENV_NOT_READABLE
+=== nav-stack unit ===
+# /etc/systemd/system/airace-nav-stack.service
+[Unit]
+Description=Lite2 onboard navigation and sensor stack
+After=network-online.target airace-vendor-bridge.service
+Wants=network-online.target airace-vendor-bridge.service
+
+[Service]
+Type=simple
+User=ysc
+Group=ysc
+WorkingDirectory=/home/ysc/airace_p6_onboard/source
+Environment=HOME=/home/ysc
+Environment=ROS_MASTER_URI=http://127.0.0.1:11311
+Environment=AIRACE_SOURCE_ROOT=/home/ysc/airace_p6_onboard/source
+Environment=LITE2_MAPPING_LAUNCH=/home/ysc/airace_p6_onboard/source/lite2_sim/hardware/navigation_mapping.launch
+Environment=LITE2_DISABLE_STREAMING=1
+EnvironmentFile=-/etc/airace/nav.env
+ExecStart=/home/ysc/airace_p6_onboard/source/deploy/lite2_autostart/run_nav_stack.sh
+Restart=on-failure
+RestartSec=3
+StartLimitIntervalSec=0
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target=== END ===

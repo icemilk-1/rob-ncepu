@@ -1,0 +1,5 @@
+﻿{"nav_max_speed": 0.91, "nav_max_yaw": 0.97, "nav_tolerance": 0.3, "nav_yaw_tol": 15.0, "file_limits": {"max_forward_m_s": 3.0, "max_reverse_m_s": 1.0, "max_yaw_rad_s": 3.0, "max_accel_m_s2": 0.8, "max_yaw_accel_rad_s2": 0.96, "teleop_linear_m_s": 0.84, "teleop_angular_rad_s": 0.85}, "bridge_limits": {"max_forward_m_s": 3.0, "max_reverse_m_s": 3.0, "max_yaw_rad_s": 3.0}, "loc_valid": true, "exact_tf": true, "mc_phase": "original_graph_correction_valid", "map_health": {"valid": true, "age_s": 3.3941219853190887, "source_stamp": 1517157720.059575, "reason": ""}, "depth": {"armed": false, "mode_confirmed": false, "reason": "onboard_control_unavailable", "depth_age_s": 0.019, "depth_fresh": true, "pending": null, "last_error": ""}}
+---TLL last lines---
+---TTL count last 5min---
+64
+END

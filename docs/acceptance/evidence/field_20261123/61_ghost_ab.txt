@@ -1,0 +1,24 @@
+﻿=== rosparam octomap_server (grep) ===
+{'groups': {'sensor_model_min_range': -1.0, 'sensor_model_max': 0.85, 'sensor_model_hit': 0.7, 'parent': 0, 'ground_filter_plane_distance': 0.07, 'filter_speckles': False, 'pointcloud_max_z': 1.5, 'pointcloud_min_z': 0.15, 'ground_filter_distance': 0.04, 'groups': {}, 'full_reproject_interval_s': 5.0, 'occupancy_max_z': 1.5, 'id': 0, 'sensor_model_min': 0.12, 'sensor_model_miss': 0.2, 'name': 'Default', 'parameters': {}, 'compress_map': True, 'max_depth': 16, 'state': True, 'ground_filter_angle': 0.15, 'filter_ground': False, 'occupancy_min_z': 0.0, 'sensor_model_max_range': 12.0, 'type': '', 'incremental_2D_projection': True}, 'sensor_model_min_range': -1.0, 'sensor_model_miss': 0.2, 'filter_ground': False, 'ground_filter_plane_distance': 0.07, 'incremental_2D_projection': True, 'compress_map': True, 'sensor_model_max': 0.85, 'pointcloud_min_z': 0.15, 'occupancy_max_z': 1.5, 'ground_filter_distance': 0.04, 'filter_speckles': False, 'ground_filter_angle': 0.15, 'sensor_model_hit': 0.7, 'full_reproject_interval_s': 5.0, 'pointcloud_max_z': 1.5, 'occupancy_min_z': 0.0, 'sensor_model_max_range': 12.0, 'max_depth': 16, 'sensor_model_min': 0.12}
+=== probe ===
+MAP 312x385 res=0.050 origin=(-12.10,-14.65) stamp=1517155957.528
+POSE -1.707 -4.131 yaw=-1.7110
+CLUSTERS 6
+C0 cells=99 center=(-1.15,-5.52) free_neighbors=78
+C1 cells=11 center=(-4.00,-6.55) free_neighbors=65
+C2 cells=10 center=(-2.60,-5.22) free_neighbors=63
+TARGET cell=(219,182) value=-1 centroid=(-1.15,-5.52)
+CENTERS total=0 near_0.1m=0
+BEFORE count=99 value=-1
+SET false rc=0
+AB stamp=1517155983.126 value=-1 count=99
+SET true rc=0
+RESTORED value=-1
+T5s count=99 value=-1 stamp=1517155998.527
+T10s count=99 value=-1 stamp=1517156003.927
+T15s count=99 value=-1 stamp=1517156009.326
+T20s count=99 value=-1 stamp=1517156013.726
+T25s count=99 value=-1 stamp=1517156019.127
+T30s count=99 value=-1 stamp=1517156023.727
+DONE
+=== END ===

@@ -1,0 +1,25 @@
+﻿=== backup ===
+BACKUP_OK
+55aa1e4724144d36f619e87fd8332a87cd6f59869d4a24ef3b8955c0056272d6  /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_nav2mode_20261123
+=== patch ===
+TMP_OK
+motion_source= custom nav2_enabled= False
+=== diff ===
+--- /home/ysc/airace_p6_onboard/source/host_ui/config.json	2018-01-29 01:06:15.510440519 +0800
++++ /tmp/config_nav2mode_20261123.json	2018-01-29 01:29:38.128288633 +0800
+@@ -80,12 +80,12 @@
+     "lookahead_m": 0.6,
+     "max_speed_m_s": 0.5,
+     "max_yaw_rad_s": 0.4,
+-    "motion_source": "nav2",
++    "motion_source": "custom",
+     "tolerance_m": 0.3,
+     "yaw_tolerance_deg": 15.0
+   },
+   "nav2_motion": {
+-    "enabled": true,
++    "enabled": false,
+     "fresh_s": 0.2,
+     "result_actionable_s": 0.0,
+     "silence_reconnect_s": 0.0,
+=== diff_end ===

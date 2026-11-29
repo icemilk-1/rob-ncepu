@@ -1,0 +1,36 @@
+Replay logs: /tmp/airace-nav2-field.s6RClmHI
+Field inputs map=207x211 odom=odom->base_link cloud=27510 points in rslidar; local=120x120 global=207x211
+Robot in map (-0.450, -0.201) grid row=188 col=121
+Near-field costmap cells: traversable=167, occupied_or_inscribed=1094, unknown=137
+NavFn path: 32 poses
+Default Nav2 tree to disconnected MPPI output: vx=0.009 m/s, wz=0.015 rad/s
+START socket=/dev/shm/airace-nav2-export/airace-nav2.sock
+TICK t=0 samples=1 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+CONNECTED t=8.7
+TICK t=10 samples=184 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+TICK t=20 samples=184 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+TICK t=30 samples=362 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+TICK t=40 samples=559 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+TICK t=50 samples=756 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+SUMMARY {"connected_ever": true, "status": {"enabled": true, "connected": false, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 11, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "connect:[Errno 111] Connection refused", "result": null, "result_pending": false}, "sample_count": 952, "first_samples": [[0.001, 0.0, 0.0, 0.0003], [0.051, 0.0, 0.0, 0.0004], [0.102, 0.0, 0.0, 0.0004]], "last_samples": [[59.872, 0.0, 0.0, 0.0004], [59.923, 0.0, 0.0, 0.0005], [59.975, 0.0, 0.0, 0.0018]], "min_linear": 0.0, "max_linear": 0.0088, "max_abs_angular": 0.0151, "max_age_s": 0.5537, "results": []}
+--- relay.log (host export) ---
+[INFO] [1517155317.616220994] [airace_nav2.airace_nav2_cmd_vel_relay]: relay listening on /field/export/airace-nav2.sock
+Traceback (most recent call last):
+  File "/field/nav2/cmd_vel_relay.py", line 397, in <module>
+    main()
+  File "/field/nav2/cmd_vel_relay.py", line 389, in main
+    rclpy.spin(node)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 685, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
+
+-- stderr --
+[sudo] ysc 的密码： 

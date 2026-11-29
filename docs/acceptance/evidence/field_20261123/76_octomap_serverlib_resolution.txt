@@ -1,0 +1,9 @@
+﻿---libserver_maps---
+7f96ed6000-7f971a2000 r-xp 00000000 b3:81 1180614                        /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so (deleted)
+7f971a2000-7f971b2000 ---p 002cc000 b3:81 1180614                        /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so (deleted)
+7f971b2000-7f971b6000 r--p 002cc000 b3:81 1180614                        /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so (deleted)
+7f971b6000-7f971c4000 rw-p 002d0000 b3:81 1180614                        /home/ysc/jueying_mapping_localization_ws/devel/lib/liboctomap_server.so (deleted)
+---runpath---
+---ldpath_of_proc---
+匹配到二进制文件 (标准输入)
+END

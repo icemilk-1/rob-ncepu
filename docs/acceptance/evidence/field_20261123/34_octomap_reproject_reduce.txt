@@ -1,0 +1,53 @@
+﻿=== dynparam get before ===
+the rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'
+Usage: dynparam get [options] node
+
+dynparam: error: too many arguments
+=== dynparam set 20.0 ===
+the rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'
+set_rc=0
+=== dynparam get after ===
+the rosdep view is empty: call 'sudo rosdep init' and 'rosdep update'
+Usage: dynparam get [options] node
+
+dynparam: error: too many arguments
+=== 15 s sampling ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159424.396543026 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 1 t=0s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159425.694252968 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 2 t=2s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159427.200047970 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 3 t=3s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159428.896195889 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 4 t=5s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159430.394217014 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 5 t=6s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159431.794322014 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 6 t=8s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159433.200151920 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 7 t=9s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159434.609009981 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 8 t=11s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159436.106553078 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 9 t=12s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159437.801263094 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 10 t=14s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159439.396013021 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 11 t=15s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159441.198754072 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 12 t=17s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159442.801462889 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 13 t=19s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159444.397367954 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 14 t=20s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517159445.994580984 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 0, "nav2_rej": 0, "armed": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "nav_state": "idle", "goal": null, "progress": 0.0, "navigation_state": "NOT_READY", "flags": {"basic": 1, "ready_basic": 6}}
+--- S 15 t=22s ---
+=== top5 / loadavg ===
+22.35 21.19 18.85 10/1090 19750
+  PID USER     %CPU COMMAND
+ 9288 ysc       103 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/velodyne_nodelet_manager-5.log
+ 9329 ysc      80.6 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+ 7465 root     73.3 python3 -u main.py
+14679 ysc      63.5 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 8864 ysc      40.7 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+=== END t=23s ===

@@ -1,0 +1,144 @@
+... logging to /home/ysc/.ros/log/1c969e40-0444-11e8-bf5d-48b02d67567b/roslaunch-ysc-desktop-17047.log
+Checking log directory for disk usage. This may take a while.
+Press Ctrl-C to interrupt
+[31mWARNING: disk usage in log directory [/home/ysc/.ros/log] is over 1GB.
+It's recommended that you use the 'rosclean' command.[0m
+]2;/home/ysc/realsense-driver-jetson/src/realsense-ros/realsense2_camera/launch/rs_camera_424_240.launch
+[1mstarted roslaunch server http://192.168.1.103:45247/[0m
+
+SUMMARY
+========
+
+PARAMETERS
+ * /camera/realsense2_camera/accel_fps: 250
+ * /camera/realsense2_camera/accel_frame_id: camera_accel_frame
+ * /camera/realsense2_camera/accel_optical_frame_id: camera_accel_opti...
+ * /camera/realsense2_camera/align_depth: True
+ * /camera/realsense2_camera/aligned_depth_to_color_frame_id: camera_aligned_de...
+ * /camera/realsense2_camera/aligned_depth_to_fisheye1_frame_id: camera_aligned_de...
+ * /camera/realsense2_camera/aligned_depth_to_fisheye2_frame_id: camera_aligned_de...
+ * /camera/realsense2_camera/aligned_depth_to_fisheye_frame_id: camera_aligned_de...
+ * /camera/realsense2_camera/aligned_depth_to_infra1_frame_id: camera_aligned_de...
+ * /camera/realsense2_camera/aligned_depth_to_infra2_frame_id: camera_aligned_de...
+ * /camera/realsense2_camera/allow_no_texture_points: False
+ * /camera/realsense2_camera/base_frame_id: camera_link
+ * /camera/realsense2_camera/calib_odom_file: 
+ * /camera/realsense2_camera/clip_distance: -2.0
+ * /camera/realsense2_camera/color_fps: 30
+ * /camera/realsense2_camera/color_frame_id: camera_color_frame
+ * /camera/realsense2_camera/color_height: 240
+ * /camera/realsense2_camera/color_optical_frame_id: camera_color_opti...
+ * /camera/realsense2_camera/color_width: 424
+ * /camera/realsense2_camera/depth_fps: 30
+ * /camera/realsense2_camera/depth_frame_id: camera_depth_frame
+ * /camera/realsense2_camera/depth_height: 240
+ * /camera/realsense2_camera/depth_optical_frame_id: camera_depth_opti...
+ * /camera/realsense2_camera/depth_width: 424
+ * /camera/realsense2_camera/device_type: 
+ * /camera/realsense2_camera/enable_accel: False
+ * /camera/realsense2_camera/enable_color: False
+ * /camera/realsense2_camera/enable_depth: True
+ * /camera/realsense2_camera/enable_fisheye1: True
+ * /camera/realsense2_camera/enable_fisheye2: True
+ * /camera/realsense2_camera/enable_fisheye: False
+ * /camera/realsense2_camera/enable_gyro: False
+ * /camera/realsense2_camera/enable_infra1: False
+ * /camera/realsense2_camera/enable_infra2: False
+ * /camera/realsense2_camera/enable_pointcloud: True
+ * /camera/realsense2_camera/enable_sync: True
+ * /camera/realsense2_camera/filters: 
+ * /camera/realsense2_camera/fisheye1_frame_id: camera_fisheye1_f...
+ * /camera/realsense2_camera/fisheye1_optical_frame_id: camera_fisheye1_o...
+ * /camera/realsense2_camera/fisheye2_frame_id: camera_fisheye2_f...
+ * /camera/realsense2_camera/fisheye2_optical_frame_id: camera_fisheye2_o...
+ * /camera/realsense2_camera/fisheye_fps: 30
+ * /camera/realsense2_camera/fisheye_frame_id: camera_fisheye_frame
+ * /camera/realsense2_camera/fisheye_height: 240
+ * /camera/realsense2_camera/fisheye_optical_frame_id: camera_fisheye_op...
+ * /camera/realsense2_camera/fisheye_width: 424
+ * /camera/realsense2_camera/gyro_fps: 400
+ * /camera/realsense2_camera/gyro_frame_id: camera_gyro_frame
+ * /camera/realsense2_camera/gyro_optical_frame_id: camera_gyro_optic...
+ * /camera/realsense2_camera/imu_optical_frame_id: camera_imu_optica...
+ * /camera/realsense2_camera/infra1_frame_id: camera_infra1_frame
+ * /camera/realsense2_camera/infra1_optical_frame_id: camera_infra1_opt...
+ * /camera/realsense2_camera/infra2_frame_id: camera_infra2_frame
+ * /camera/realsense2_camera/infra2_optical_frame_id: camera_infra2_opt...
+ * /camera/realsense2_camera/infra_fps: 30
+ * /camera/realsense2_camera/infra_height: 240
+ * /camera/realsense2_camera/infra_width: 424
+ * /camera/realsense2_camera/initial_reset: False
+ * /camera/realsense2_camera/json_file_path: 
+ * /camera/realsense2_camera/linear_accel_cov: 0.01
+ * /camera/realsense2_camera/odom_frame_id: camera_odom_frame
+ * /camera/realsense2_camera/pointcloud_texture_index: 0
+ * /camera/realsense2_camera/pointcloud_texture_stream: RS2_STREAM_COLOR
+ * /camera/realsense2_camera/pose_frame_id: camera_pose_frame
+ * /camera/realsense2_camera/pose_optical_frame_id: camera_pose_optic...
+ * /camera/realsense2_camera/publish_odom_tf: True
+ * /camera/realsense2_camera/publish_tf: True
+ * /camera/realsense2_camera/rosbag_filename: 
+ * /camera/realsense2_camera/serial_no: 215322072016
+ * /camera/realsense2_camera/tf_publish_rate: 0.0
+ * /camera/realsense2_camera/topic_odom_in: odom_in
+ * /camera/realsense2_camera/unite_imu_method: 
+ * /camera/realsense2_camera/usb_port_id: 
+ * /rosdistro: melodic
+ * /rosversion: 1.14.6
+
+NODES
+  /camera/
+    realsense2_camera (nodelet/nodelet)
+    realsense2_camera_manager (nodelet/nodelet)
+
+[1mROS_MASTER_URI=http://127.0.0.1:11311[0m
+]2;/home/ysc/realsense-driver-jetson/src/realsense-ros/realsense2_camera/launch/rs_camera_424_240.launch http://127.0.0.1:11311
+[1mprocess[camera/realsense2_camera_manager-1]: started with pid [17147][0m
+[1mprocess[camera/realsense2_camera-2]: started with pid [17150][0m
+[33m[ WARN] [1517157548.092420199]: Error extracting usb port from device with physical ID: 2-3-2
+Please report on github issue at https://github.com/IntelRealSense/realsense-ros[0m
+[0m[ INFO] [1517157547.057462830]: Initializing nodelet with 6 worker threads.[0m
+[0m[ INFO] [1517157547.662666158]: RealSense ROS v2.2.11[0m
+[0m[ INFO] [1517157547.662855634]: Running with LibRealSense v2.35.2[0m
+[0m[ INFO] [1517157547.798618719]:  [0m
+[0m[ INFO] [1517157548.082233811]: Device with serial number 215322072016 was found.
+[0m
+[0m[ INFO] [1517157548.082362870]: Device with physical ID 2-3-2 was found.[0m
+[0m[ INFO] [1517157548.082503545]: Device with name Intel RealSense D435I was found.[0m
+[0m[ INFO] [1517157548.121837580]: getParameters...[0m
+[0m[ INFO] [1517157548.479268419]: setupDevice...[0m
+[0m[ INFO] [1517157548.479373349]: JSON file is not provided[0m
+[0m[ INFO] [1517157548.479443334]: ROS Node Namespace: camera[0m
+[0m[ INFO] [1517157548.479517928]: Device Name: Intel RealSense D435I[0m
+[0m[ INFO] [1517157548.479569865]: Device Serial No: 215322072016[0m
+[0m[ INFO] [1517157548.479620170]: Device physical port: 2-3-2[0m
+[0m[ INFO] [1517157548.479671179]: Device FW version: 05.12.05.00[0m
+[0m[ INFO] [1517157548.479723724]: Device Product ID: 0x0B3A[0m
+[0m[ INFO] [1517157548.479774221]: Enable PointCloud: On[0m
+[0m[ INFO] [1517157548.479821582]: Align Depth: On[0m
+[0m[ INFO] [1517157548.479867279]: Sync Mode: On[0m
+[0m[ INFO] [1517157548.480799202]: Device Sensors: [0m
+[0m[ INFO] [1517157548.481472816]: Stereo Module was found.[0m
+[0m[ INFO] [1517157548.481636948]: RGB Camera was found.[0m
+[0m[ INFO] [1517157548.481714901]: Motion Module was found.[0m
+[0m[ INFO] [1517157548.481838584]: (Fisheye, 1) sensor isn't supported by current device! -- Skipping...[0m
+[0m[ INFO] [1517157548.481899033]: (Fisheye, 2) sensor isn't supported by current device! -- Skipping...[0m
+[0m[ INFO] [1517157548.482006108]: (Pose, 0) sensor isn't supported by current device! -- Skipping...[0m
+[0m[ INFO] [1517157548.482763435]: Add Filter: pointcloud[0m
+[0m[ INFO] [1517157548.486087153]: num_filters: 1[0m
+[0m[ INFO] [1517157548.486193747]: Setting Dynamic reconfig parameters.[0m
+[0m[ INFO] [1517157549.217413268]: Done Setting Dynamic reconfig parameters.[0m
+[0m[ INFO] [1517157549.267338532]: depth stream is enabled - width: 424, height: 240, fps: 30, Format: Z16[0m
+[0m[ INFO] [1517157549.268148565]: setupPublishers...[0m
+[0m[ INFO] [1517157549.276560356]: Expected frequency for depth = 30.00000[0m
+[0m[ INFO] [1517157549.292035879]: setupStreams...[0m
+[0m[ INFO] [1517157549.305060406]: insert Depth to Stereo Module[0m
+[0m[ INFO] [1517157549.358248650]: SELECTED BASE:Depth, 0[0m
+[0m[ INFO] [1517157549.383175057]: RealSense Node Is Up![0m
+ 29/01 00:39:09,481 WARNING [546830631296] (messenger-libusb.cpp:42) control_transfer returned error, index: 768, error: No data available, number: 61
+ 29/01 00:39:09,532 WARNING [546830631296] (messenger-libusb.cpp:42) control_transfer returned error, index: 768, error: No data available, number: 61
+ 29/01 00:39:09,584 WARNING [546830631296] (messenger-libusb.cpp:42) control_transfer returned error, index: 768, error: No data available, number: 61
+ 29/01 00:39:09,736 WARNING [546830631296] (messenger-libusb.cpp:42) control_transfer returned error, index: 768, error: No data available, number: 61
+ 29/01 00:39:09,787 WARNING [546830631296] (messenger-libusb.cpp:42) control_transfer returned error, index: 768, error: No data available, number: 61
+ 29/01 00:39:09,939 WARNING [546830631296] (messenger-libusb.cpp:42) control_transfer returned error, index: 768, error: No data available, number: 61
+ 29/01 00:39:09,991 WARNING [546830631296] (messenger-libusb.cpp:42) control_transfer returned error, index: 768, error: No data available, number: 61

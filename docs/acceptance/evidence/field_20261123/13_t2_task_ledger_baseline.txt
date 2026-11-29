@@ -1,0 +1,19 @@
+﻿=== task ledger state ===
+active_task_id='1795433730314-10-8c0abdf0cbd9b8'
+task_count=124 states={'rejected': 28, 'failed': 43, 'interrupted': 20, 'succeeded': 4, 'cancelled': 28, 'paused': 1}
+active_task_detail={"task_id": "1795433730314-10-8c0abdf0cbd9b8", "kind": "GOTO", "state": "paused", "created_at": null, "updated_at": null}
+safety={"estop": false, "estop_reason": "", "estop_engages": 0, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}, "teleop": {"linear": 0.0, "angular": 0.0, "deadman": false, "age_s": 1106.5045771779999}, "nav_active": false, "counters": {"ticks": 31420, "zero_outputs": 30695, "clamped": 0}, "motion_enabled": false, "reasons": ["matched_at_cloud_stamp", "onboard_control_unavailable"]}
+execution={"armed": false, "mode_confirmed": false, "reason": "onboard_control_unavailable", "depth_age_s": 0.054, "depth_fresh": true, "pending": null, "last_error": ""}
+nav_state='cancelled' nav2={"enabled": true, "connected": false, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "connect:[Errno 2] No such file or directory", "result": null, "result_pending": false}
+=== loadavg / top5 (pre-launch baseline) ===
+11.96 11.06 8.91 11/884 1627
+  PID USER     %CPU                  STARTED COMMAND
+ 9288 ysc       100 Sun Jan 28 23:59:00 2018 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/velodyne_nodelet_manager-5.log
+ 9329 ysc      92.8 Sun Jan 28 23:59:00 2018 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+ 7465 root     81.1 Sun Jan 28 23:58:30 2018 python3 -u main.py
+ 6039 ysc      76.0 Sun Jan 28 23:58:25 2018 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 8864 ysc      42.1 Sun Jan 28 23:58:54 2018 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+=== shm/export state ===
+ls: 无法访问'/dev/shm/airace-nav2-export/': 没有那个文件或目录
+=== other docker activity (containers started in last hour) ===
+=== END ===

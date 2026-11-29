@@ -1,0 +1,11 @@
+﻿---count---
+132
+---first_times---
+1月 29 00:00:02 ysc-desktop run_nav_stack.sh[6029]: [ERROR] [1517155202.638060574]: An error has occurred during frame callback: Error occured during execution of the processing block! See the log for more info
+1月 29 00:00:02 ysc-desktop run_nav_stack.sh[6029]: [ERROR] [1517155202.685680350]: An error has occurred during frame callback: Error occured during execution of the processing block! See the log for more info
+---last_times---
+1月 29 00:23:21 ysc-desktop run_nav_stack.sh[6029]: [ERROR] [1517156601.216185836]: An error has occurred during frame callback: Error occured during execution of the processing block! See the log for more info
+1月 29 00:23:21 ysc-desktop run_nav_stack.sh[6029]: [ERROR] [1517156601.691723647]: An error has occurred during frame callback: Error occured during execution of the processing block! See the log for more info
+---node_log_tail---
+tail: 无法打开'/home/ysc/.ros/log/1b44e2ae-0444-11e8-b6a3-48b02d67567b/octomap_server-11.log' 读取数据: 没有那个文件或目录
+---END---

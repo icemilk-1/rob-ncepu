@@ -1,0 +1,12 @@
+﻿=== renice realsense ===
+9272 (process ID) 旧优先级为 0，新优先级为 -10
+=== renice octomap ===
+9329 (process ID) 旧优先级为 0，新优先级为 10
+=== renice web-console ===
+490 (process ID) 旧优先级为 0，新优先级为 5
+=== verify ===
+  PID  NI COMMAND
+  490   5 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 9272 -10 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/camera-realsense2_camera_manager-1.log
+ 9329  10 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+=== END ===

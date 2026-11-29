@@ -1,0 +1,29 @@
+﻿=== sudo docker ps ===
+CONTAINER ID        IMAGE               COMMAND             CREATED             STATUS              PORTS               NAMES
+=== sudo docker ps -a ===
+CONTAINER ID        IMAGE                                                   COMMAND                  CREATED                  STATUS                              PORTS               NAMES
+4dbf6dfb2f75        ghcr.io/ros-navigation/nav2_docker:humble-field-arm64   "/bin/bash -lc 'cp -…"   Less than a second ago   Exited (255) 24 minutes ago                             airace-frontier-build-1122b
+4df443b7f751        ghcr.io/ros-navigation/nav2_docker:humble-field-arm64   "/bin/bash -lc 'cp -…"   Less than a second ago   Exited (2) Less than a second ago                       airace-frontier-build-1122
+c6d64ea1d7e2        ghcr.io/ros-navigation/nav2_docker:humble-field-arm64   "/bin/bash -lc 'dpkg…"   Less than a second ago   Exited (2) Less than a second ago                       airace-explore-build
+2eb03d5907dd        ghcr.io/ros-navigation/nav2_docker:humble-field-arm64   "/bin/bash -lc 'cp -…"   5 minutes ago            Exited (0) About a minute ago                           airace-frontier-build-persist-1122b
+9e2e9272a655        ghcr.io/ros-navigation/nav2_docker:humble-field-arm64   "/bin/bash -lc 'cp -…"   6 minutes ago            Exited (2) 6 minutes ago                                airace-frontier-build-persist-1122
+e54e8adc16a0        ghcr.io/ros-navigation/nav2_docker:humble-field-arm64   "/bin/bash -lc 'cp -…"   9 minutes ago            Exited (0) 9 minutes ago                                airace-frontier-build-1122c
+=== sudo docker images ===
+REPOSITORY                           TAG                  IMAGE ID            CREATED                  SIZE
+ghcr.io/ros-navigation/nav2_docker   humble-field-arm64   224372d372b5        Less than a second ago   811MB
+=== sudo cat /etc/bridge_start ===
+#!/bin/bash -e
+bash /home/ysc/dispatch.sh
+bash /home/ysc/bridge_server/run.sh
+exit 0
+
+=== sudo ls -la /etc/airace ===
+总用量 24
+drwxr-x---   2 root root  4096 1月  29 00:10 .
+drwxr-xr-x 157 root root 12288 1月  28 23:58 ..
+-rw-r--r--   1 root root   115 1月  29 00:10 nav.env
+-rw-------   1 root root   101 1月  29 00:07 web.env
+=== sudo cat /etc/airace/nav.env (secrets redacted) ===
+
+LITE2_OCTOMAP_SETUP=/home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/octomap_ws/devel/setup.bash
+=== END ===

@@ -1,0 +1,16 @@
+﻿---launcher---
+10525 bash -c exec 3<&0; sudo -S setsid bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live <&3 > /tmp/airace-nav2-field-20261123.log 2>&1 & sleep 10; exec 3<&-; echo ---launcher---; pgrep -af run_xavier_nav2_field; echo ---docker-cli---; pgrep -af airace-nav2-field-test; echo ---export---; ls -la /dev/shm/airace-nav2-export/ 2>&1; echo ---log---; head -60 /tmp/airace-nav2-field-20261123.log 2>&1
+10598 sudo -S setsid bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live
+10600 bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live
+---docker-cli---
+10525 bash -c exec 3<&0; sudo -S setsid bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live <&3 > /tmp/airace-nav2-field-20261123.log 2>&1 & sleep 10; exec 3<&-; echo ---launcher---; pgrep -af run_xavier_nav2_field; echo ---docker-cli---; pgrep -af airace-nav2-field-test; echo ---export---; ls -la /dev/shm/airace-nav2-export/ 2>&1; echo ---log---; head -60 /tmp/airace-nav2-field-20261123.log 2>&1
+10609 docker run --rm --name airace-nav2-field-test --network none --cap-drop ALL --security-opt no-new-privileges --cpus 4 --memory 2500m --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/nav2:/field/nav2:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/tests:/field/tests:ro --volume /dev/shm/airace-nav2.9OTyuyA7:/field/mirror:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/python-deps:/field/python-deps:ro --volume /dev/shm/airace-nav2-export:/field/export --env PYTHONPATH=/field/python-deps --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/bringup:/field/bringup:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/dependencies/extracted:/field/deps:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_controller.so:/root/nav2_ws/install/nav2_mppi_controller/lib/libmppi_controller.so:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_critics.so:/root/nav2_ws/install/nav2_mppi_controller/lib/libmppi_critics.so:ro --env AMENT_PREFIX_PATH=/field/deps/opt/ros/humble:/field/bringup --env LD_LIBRARY_PATH=/field/deps/opt/ros/humble/lib:/field/deps/usr/lib/aarch64-linux-gnu:/field/deps/lib/aarch64-linux-gnu --env AIRACE_NAV2_SETUP=/root/nav2_ws/install/setup.bash --env AIRACE_NAV2_EXPLORE_TEST=false --env AIRACE_NAV2_SKIP_PROBE=0 --env AIRACE_NAV2_REPLAY_RATE=0.25 --env AIRACE_NAV2_OBSERVE_S=0 --entrypoint /bin/bash ghcr.io/ros-navigation/nav2_docker:humble-field-arm64 /field/nav2/run_field_replay.sh --live
+---export---
+总用量 8
+drwxrwxrwx 2 root root 100 1月  29 00:35 .
+drwxrwxrwt 4 root root 100 1月  29 00:35 ..
+srw-rw-rw- 1 root root   0 1月  29 00:35 airace-nav2.sock
+-rw-r--r-- 1 root root 129 1月  29 00:35 input.log
+-rw-r--r-- 1 root root 121 1月  29 00:35 relay.log
+---log---
+[sudo] ysc 的密码： Replay logs: /tmp/airace-nav2-field.koKpUi1y

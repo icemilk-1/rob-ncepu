@@ -1,0 +1,18 @@
+﻿mark=1517158335
+=== unit ===
+MainPID=29524
+ExecMainStartTimestamp=Mon 2018-01-29 00:52:07 CST
+ActiveState=active
+=== file hash (should be e52aa47a...) ===
+e52aa47afbf94533ce5c66c5f2d858520e87cae5487c62071dd324dd44283239  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== runtime readback ===
+safety.nav_operator_timeout_s=3.0
+nav.tolerance_m=0.5 yaw_tolerance_deg=25.0 max_speed=1.92 max_yaw=1.0
+=== wait 55s for baseline ===
+=== events since mark ===
+web_console operator_link_timeout=0
+web_console execution_control_lost=0
+navstack operator_link_timeout=0
+=== load ===
+12.63 12.46 12.17 7/937 32273
+END

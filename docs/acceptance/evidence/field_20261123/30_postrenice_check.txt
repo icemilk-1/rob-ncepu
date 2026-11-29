@@ -1,0 +1,859 @@
+﻿=== nice ===
+  PID  NI COMMAND
+ 8864 -10 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+ 9325 -10 /usr/bin/python /home/ysc/jueying_mapping_localization_ws/src/hdl_graph_slam/src/hdl_graph_slam/map2odom_publisher.py __name:=map2odom_publisher __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/map2odom_publisher-9.log
+=== 15 frames ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517158875.396935940 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 1 t=0s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517158876.786123991 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 2 t=2s ---
+{"loc_valid": false, "exact_tf": true, "reason": "matched_pose_expired", "detail": null, "age_s": 0.6202074779980649, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 3 t=3s ---
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517158879.693505049 but the latest data i...", "age_s": null, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 4 t=5s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5792982274874703, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 5 t=6s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3450264938451255, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 6 t=8s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5822888414027148, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 7 t=10s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5037371769349193, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 8 t=11s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3898371332761599, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 9 t=13s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2719755801149404, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 10 t=14s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3701048408452152, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 11 t=16s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3405246271527176, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 12 t=18s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2869273569172037, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 13 t=19s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.35528837826041126, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 14 t=21s ---
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3754308589172979, "nav2_connected": true, "nav2_msg": 15, "nav2_rej": 0}
+--- T 15 t=22s ---
+=== tf_monitor map odom (15 s) ===
+Waiting for transform chain to become available between map and odom 
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0105935: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00863081 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 56.9358 Hz, Average Delay: 0.541749 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0177571: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00600424 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 46.0619 Hz, Average Delay: 0.510966 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0248742: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00549837 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 39.7113 Hz, Average Delay: 0.481436 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0311717: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00522582 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 40.723 Hz, Average Delay: 0.453638 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0348893: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00478409 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 36.0462 Hz, Average Delay: 0.423764 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0387998: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00461286 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 34.9319 Hz, Average Delay: 0.416155 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.042016: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00462163 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 35.175 Hz, Average Delay: 0.41072 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0439384: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.004404 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 34.7413 Hz, Average Delay: 0.40234 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0456879: max = 0.111035
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00446887 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 34.3767 Hz, Average Delay: 0.395436 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0476886: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00427534 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 34.7894 Hz, Average Delay: 0.384738 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0498289: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00429267 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 34.306 Hz, Average Delay: 0.370547 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0500478: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00418726 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.936 Hz, Average Delay: 0.360543 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0503451: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00408855 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.9494 Hz, Average Delay: 0.350835 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0513145: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00431005 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.0772 Hz, Average Delay: 0.343523 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0513724: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00420232 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.6129 Hz, Average Delay: 0.335971 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0530546: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0041521 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.5624 Hz, Average Delay: 0.3246 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0529906: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00403414 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.729 Hz, Average Delay: 0.314285 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0531031: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00395447 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.6651 Hz, Average Delay: 0.305454 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0527801: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0039941 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.4189 Hz, Average Delay: 0.297977 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.053651: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00409663 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.3086 Hz, Average Delay: 0.290594 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0543579: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00409798 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 32.8858 Hz, Average Delay: 0.284961 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0548268: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00405282 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 33.0757 Hz, Average Delay: 0.27875 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0541396: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00404126 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 32.8554 Hz, Average Delay: 0.2701 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0539074: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00411083 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 32.3394 Hz, Average Delay: 0.26573 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0545023: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00420852 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 32.2821 Hz, Average Delay: 0.262107 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0545467: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00412021 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 32.3723 Hz, Average Delay: 0.258299 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.054907: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0041905 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 32.089 Hz, Average Delay: 0.254867 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0556264: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00430954 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.925 Hz, Average Delay: 0.253539 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0558064: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456403 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.8971 Hz, Average Delay: 0.250497 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0567361: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00474776 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.845 Hz, Average Delay: 0.248103 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0561258: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00473851 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.8837 Hz, Average Delay: 0.245364 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0562347: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00467442 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.7802 Hz, Average Delay: 0.243266 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0560039: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00469265 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.722 Hz, Average Delay: 0.241783 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0561079: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00460128 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.3886 Hz, Average Delay: 0.239939 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0556243: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00462762 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.5223 Hz, Average Delay: 0.240122 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0547804: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00460006 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.714 Hz, Average Delay: 0.238264 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0544911: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00458817 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.7954 Hz, Average Delay: 0.235511 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.054374: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456291 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.7385 Hz, Average Delay: 0.232467 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0548805: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00459288 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.4401 Hz, Average Delay: 0.230819 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0560367: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00462452 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.1621 Hz, Average Delay: 0.230022 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0560659: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00463525 Max Delay: 0.0145765
+
+All Broadcasters:
+Node: unknown_publisher 31.1444 Hz, Average Delay: 0.230333 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0563371: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00475595 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.9071 Hz, Average Delay: 0.230059 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0556114: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00474813 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.0641 Hz, Average Delay: 0.23216 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0552845: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00472556 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.1805 Hz, Average Delay: 0.232657 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0562359: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00479297 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.217 Hz, Average Delay: 0.231963 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0569528: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00483619 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.3957 Hz, Average Delay: 0.229657 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0557675: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0048629 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.379 Hz, Average Delay: 0.227051 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0549538: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00483091 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.1729 Hz, Average Delay: 0.225489 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0551153: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00487716 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.1104 Hz, Average Delay: 0.224781 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0551897: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00484951 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.9716 Hz, Average Delay: 0.224397 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0557966: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00481767 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.0998 Hz, Average Delay: 0.223679 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0544349: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00477165 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.2126 Hz, Average Delay: 0.222462 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0550428: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00478804 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.2208 Hz, Average Delay: 0.220839 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0545649: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00473242 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.2004 Hz, Average Delay: 0.219312 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540237: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00474435 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.1956 Hz, Average Delay: 0.217574 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0543625: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00470043 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.0933 Hz, Average Delay: 0.216306 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0559356: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00478376 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.9643 Hz, Average Delay: 0.214856 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0546005: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00476179 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.9415 Hz, Average Delay: 0.21451 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0530485: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00472306 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.9109 Hz, Average Delay: 0.214312 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0537947: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00472651 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.9249 Hz, Average Delay: 0.213794 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.052919: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00469016 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 31.0079 Hz, Average Delay: 0.212851 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540518: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00467749 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.8892 Hz, Average Delay: 0.212179 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0545028: max = 0.115325
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00472893 Max Delay: 0.0176003
+
+All Broadcasters:
+Node: unknown_publisher 30.8555 Hz, Average Delay: 0.211017 Max Delay: 0.755369
+Node: unknown_publisher(static) 44858.9 Hz, Average Delay: 0 Max Delay: 0
+=== loadavg ===
+20.33 19.94 17.06 20/1079 5103
+=== END t=40s ===

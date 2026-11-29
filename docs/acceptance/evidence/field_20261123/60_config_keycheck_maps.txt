@@ -1,0 +1,100 @@
+﻿=== config hash/mtime ===
+906f552440098a5f2b78c34d88e94e31856be998cabcd312f5ed9409ed9ad18f  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc 3517 2018-01-29 00:06:36.338593966 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== two keys ===
+goal_snap_radius_m=0.8 goal_snap_allow_blocked=True motion_source='custom' nav2_enabled=False
+=== diff vs pre-deploy backup ===
+--- /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_allowblocked_pre_20261123	2018-01-29 01:35:33.591693948 +0800
++++ /home/ysc/airace_p6_onboard/source/host_ui/config.json	2018-01-29 00:06:36.338593966 +0800
+@@ -25,7 +25,7 @@
+     "max_forward_m_s": 3.0,
+     "max_reverse_m_s": 1.0,
+     "max_yaw_rad_s": 3.0,
+-    "max_accel_m_s2": 0.6,
++    "max_accel_m_s2": 0.51,
+     "max_yaw_accel_rad_s2": 0.53,
+     "teleop_linear_m_s": 0.84,
+     "teleop_angular_rad_s": 0.85
+@@ -48,8 +48,8 @@
+   },
+   "nav": {
+     "enabled": true,
+-    "max_speed_m_s": 0.5,
+-    "max_yaw_rad_s": 0.4,
++    "max_speed_m_s": 0.54,
++    "max_yaw_rad_s": 0.51,
+     "tolerance_m": 0.3,
+     "yaw_tolerance_deg": 15.0,
+     "lookahead_m": 0.6,
+@@ -57,10 +57,11 @@
+     "adaptive_lookahead_min_m": 0.3,
+     "adaptive_lookahead_time_s": 0.8,
+     "collision_horizon_s": 2.0,
+-    "goal_snap_radius_m": 0.8,
+     "inflate_m": 0.45,
+     "allow_unknown": true,
+-    "motion_source": "custom"
++    "motion_source": "custom",
++    "goal_snap_radius_m": 0.8,
++    "goal_snap_allow_blocked": true
+   },
+   "nav2_motion": {
+     "enabled": false,
+=== host_ui/maps ===
+1.7M	/home/ysc/airace_p6_onboard/source/host_ui/maps
+/home/ysc/airace_p6_onboard/source/host_ui/maps/mapped_20261115_192253_42395a/map.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/mapped_20261115_123038_6d3928/map.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.pcd
+/home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/ros_snapshot.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.pgm
+/home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.yaml
+/home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/manifest.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/mapped_20261115_192253_42395a/map.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/mapped_20261115_123038_6d3928/map.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.pcd
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/ros_snapshot.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.pgm
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.yaml
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/manifest.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/map.pcd
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/verification.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/map.pgm
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/map.yaml
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/ground_wifi_20261114/map.pcd
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/ground_wifi_20261114/verification.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/ground_wifi_20261114/map.pgm
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/ground_wifi_20261114/map.yaml
+/home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/ground_wifi_20261114/preview.png
+/home/ysc/airace_p6_onboard/source/host_ui/maps/tabletop_wifi_20261114/map.pcd
+/home/ysc/airace_p6_onboard/source/host_ui/maps/tabletop_wifi_20261114/verification.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/tabletop_wifi_20261114/map.pgm
+/home/ysc/airace_p6_onboard/source/host_ui/maps/tabletop_wifi_20261114/map.yaml
+/home/ysc/airace_p6_onboard/source/host_ui/maps/ground_wifi_20261114/map.pcd
+/home/ysc/airace_p6_onboard/source/host_ui/maps/ground_wifi_20261114/verification.json
+/home/ysc/airace_p6_onboard/source/host_ui/maps/ground_wifi_20261114/map.pgm
+/home/ysc/airace_p6_onboard/source/host_ui/maps/ground_wifi_20261114/map.yaml
+/home/ysc/airace_p6_onboard/source/host_ui/maps/ground_wifi_20261114/preview.png
+=== maps file stats (top) ===
+-rw-rw-r-- 1 ysc ysc 52741 2026-11-15 19:22:53.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/mapped_20261115_192253_42395a/map.json
+-rw-rw-r-- 1 ysc ysc 59286 2026-11-15 12:30:38.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/mapped_20261115_123038_6d3928/map.json
+-rw-rw-r-- 1 ysc ysc 284960 2026-11-15 21:01:29.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.pcd
+-rw-rw-r-- 1 ysc ysc 62423 2026-11-15 21:01:29.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.json
+-rw-rw-r-- 1 ysc ysc 71973 2026-11-15 21:01:29.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/ros_snapshot.json
+-rw-rw-r-- 1 ysc ysc 46667 2026-11-15 21:01:29.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.pgm
+-rw-rw-r-- 1 ysc ysc 199 2026-11-15 21:01:29.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/map.yaml
+-rw-rw-r-- 1 ysc ysc 5482 2026-11-15 21:01:29.000000000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/slam_export_20261115_210119/manifest.json
+-rw-rw-r-- 1 ysc ysc 52741 2026-11-15 19:22:53.814535600 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/mapped_20261115_192253_42395a/map.json
+-rw-rw-r-- 1 ysc ysc 59286 2026-11-15 12:30:38.716945400 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/mapped_20261115_123038_6d3928/map.json
+-rw-rw-r-- 1 ysc ysc 284960 2026-11-15 21:01:29.364755000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.pcd
+-rw-rw-r-- 1 ysc ysc 62423 2026-11-15 21:01:29.303940800 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.json
+-rw-rw-r-- 1 ysc ysc 71973 2026-11-15 21:01:29.377527000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/ros_snapshot.json
+-rw-rw-r-- 1 ysc ysc 46667 2026-11-15 21:01:29.305940000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.pgm
+-rw-rw-r-- 1 ysc ysc 199 2026-11-15 21:01:29.307114600 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/map.yaml
+-rw-rw-r-- 1 ysc ysc 5482 2026-11-15 21:01:29.309186700 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/slam_export_20261115_210119/manifest.json
+-rw-rw-r-- 1 ysc ysc 77152 2026-11-14 12:48:10.841590600 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/map.pcd
+-rw-rw-r-- 1 ysc ysc 1652 2026-11-14 12:48:10.857699000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/verification.json
+-rw-rw-r-- 1 ysc ysc 43481 2026-11-14 12:48:10.769113300 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/map.pgm
+-rw-rw-r-- 1 ysc ysc 149 2026-11-14 12:48:10.808768000 +0800 /home/ysc/airace_p6_onboard/source/host_ui/maps/.archived-011002-438000/tabletop_wifi_20261114/map.yaml
+END

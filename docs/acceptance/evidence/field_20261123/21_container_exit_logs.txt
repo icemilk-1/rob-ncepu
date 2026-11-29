@@ -1,0 +1,105 @@
+﻿=== launch log (full) ===
+[sudo] ysc 的密码： Replay logs: /tmp/airace-nav2-field.koKpUi1y
+Field inputs map=191x324 odom=odom->base_link cloud=27224 points in rslidar; local=120x120 global=191x324
+Robot in map (-0.298, -0.031) grid row=239 col=76
+Near-field costmap cells: traversable=395, occupied_or_inscribed=1032, unknown=0
+NavFn path: 24 poses
+Default Nav2 tree to disconnected MPPI output: vx=0.019 m/s, wz=0.010 rad/s
+=== export dir logs: relay.log ===
+[INFO] [1517157314.611589724] [airace_nav2.airace_nav2_cmd_vel_relay]: relay listening on /field/export/airace-nav2.sock
+[INFO] [1517157329.487399789] [airace_nav2.airace_nav2_cmd_vel_relay]: cmd_vel stats: frames=1 nonzero=1 max_linear=0.0190 max_abs_wz=0.0096 topic=cmd_vel
+Traceback (most recent call last):
+  File "/field/nav2/cmd_vel_relay.py", line 418, in <module>
+    main()
+  File "/field/nav2/cmd_vel_relay.py", line 410, in main
+    rclpy.spin(node)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 685, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
+=== export dir logs: input.log ===
+[INFO] [1517157315.048937875] [airace_nav2.live_inputs]: mirror tf stamp=(1517157313, 462533000) last_tf=(1517157313, 462533000)
+[INFO] [1517157319.948849874] [airace_nav2.live_inputs]: mirror tf stamp=(1517157319, 463135000) last_tf=(1517157319, 463135000)
+[INFO] [1517157325.023395943] [airace_nav2.live_inputs]: mirror tf stamp=(1517157324, 972585916) last_tf=(1517157324, 972585916)
+[INFO] [1517157330.046159334] [airace_nav2.live_inputs]: mirror rslidar_points stamp=builtin_interfaces.msg.Time(sec=1517157329, nanosec=163441000) last_tf=(1517157329, 163441000)
+Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:389
+=== nav2.log head 25 ===
+[INFO] [launch]: All log files can be found below /root/.ros/log/2018-01-28-16-35-14-242400-ca59ad28b864-18
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [controller_server-1]: process started with pid [59]
+[INFO] [smoother_server-2]: process started with pid [61]
+[INFO] [planner_server-3]: process started with pid [63]
+[INFO] [behavior_server-4]: process started with pid [65]
+[INFO] [bt_navigator-5]: process started with pid [67]
+[INFO] [waypoint_follower-6]: process started with pid [69]
+[INFO] [velocity_smoother-7]: process started with pid [71]
+[INFO] [lifecycle_manager-8]: process started with pid [73]
+[lifecycle_manager-8] [INFO] [1517157317.296445337] [airace_nav2.lifecycle_manager_navigation]: Creating
+[lifecycle_manager-8] [INFO] [1517157317.412822225] [airace_nav2.lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[smoother_server-2] [INFO] [1517157317.477973215] [airace_nav2.smoother_server]: 
+[smoother_server-2] 	smoother_server lifecycle node launched. 
+[smoother_server-2] 	Waiting on external lifecycle transitions to activate
+[smoother_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[velocity_smoother-7] [INFO] [1517157317.602401823] [airace_nav2.velocity_smoother]: 
+[velocity_smoother-7] 	velocity_smoother lifecycle node launched. 
+[velocity_smoother-7] 	Waiting on external lifecycle transitions to activate
+[velocity_smoother-7] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1517157317.624729808] [airace_nav2.controller_server]: 
+[controller_server-1] 	controller_server lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1517157317.754147224] [airace_nav2.planner_server]: 
+=== nav2.log tail 40 ===
+[controller_server-1] [WARN] [1517157327.815137367] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.26 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157327.939577048] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.38 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517157328.006515658] [airace_nav2.planner_server]: No planners specified in action call. Server will use only plugin GridBased  in server. This warning will appear once.
+[controller_server-1] [WARN] [1517157328.066282471] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.51 seconds, and it should be updated every 0.30 seconds.
+[bt_navigator-5] [INFO] [1517157328.089618189] [airace_nav2.bt_navigator]: Begin navigating from current location (-0.30, -0.03) to (0.33, 0.07)
+[controller_server-1] [INFO] [1517157328.114207726] [airace_nav2.controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1517157328.114398578] [airace_nav2.controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[controller_server-1] [WARN] [1517157328.189600304] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.63 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157328.314471738] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.76 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157328.439816173] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.88 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157328.565179009] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.01 seconds, and it should be updated every 0.30 seconds.
+[bt_navigator-5] [WARN] [1517157328.639944950] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[controller_server-1] [WARN] [1517157328.690248334] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.13 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157328.814945172] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.26 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [INFO] [1517157328.936307892] [airace_nav2.local_costmap.local_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517157328.568 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [WARN] [1517157328.940369513] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.38 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517157328.999815551] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.67 seconds, and it should be updated every 0.30 seconds.
+[bt_navigator-5] [WARN] [1517157329.010561151] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[controller_server-1] [WARN] [1517157329.064670663] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.51 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157329.189939224] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.63 seconds, and it should be updated every 0.30 seconds.
+[bt_navigator-5] [WARN] [1517157329.276227678] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[bt_navigator-5] [WARN] [1517157329.290191425] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[controller_server-1] [INFO] [1517157329.325348381] [airace_nav2.controller_server]: Optimizer reset
+[bt_navigator-5] [WARN] [1517157329.342401632] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[bt_navigator-5] [WARN] [1517157329.375119274] [BehaviorTreeEngine]: Behavior Tree tick rate 100.00 was exceeded!
+[controller_server-1] [WARN] [1517157329.449921664] [airace_nav2.controller_server]: Control loop missed its desired rate of 20.0000Hz
+[planner_server-3] [WARN] [1517157329.499931506] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 1.17 seconds, and it should be updated every 0.30 seconds.
+[bt_navigator-5] [ERROR] [1517157329.505094526] [airace_nav2.bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for compute_path_to_pose in node halt!
+[controller_server-1] [WARN] [1517157329.511585893] [airace_nav2.controller_server]: Control loop missed its desired rate of 20.0000Hz
+[bt_navigator-5] [ERROR] [1517157329.525802509] [airace_nav2.bt_navigator_navigate_to_pose_rclcpp_node]: Failed to cancel action server for follow_path
+[bt_navigator-5] [ERROR] [1517157329.546193974] [airace_nav2.bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1517157329.546541021] [airace_nav2.bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1517157329.548069309] [airace_nav2.bt_navigator]: Goal canceled
+[controller_server-1] [INFO] [1517157329.591869166] [airace_nav2.controller_server]: Goal was canceled. Stopping the robot.
+[controller_server-1] [INFO] [1517157329.592047025] [airace_nav2.controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[controller_server-1] [WARN] [1517157329.690408210] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.38 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157329.815285372] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.50 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157329.941175451] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.63 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517157329.999823968] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 1.67 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517157330.015423973] [airace_nav2.global_costmap.global_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517157329.676 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+=== replay log dir ===
+ls: 无法访问'/tmp/airace-nav2-field.koKpUi1y': 没有那个文件或目录
+=== replay logs tails ===
+--- /tmp/airace-nav2-field.koKpUi1y/* ---
+tail: 无法打开'/tmp/airace-nav2-field.koKpUi1y/*' 读取数据: 没有那个文件或目录
+=== END ===

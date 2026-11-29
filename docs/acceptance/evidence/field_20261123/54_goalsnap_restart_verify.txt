@@ -1,0 +1,21 @@
+﻿=== unit ===
+MainPID=2831
+ExecMainStartTimestamp=Mon 2018-01-29 01:35:50 CST
+ActiveState=active
+=== file ===
+0881b83982baf9ccff46b23ea136038f4d01610c2b3a7d756f45b6748287c393  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc 3477 2018-01-29 01:35:33.591693948 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== nav values ===
+motion_source='custom' goal_snap_radius_m=0.8 inflate_m=0.45 allow_unknown=True stale_s=0.3 yaw_accel=0.53
+=== status ===
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Z 1 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Z 2 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Z 3 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Z 4 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Z 5 ---
+=== END ===

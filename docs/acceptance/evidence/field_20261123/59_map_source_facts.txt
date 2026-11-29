@@ -1,0 +1,92 @@
+﻿=== config map section ===
+{
+ "file": null,
+ "demo": false,
+ "align": {
+  "x": 0.0,
+  "y": 0.0,
+  "yaw_deg": 0.0
+ }
+}
+=== status map snap1 ===
+{"map": {"loaded": true, "describe": {"name": "map", "width": 308, "height": 385, "resolution": 0.05000000074505806, "origin": {"x": -11.9, "y": -14.65, "yaw_deg": 0.0}, "session_id": 0, "content_revision": 0, "map_identity": "projected_map"}, "align": {"x": 0.0, "y": 0.0, "yaw_deg": 0.0}}, "map_health": {"valid": true, "age_s": 3.0265037234433976, "source_stamp": 1517155714.121969, "reason": ""}, "mapping": {"map_saved": null, "mode": "system_managed", "map_loaded": true, "map_age_s": 3.0265037234433976, "auto_state": "updating"}, "map_identity": null}
+=== status map snap2 (2 s later) ===
+{"map": {"loaded": true, "describe": {"name": "map", "width": 308, "height": 385, "resolution": 0.05000000074505806, "origin": {"x": -11.9, "y": -14.65, "yaw_deg": 0.0}, "session_id": 0, "content_revision": 0, "map_identity": "projected_map"}, "align": {"x": 0.0, "y": 0.0, "yaw_deg": 0.0}}, "map_health": {"valid": true, "age_s": 2.4823329804977448, "source_stamp": 1517155716.92653, "reason": ""}, "mapping": {"map_saved": null, "mode": "system_managed", "map_loaded": true, "map_age_s": 2.4823329804977448, "auto_state": "updating"}, "map_identity": null}
+=== files containing 'map' under deployment root (maxdepth 4) ===
+/home/ysc/airace_p6_onboard/source/host_ui/Lite2HostUIMapFix.spec
+/home/ysc/airace_p6_onboard/source/host_ui/tools/build_mapping_replay.py
+/home/ysc/airace_p6_onboard/source/host_ui/tools/compare_mapping_replay.py
+/home/ysc/airace_p6_onboard/source/host_ui/tools/build_mapping_bag_manifest.py
+/home/ysc/airace_p6_onboard/source/host_ui/tools/diagnose_navigation_map.py
+/home/ysc/airace_p6_onboard/source/host_ui/web/map.js
+/home/ysc/airace_p6_onboard/source/host_ui/app/mapping_control.py
+/home/ysc/airace_p6_onboard/source/host_ui/app/map_identity.py
+/home/ysc/airace_p6_onboard/source/host_ui/app/mapstore.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_recorder_map_snapshot.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_mapping_runtime.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_map_freshness.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_mapping_replay_builder.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_map_bundle.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_mapstore.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_mapping_consistency_tools.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_mapping_control.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_map_identity_replan.py
+/home/ysc/airace_p6_onboard/source/host_ui/tests/test_navigation_map_diagnostics.py
+/home/ysc/airace_p6_onboard/source/lite2_sim/ros1_dynamic_mapping/README.md
+/home/ysc/airace_p6_onboard/source/lite2_sim/ros1_dynamic_mapping/CMakeLists.txt
+/home/ysc/airace_p6_onboard/source/lite2_sim/ros1_dynamic_mapping/package.xml
+/home/ysc/airace_p6_onboard/source/lite2_sim/hardware/dynamic_map_layer_node.py
+/home/ysc/airace_p6_onboard/source/lite2_sim/hardware/navigation_mapping.launch
+/home/ysc/airace_p6_onboard/python310/lib/python3.10/imaplib.py
+/home/ysc/airace_p6_onboard/backup/octomap_fix_20261122/sources_restored/include_octomap_server_TrackingOctomapServer.h
+/home/ysc/airace_p6_onboard/backup/octomap_fix_20261122/sources_restored/include_octomap_server_OctomapServerMultilayer.h
+/home/ysc/airace_p6_onboard/backup/octomap_fix_20261122/devel_before_rebuild/liboctomap_server.so
+/home/ysc/airace_p6_onboard/backup/octomap_fix_20261122/devel_before_rebuild/navigation_mapping.launch
+/home/ysc/airace_p6_onboard/backup/octomap_fix_20261122/cfg/OctomapServer.cfg
+/home/ysc/airace_p6_onboard/releases/pointcloud-tf-deadline-20261121/map-before/projected_map.yaml
+/home/ysc/airace_p6_onboard/releases/pointcloud-tf-deadline-20261121/map-before/projected_map.pgm
+/home/ysc/airace_p6_onboard/releases/lidar-freshness-20261121/map-before/projected_map.yaml
+/home/ysc/airace_p6_onboard/releases/lidar-freshness-20261121/map-before/projected_map.pgm
+/home/ysc/airace_p6_onboard/releases/corridor-ab-20261121/installed-map_points.json
+/home/ysc/airace_p6_onboard/releases/corridor-ab-20261121/installed-map.json
+/home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/map-before/projected_map.yaml
+/home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/map-before/projected_map.pgm
+/home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/octomap_ws/.catkin_workspace
+=== host_ui dir ===
+总用量 188
+drwxrwxr-x  8 ysc ysc  4096 1月  29 00:06 .
+drwxrwxr-x 13 ysc ysc  4096 1月  29  2018 ..
+drwxrwxr-x  4 ysc ysc  4096 1月  29  2018 app
+-rw-rw-r--  1 ysc ysc  1998 11月 18  2026 build_desktop.ps1
+-rw-rw-r--  1 ysc ysc  3089 11月 22  2026 config.example.json
+-rw-------  1 ysc ysc  3517 1月  29 00:06 config.json
+-rw-------  1 ysc ysc  3477 1月  29  2018 config.json.bak_allowblocked_pre_20261123
+-rw-------  1 ysc ysc  3446 1月  29  2018 config.json.bak_goalsnap_pre_20261123
+-rw-------  1 ysc ysc  3443 1月  29  2018 config.json.bak_nav2mode_20261123
+-rw-------  1 ysc ysc  3443 1月  29  2018 config.json.bak_stale030_20261123
+-rw-------  1 ysc ysc  3446 1月  29  2018 config.json.bak_stale43_pre_20261123
+-rw-rw-r--  1 ysc ysc 30809 11月 19  2026 desktop.py
+-rw-rw-r--  1 ysc ysc    45 11月 14  2026 __init__.py
+-rw-rw-r--  1 ysc ysc  1789 11月 16  2026 install_desktop.ps1
+-rw-rw-r--  1 ysc ysc  2450 11月 16  2026 Lite2HostUIDebug.spec
+-rw-rw-r--  1 ysc ysc  2619 11月 16  2026 Lite2HostUIMapFix.spec
+-rw-rw-r--  1 ysc ysc  3060 11月 18  2026 Lite2HostUI.spec
+drwxrwxr-x  8 ysc ysc  4096 1月  29 00:05 maps
+-rw-rw-r--  1 ysc ysc  7226 11月 19  2026 onboard_terminal.py
+drwx---rwx  2 ysc ysc  4096 1月  29  2018 __pycache__
+-rw-rw-r--  1 ysc ysc 22736 11月 21  2026 README.md
+-rw-rw-r--  1 ysc ysc   707 11月 16  2026 requirements-desktop-lock.txt
+-rw-rw-r--  1 ysc ysc   190 11月 16  2026 requirements-desktop.txt
+-rw-rw-r--  1 ysc ysc   242 11月 14  2026 requirements-host-ui.txt
+-rw-rw-r--  1 ysc ysc  7121 11月 20  2026 run.py
+-rwxrwxr-x  1 ysc ysc   723 11月 14  2026 start.bat
+-rw-rw-r--  1 ysc ysc   641 11月 17  2026 start_onboard_terminal.ps1
+-rw-rw-r--  1 ysc ysc  3269 11月 18  2026 TerminalWindow.cs
+drwxrwxr-x  4 ysc ysc  4096 1月  29 00:05 tests
+-rw-rw-r--  1 ysc ysc  1902 11月 15  2026 THIRD_PARTY_NOTICES.md
+drwxrwxr-x  3 ysc ysc  4096 1月  29 00:05 tools
+-rw-rw-r--  1 ysc ysc   421 11月 18  2026 unified_desktop.py
+drwxrwxr-x  2 ysc ysc  4096 1月  29  2018 web
+=== host_ui/sessions ===
+ls: 无法访问'/home/ysc/airace_p6_onboard/source/host_ui/sessions': 没有那个文件或目录
+END

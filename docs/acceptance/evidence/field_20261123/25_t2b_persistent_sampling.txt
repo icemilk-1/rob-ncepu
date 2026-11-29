@@ -1,0 +1,1624 @@
+﻿=== container procs ===
+17501 sudo -S env AIRACE_NAV2_SKIP_PROBE=1 bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live
+17503 bash /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh live
+17512 docker run --rm --name airace-nav2-field-test --network none --cap-drop ALL --security-opt no-new-privileges --cpus 4 --memory 2500m --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/nav2:/field/nav2:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/tests:/field/tests:ro --volume /dev/shm/airace-nav2.2vDcArGE:/field/mirror:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/python-deps:/field/python-deps:ro --volume /dev/shm/airace-nav2-export:/field/export --env PYTHONPATH=/field/python-deps --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/bringup:/field/bringup:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/dependencies/extracted:/field/deps:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_controller.so:/root/nav2_ws/install/nav2_mppi_controller/lib/libmppi_controller.so:ro --volume /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_critics.so:/root/nav2_ws/install/nav2_mppi_controller/lib/libmppi_critics.so:ro --env AMENT_PREFIX_PATH=/field/deps/opt/ros/humble:/field/bringup --env LD_LIBRARY_PATH=/field/deps/opt/ros/humble/lib:/field/deps/usr/lib/aarch64-linux-gnu:/field/deps/lib/aarch64-linux-gnu --env AIRACE_NAV2_SETUP=/root/nav2_ws/install/setup.bash --env AIRACE_NAV2_EXPLORE_TEST=false --env AIRACE_NAV2_SKIP_PROBE=1 --env AIRACE_NAV2_REPLAY_RATE=0.25 --env AIRACE_NAV2_OBSERVE_S=0 --entrypoint /bin/bash ghcr.io/ros-navigation/nav2_docker:humble-field-arm64 /field/nav2/run_field_replay.sh --live
+=== export dir ===
+总用量 8
+drwxrwxrwx 2 root root 120 1月  29 00:42 .
+drwxrwxrwt 4 root root 100 1月  29 00:42 ..
+srw-rw-rw- 1 root root   0 1月  29 00:42 airace-nav2.sock
+-rw-r--r-- 1 root root 516 1月  29 00:42 input.log
+-rw-r--r-- 1 root root   0 1月  29 00:42 nav2.log
+-rw-r--r-- 1 root root 121 1月  29 00:42 relay.log
+=== detail sampling 60 x ~1 Hz ===
+=== SAMPLE 1 t=0s ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517157745.569755077 but the latest data is at time 1517157744.974634886, when looking up transform from frame [base_link] to frame [map]", "age_s": null, "mc_age_s": 2599.7378333995134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 2 t=1s ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517157746.872728109 but the latest data is at time 1517157746.268846989, when looking up transform from frame [base_link] to frame [map]", "age_s": null, "mc_age_s": 2601.0928759335134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 3 t=3s ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517157748.272752047 but the latest data is at time 1517157747.672204971, when looking up transform from frame [base_link] to frame [map]", "age_s": null, "mc_age_s": 2602.5192418725132, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 4 t=4s ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517157749.572478056 but the latest data is at time 1517157748.969352007, when looking up transform from frame [base_link] to frame [map]", "age_s": null, "mc_age_s": 2603.8367121665133, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 5 t=6s ===
+{"loc_valid": false, "exact_tf": true, "reason": "matched_pose_expired", "detail": null, "age_s": 0.6013384074703936, "mc_age_s": 2605.1471147945135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 6 t=7s ===
+{"loc_valid": false, "exact_tf": false, "reason": "no_fresh_timestamp_matched_tf", "detail": "Lookup would require extrapolation into the future.  Requested time 1517157752.468769073 but the latest data is at time 1517157751.869518042, when looking up transform from frame [base_link] to frame [map]", "age_s": null, "mc_age_s": 2606.6147156085135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 7 t=8s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.45796915173104935, "mc_age_s": 2608.099910836514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 8 t=10s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.33808595988148227, "mc_age_s": 2609.4814058585134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 9 t=11s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3707842360695395, "mc_age_s": 2610.9132686485136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 10 t=13s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.28994009027337597, "mc_age_s": 2612.432505994514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 11 t=14s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4145826731955822, "mc_age_s": 2613.858271569514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 12 t=16s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.35947151023219703, "mc_age_s": 2615.216629178514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 13 t=17s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3281880441231806, "mc_age_s": 2616.6706954715137, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 14 t=18s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.30084317542514327, "mc_age_s": 2618.0486283375135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 15 t=20s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4860659808209675, "mc_age_s": 2619.7348262175133, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 16 t=21s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.36553062702614625, "mc_age_s": 2621.1119041865136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 17 t=23s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2923349021266404, "mc_age_s": 2622.5364678155133, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 18 t=24s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3636343230041348, "mc_age_s": 2623.9060014685138, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 19 t=26s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3963452576931559, "mc_age_s": 2625.343833214514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 20 t=27s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4842154640505214, "mc_age_s": 2626.8295678135137, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 21 t=29s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.38150971635377573, "mc_age_s": 2628.222928489514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 22 t=30s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.32496505562176026, "mc_age_s": 2629.6690846965134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 23 t=31s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.28778441067424865, "mc_age_s": 2631.028870529514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 24 t=33s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.30467865754962986, "mc_age_s": 2632.5523106185137, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 25 t=34s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.42778630324937694, "mc_age_s": 2634.047126688514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 26 t=36s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3505479692271365, "mc_age_s": 2635.3935977145134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 27 t=37s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.31256186509699546, "mc_age_s": 2636.7578438005135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 28 t=39s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.28746764551306114, "mc_age_s": 2638.2301275595137, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 29 t=40s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4447216369621856, "mc_age_s": 2639.5867000135136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 30 t=41s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3778570411268447, "mc_age_s": 2640.9204032865136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 31 t=43s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.31757454474427504, "mc_age_s": 2642.3616780155135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 32 t=44s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.294974348042615, "mc_age_s": 2643.737521750514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 33 t=46s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3807975028767032, "mc_age_s": 2645.224000238514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 34 t=47s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.32927493885517833, "mc_age_s": 2646.690388003514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 35 t=48s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.37321026005247404, "mc_age_s": 2648.2162339345136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 36 t=50s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4741359413228565, "mc_age_s": 2649.716755211514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 37 t=52s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.47104503911123174, "mc_age_s": 2651.2200863055136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 38 t=53s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4291784600227402, "mc_age_s": 2652.676594504514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 39 t=54s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4322685021197685, "mc_age_s": 2654.0871715075136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 40 t=56s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4947470350043659, "mc_age_s": 2655.538369291514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 41 t=57s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2974378360368064, "mc_age_s": 2656.9397693665137, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 42 t=59s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.2857931751573233, "mc_age_s": 2658.428866853514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 43 t=60s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.488828613169062, "mc_age_s": 2659.931298120514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 44 t=62s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3568430288878517, "mc_age_s": 2661.5045111205136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 45 t=63s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4100211716540798, "mc_age_s": 2662.9538860825137, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 46 t=65s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.24442488644854166, "mc_age_s": 2664.292382255514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 47 t=66s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.28653177335445434, "mc_age_s": 2665.632065971514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 48 t=67s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.347911382539678, "mc_age_s": 2667.0897650755132, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 49 t=69s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3004554314034067, "mc_age_s": 2668.5443227395135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 50 t=70s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4006631381594161, "mc_age_s": 2669.9438936875135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 51 t=72s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3062007746443669, "mc_age_s": 2671.4524767645134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 52 t=73s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.581749566911185, "mc_age_s": 2672.827553058514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 53 t=75s ===
+{"loc_valid": false, "exact_tf": true, "reason": "matched_pose_expired", "detail": null, "age_s": 0.6775105814508606, "mc_age_s": 2674.2221277115136, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 54 t=76s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.5080048307536345, "mc_age_s": 2675.8555082355138, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 55 t=78s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.30285330215065187, "mc_age_s": 2677.4504625505137, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 56 t=79s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.4028819333066167, "mc_age_s": 2678.9471184665135, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 57 t=81s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3887520252160357, "mc_age_s": 2680.339590612514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 58 t=82s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3125802983495305, "mc_age_s": 2681.6552357485134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 59 t=83s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.31969349101154876, "mc_age_s": 2683.0684593975134, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== SAMPLE 60 t=85s ===
+{"loc_valid": true, "exact_tf": true, "reason": "matched_at_cloud_stamp", "detail": null, "age_s": 0.3950345720522819, "mc_age_s": 2684.439042511514, "graph_active": true, "nav2_connected": true, "nav2_err": "connect:[Errno 111] Connection refused", "nav2_msg": 15, "nav2_rej": 0, "nav2_age": null}
+=== ros probes ===
+--- tf_monitor map odom (25 s) ---
+Waiting for transform chain to become available between map and odom 
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0105865: max = 0.103451
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00476304 Max Delay: 0.00646594
+
+All Broadcasters:
+Node: unknown_publisher 44.3256 Hz, Average Delay: 0.437198 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0186175: max = 0.103451
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00446515 Max Delay: 0.00646594
+
+All Broadcasters:
+Node: unknown_publisher 41.8126 Hz, Average Delay: 0.447099 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0261092: max = 0.105113
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00557168 Max Delay: 0.00829089
+
+All Broadcasters:
+Node: unknown_publisher 39.1872 Hz, Average Delay: 0.43091 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0317734: max = 0.105113
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00575128 Max Delay: 0.0085807
+
+All Broadcasters:
+Node: unknown_publisher 37.2555 Hz, Average Delay: 0.413276 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0367748: max = 0.105984
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00543088 Max Delay: 0.0085807
+
+All Broadcasters:
+Node: unknown_publisher 37.764 Hz, Average Delay: 0.382726 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0400583: max = 0.105984
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00495559 Max Delay: 0.0085807
+
+All Broadcasters:
+Node: unknown_publisher 36.3947 Hz, Average Delay: 0.365842 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0415077: max = 0.105984
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00450996 Max Delay: 0.0085807
+
+All Broadcasters:
+Node: unknown_publisher 35.6035 Hz, Average Delay: 0.351085 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0457178: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00535856 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 35.796 Hz, Average Delay: 0.337361 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0456395: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00495252 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 34.8742 Hz, Average Delay: 0.325923 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0468521: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00466427 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 34.4131 Hz, Average Delay: 0.317173 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0491875: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00448249 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 34.0253 Hz, Average Delay: 0.308923 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.050124: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00462677 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 33.9759 Hz, Average Delay: 0.298021 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0499855: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00452822 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 34.0289 Hz, Average Delay: 0.287471 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0500946: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00445205 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 33.4232 Hz, Average Delay: 0.280485 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.051201: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0045078 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 33.3532 Hz, Average Delay: 0.273529 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0521076: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0044769 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 33.1386 Hz, Average Delay: 0.267363 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0529292: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00451235 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 33.1351 Hz, Average Delay: 0.2621 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0530579: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00444282 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 33.1003 Hz, Average Delay: 0.252982 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0531482: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00441116 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.9623 Hz, Average Delay: 0.247496 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0538574: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00448987 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.5876 Hz, Average Delay: 0.24311 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0550053: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00463506 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.8365 Hz, Average Delay: 0.237139 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0553051: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00465426 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.6135 Hz, Average Delay: 0.233292 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0543956: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00455778 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.4914 Hz, Average Delay: 0.229135 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0547788: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00453016 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.3556 Hz, Average Delay: 0.223196 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0539728: max = 0.114121
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00446497 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.8838 Hz, Average Delay: 0.219859 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0557965: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00464752 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.1025 Hz, Average Delay: 0.216913 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0543521: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00455845 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.1005 Hz, Average Delay: 0.213655 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0531978: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00446938 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 32.0128 Hz, Average Delay: 0.210948 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0535693: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.7865 Hz, Average Delay: 0.208831 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0543354: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00448352 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.5599 Hz, Average Delay: 0.20572 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0537762: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00444962 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.783 Hz, Average Delay: 0.20344 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.053032: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456714 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.7448 Hz, Average Delay: 0.201138 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0534578: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00461021 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.6873 Hz, Average Delay: 0.198999 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0532671: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00455996 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.5457 Hz, Average Delay: 0.197946 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0525584: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449858 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.6222 Hz, Average Delay: 0.196256 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.053525: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00448781 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.5279 Hz, Average Delay: 0.19412 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0530335: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00441532 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.523 Hz, Average Delay: 0.191264 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0519471: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00434907 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.4894 Hz, Average Delay: 0.18948 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0520948: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00433038 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.4465 Hz, Average Delay: 0.187738 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.052298: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00435112 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.2937 Hz, Average Delay: 0.186922 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0521487: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00430272 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.2082 Hz, Average Delay: 0.186246 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0527164: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00430485 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.2092 Hz, Average Delay: 0.185809 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0538918: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00432997 Max Delay: 0.0223696
+
+All Broadcasters:
+Node: unknown_publisher 31.2933 Hz, Average Delay: 0.184496 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0565306: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00462134 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.1941 Hz, Average Delay: 0.183747 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0560321: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00465992 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.2315 Hz, Average Delay: 0.182648 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0553184: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00460271 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.2607 Hz, Average Delay: 0.181415 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0551507: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00461123 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.1863 Hz, Average Delay: 0.180085 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0561065: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00473523 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.2065 Hz, Average Delay: 0.178725 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.05573: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0046797 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.144 Hz, Average Delay: 0.177254 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0541598: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00461652 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.1197 Hz, Average Delay: 0.176224 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0529392: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00455993 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.1071 Hz, Average Delay: 0.17509 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0534792: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00464278 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.0783 Hz, Average Delay: 0.174078 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0537118: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00466684 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.0537 Hz, Average Delay: 0.173445 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0534361: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0046291 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.0341 Hz, Average Delay: 0.172351 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540339: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00461241 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 31.0338 Hz, Average Delay: 0.171374 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0543243: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00462462 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.9902 Hz, Average Delay: 0.170081 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0528955: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0045925 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.8215 Hz, Average Delay: 0.169674 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0529066: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456396 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.896 Hz, Average Delay: 0.169917 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0530716: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456315 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.9427 Hz, Average Delay: 0.169419 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0532182: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00453477 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.9354 Hz, Average Delay: 0.168677 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0543873: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456407 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.9073 Hz, Average Delay: 0.168057 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0548698: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00452083 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7569 Hz, Average Delay: 0.167393 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0558505: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0045771 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.868 Hz, Average Delay: 0.16748 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0548608: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0045462 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.8782 Hz, Average Delay: 0.166766 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540492: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0045052 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7233 Hz, Average Delay: 0.16607 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0544581: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00452186 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7115 Hz, Average Delay: 0.166236 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0547499: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449607 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6715 Hz, Average Delay: 0.167125 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0558916: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456143 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6619 Hz, Average Delay: 0.167448 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.055619: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00460487 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6739 Hz, Average Delay: 0.166996 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0547574: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00456982 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.803 Hz, Average Delay: 0.166797 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0547368: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0045406 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.792 Hz, Average Delay: 0.166341 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540849: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00454931 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7746 Hz, Average Delay: 0.165759 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0532064: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00451908 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7736 Hz, Average Delay: 0.165114 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0534679: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449278 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7461 Hz, Average Delay: 0.164715 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0533358: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00447874 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7422 Hz, Average Delay: 0.163786 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0535619: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00451957 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7217 Hz, Average Delay: 0.163263 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0535663: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449825 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7294 Hz, Average Delay: 0.162798 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0527869: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00448871 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7181 Hz, Average Delay: 0.16237 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0531568: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00446106 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.715 Hz, Average Delay: 0.161823 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0541694: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00445578 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.7023 Hz, Average Delay: 0.160987 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0544739: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00450744 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.5736 Hz, Average Delay: 0.160641 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.05364: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449092 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.5722 Hz, Average Delay: 0.160899 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540137: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449501 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6186 Hz, Average Delay: 0.161347 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0527607: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00447998 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6661 Hz, Average Delay: 0.161061 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0532774: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00447528 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6551 Hz, Average Delay: 0.160567 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0526765: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00444316 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.607 Hz, Average Delay: 0.160391 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0531646: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0044239 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6459 Hz, Average Delay: 0.159811 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0530367: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00443895 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6241 Hz, Average Delay: 0.159403 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0546471: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00451735 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6312 Hz, Average Delay: 0.159016 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0541187: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449095 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.5794 Hz, Average Delay: 0.158867 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0537456: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00447605 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.6163 Hz, Average Delay: 0.158549 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0533746: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00444405 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.613 Hz, Average Delay: 0.15809 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540735: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00441855 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.5847 Hz, Average Delay: 0.157955 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0540428: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00439586 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.5519 Hz, Average Delay: 0.157548 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0539535: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00441644 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.591 Hz, Average Delay: 0.156943 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.054073: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00441084 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.5828 Hz, Average Delay: 0.156744 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0533562: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.0043827 Max Delay: 0.0296895
+
+All Broadcasters:
+Node: unknown_publisher 30.5806 Hz, Average Delay: 0.156379 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0566729: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00452668 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5706 Hz, Average Delay: 0.156077 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0565058: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00451141 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.553 Hz, Average Delay: 0.155906 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0553227: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00448232 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5527 Hz, Average Delay: 0.155466 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0551091: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.004491 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5527 Hz, Average Delay: 0.154953 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0550277: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00450585 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5357 Hz, Average Delay: 0.15459 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0544036: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00450651 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.4529 Hz, Average Delay: 0.154158 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0542956: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00451004 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.4571 Hz, Average Delay: 0.154566 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0541637: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00449347 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.4467 Hz, Average Delay: 0.15473 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0544846: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00447018 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.4881 Hz, Average Delay: 0.154746 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0551185: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00448024 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5141 Hz, Average Delay: 0.154667 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0539349: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00446291 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5197 Hz, Average Delay: 0.154468 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0539763: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00444488 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5136 Hz, Average Delay: 0.154163 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+
+
+
+RESULTS: for map to odom
+Chain is: map -> odom
+Net delay     avg = 0.0534646: max = 0.133011
+
+Frames:
+Frame: odom published by unknown_publisher Average Delay: 0.00444015 Max Delay: 0.034413
+
+All Broadcasters:
+Node: unknown_publisher 30.5035 Hz, Average Delay: 0.153841 Max Delay: 0.662564
+Node: unknown_publisher(static) 34100 Hz, Average Delay: 0 Max Delay: 0
+--- rostopic hz /rslidar_points (12 s) ---
+subscribed to [/rslidar_points]
+average rate: 10.326
+	min: 0.043s max: 0.140s std dev: 0.02428s window: 10
+average rate: 10.034
+	min: 0.043s max: 0.140s std dev: 0.02261s window: 20
+average rate: 10.002
+	min: 0.043s max: 0.145s std dev: 0.02265s window: 30
+average rate: 9.944
+	min: 0.043s max: 0.145s std dev: 0.02083s window: 40
+average rate: 10.032
+	min: 0.043s max: 0.145s std dev: 0.02235s window: 50
+average rate: 10.040
+	min: 0.043s max: 0.145s std dev: 0.02082s window: 60
+average rate: 10.032
+	min: 0.043s max: 0.145s std dev: 0.01972s window: 70
+average rate: 10.012
+	min: 0.043s max: 0.145s std dev: 0.02047s window: 80
+average rate: 10.029
+	min: 0.043s max: 0.145s std dev: 0.02020s window: 90
+average rate: 10.018
+	min: 0.043s max: 0.145s std dev: 0.01954s window: 100
+average rate: 10.015
+	min: 0.036s max: 0.155s std dev: 0.02106s window: 108
+--- rostopic hz /projected_map (12 s) ---
+subscribed to [/projected_map]
+no new messages
+average rate: 0.889
+	min: 1.125s max: 1.125s std dev: 0.00000s window: 2
+average rate: 0.930
+	min: 1.026s max: 1.125s std dev: 0.04942s window: 3
+average rate: 0.939
+	min: 1.026s max: 1.125s std dev: 0.04288s window: 4
+average rate: 0.947
+	min: 1.026s max: 1.125s std dev: 0.04084s window: 5
+average rate: 0.920
+	min: 1.026s max: 1.215s std dev: 0.07336s window: 6
+average rate: 0.928
+	min: 1.026s max: 1.215s std dev: 0.07018s window: 7
+average rate: 0.930
+	min: 1.026s max: 1.215s std dev: 0.06548s window: 8
+average rate: 0.940
+	min: 0.992s max: 1.215s std dev: 0.06715s window: 9
+average rate: 0.934
+	min: 0.992s max: 1.215s std dev: 0.06590s window: 10
+no new messages
+--- loadavg / top8 ---
+18.53 14.31 11.69 23/1070 19723
+  PID USER     %CPU                  STARTED COMMAND
+ 9288 ysc       101 Sun Jan 28 23:59:00 2018 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/velodyne_nodelet_manager-5.log
+ 9329 ysc      90.9 Sun Jan 28 23:59:00 2018 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+ 7465 root     80.7 Sun Jan 28 23:58:30 2018 python3 -u main.py
+ 6039 ysc      75.2 Sun Jan 28 23:58:25 2018 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 8864 ysc      42.0 Sun Jan 28 23:58:54 2018 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+ 9272 ysc      36.6 Sun Jan 28 23:59:00 2018 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/camera-realsense2_camera_manager-1.log
+17721 root     28.9 Mon Jan 29 00:42:06 2018 python3 -B /field/nav2/live_inputs.py ros2 /field/mirror
+17781 root     20.3 Mon Jan 29 00:42:09 2018 /root/nav2_ws/install/nav2_controller/lib/nav2_controller/controller_server --ros-args --log-level info --ros-args -r __ns:=/airace_nav2 --params-file /tmp/launch_params_kcwy2nm7 -r /tf:=tf -r /tf_static:=tf_static -r cmd_vel:=cmd_vel_nav
+=== END t=137s ===

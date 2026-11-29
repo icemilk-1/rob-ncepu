@@ -1,0 +1,187 @@
+{
+  "started_at": "2018-01-29 00:17:43",
+  "base": "http://127.0.0.1:8720",
+  "distance_m": 2.0,
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_goto_distance_m": 3.0,
+    "min_battery_percent": 25.0,
+    "max_travel_m": 2.5,
+    "active": true
+  },
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": true,
+      "detail": "kind=onboard detail=机载 ROS 数据",
+      "at": 1517156265.08
+    },
+    {
+      "name": "状态帧增长",
+      "ok": true,
+      "detail": "4028 -> 4057",
+      "at": 1517156265.08
+    },
+    {
+      "name": "状态帧龄 ≤1.0s",
+      "ok": true,
+      "detail": "age=0.077 s",
+      "at": 1517156265.08
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": true,
+      "detail": "depth_age=0.07 s",
+      "at": 1517156265.08
+    },
+    {
+      "name": "定位有效",
+      "ok": true,
+      "detail": "reason=matched_at_cloud_stamp",
+      "at": 1517156265.08
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1517156265.08
+    },
+    {
+      "name": "电量满足首动下限",
+      "ok": false,
+      "detail": "24.0% ≥ 25%",
+      "at": 1517156265.08
+    },
+    {
+      "name": "first_motion profile 生效",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"max_forward_m_s\": 3.0, \"max_yaw_rad_s\": 3.0, \"max_goto_distance_m\": 3.0, \"min_battery_percent\": 25.0, \"max_travel_m\": 2.5, \"active\": true}",
+      "at": 1517156265.08
+    },
+    {
+      "name": "验收距离不超过机侧上限",
+      "ok": true,
+      "detail": "distance=2 m cap=3 m",
+      "at": 1517156265.08
+    },
+    {
+      "name": "取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517156265.299
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "机载控制租约已存在",
+      "at": 1517156265.614
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.076, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517156265.743
+    },
+    {
+      "name": "主 GOTO 任务受理",
+      "ok": false,
+      "detail": "first_motion_battery_low",
+      "at": 1517156266.126
+    }
+  ],
+  "passed": 11,
+  "failed": 2,
+  "grades": {
+    "autonomous_goto_motion": "NEEDS-HW",
+    "manual_teleop_link": "VERIFIED 2026-11-21 (两小时交付记录)",
+    "obstacle_stop": "DEFERRED（操作员 2026-11-21 决定关闭障碍门禁，探索前部署 obstacle_sensor_node + 标定）"
+  },
+  "read_only": {
+    "link": {
+      "kind": "onboard",
+      "age_s": 0.077
+    },
+    "health": {
+      "execution_reason": "enabled",
+      "armed": true,
+      "mode_confirmed": true,
+      "depth_age_s": 0.07,
+      "bridge_depth_age_s": 0.07,
+      "camera_depth_age_s": 0.07,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 22.301466654,
+        "heartbeat_sent": 5729,
+        "generation": 30,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.129,
+        "active": true,
+        "last_heartbeat": 1171.8024632
+      },
+      "error_state": 0,
+      "battery_percent": 24.0,
+      "low_battery": false,
+      "temperature_c": null,
+      "temperature_source": null,
+      "joint_temperature_c": null,
+      "reconnect_attempts": 0,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": null
+      },
+      "system": {}
+    },
+    "battery": {
+      "percent": 24.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 6,
+    "first_motion": {
+      "enabled": true,
+      "max_forward_m_s": 3.0,
+      "max_yaw_rad_s": 3.0,
+      "max_goto_distance_m": 3.0,
+      "min_battery_percent": 25.0,
+      "max_travel_m": 2.5,
+      "active": true
+    }
+  },
+  "motion": {
+    "goto": {
+      "label": "主 GOTO",
+      "ok": false,
+      "task_id": "74bca8f26f2149b19db649941536483c",
+      "target": [
+        4.311,
+        -0.134
+      ],
+      "bearing_deg": 0.0,
+      "attempts": [
+        {
+          "bearing_deg": 0.0,
+          "target": [
+            4.311,
+            -0.134
+          ],
+          "ok": false,
+          "message": "first_motion_battery_low"
+        }
+      ],
+      "ack": {
+        "ok": false,
+        "message": "first_motion_battery_low",
+        "state": "rejected",
+        "detail": "当前电量 24% 低于首次运动下限 25%",
+        "task_id": "74bca8f26f2149b19db649941536483c",
+        "command_id": "00f52dfa8b324f59bee690c2cc70cf9f",
+        "type": "ack",
+        "id": "a6fd228fc59349f98d74f5fdbee9f745"
+      },
+      "state": "rejected"
+    }
+  }
+}

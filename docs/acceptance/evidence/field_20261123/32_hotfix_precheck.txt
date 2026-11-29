@@ -1,0 +1,19 @@
+﻿=== import path check ===
+/home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+=== running proc env PYTHONPATH/PWD ===
+PWD=/home/ysc/airace_p6_onboard/source
+PYTHONPATH=/home/ysc/airace_p6_onboard/source:/home/ysc/airace_p6_onboard/source/lite2_sim/controllers/sensor_capture
+LITE2_MODE=execute
+=== proc lstart ===
+  PID                  STARTED COMMAND
+ 6039 Sun Jan 28 23:58:25 2018 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+=== current file hash/mtime ===
+c4e761837ab45c8e8b2dfe39bed62c912a4c3023f18b78eeb937379ce624c5f9  /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+-rw-rw-r-- 1 ysc ysc 18593 2018-01-29 00:48:49.000000000 +0800 /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+=== other copies under deployment root (excl releases) ===
+/home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+/home/ysc/airace_p6_onboard/backup_freeze_20261122/lite2_sim/onboard/nav2_suggestion.py
+/home/ysc/airace_p6_onboard/backup_freeze_v3_20261122/lite2_sim/onboard/nav2_suggestion.py
+=== config old values ===
+stale_s=0.3 fresh_s=0.2 enabled=True
+=== END ===

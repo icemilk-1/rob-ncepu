@@ -1,0 +1,1560 @@
+{
+  "started_at": "2018-01-29 00:20:40",
+  "base": "http://127.0.0.1:8720",
+  "distance_m": 1.0,
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 1.0,
+    "max_yaw_rad_s": 0.5,
+    "max_goto_distance_m": 2.0,
+    "min_battery_percent": 25.0,
+    "max_travel_m": 2.5,
+    "active": true
+  },
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": true,
+      "detail": "kind=onboard detail=机载 ROS 数据",
+      "at": 1517156442.321
+    },
+    {
+      "name": "状态帧增长",
+      "ok": true,
+      "detail": "1501 -> 1538",
+      "at": 1517156442.321
+    },
+    {
+      "name": "状态帧龄 ≤1.0s",
+      "ok": true,
+      "detail": "age=0.031 s",
+      "at": 1517156442.321
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": true,
+      "detail": "depth_age=0.028 s",
+      "at": 1517156442.321
+    },
+    {
+      "name": "定位有效",
+      "ok": true,
+      "detail": "reason=matched_at_cloud_stamp",
+      "at": 1517156442.321
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1517156442.321
+    },
+    {
+      "name": "电量满足首动下限",
+      "ok": true,
+      "detail": "74.0% ≥ 25%",
+      "at": 1517156442.321
+    },
+    {
+      "name": "first_motion profile 生效",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"max_forward_m_s\": 1.0, \"max_yaw_rad_s\": 0.5, \"max_goto_distance_m\": 2.0, \"min_battery_percent\": 25.0, \"max_travel_m\": 2.5, \"active\": true}",
+      "at": 1517156442.321
+    },
+    {
+      "name": "验收距离不超过机侧上限",
+      "ok": true,
+      "detail": "distance=1 m cap=2 m",
+      "at": 1517156442.322
+    },
+    {
+      "name": "取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517156442.565
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "已请求机载使能，等待厂商自动模式回执",
+      "at": 1517156442.826
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.061, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517156443.373
+    },
+    {
+      "name": "主 GOTO 任务受理",
+      "ok": false,
+      "detail": "shared_core:start_blocked",
+      "at": 1517156443.788
+    }
+  ],
+  "passed": 12,
+  "failed": 1,
+  "grades": {
+    "autonomous_goto_motion": "NEEDS-HW",
+    "manual_teleop_link": "VERIFIED 2026-11-21 (两小时交付记录)",
+    "obstacle_stop": "DEFERRED（操作员 2026-11-21 决定关闭障碍门禁，探索前部署 obstacle_sensor_node + 标定）"
+  },
+  "read_only": {
+    "link": {
+      "kind": "onboard",
+      "age_s": 0.031
+    },
+    "health": {
+      "execution_reason": "onboard_control_unavailable",
+      "armed": false,
+      "mode_confirmed": false,
+      "depth_age_s": 0.028,
+      "bridge_depth_age_s": 0.028,
+      "camera_depth_age_s": 0.028,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 22.945166817,
+        "heartbeat_sent": 6611,
+        "generation": 17,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.083,
+        "active": true,
+        "last_heartbeat": 1349.232260337
+      },
+      "error_state": 0,
+      "battery_percent": 74.0,
+      "low_battery": false,
+      "temperature_c": null,
+      "temperature_source": null,
+      "joint_temperature_c": null,
+      "reconnect_attempts": 0,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": null
+      },
+      "system": {}
+    },
+    "battery": {
+      "percent": 74.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 6,
+    "first_motion": {
+      "enabled": true,
+      "max_forward_m_s": 1.0,
+      "max_yaw_rad_s": 0.5,
+      "max_goto_distance_m": 2.0,
+      "min_battery_percent": 25.0,
+      "max_travel_m": 2.5,
+      "active": true
+    }
+  },
+  "motion": {
+    "goto": {
+      "label": "主 GOTO",
+      "ok": false,
+      "task_id": "0bc9c5b3b1834fbcb8e09e930b645329",
+      "target": [
+        0.987,
+        -0.003
+      ],
+      "ack": {
+        "ok": false,
+        "message": "shared_core:start_blocked",
+        "state": "failed",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "start_diagnosis": {
+          "cell": [
+            83,
+            168
+          ],
+          "raw_value": 0,
+          "pose": [
+            -0.015207008458673954,
+            -0.0039174361154437065
+          ],
+          "frame_id": "map",
+          "origin": [
+            -4.200000190734864,
+            -8.450000190734864,
+            0.0
+          ],
+          "resolution": 0.05000000074505806,
+          "map_identity": "d13752bb65f1e84303ea548da7c871ea9b7d66a74e246e00a7d41928f2b9b46d",
+          "revision": 1517156443.387114,
+          "physical_source": "unconfirmed",
+          "nearby_sources": {
+            "occupied": [
+              {
+                "cell": [
+                  81,
+                  175
+                ],
+                "center": [
+                  -0.12500013001263177,
+                  0.32499994002282584
+                ],
+                "center_distance_m": 0.3467580855095466,
+                "grid_center_distance_m": 0.36400549988813047
+              },
+              {
+                "cell": [
+                  84,
+                  176
+                ],
+                "center": [
+                  0.024999872222542407,
+                  0.3749999407678839
+                ],
+                "center_distance_m": 0.38104457975183864,
+                "grid_center_distance_m": 0.4031128934217776
+              },
+              {
+                "cell": [
+                  82,
+                  176
+                ],
+                "center": [
+                  -0.07500012926757371,
+                  0.3749999407678839
+                ],
+                "center_distance_m": 0.3836060424448622,
+                "grid_center_distance_m": 0.4031128934217776
+              },
+              {
+                "cell": [
+                  85,
+                  176
+                ],
+                "center": [
+                  0.07499987296760047,
+                  0.3749999407678839
+                ],
+                "center_distance_m": 0.38950694468878944,
+                "grid_center_distance_m": 0.41231056870567223
+              },
+              {
+                "cell": [
+                  85,
+                  177
+                ],
+                "center": [
+                  0.07499987296760047,
+                  0.42499994151294196
+                ],
+                "center_distance_m": 0.4383005798402109,
+                "grid_center_distance_m": 0.4609772297337403
+              },
+              {
+                "cell": [
+                  87,
+                  177
+                ],
+                "center": [
+                  0.1749998744577166,
+                  0.42499994151294196
+                ],
+                "center_distance_m": 0.46920014401146626,
+                "grid_center_distance_m": 0.4924428974277761
+              },
+              {
+                "cell": [
+                  76,
+                  161
+                ],
+                "center": [
+                  -0.37500013373792207,
+                  -0.375000070407987
+                ],
+                "center_distance_m": 0.5168688561634394,
+                "grid_center_distance_m": 0.49497475420628173
+              },
+              {
+                "cell": [
+                  75,
+                  161
+                ],
+                "center": [
+                  -0.42500013448298013,
+                  -0.375000070407987
+                ],
+                "center_distance_m": 0.5528405987355364,
+                "grid_center_distance_m": 0.5315072985568083
+              },
+              {
+                "cell": [
+                  90,
+                  178
+                ],
+                "center": [
+                  0.32499987669289077,
+                  0.474999942258
+                ],
+                "center_distance_m": 0.5874543216392422,
+                "grid_center_distance_m": 0.6103277898812778
+              },
+              {
+                "cell": [
+                  75,
+                  160
+                ],
+                "center": [
+                  -0.42500013448298013,
+                  -0.42500007115304506
+                ],
+                "center_distance_m": 0.587572116141485,
+                "grid_center_distance_m": 0.5656854333786078
+              },
+              {
+                "cell": [
+                  74,
+                  161
+                ],
+                "center": [
+                  -0.4750001352280382,
+                  -0.375000070407987
+                ],
+                "center_distance_m": 0.59085703930633,
+                "grid_center_distance_m": 0.5700877210445379
+              },
+              {
+                "cell": [
+                  76,
+                  159
+                ],
+                "center": [
+                  -0.37500013373792207,
+                  -0.4750000718981031
+                ],
+                "center_distance_m": 0.5927646604970193,
+                "grid_center_distance_m": 0.5700877210445379
+              },
+              {
+                "cell": [
+                  87,
+                  157
+                ],
+                "center": [
+                  0.1749998744577166,
+                  -0.5750000733882192
+                ],
+                "center_distance_m": 0.6019252751822256,
+                "grid_center_distance_m": 0.5852350042566623
+              },
+              {
+                "cell": [
+                  72,
+                  173
+                ],
+                "center": [
+                  -0.5750001367181543,
+                  0.22499993853270972
+                ],
+                "center_distance_m": 0.6047904685610861,
+                "grid_center_distance_m": 0.6041523076822994
+              },
+              {
+                "cell": [
+                  77,
+                  158
+                ],
+                "center": [
+                  -0.325000132992864,
+                  -0.5250000726431612
+                ],
+                "center_distance_m": 0.6062168705169244,
+                "grid_center_distance_m": 0.5830951981733254
+              },
+              {
+                "cell": [
+                  88,
+                  157
+                ],
+                "center": [
+                  0.22499987520277465,
+                  -0.5750000733882192
+                ],
+                "center_distance_m": 0.6195439657948201,
+                "grid_center_distance_m": 0.6041523076822994
+              },
+              {
+                "cell": [
+                  75,
+                  159
+                ],
+                "center": [
+                  -0.42500013448298013,
+                  -0.4750000718981031
+                ],
+                "center_distance_m": 0.624379096281026,
+                "grid_center_distance_m": 0.6020797379113019
+              },
+              {
+                "cell": [
+                  78,
+                  157
+                ],
+                "center": [
+                  -0.27500013224780595,
+                  -0.5750000733882192
+                ],
+                "center_distance_m": 0.6273976775240276,
+                "grid_center_distance_m": 0.6041523076822994
+              },
+              {
+                "cell": [
+                  89,
+                  157
+                ],
+                "center": [
+                  0.2749998759478327,
+                  -0.5750000733882192
+                ],
+                "center_distance_m": 0.6405898956051056,
+                "grid_center_distance_m": 0.6264982136426341
+              },
+              {
+                "cell": [
+                  92,
+                  178
+                ],
+                "center": [
+                  0.4249998781830069,
+                  0.474999942258
+                ],
+                "center_distance_m": 0.6504951639749936,
+                "grid_center_distance_m": 0.6726812123774165
+              },
+              {
+                "cell": [
+                  94,
+                  178
+                ],
+                "center": [
+                  0.524999879673123,
+                  0.474999942258
+                ],
+                "center_distance_m": 0.7219316707924179,
+                "grid_center_distance_m": 0.7433034484420097
+              },
+              {
+                "cell": [
+                  94,
+                  179
+                ],
+                "center": [
+                  0.524999879673123,
+                  0.5249999430030581
+                ],
+                "center_distance_m": 0.756027166124753,
+                "grid_center_distance_m": 0.7778174708955856
+              }
+            ],
+            "unknown": [
+              {
+                "cell": [
+                  81,
+                  171
+                ],
+                "center": [
+                  -0.12500013001263177,
+                  0.1249999370425936
+                ],
+                "center_distance_m": 0.16933463509433264,
+                "grid_center_distance_m": 0.18027756645954449
+              },
+              {
+                "cell": [
+                  80,
+                  167
+                ],
+                "center": [
+                  -0.17500013075768983,
+                  -0.07500006593763864
+                ],
+                "center_distance_m": 0.1748902004015875,
+                "grid_center_distance_m": 0.15811388536449944
+              },
+              {
+                "cell": [
+                  80,
+                  171
+                ],
+                "center": [
+                  -0.17500013075768983,
+                  0.1249999370425936
+                ],
+                "center_distance_m": 0.20531325099962955,
+                "grid_center_distance_m": 0.21213203751697787
+              },
+              {
+                "cell": [
+                  81,
+                  172
+                ],
+                "center": [
+                  -0.12500013001263177,
+                  0.17499993778765166
+                ],
+                "center_distance_m": 0.2099189277434081,
+                "grid_center_distance_m": 0.22360680108197992
+              },
+              {
+                "cell": [
+                  79,
+                  167
+                ],
+                "center": [
+                  -0.2250001315027479,
+                  -0.07500006593763864
+                ],
+                "center_distance_m": 0.22150822724906888,
+                "grid_center_distance_m": 0.20615528435283612
+              },
+              {
+                "cell": [
+                  80,
+                  172
+                ],
+                "center": [
+                  -0.17500013075768983,
+                  0.17499993778765166
+                ],
+                "center_distance_m": 0.23988594918929346,
+                "grid_center_distance_m": 0.2500000037252903
+              },
+              {
+                "cell": [
+                  79,
+                  166
+                ],
+                "center": [
+                  -0.2250001315027479,
+                  -0.1250000666826967
+                ],
+                "center_distance_m": 0.24222749204347516,
+                "grid_center_distance_m": 0.22360680108197992
+              },
+              {
+                "cell": [
+                  79,
+                  171
+                ],
+                "center": [
+                  -0.2250001315027479,
+                  0.1249999370425936
+                ],
+                "center_distance_m": 0.24623737242456634,
+                "grid_center_distance_m": 0.2500000037252903
+              },
+              {
+                "cell": [
+                  78,
+                  167
+                ],
+                "center": [
+                  -0.27500013224780595,
+                  -0.07500006593763864
+                ],
+                "center_distance_m": 0.2693421753653788,
+                "grid_center_distance_m": 0.2549509794787048
+              },
+              {
+                "cell": [
+                  79,
+                  172
+                ],
+                "center": [
+                  -0.2250001315027479,
+                  0.17499993778765166
+                ],
+                "center_distance_m": 0.2757255540586798,
+                "grid_center_distance_m": 0.2828427166893039
+              },
+              {
+                "cell": [
+                  80,
+                  173
+                ],
+                "center": [
+                  -0.17500013075768983,
+                  0.22499993853270972
+                ],
+                "center_distance_m": 0.2791720013716836,
+                "grid_center_distance_m": 0.2915475990866627
+              },
+              {
+                "cell": [
+                  78,
+                  166
+                ],
+                "center": [
+                  -0.27500013224780595,
+                  -0.1250000666826967
+                ],
+                "center_distance_m": 0.28662426727896073,
+                "grid_center_distance_m": 0.26925824436898566
+              },
+              {
+                "cell": [
+                  79,
+                  173
+                ],
+                "center": [
+                  -0.2250001315027479,
+                  0.22499993853270972
+                ],
+                "center_distance_m": 0.3105097726197824,
+                "grid_center_distance_m": 0.32015621664234173
+              },
+              {
+                "cell": [
+                  78,
+                  165
+                ],
+                "center": [
+                  -0.27500013224780595,
+                  -0.17500006742775476
+                ],
+                "center_distance_m": 0.3110654816993673,
+                "grid_center_distance_m": 0.2915475990866627
+              },
+              {
+                "cell": [
+                  78,
+                  172
+                ],
+                "center": [
+                  -0.27500013224780595,
+                  0.17499993778765166
+                ],
+                "center_distance_m": 0.31544237802250874,
+                "grid_center_distance_m": 0.32015621664234173
+              },
+              {
+                "cell": [
+                  77,
+                  167
+                ],
+                "center": [
+                  -0.325000132992864,
+                  -0.07500006593763864
+                ],
+                "center_distance_m": 0.3178435468451348,
+                "grid_center_distance_m": 0.3041381310469222
+              },
+              {
+                "cell": [
+                  80,
+                  174
+                ],
+                "center": [
+                  -0.17500013075768983,
+                  0.2749999392777678
+                ],
+                "center_distance_m": 0.32144788726993667,
+                "grid_center_distance_m": 0.33541020162296986
+              },
+              {
+                "cell": [
+                  77,
+                  166
+                ],
+                "center": [
+                  -0.325000132992864,
+                  -0.1250000666826967
+                ],
+                "center_distance_m": 0.33261506795955903,
+                "grid_center_distance_m": 0.3162277707289989
+              },
+              {
+                "cell": [
+                  78,
+                  173
+                ],
+                "center": [
+                  -0.27500013224780595,
+                  0.22499993853270972
+                ],
+                "center_distance_m": 0.3462594859118206,
+                "grid_center_distance_m": 0.3535533958616298
+              },
+              {
+                "cell": [
+                  79,
+                  174
+                ],
+                "center": [
+                  -0.2250001315027479,
+                  0.2749999392777678
+                ],
+                "center_distance_m": 0.3490101098432875,
+                "grid_center_distance_m": 0.36055513291908897
+              },
+              {
+                "cell": [
+                  77,
+                  165
+                ],
+                "center": [
+                  -0.325000132992864,
+                  -0.17500006742775476
+                ],
+                "center_distance_m": 0.35389411798644005,
+                "grid_center_distance_m": 0.33541020162296986
+              },
+              {
+                "cell": [
+                  77,
+                  172
+                ],
+                "center": [
+                  -0.325000132992864,
+                  0.17499993778765166
+                ],
+                "center_distance_m": 0.357747406270173,
+                "grid_center_distance_m": 0.36055513291908897
+              },
+              {
+                "cell": [
+                  80,
+                  175
+                ],
+                "center": [
+                  -0.17500013075768983,
+                  0.32499994002282584
+                ],
+                "center_distance_m": 0.36567811290772123,
+                "grid_center_distance_m": 0.38078866096738856
+              },
+              {
+                "cell": [
+                  76,
+                  167
+                ],
+                "center": [
+                  -0.37500013373792207,
+                  -0.07500006593763864
+                ],
+                "center_distance_m": 0.3667476424745603,
+                "grid_center_distance_m": 0.3535533958616298
+              },
+              {
+                "cell": [
+                  83,
+                  176
+                ],
+                "center": [
+                  -0.025000128522515652,
+                  0.3749999407678839
+                ],
+                "center_distance_m": 0.379043907357349,
+                "grid_center_distance_m": 0.4000000059604645
+              },
+              {
+                "cell": [
+                  76,
+                  166
+                ],
+                "center": [
+                  -0.37500013373792207,
+                  -0.1250000666826967
+                ],
+                "center_distance_m": 0.37962099049353765,
+                "grid_center_distance_m": 0.36400549988813047
+              },
+              {
+                "cell": [
+                  78,
+                  174
+                ],
+                "center": [
+                  -0.27500013224780595,
+                  0.2749999392777678
+                ],
+                "center_distance_m": 0.38116580311506554,
+                "grid_center_distance_m": 0.39051248961442214
+              },
+              {
+                "cell": [
+                  77,
+                  173
+                ],
+                "center": [
+                  -0.325000132992864,
+                  0.22499993853270972
+                ],
+                "center_distance_m": 0.3851946837956869,
+                "grid_center_distance_m": 0.39051248961442214
+              },
+              {
+                "cell": [
+                  79,
+                  175
+                ],
+                "center": [
+                  -0.2250001315027479,
+                  0.32499994002282584
+                ],
+                "center_distance_m": 0.3901279210749595,
+                "grid_center_distance_m": 0.4031128934217776
+              },
+              {
+                "cell": [
+                  81,
+                  176
+                ],
+                "center": [
+                  -0.12500013001263177,
+                  0.3749999407678839
+                ],
+                "center_distance_m": 0.39450336886356735,
+                "grid_center_distance_m": 0.41231056870567223
+              }
+            ]
+          },
+          "inflation_sources": {
+            "occupied": {
+              "cell": [
+                81,
+                175
+              ],
+              "center": [
+                -0.12500013001263177,
+                0.32499994002282584
+              ],
+              "center_distance_m": 0.3467580855095466,
+              "grid_center_distance_m": 0.36400549988813047
+            },
+            "unknown": {
+              "cell": [
+                80,
+                167
+              ],
+              "center": [
+                -0.17500013075768983,
+                -0.07500006593763864
+              ],
+              "center_distance_m": 0.1748902004015875,
+              "grid_center_distance_m": 0.15811388536449944
+            }
+          },
+          "inflation": {
+            "0.45": true
+          },
+          "status": "start_blocked",
+          "tf_valid": null,
+          "sensor_fresh": null,
+          "diagnosis_code": "START_BLOCKED_UNKNOWN",
+          "footprint": "circle configuration; body envelope and self returns require physical evidence",
+          "map_data_sha256": "f8edfbdf6df2dea361181b8e92290396d61a8993b09adcf667b1f38671f8b48a",
+          "map_source_stamp_s": 1517156443.387114,
+          "inflation_radius_m": 0.45,
+          "goal_xy": [
+            0.9865996692525162,
+            -0.002886676658238871
+          ]
+        },
+        "task_id": "0bc9c5b3b1834fbcb8e09e930b645329",
+        "command_id": "13d685648a434899a34500e78d52a399",
+        "type": "ack",
+        "id": "80745bbc322440f0a56117a49d206ba8"
+      },
+      "state": "failed",
+      "start_diagnosis": {
+        "cell": [
+          83,
+          168
+        ],
+        "raw_value": 0,
+        "pose": [
+          -0.015207008458673954,
+          -0.0039174361154437065
+        ],
+        "frame_id": "map",
+        "origin": [
+          -4.200000190734864,
+          -8.450000190734864,
+          0.0
+        ],
+        "resolution": 0.05000000074505806,
+        "map_identity": "d13752bb65f1e84303ea548da7c871ea9b7d66a74e246e00a7d41928f2b9b46d",
+        "revision": 1517156443.387114,
+        "physical_source": "unconfirmed",
+        "nearby_sources": {
+          "occupied": [
+            {
+              "cell": [
+                81,
+                175
+              ],
+              "center": [
+                -0.12500013001263177,
+                0.32499994002282584
+              ],
+              "center_distance_m": 0.3467580855095466,
+              "grid_center_distance_m": 0.36400549988813047
+            },
+            {
+              "cell": [
+                84,
+                176
+              ],
+              "center": [
+                0.024999872222542407,
+                0.3749999407678839
+              ],
+              "center_distance_m": 0.38104457975183864,
+              "grid_center_distance_m": 0.4031128934217776
+            },
+            {
+              "cell": [
+                82,
+                176
+              ],
+              "center": [
+                -0.07500012926757371,
+                0.3749999407678839
+              ],
+              "center_distance_m": 0.3836060424448622,
+              "grid_center_distance_m": 0.4031128934217776
+            },
+            {
+              "cell": [
+                85,
+                176
+              ],
+              "center": [
+                0.07499987296760047,
+                0.3749999407678839
+              ],
+              "center_distance_m": 0.38950694468878944,
+              "grid_center_distance_m": 0.41231056870567223
+            },
+            {
+              "cell": [
+                85,
+                177
+              ],
+              "center": [
+                0.07499987296760047,
+                0.42499994151294196
+              ],
+              "center_distance_m": 0.4383005798402109,
+              "grid_center_distance_m": 0.4609772297337403
+            },
+            {
+              "cell": [
+                87,
+                177
+              ],
+              "center": [
+                0.1749998744577166,
+                0.42499994151294196
+              ],
+              "center_distance_m": 0.46920014401146626,
+              "grid_center_distance_m": 0.4924428974277761
+            },
+            {
+              "cell": [
+                76,
+                161
+              ],
+              "center": [
+                -0.37500013373792207,
+                -0.375000070407987
+              ],
+              "center_distance_m": 0.5168688561634394,
+              "grid_center_distance_m": 0.49497475420628173
+            },
+            {
+              "cell": [
+                75,
+                161
+              ],
+              "center": [
+                -0.42500013448298013,
+                -0.375000070407987
+              ],
+              "center_distance_m": 0.5528405987355364,
+              "grid_center_distance_m": 0.5315072985568083
+            },
+            {
+              "cell": [
+                90,
+                178
+              ],
+              "center": [
+                0.32499987669289077,
+                0.474999942258
+              ],
+              "center_distance_m": 0.5874543216392422,
+              "grid_center_distance_m": 0.6103277898812778
+            },
+            {
+              "cell": [
+                75,
+                160
+              ],
+              "center": [
+                -0.42500013448298013,
+                -0.42500007115304506
+              ],
+              "center_distance_m": 0.587572116141485,
+              "grid_center_distance_m": 0.5656854333786078
+            },
+            {
+              "cell": [
+                74,
+                161
+              ],
+              "center": [
+                -0.4750001352280382,
+                -0.375000070407987
+              ],
+              "center_distance_m": 0.59085703930633,
+              "grid_center_distance_m": 0.5700877210445379
+            },
+            {
+              "cell": [
+                76,
+                159
+              ],
+              "center": [
+                -0.37500013373792207,
+                -0.4750000718981031
+              ],
+              "center_distance_m": 0.5927646604970193,
+              "grid_center_distance_m": 0.5700877210445379
+            },
+            {
+              "cell": [
+                87,
+                157
+              ],
+              "center": [
+                0.1749998744577166,
+                -0.5750000733882192
+              ],
+              "center_distance_m": 0.6019252751822256,
+              "grid_center_distance_m": 0.5852350042566623
+            },
+            {
+              "cell": [
+                72,
+                173
+              ],
+              "center": [
+                -0.5750001367181543,
+                0.22499993853270972
+              ],
+              "center_distance_m": 0.6047904685610861,
+              "grid_center_distance_m": 0.6041523076822994
+            },
+            {
+              "cell": [
+                77,
+                158
+              ],
+              "center": [
+                -0.325000132992864,
+                -0.5250000726431612
+              ],
+              "center_distance_m": 0.6062168705169244,
+              "grid_center_distance_m": 0.5830951981733254
+            },
+            {
+              "cell": [
+                88,
+                157
+              ],
+              "center": [
+                0.22499987520277465,
+                -0.5750000733882192
+              ],
+              "center_distance_m": 0.6195439657948201,
+              "grid_center_distance_m": 0.6041523076822994
+            },
+            {
+              "cell": [
+                75,
+                159
+              ],
+              "center": [
+                -0.42500013448298013,
+                -0.4750000718981031
+              ],
+              "center_distance_m": 0.624379096281026,
+              "grid_center_distance_m": 0.6020797379113019
+            },
+            {
+              "cell": [
+                78,
+                157
+              ],
+              "center": [
+                -0.27500013224780595,
+                -0.5750000733882192
+              ],
+              "center_distance_m": 0.6273976775240276,
+              "grid_center_distance_m": 0.6041523076822994
+            },
+            {
+              "cell": [
+                89,
+                157
+              ],
+              "center": [
+                0.2749998759478327,
+                -0.5750000733882192
+              ],
+              "center_distance_m": 0.6405898956051056,
+              "grid_center_distance_m": 0.6264982136426341
+            },
+            {
+              "cell": [
+                92,
+                178
+              ],
+              "center": [
+                0.4249998781830069,
+                0.474999942258
+              ],
+              "center_distance_m": 0.6504951639749936,
+              "grid_center_distance_m": 0.6726812123774165
+            },
+            {
+              "cell": [
+                94,
+                178
+              ],
+              "center": [
+                0.524999879673123,
+                0.474999942258
+              ],
+              "center_distance_m": 0.7219316707924179,
+              "grid_center_distance_m": 0.7433034484420097
+            },
+            {
+              "cell": [
+                94,
+                179
+              ],
+              "center": [
+                0.524999879673123,
+                0.5249999430030581
+              ],
+              "center_distance_m": 0.756027166124753,
+              "grid_center_distance_m": 0.7778174708955856
+            }
+          ],
+          "unknown": [
+            {
+              "cell": [
+                81,
+                171
+              ],
+              "center": [
+                -0.12500013001263177,
+                0.1249999370425936
+              ],
+              "center_distance_m": 0.16933463509433264,
+              "grid_center_distance_m": 0.18027756645954449
+            },
+            {
+              "cell": [
+                80,
+                167
+              ],
+              "center": [
+                -0.17500013075768983,
+                -0.07500006593763864
+              ],
+              "center_distance_m": 0.1748902004015875,
+              "grid_center_distance_m": 0.15811388536449944
+            },
+            {
+              "cell": [
+                80,
+                171
+              ],
+              "center": [
+                -0.17500013075768983,
+                0.1249999370425936
+              ],
+              "center_distance_m": 0.20531325099962955,
+              "grid_center_distance_m": 0.21213203751697787
+            },
+            {
+              "cell": [
+                81,
+                172
+              ],
+              "center": [
+                -0.12500013001263177,
+                0.17499993778765166
+              ],
+              "center_distance_m": 0.2099189277434081,
+              "grid_center_distance_m": 0.22360680108197992
+            },
+            {
+              "cell": [
+                79,
+                167
+              ],
+              "center": [
+                -0.2250001315027479,
+                -0.07500006593763864
+              ],
+              "center_distance_m": 0.22150822724906888,
+              "grid_center_distance_m": 0.20615528435283612
+            },
+            {
+              "cell": [
+                80,
+                172
+              ],
+              "center": [
+                -0.17500013075768983,
+                0.17499993778765166
+              ],
+              "center_distance_m": 0.23988594918929346,
+              "grid_center_distance_m": 0.2500000037252903
+            },
+            {
+              "cell": [
+                79,
+                166
+              ],
+              "center": [
+                -0.2250001315027479,
+                -0.1250000666826967
+              ],
+              "center_distance_m": 0.24222749204347516,
+              "grid_center_distance_m": 0.22360680108197992
+            },
+            {
+              "cell": [
+                79,
+                171
+              ],
+              "center": [
+                -0.2250001315027479,
+                0.1249999370425936
+              ],
+              "center_distance_m": 0.24623737242456634,
+              "grid_center_distance_m": 0.2500000037252903
+            },
+            {
+              "cell": [
+                78,
+                167
+              ],
+              "center": [
+                -0.27500013224780595,
+                -0.07500006593763864
+              ],
+              "center_distance_m": 0.2693421753653788,
+              "grid_center_distance_m": 0.2549509794787048
+            },
+            {
+              "cell": [
+                79,
+                172
+              ],
+              "center": [
+                -0.2250001315027479,
+                0.17499993778765166
+              ],
+              "center_distance_m": 0.2757255540586798,
+              "grid_center_distance_m": 0.2828427166893039
+            },
+            {
+              "cell": [
+                80,
+                173
+              ],
+              "center": [
+                -0.17500013075768983,
+                0.22499993853270972
+              ],
+              "center_distance_m": 0.2791720013716836,
+              "grid_center_distance_m": 0.2915475990866627
+            },
+            {
+              "cell": [
+                78,
+                166
+              ],
+              "center": [
+                -0.27500013224780595,
+                -0.1250000666826967
+              ],
+              "center_distance_m": 0.28662426727896073,
+              "grid_center_distance_m": 0.26925824436898566
+            },
+            {
+              "cell": [
+                79,
+                173
+              ],
+              "center": [
+                -0.2250001315027479,
+                0.22499993853270972
+              ],
+              "center_distance_m": 0.3105097726197824,
+              "grid_center_distance_m": 0.32015621664234173
+            },
+            {
+              "cell": [
+                78,
+                165
+              ],
+              "center": [
+                -0.27500013224780595,
+                -0.17500006742775476
+              ],
+              "center_distance_m": 0.3110654816993673,
+              "grid_center_distance_m": 0.2915475990866627
+            },
+            {
+              "cell": [
+                78,
+                172
+              ],
+              "center": [
+                -0.27500013224780595,
+                0.17499993778765166
+              ],
+              "center_distance_m": 0.31544237802250874,
+              "grid_center_distance_m": 0.32015621664234173
+            },
+            {
+              "cell": [
+                77,
+                167
+              ],
+              "center": [
+                -0.325000132992864,
+                -0.07500006593763864
+              ],
+              "center_distance_m": 0.3178435468451348,
+              "grid_center_distance_m": 0.3041381310469222
+            },
+            {
+              "cell": [
+                80,
+                174
+              ],
+              "center": [
+                -0.17500013075768983,
+                0.2749999392777678
+              ],
+              "center_distance_m": 0.32144788726993667,
+              "grid_center_distance_m": 0.33541020162296986
+            },
+            {
+              "cell": [
+                77,
+                166
+              ],
+              "center": [
+                -0.325000132992864,
+                -0.1250000666826967
+              ],
+              "center_distance_m": 0.33261506795955903,
+              "grid_center_distance_m": 0.3162277707289989
+            },
+            {
+              "cell": [
+                78,
+                173
+              ],
+              "center": [
+                -0.27500013224780595,
+                0.22499993853270972
+              ],
+              "center_distance_m": 0.3462594859118206,
+              "grid_center_distance_m": 0.3535533958616298
+            },
+            {
+              "cell": [
+                79,
+                174
+              ],
+              "center": [
+                -0.2250001315027479,
+                0.2749999392777678
+              ],
+              "center_distance_m": 0.3490101098432875,
+              "grid_center_distance_m": 0.36055513291908897
+            },
+            {
+              "cell": [
+                77,
+                165
+              ],
+              "center": [
+                -0.325000132992864,
+                -0.17500006742775476
+              ],
+              "center_distance_m": 0.35389411798644005,
+              "grid_center_distance_m": 0.33541020162296986
+            },
+            {
+              "cell": [
+                77,
+                172
+              ],
+              "center": [
+                -0.325000132992864,
+                0.17499993778765166
+              ],
+              "center_distance_m": 0.357747406270173,
+              "grid_center_distance_m": 0.36055513291908897
+            },
+            {
+              "cell": [
+                80,
+                175
+              ],
+              "center": [
+                -0.17500013075768983,
+                0.32499994002282584
+              ],
+              "center_distance_m": 0.36567811290772123,
+              "grid_center_distance_m": 0.38078866096738856
+            },
+            {
+              "cell": [
+                76,
+                167
+              ],
+              "center": [
+                -0.37500013373792207,
+                -0.07500006593763864
+              ],
+              "center_distance_m": 0.3667476424745603,
+              "grid_center_distance_m": 0.3535533958616298
+            },
+            {
+              "cell": [
+                83,
+                176
+              ],
+              "center": [
+                -0.025000128522515652,
+                0.3749999407678839
+              ],
+              "center_distance_m": 0.379043907357349,
+              "grid_center_distance_m": 0.4000000059604645
+            },
+            {
+              "cell": [
+                76,
+                166
+              ],
+              "center": [
+                -0.37500013373792207,
+                -0.1250000666826967
+              ],
+              "center_distance_m": 0.37962099049353765,
+              "grid_center_distance_m": 0.36400549988813047
+            },
+            {
+              "cell": [
+                78,
+                174
+              ],
+              "center": [
+                -0.27500013224780595,
+                0.2749999392777678
+              ],
+              "center_distance_m": 0.38116580311506554,
+              "grid_center_distance_m": 0.39051248961442214
+            },
+            {
+              "cell": [
+                77,
+                173
+              ],
+              "center": [
+                -0.325000132992864,
+                0.22499993853270972
+              ],
+              "center_distance_m": 0.3851946837956869,
+              "grid_center_distance_m": 0.39051248961442214
+            },
+            {
+              "cell": [
+                79,
+                175
+              ],
+              "center": [
+                -0.2250001315027479,
+                0.32499994002282584
+              ],
+              "center_distance_m": 0.3901279210749595,
+              "grid_center_distance_m": 0.4031128934217776
+            },
+            {
+              "cell": [
+                81,
+                176
+              ],
+              "center": [
+                -0.12500013001263177,
+                0.3749999407678839
+              ],
+              "center_distance_m": 0.39450336886356735,
+              "grid_center_distance_m": 0.41231056870567223
+            }
+          ]
+        },
+        "inflation_sources": {
+          "occupied": {
+            "cell": [
+              81,
+              175
+            ],
+            "center": [
+              -0.12500013001263177,
+              0.32499994002282584
+            ],
+            "center_distance_m": 0.3467580855095466,
+            "grid_center_distance_m": 0.36400549988813047
+          },
+          "unknown": {
+            "cell": [
+              80,
+              167
+            ],
+            "center": [
+              -0.17500013075768983,
+              -0.07500006593763864
+            ],
+            "center_distance_m": 0.1748902004015875,
+            "grid_center_distance_m": 0.15811388536449944
+          }
+        },
+        "inflation": {
+          "0.45": true
+        },
+        "status": "start_blocked",
+        "tf_valid": null,
+        "sensor_fresh": null,
+        "diagnosis_code": "START_BLOCKED_UNKNOWN",
+        "footprint": "circle configuration; body envelope and self returns require physical evidence",
+        "map_data_sha256": "f8edfbdf6df2dea361181b8e92290396d61a8993b09adcf667b1f38671f8b48a",
+        "map_source_stamp_s": 1517156443.387114,
+        "inflation_radius_m": 0.45,
+        "goal_xy": [
+          0.9865996692525162,
+          -0.002886676658238871
+        ]
+      }
+    }
+  }
+}

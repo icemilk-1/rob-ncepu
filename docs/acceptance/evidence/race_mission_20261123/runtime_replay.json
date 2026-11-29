@@ -1,0 +1,147 @@
+{
+  "runtime_sha256": "a342710af7db9a1f0c0cf11c441a42abad7300ec2c0ec244641a8a235202e490",
+  "scenarios": 6,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "name": "full_chain",
+      "passed": true,
+      "details": {
+        "admission_state": "running",
+        "initial": "waiting_for_map",
+        "first_goal": [
+          1.8,
+          0.0
+        ],
+        "segment": 1,
+        "finishing": "finishing",
+        "finish_confirm": true,
+        "pending": "finish_pending",
+        "report": {
+          "task_id": "race-one",
+          "status": "finished",
+          "finish_region": {
+            "x": 1.0,
+            "y": 0.0,
+            "radius_m": 0.5
+          },
+          "pose": [
+            1.0,
+            0.0
+          ],
+          "first_confirmed_at": 1000.0,
+          "attempt": 0,
+          "dedupe_key": "race-finish:race-one"
+        },
+        "ack": {
+          "ok": true,
+          "message": "结束回执已确认",
+          "state": "succeeded",
+          "race": {
+            "task_id": "race-one",
+            "status": "completed",
+            "reason": "finish_receipt_acknowledged",
+            "goal": null,
+            "segment": 1,
+            "failures": 0,
+            "finish_region": {
+              "x": 1.0,
+              "y": 0.0,
+              "radius_m": 0.5
+            },
+            "finish_confirmed": true,
+            "finish_acknowledged": true,
+            "finish_attempt": 0,
+            "finish_report": {
+              "task_id": "race-one",
+              "status": "finished",
+              "finish_region": {
+                "x": 1.0,
+                "y": 0.0,
+                "radius_m": 0.5
+              },
+              "pose": [
+                1.0,
+                0.0
+              ],
+              "first_confirmed_at": 1000.0,
+              "attempt": 0,
+              "dedupe_key": "race-finish:race-one"
+            },
+            "started_at": 1000.0,
+            "updated_at": 1000.0
+          },
+          "task_id": "race-one",
+          "command_id": "ack-1"
+        },
+        "final_state": "succeeded"
+      }
+    },
+    {
+      "name": "input_fault_pauses_and_resumes",
+      "passed": true,
+      "details": {
+        "waiting": "waiting_for_map",
+        "ledger_after_fault": "paused",
+        "no_goal": true,
+        "candidate_linear": 0.0,
+        "after_fault": "paused",
+        "resume": "running",
+        "resumed": "driving"
+      }
+    },
+    {
+      "name": "goal_rejected_limit",
+      "passed": true,
+      "details": {
+        "status": "failed",
+        "reason": "goal_rejected_limit",
+        "ledger": "failed",
+        "failures": 3
+      }
+    },
+    {
+      "name": "no_progress_fail_closed",
+      "passed": true,
+      "details": {
+        "status": "failed",
+        "reason": "goal_blocked_limit",
+        "ledger": "failed",
+        "failures": 3,
+        "note": "pure module replay covers goal_timeout_limit exactly; the runtime end-to-end hits goal_blocked_limit from nav state"
+      }
+    },
+    {
+      "name": "paused_no_auto_resume",
+      "passed": true,
+      "details": {
+        "running_calls": 1,
+        "paused_calls": 1,
+        "resumed_calls": 2,
+        "paused_status": "paused",
+        "candidate_linear": 0.0,
+        "pause": "paused",
+        "resume": "running"
+      }
+    },
+    {
+      "name": "historical_input_gaps",
+      "passed": true,
+      "details": {
+        "samples": 209,
+        "valid_samples": 178,
+        "invalid_samples": 31,
+        "invalid_status_counts": {
+          "waiting_for_map": 31
+        },
+        "valid_tail_counts": {
+          "driving": 20
+        },
+        "bad_invalid": [],
+        "bad_valid": [],
+        "source": "docs\\acceptance\\manual_05mps_20261114.json"
+      }
+    }
+  ]
+}

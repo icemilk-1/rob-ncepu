@@ -1,0 +1,17 @@
+﻿=== unit ===
+MainPID=8631
+ExecMainStartTimestamp=Mon 2018-01-29 01:38:18 CST
+ActiveState=active
+=== files ===
+ac10bd9a2bc4f2799129443ae9237f9e46f12663addf134848bbcfce9a07759e  /home/ysc/airace_p6_onboard/source/host_ui/app/nav.py
+31a858faceab068565682c762bcf728dd0325583f7aba3bd69580f3ab5c56978  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw-rw-r-- 1 ysc ysc 51155 2018-01-29 01:37:52.690591774 +0800 /home/ysc/airace_p6_onboard/source/host_ui/app/nav.py
+-rw------- 1 ysc ysc  3514 2018-01-29 01:38:04.766843357 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== status readback ===
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8, "goal_snap_allow_blocked": true}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Y 1 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8, "goal_snap_allow_blocked": true}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Y 2 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8, "goal_snap_allow_blocked": true}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- Y 3 ---
+=== END ===

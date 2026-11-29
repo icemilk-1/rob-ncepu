@@ -1,0 +1,24 @@
+﻿=== unit state ===
+MainPID=14679
+ExecMainStartTimestamp=Mon 2018-01-29 01:08:09 CST
+ActiveState=active
+SubState=running
+=== port ===
+LISTEN   0         128                 0.0.0.0:8720             0.0.0.0:*        users:(("python3.10",pid=14679,fd=10))                                         
+=== proc lstart ===
+  PID                  STARTED COMMAND
+14679 Mon Jan 29 01:08:09 2018 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+=== file mtime ===
+-rw-rw-r-- 1 ysc ysc 18911 2018-01-29 01:07:29.872617283 +0800 /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+=== first status read ===
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": false, "exact_tf": false, "loc_reason": "no_fresh_timestamp_matched_tf", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- R 1 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": false, "exact_tf": false, "loc_reason": "no_fresh_timestamp_matched_tf", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- R 2 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": false, "exact_tf": false, "loc_reason": "no_fresh_timestamp_matched_tf", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- R 3 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": false, "exact_tf": false, "loc_reason": "no_fresh_timestamp_matched_tf", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- R 4 ---
+{"nav2": {"enabled": true, "connected": true, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "", "result": null, "result_pending": false}, "loc_valid": false, "exact_tf": false, "loc_reason": "no_fresh_timestamp_matched_tf", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- R 5 ---
+=== END ===

@@ -1,0 +1,153 @@
+﻿===release-run-field-replay===
+#!/usr/bin/env bash
+set -eo pipefail
+
+bag=${1:?Provide a ROS 2 Humble bag or --live}
+cloud_topic=${2:-/rslidar_points}
+case "$cloud_topic" in
+    /rslidar_points|/rslidar_points_self_filtered) ;;
+    *) echo "Unexpected LiDAR replay topic: $cloud_topic" >&2; exit 2 ;;
+esac
+directory=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+source "${AIRACE_NAV2_SETUP:-/opt/ros/humble/setup.bash}"
+export ROS_LOCALHOST_ONLY=1
+export ROS_DOMAIN_ID="${AIRACE_SHADOW_TEST_DOMAIN:-$((70 + $$ % 120))}"
+
+logs=$(mktemp -d -t airace-nav2-field.XXXXXXXX)
+echo "Replay logs: $logs"
+cat >"$logs/qos.yaml" <<YAML
+/projected_map:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 1
+/tf_static:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10
+$cloud_topic:
+  reliability: best_effort
+  durability: volatile
+  history: keep_last
+  depth: 5
+YAML
+
+sim_time=true
+if [[ $bag == --live ]]; then
+    sim_time=false
+    export AIRACE_NAV2_LIVE_TEST=true
+fi
+ros2 launch "$directory/shadow.launch.py" use_sim_time:="$sim_time" \
+    explore:="${AIRACE_NAV2_EXPLORE_TEST:-false}" >"$logs/nav2.log" 2>&1 &
+nav=$!
+if [[ $bag == --live ]]; then
+    python3 -B "$directory/live_inputs.py" ros2 /field/mirror >/field/export/input.log 2>&1 &
+else
+    ros2 bag play "$bag" --clock 30 --rate "${AIRACE_NAV2_REPLAY_RATE:-0.25}" --delay 3 \
+        --qos-profile-overrides-path "$logs/qos.yaml" \
+        --remap /projected_map:=/airace_nav2/projected_map_raw /odom:=/airace_nav2/odom \
+        /tf:=/airace_nav2/tf /tf_static:=/airace_nav2/tf_static \
+        "$cloud_topic:=/airace_nav2/rslidar_points" >"$logs/input.log" 2>&1 &
+fi
+player=$!
+export AIRACE_NAV2_EXPORT_SOCK=/field/export/airace-nav2.sock
+# Stock nav2_bringup remaps velocity_smoother's output cmd_vel_smoothed -> cmd_vel,
+# so the container's final smoothed command is /airace_nav2/cmd_vel (the probe
+# subscribes to it and sees MPPI output). cmd_vel_smoothed is not published.
+export AIRACE_NAV2_CMD_VEL_TOPIC=cmd_vel
+export ROS_NAMESPACE=airace_nav2
+python3 -B "$directory/cmd_vel_relay.py" --ros-args -r __ns:=/airace_nav2 \
+    >/field/export/relay.log 2>&1 &
+relay=$!
+cleanup() {
+    kill -TERM "$player" "$nav" "$relay" 2>/dev/null || true
+    wait "$player" "$nav" "$relay" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if [[ "${AIRACE_NAV2_SKIP_PROBE:-0}" == "1" ]]; then
+    echo "skip-probe: Nav2 + relay running without goals; stop the container to end"
+    cp -f "$logs/nav2.log" /field/export/nav2.log 2>/dev/null || true
+    wait "$nav" "$relay"
+    exit $?
+fi
+
+if ! timeout 110 python3 -B "$directory/../tests/nav2_field_probe.py"; then
+    echo "--- planner/error lines ---" >&2
+    grep -aiE "error|fail|abort|cannot|invalid|planner|start coordinates|outside" \
+        "$logs/nav2.log" | tail -80 >&2
+    echo "--- nav2.log tail ---" >&2
+    tail -40 "$logs/nav2.log" >&2
+    echo "--- input.log tail ---" >&2
+    tail -15 "$logs/input.log" >&2
+    echo "--- relay.log tail ---" >&2
+    tail -15 /field/export/relay.log 2>/dev/null >&2 || true
+    cp -f "$logs/nav2.log" /field/export/nav2.log 2>/dev/null || true
+    exit 1
+fi
+cp -f "$logs/nav2.log" /field/export/nav2.log 2>/dev/null || true
+===probe-head===
+"""Validate read-only field data in Nav2 and sample disconnected MPPI output."""
+import json
+import math
+import os
+import time
+from collections import Counter
+from collections import defaultdict
+
+import rclpy
+from action_msgs.msg import GoalStatus
+from geometry_msgs.msg import Twist
+from lifecycle_msgs.msg import State
+from lifecycle_msgs.srv import GetState
+from nav2_msgs.action import ComputePathToPose, NavigateToPose
+from nav_msgs.msg import OccupancyGrid, Odometry
+from rclpy.action import ActionClient
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
+from rclpy.time import Time
+from sensor_msgs.msg import PointCloud2
+from std_msgs.msg import String
+from std_srvs.srv import SetBool
+from tf2_ros import Buffer, TransformException, TransformListener
+
+
+class FieldProbe(Node):
+    def __init__(self):
+        live = os.environ.get("AIRACE_NAV2_LIVE_TEST") == "true"
+        super().__init__("field_probe", namespace="airace_nav2", cli_args=[
+            "--ros-args", "-r", "/tf:=/airace_nav2/tf", "-r", "/tf_static:=/airace_nav2/tf_static",
+            "-p", f"use_sim_time:={'false' if live else 'true'}",
+        ])
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.map = self.odom = self.cloud = self.local = self.global_grid = None
+        self.speed = None
+        self.received_at = defaultdict(list)
+        self.source_lag_s = defaultdict(list)
+        self.frontier = None
+        self.map_pub = None if live else self.create_publisher(OccupancyGrid, "map", latched)
+        self.create_subscription(OccupancyGrid, "map" if live else "projected_map_raw",
+                                 self.on_map, latched)
+        self.create_subscription(Odometry, "odom", self.on_odom, 10)
+        self.create_subscription(PointCloud2, "rslidar_points", self.on_cloud, qos_profile_sensor_data)
+        self.create_subscription(OccupancyGrid, "local_costmap/costmap", self.on_local, latched)
+        self.create_subscription(OccupancyGrid, "global_costmap/costmap", self.on_global, latched)
+        self.create_subscription(Twist, "cmd_vel", self.on_command, 10)
+        self.create_subscription(String, "frontier_explorer/status", self.on_frontier, latched)
+        self.tf = Buffer()
+        self.listener = TransformListener(self.tf, self)
+        self.planner = ActionClient(self, ComputePathToPose, "compute_path_to_pose")
+        self.navigator = ActionClient(self, NavigateToPose, "navigate_to_pose")
+
+    def on_map(self, msg):
+        info = msg.info
+        if (info.resolution <= 0 or info.width == 0 or info.height == 0 or
+                len(msg.data) != info.width * info.height):
+            return
+        # The legacy OctoMap projection is axis-aligned and leaves this quaternion unset.
+        orientation = info.origin.orientation
+        if (orientation.x, orientation.y, orientation.z, orientation.w) == (0., 0., 0., 0.):
+===END===

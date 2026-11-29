@@ -1,0 +1,592 @@
+{
+  "started_at": "2018-01-29 00:04:59",
+  "base": "http://127.0.0.1:8720",
+  "distance_m": 1.0,
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_goto_distance_m": 2.0,
+    "min_battery_percent": 25.0,
+    "max_travel_m": 2.5,
+    "active": true
+  },
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": true,
+      "detail": "kind=onboard detail=机载 ROS 数据",
+      "at": 1517155501.256
+    },
+    {
+      "name": "状态帧增长",
+      "ok": true,
+      "detail": "1009 -> 1043",
+      "at": 1517155501.256
+    },
+    {
+      "name": "状态帧龄 ≤1.0s",
+      "ok": true,
+      "detail": "age=0.042 s",
+      "at": 1517155501.256
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": true,
+      "detail": "depth_age=0.058 s",
+      "at": 1517155501.256
+    },
+    {
+      "name": "定位有效",
+      "ok": true,
+      "detail": "reason=matched_at_cloud_stamp",
+      "at": 1517155501.256
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1517155501.256
+    },
+    {
+      "name": "电量满足首动下限",
+      "ok": true,
+      "detail": "54.0% ≥ 25%",
+      "at": 1517155501.256
+    },
+    {
+      "name": "first_motion profile 生效",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"max_forward_m_s\": 3.0, \"max_yaw_rad_s\": 3.0, \"max_goto_distance_m\": 2.0, \"min_battery_percent\": 25.0, \"max_travel_m\": 2.5, \"active\": true}",
+      "at": 1517155501.256
+    },
+    {
+      "name": "验收距离不超过机侧上限",
+      "ok": true,
+      "detail": "distance=1 m cap=2 m",
+      "at": 1517155501.256
+    },
+    {
+      "name": "取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517155501.448
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "已请求机载使能，等待厂商自动模式回执",
+      "at": 1517155501.787
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.074, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517155502.262
+    },
+    {
+      "name": "主 GOTO 任务受理",
+      "ok": false,
+      "detail": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+      "at": 1517155502.768
+    }
+  ],
+  "passed": 12,
+  "failed": 1,
+  "grades": {
+    "autonomous_goto_motion": "NEEDS-HW",
+    "manual_teleop_link": "VERIFIED 2026-11-21 (两小时交付记录)",
+    "obstacle_stop": "DEFERRED（操作员 2026-11-21 决定关闭障碍门禁，探索前部署 obstacle_sensor_node + 标定）"
+  },
+  "read_only": {
+    "link": {
+      "kind": "onboard",
+      "age_s": 0.042
+    },
+    "health": {
+      "execution_reason": "onboard_control_unavailable",
+      "armed": false,
+      "mode_confirmed": false,
+      "depth_age_s": 0.058,
+      "bridge_depth_age_s": 0.058,
+      "camera_depth_age_s": 0.058,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 22.301466654,
+        "heartbeat_sent": 1924,
+        "generation": 4,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.037,
+        "active": true,
+        "last_heartbeat": 408.061067651
+      },
+      "error_state": 0,
+      "battery_percent": 54.0,
+      "low_battery": false,
+      "temperature_c": null,
+      "temperature_source": null,
+      "joint_temperature_c": null,
+      "reconnect_attempts": 0,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": null
+      },
+      "system": {}
+    },
+    "battery": {
+      "percent": 54.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 6,
+    "first_motion": {
+      "enabled": true,
+      "max_forward_m_s": 3.0,
+      "max_yaw_rad_s": 3.0,
+      "max_goto_distance_m": 2.0,
+      "min_battery_percent": 25.0,
+      "max_travel_m": 2.5,
+      "active": true
+    }
+  },
+  "motion": {
+    "goto": {
+      "label": "主 GOTO",
+      "ok": false,
+      "task_id": "b4a196bac6334b38ae5301c079751a74",
+      "target": [
+        0.999,
+        -0.001
+      ],
+      "ack": {
+        "ok": false,
+        "message": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "state": "failed",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "goal_diagnosis": {
+          "cell": [
+            259,
+            64
+          ],
+          "raw_value": 0,
+          "pose": [
+            0.9993999995598278,
+            -0.0010296705972795501
+          ],
+          "frame_id": "map",
+          "origin": [
+            -12.000000381469727,
+            -3.2499999046325683,
+            0.0
+          ],
+          "resolution": 0.05000000074505806,
+          "map_identity": "f010017652a73ee49e65b95183d0898fb6c82bb8acebe281b06bfce3a87ef7ac",
+          "revision": 1517155501.414305,
+          "physical_source": "unconfirmed",
+          "nearby_sources": {
+            "occupied": [],
+            "unknown": [
+              {
+                "cell": [
+                  259,
+                  65
+                ],
+                "center": [
+                  0.9749998118728396,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.035678010257205545,
+                "grid_center_distance_m": 0.05000000074505806
+              },
+              {
+                "cell": [
+                  260,
+                  65
+                ],
+                "center": [
+                  1.0249998126178976,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.0365089261052846,
+                "grid_center_distance_m": 0.07071067917232597
+              },
+              {
+                "cell": [
+                  258,
+                  65
+                ],
+                "center": [
+                  0.9249998111277815,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.07882220052419882,
+                "grid_center_distance_m": 0.07071067917232597
+              },
+              {
+                "cell": [
+                  259,
+                  66
+                ],
+                "center": [
+                  0.9749998118728396,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.07984924549304105,
+                "grid_center_distance_m": 0.10000000149011612
+              },
+              {
+                "cell": [
+                  261,
+                  65
+                ],
+                "center": [
+                  1.0749998133629557,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.07995550702622435,
+                "grid_center_distance_m": 0.11180340054098996
+              },
+              {
+                "cell": [
+                  260,
+                  66
+                ],
+                "center": [
+                  1.0249998126178976,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.08022395699076308,
+                "grid_center_distance_m": 0.11180340054098996
+              },
+              {
+                "cell": [
+                  258,
+                  66
+                ],
+                "center": [
+                  0.9249998111277815,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.1063763173143895,
+                "grid_center_distance_m": 0.11180340054098996
+              },
+              {
+                "cell": [
+                  261,
+                  66
+                ],
+                "center": [
+                  1.0749998133629557,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.10721877024903469,
+                "grid_center_distance_m": 0.14142135834465194
+              },
+              {
+                "cell": [
+                  257,
+                  65
+                ],
+                "center": [
+                  0.8749998103827235,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.12709428910872575,
+                "grid_center_distance_m": 0.11180340054098996
+              },
+              {
+                "cell": [
+                  262,
+                  65
+                ],
+                "center": [
+                  1.1249998141080138,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.12826872054905555,
+                "grid_center_distance_m": 0.15811388536449944
+              },
+              {
+                "cell": [
+                  259,
+                  67
+                ],
+                "center": [
+                  0.9749998118728396,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.12837010455987882,
+                "grid_center_distance_m": 0.15000000223517418
+              },
+              {
+                "cell": [
+                  260,
+                  67
+                ],
+                "center": [
+                  1.0249998126178976,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.12860351866944422,
+                "grid_center_distance_m": 0.15811388536449944
+              },
+              {
+                "cell": [
+                  257,
+                  66
+                ],
+                "center": [
+                  0.8749998103827235,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.14579416968434314,
+                "grid_center_distance_m": 0.14142135834465194
+              },
+              {
+                "cell": [
+                  262,
+                  66
+                ],
+                "center": [
+                  1.1249998141080138,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.14681909365333373,
+                "grid_center_distance_m": 0.18027756645954449
+              },
+              {
+                "cell": [
+                  261,
+                  67
+                ],
+                "center": [
+                  1.0749998133629557,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.14696545999867305,
+                "grid_center_distance_m": 0.18027756645954449
+              },
+              {
+                "cell": [
+                  256,
+                  65
+                ],
+                "center": [
+                  0.8249998096376654,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.1763320092939434,
+                "grid_center_distance_m": 0.15811388536449944
+              },
+              {
+                "cell": [
+                  263,
+                  65
+                ],
+                "center": [
+                  1.1749998148530718,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.17751858040152985,
+                "grid_center_distance_m": 0.20615528435283612
+              },
+              {
+                "cell": [
+                  262,
+                  67
+                ],
+                "center": [
+                  1.1249998141080138,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.17792927808568398,
+                "grid_center_distance_m": 0.21213203751697787
+              },
+              {
+                "cell": [
+                  256,
+                  66
+                ],
+                "center": [
+                  0.8249998096376654,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.19025235633635135,
+                "grid_center_distance_m": 0.18027756645954449
+              },
+              {
+                "cell": [
+                  263,
+                  66
+                ],
+                "center": [
+                  1.1749998148530718,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.19135262730798624,
+                "grid_center_distance_m": 0.22360680108197992
+              },
+              {
+                "cell": [
+                  263,
+                  67
+                ],
+                "center": [
+                  1.1749998148530718,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.21614534396228702,
+                "grid_center_distance_m": 0.2500000037252903
+              },
+              {
+                "cell": [
+                  255,
+                  65
+                ],
+                "center": [
+                  0.7749998088926073,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.2259048402054235,
+                "grid_center_distance_m": 0.20615528435283612
+              },
+              {
+                "cell": [
+                  264,
+                  65
+                ],
+                "center": [
+                  1.2249998155981299,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.22709651748379747,
+                "grid_center_distance_m": 0.2549509794787048
+              },
+              {
+                "cell": [
+                  255,
+                  66
+                ],
+                "center": [
+                  0.7749998088926073,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.2369303239733838,
+                "grid_center_distance_m": 0.22360680108197992
+              },
+              {
+                "cell": [
+                  264,
+                  66
+                ],
+                "center": [
+                  1.2249998155981299,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.23806681802209104,
+                "grid_center_distance_m": 0.26925824436898566
+              },
+              {
+                "cell": [
+                  264,
+                  67
+                ],
+                "center": [
+                  1.2249998155981299,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.25841592749300435,
+                "grid_center_distance_m": 0.2915475990866627
+              },
+              {
+                "cell": [
+                  254,
+                  65
+                ],
+                "center": [
+                  0.7249998081475493,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.2756320306202603,
+                "grid_center_distance_m": 0.2549509794787048
+              },
+              {
+                "cell": [
+                  265,
+                  65
+                ],
+                "center": [
+                  1.274999816343188,
+                  0.02500014416873464
+                ],
+                "center_distance_m": 0.2768263178741766,
+                "grid_center_distance_m": 0.3041381310469222
+              },
+              {
+                "cell": [
+                  254,
+                  66
+                ],
+                "center": [
+                  0.7249998081475493,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.2847384728022239,
+                "grid_center_distance_m": 0.26925824436898566
+              },
+              {
+                "cell": [
+                  265,
+                  66
+                ],
+                "center": [
+                  1.274999816343188,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.2858947216331028,
+                "grid_center_distance_m": 0.3162277707289989
+              }
+            ]
+          },
+          "inflation_sources": {
+            "unknown": {
+              "cell": [
+                259,
+                65
+              ],
+              "center": [
+                0.9749998118728396,
+                0.02500014416873464
+              ],
+              "center_distance_m": 0.035678010257205545,
+              "grid_center_distance_m": 0.05000000074505806
+            }
+          },
+          "inflation": {
+            "0.45": true
+          },
+          "status": "goal_blocked",
+          "tf_valid": null,
+          "sensor_fresh": null,
+          "diagnosis_code": "GOAL_BLOCKED_UNKNOWN",
+          "footprint": "circle configuration; body envelope and self returns require physical evidence",
+          "role": "goal",
+          "map_data_sha256": "cbdd8fe78d2feb235a9c4462fa862f3de6878ecc87a8a91b477f01a5fec5c629",
+          "map_source_stamp_s": 1517155501.414305,
+          "inflation_radius_m": 0.45,
+          "requested_goal_xy": [
+            0.9993999995598278,
+            -0.0010296705972795501
+          ]
+        },
+        "task_id": "b4a196bac6334b38ae5301c079751a74",
+        "command_id": "aa2f3fde399f4f9db024b2304db5ff34",
+        "type": "ack",
+        "id": "cf8e0b4d0a3f4da487515c2d32d4de56"
+      },
+      "state": "failed"
+    }
+  }
+}

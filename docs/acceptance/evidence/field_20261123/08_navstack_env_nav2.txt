@@ -1,0 +1,11 @@
+﻿=== nav-stack main pid ===
+MainPID=5999
+  PID                  STARTED COMMAND
+ 5999 Sun Jan 28 23:58:25 2018 bash /home/ysc/airace_p6_onboard/source/deploy/lite2_autostart/run_nav_stack.sh
+=== AIRACE_ env of nav-stack (redacted values kept only for non-secret keys) ===
+AIRACE_SOURCE_ROOT=/home/ysc/airace_p6_onboard/source
+=== any NAV2 mention in nav-stack env ===
+NO_NAV2_ENV_IN_NAVSTACK
+=== web-console env NAV2 mention ===
+NO_NAV2_ENV_IN_WEBCONSOLE
+=== END ===

@@ -1,0 +1,3896 @@
+{
+  "server_time": 1517157383.664,
+  "uptime_s": 1.0,
+  "link": {
+    "kind": "onboard",
+    "label": "机载 ROS1 · 独占控制桥",
+    "connected": false,
+    "detail": "等待新鲜机载状态",
+    "last_frame_age_s": null,
+    "localization": {
+      "age_s": null,
+      "map_correction_age_s": null,
+      "valid": false,
+      "reason": "no_fresh_timestamp_matched_tf"
+    },
+    "map_health": {
+      "valid": false,
+      "age_s": null,
+      "source_stamp": null,
+      "reason": "stale_map"
+    },
+    "sensors": {
+      "lidar": {
+        "age_s": null,
+        "valid": false
+      },
+      "depth": {
+        "age_s": null,
+        "valid": false
+      }
+    },
+    "execution": {},
+    "ingress": {},
+    "input_error": "",
+    "candidate": {
+      "linear_m_s": 0.0,
+      "angular_rad_s": 0.0,
+      "safety_core_suggestion": [
+        0.0,
+        0.0
+      ],
+      "created_monotonic_s": 2291.037326428,
+      "valid_until_monotonic_s": 2291.237326428,
+      "sequence": 21,
+      "shadow": true,
+      "motion_output_enabled": false,
+      "zero_reason": "stale_state",
+      "authority": "shadow_no_sdk",
+      "task_id": null,
+      "task_state": null,
+      "safety_core_zero_reason": "state_timeout",
+      "raw_navigation_suggestion": null
+    },
+    "motion_output_enabled": true,
+    "authority": "onboard_bridge",
+    "control_error": "",
+    "frames": 0
+  },
+  "mapping": {
+    "map_saved": null,
+    "mode": "system_managed",
+    "map_loaded": false,
+    "map_age_s": null,
+    "auto_state": "waiting_for_first_map"
+  },
+  "localization": {
+    "age_s": null,
+    "map_correction_age_s": null,
+    "valid": false,
+    "reason": "no_fresh_timestamp_matched_tf"
+  },
+  "map_health": {
+    "valid": false,
+    "age_s": null,
+    "source_stamp": null,
+    "reason": "stale_map"
+  },
+  "frame": null,
+  "pose": null,
+  "map_pose": null,
+  "map": {
+    "loaded": false,
+    "describe": null,
+    "align": {
+      "x": 0.0,
+      "y": 0.0,
+      "yaw_deg": 0.0
+    }
+  },
+  "safety": {
+    "estop": false,
+    "estop_reason": "",
+    "estop_engages": 0,
+    "output": {
+      "linear": 0.0,
+      "angular": 0.0,
+      "source": "idle",
+      "zero_reason": "state_timeout",
+      "flags": {
+        "state_age_s": null
+      }
+    },
+    "teleop": {
+      "linear": 0.0,
+      "angular": 0.0,
+      "deadman": false,
+      "age_s": null
+    },
+    "nav_active": false,
+    "counters": {
+      "ticks": 21,
+      "zero_outputs": 21,
+      "clamped": 0
+    },
+    "motion_enabled": false,
+    "reasons": [
+      "stale_map",
+      "no_fresh_timestamp_matched_tf"
+    ]
+  },
+  "battery": {
+    "percent": null,
+    "low": false,
+    "charging": null
+  },
+  "health": {
+    "execution_reason": "",
+    "armed": null,
+    "mode_confirmed": null,
+    "depth_age_s": null,
+    "bridge_depth_age_s": null,
+    "camera_depth_age_s": null,
+    "depth_fresh": null,
+    "control_session": {},
+    "error_state": null,
+    "battery_percent": null,
+    "low_battery": false,
+    "temperature_c": null,
+    "temperature_source": null,
+    "joint_temperature_c": null,
+    "reconnect_attempts": 0,
+    "bridge_ok": false,
+    "versions": {
+      "host_ui": "1.4.1",
+      "robot": null
+    },
+    "system": {}
+  },
+  "execution": {
+    "armed": null,
+    "mode_confirmed": null,
+    "reason": "",
+    "depth_age_s": null,
+    "depth_fresh": null,
+    "pending": null,
+    "last_error": ""
+  },
+  "posture": {
+    "state": "idle",
+    "action": null,
+    "message": "",
+    "since": 0.0
+  },
+  "exploration": {
+    "state": "idle",
+    "message": "",
+    "since": 2290.056,
+    "frontiers": 0,
+    "goals_visited": 0,
+    "blacklisted": 0,
+    "consecutive_failures": 0,
+    "last_goal": null,
+    "frontiers_preview": [],
+    "algorithm": "unified_frontier_v1"
+  },
+  "navigation_shadow": {},
+  "operator": {
+    "id": null,
+    "since": null,
+    "clients": 0,
+    "lease_age_s": null
+  },
+  "capabilities": {
+    "arm": true,
+    "posture": true,
+    "vendor_estop": true,
+    "sensors": false,
+    "mapping": false,
+    "reconnect": true
+  },
+  "version": "1.4.1",
+  "build_identity": "330e174c332acbf4d7d517a22abbc126",
+  "nav": {
+    "active": false,
+    "state": "idle",
+    "goal": null,
+    "path": [],
+    "distance_m": null,
+    "message": "",
+    "progress": 0.0,
+    "planned_at": 0.0,
+    "tracking": {}
+  },
+  "limits": {
+    "max_forward_m_s": 2.0,
+    "max_reverse_m_s": 0.5,
+    "max_yaw_rad_s": 2.0,
+    "max_accel_m_s2": 2.5,
+    "max_yaw_accel_rad_s2": 3.0,
+    "teleop_linear_m_s": 2.0,
+    "teleop_angular_rad_s": 2.0
+  },
+  "nav_config": {
+    "enabled": true,
+    "max_speed_m_s": 2.0,
+    "max_yaw_rad_s": 2.0,
+    "tolerance_m": 0.3,
+    "yaw_tolerance_deg": 15.0,
+    "lookahead_m": 0.45,
+    "adaptive_lookahead_enabled": false,
+    "adaptive_lookahead_min_m": 0.2,
+    "adaptive_lookahead_time_s": 0.8,
+    "collision_horizon_s": 2.0,
+    "inflate_m": 0.45,
+    "allow_unknown": true,
+    "motion_source": "custom"
+  },
+  "safety_config": {
+    "command_timeout_s": 0.35,
+    "state_timeout_s": 1.5,
+    "ready_basic": 6,
+    "joystick_threshold": 0.03,
+    "takeover_hold_s": 0.5,
+    "estop_reset_hold_s": 1.2,
+    "low_battery_percent": 20.0,
+    "nav_operator_timeout_s": 1.5,
+    "vendor_estop_on_estop": true,
+    "require_operator": true
+  },
+  "counters": {
+    "frames": 0,
+    "frame_hz": 0.0,
+    "control_hz": 23.6,
+    "broadcast_hz": 13.2,
+    "odometer_m": 0.0,
+    "trail_points": 0,
+    "scan_points": 0,
+    "clients": 0
+  },
+  "recording": {
+    "active": false,
+    "path": "",
+    "elapsed_s": 0.0,
+    "rows": 0,
+    "navigation_rows": 0,
+    "events": 0,
+    "async_writer": true,
+    "draining": false,
+    "queued": 0,
+    "queue_capacity": 256,
+    "dropped": {
+      "row": 0,
+      "navigation": 0,
+      "event": 0,
+      "map": 0
+    },
+    "write_errors": 0,
+    "last_error": "",
+    "recording_healthy": true,
+    "control_thread_filesystem_io": false
+  },
+  "simulation": false,
+  "events": [
+    {
+      "seq": 1,
+      "ts": 1517157382.666999,
+      "time": "00:36:22.666",
+      "level": "info",
+      "code": "host_start",
+      "message": "上位机启动，链路=onboard，配置=/home/ysc/airace_p6_onboard/source/host_ui/config.json"
+    }
+  ],
+  "onboard": {
+    "active_task_id": null,
+    "tasks": [
+      {
+        "task_id": "240231ce2d3d4b41a390ebe243cceebf",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "task_id": "240231ce2d3d4b41a390ebe243cceebf",
+          "command_id": "eca4dd1630b04e99b5f0940e809e9996",
+          "x": 1.0,
+          "y": 2.0,
+          "yaw_deg": 0.0
+        },
+        "state": "rejected",
+        "result": "operator_link_timeout",
+        "created_wall_s": 1517155503.7815075,
+        "updated_wall_s": 1517155503.7815084
+      },
+      {
+        "task_id": "5a76ade756b846bb95c379808afee478",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "task_id": "5a76ade756b846bb95c379808afee478",
+          "command_id": "24618a8bc8dd4dc5a8cb99ca2dfa70b6",
+          "x": 0.2,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        },
+        "state": "rejected",
+        "result": "operator_link_timeout",
+        "created_wall_s": 1517155200.234966,
+        "updated_wall_s": 1517155200.2349668
+      },
+      {
+        "task_id": "e80243f1332e4d469108ad899c448358",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "task_id": "e80243f1332e4d469108ad899c448358",
+          "command_id": "b7dcb037b8144d1ca4ba55b4185e0bd8",
+          "x": 0.2,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        },
+        "state": "rejected",
+        "result": "operator_link_timeout",
+        "created_wall_s": 1517155236.8732119,
+        "updated_wall_s": 1517155236.8732123
+      },
+      {
+        "task_id": "e2e-goto-f1ba0a8beaf6",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "x": 1.0,
+          "y": 0.0,
+          "task_id": "e2e-goto-f1ba0a8beaf6",
+          "command_id": "e2e-goto-f1ba0a8beaf6"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517155402.53568,
+        "updated_wall_s": 1517155402.535681
+      },
+      {
+        "task_id": "1795249985551-46-7e4eb193d5e5e",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249985551-46-7e4eb193d5e5e",
+          "command_id": "1795249985551-47-1fe84040ea7b8"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156098.1764934,
+        "updated_wall_s": 1517156098.1764941
+      },
+      {
+        "task_id": "1795249986382-48-57fcbe150b9f7",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249986382-48-57fcbe150b9f7",
+          "command_id": "1795249986382-49-d7a8f85309356"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156099.0069706,
+        "updated_wall_s": 1517156099.0069714
+      },
+      {
+        "task_id": "1795249986906-50-862a33abdaf3f",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249986906-50-862a33abdaf3f",
+          "command_id": "1795249986906-51-98fcd0955f9d28"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156099.529304,
+        "updated_wall_s": 1517156099.5293047
+      },
+      {
+        "task_id": "1795249987484-52-2ce41c919dd5e",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249987484-52-2ce41c919dd5e",
+          "command_id": "1795249987484-53-db176f7334b938"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156100.1045384,
+        "updated_wall_s": 1517156100.104539
+      },
+      {
+        "task_id": "1795251201400-59-771437e038bfe8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795251201400-59-771437e038bfe8",
+          "command_id": "1795251201400-60-d49758d9c0c9a8"
+        },
+        "state": "failed",
+        "result": "sim_ported:goal_blocked",
+        "created_wall_s": 1517157314.0215075,
+        "updated_wall_s": 1517157315.172141
+      },
+      {
+        "task_id": "1795255699644-61-781cb743913978",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795255699644-61-781cb743913978",
+          "command_id": "1795255699644-62-4f0645df187ab"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155606.4489677,
+        "updated_wall_s": 1517155651.53811
+      },
+      {
+        "task_id": "1795255878868-72-752ffcaf85cfd8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795255878868-72-752ffcaf85cfd8",
+          "command_id": "1795255878868-73-36bd6373aed938"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155785.708381,
+        "updated_wall_s": 1517155963.450971
+      },
+      {
+        "task_id": "1795256157300-6-5f0c926f755cb",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795256157300-6-5f0c926f755cb",
+          "command_id": "1795256157300-7-4e1cad2252c8d"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156064.1258726,
+        "updated_wall_s": 1517156712.6027327
+      },
+      {
+        "task_id": "1795256855388-4-7de647a9de653",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795256855388-4-7de647a9de653",
+          "command_id": "1795256855388-5-86b865a1cdf7e"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156762.157674,
+        "updated_wall_s": 1517156883.4566703
+      },
+      {
+        "task_id": "1795257018745-4-c1dcecc1c7db78",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795257018745-4-c1dcecc1c7db78",
+          "command_id": "1795257018745-5-889d3a475fc088"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156925.5311365,
+        "updated_wall_s": 1517157309.2311797
+      },
+      {
+        "task_id": "1795257567053-4-d327cd1e745f48",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795257567053-4-d327cd1e745f48",
+          "command_id": "1795257567053-5-c61da0bdfc9be"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517157473.8219106,
+        "updated_wall_s": 1517158184.077639
+      },
+      {
+        "task_id": "1795258418733-4-56a08bec6d9c9",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795258418733-4-56a08bec6d9c9",
+          "command_id": "1795258418733-5-86debc9c184db8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158325.4618645,
+        "updated_wall_s": 1517158690.4639354
+      },
+      {
+        "task_id": "1795258946988-4-fce672fdee062",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795258946988-4-fce672fdee062",
+          "command_id": "1795258946988-5-f490f66eee34f8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158853.6864,
+        "updated_wall_s": 1517159313.2861462
+      },
+      {
+        "task_id": "1795259820381-5-a9a60c25239f9",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795259820381-5-a9a60c25239f9",
+          "command_id": "1795259820381-6-672d3f7a41afa8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155307.1544645,
+        "updated_wall_s": 1517155794.489907
+      },
+      {
+        "task_id": "1795260519535-13-4ea0da270cdd18",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795260519535-13-4ea0da270cdd18",
+          "command_id": "1795260519535-14-ca11a5be193d68"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156006.296518,
+        "updated_wall_s": 1517156210.869398
+      },
+      {
+        "task_id": "1795260830440-27-8fc680c145a4e",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795260830440-27-8fc680c145a4e",
+          "command_id": "1795260830440-28-08a92541658cb8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156317.2097552,
+        "updated_wall_s": 1517156486.6409826
+      },
+      {
+        "task_id": "1795261311195-38-198d6f79db768",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795261311195-38-198d6f79db768",
+          "command_id": "1795261311195-39-b137a870887bf8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156797.9985054,
+        "updated_wall_s": 1517156939.8209875
+      },
+      {
+        "task_id": "1795261705813-57-fc5bd9dfa19db8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795261705813-57-fc5bd9dfa19db8",
+          "command_id": "1795261705813-58-12e80c5cc0ec88"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517157192.576508,
+        "updated_wall_s": 1517158155.076023
+      },
+      {
+        "task_id": "1795262839899-5-0998cd85f6dae",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795262839899-5-0998cd85f6dae",
+          "command_id": "1795262839899-6-7edf7e0962e1e8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158326.6141999,
+        "updated_wall_s": 1517158767.3325148
+      },
+      {
+        "task_id": "1795263637210-24-5153ddb2e9cb58",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795263637210-24-5153ddb2e9cb58",
+          "command_id": "1795263637210-25-83358dfcf8b728"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517159123.881705,
+        "updated_wall_s": 1517159547.106001
+      },
+      {
+        "task_id": "1795266079620-6-8be510d0c8ad",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795266079620-6-8be510d0c8ad",
+          "command_id": "1795266079620-7-d6e4af16731fa"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156554.1365829,
+        "updated_wall_s": 1517157321.2195063
+      },
+      {
+        "task_id": "1795268688140-8-97523d4c9025b",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795268688140-8-97523d4c9025b",
+          "command_id": "1795268688140-9-2ff15ac334122"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156026.829991,
+        "updated_wall_s": 1517156411.7640574
+      },
+      {
+        "task_id": "1795269937749-4-8cfefe449362e8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795269937749-4-8cfefe449362e8",
+          "command_id": "1795269937749-5-d520272c546078"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517157276.40563,
+        "updated_wall_s": 1517157515.7796004
+      },
+      {
+        "task_id": "1795319745251-5-e35b7a1189c5a8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795319745251-5-e35b7a1189c5a8",
+          "command_id": "1795319745251-6-c0b3ee2aa4b058"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155759.03641,
+        "updated_wall_s": 1517158396.4042296
+      },
+      {
+        "task_id": "1795322479067-11-60ac62f8928a38",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795322479067-11-60ac62f8928a38",
+          "command_id": "1795322479067-12-0fac3c32d9a2c8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158492.8657222,
+        "updated_wall_s": 1517155121.0954094
+      },
+      {
+        "task_id": "1795331202531-3-884e560d77bef8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331202531-3-884e560d77bef8",
+          "command_id": "1795331202531-4-5e486b97d8e978"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517160469.472658,
+        "updated_wall_s": 1517160469.4726586
+      },
+      {
+        "task_id": "1795331206247-6-cfae2c62475818",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331206247-6-cfae2c62475818",
+          "command_id": "1795331206247-7-fd1972babba728"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160473.2073057,
+        "updated_wall_s": 1517160473.3282545
+      },
+      {
+        "task_id": "1795331207395-8-fe8d9962065d98",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331207395-8-fe8d9962065d98",
+          "command_id": "1795331207395-9-a6f7b0011ff66"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160474.345943,
+        "updated_wall_s": 1517160474.4538682
+      },
+      {
+        "task_id": "1795331208223-10-d9672ca323ff9",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331208223-10-d9672ca323ff9",
+          "command_id": "1795331208223-11-32ff24ec7a8a5"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160475.148136,
+        "updated_wall_s": 1517160475.2429645
+      },
+      {
+        "task_id": "1795331216209-12-a405b5b4fb072",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.615488137569269,
+          "y": -0.48312459099048466,
+          "command": "GOTO",
+          "task_id": "1795331216209-12-a405b5b4fb072",
+          "command_id": "1795331216209-13-eac4fa3b897fa8"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160483.1873057,
+        "updated_wall_s": 1517160483.2498348
+      },
+      {
+        "task_id": "1795331217000-14-244164a285e0c",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.615488137569269,
+          "y": -0.48312459099048466,
+          "command": "GOTO",
+          "task_id": "1795331217000-14-244164a285e0c",
+          "command_id": "1795331217000-15-5738d3ab277b5"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160483.8929887,
+        "updated_wall_s": 1517160483.98681
+      },
+      {
+        "task_id": "9503238e264044a1af18f1892df77074",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "9503238e264044a1af18f1892df77074",
+          "command_id": "ec93252ea2e349459d3ea76145999729",
+          "x": 1.0017736498074932,
+          "y": 0.2588198458321301,
+          "id": "a26133d9692745068c336eaa1d700bae"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517155879.305732,
+        "updated_wall_s": 1517155884.1621447
+      },
+      {
+        "task_id": "acaeae35a8ac4c33b2338655052b7e60",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "acaeae35a8ac4c33b2338655052b7e60",
+          "command_id": "41b24af27707458a83c9468b706639b3",
+          "x": 1.0851654754116904,
+          "y": 0.22667148803491632,
+          "id": "d379a2db4df8445a878f4f284c1d5960"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517155967.5351014,
+        "updated_wall_s": 1517155974.0709925
+      },
+      {
+        "task_id": "a14e270f3146444b906503978057cf8e",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a14e270f3146444b906503978057cf8e",
+          "command_id": "f783cf1a455d413586492dc06bd13946",
+          "x": 1.6201426729294475,
+          "y": 0.3981812411597992,
+          "id": "8d98b197de144f9885ddc53094c1c03d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155982.6988583,
+        "updated_wall_s": 1517156035.6944866
+      },
+      {
+        "task_id": "a2a2a658ccdd4d72b1dfb6c1683ca847",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a2a2a658ccdd4d72b1dfb6c1683ca847",
+          "command_id": "70090143dfda4ed6ab09aab59ad777ff",
+          "x": 1.6167859044521522,
+          "y": 0.40166767115929913,
+          "id": "630994d56c8446f69113cc7ddb359f77"
+        },
+        "state": "failed",
+        "result": "blocked",
+        "created_wall_s": 1517156036.324332,
+        "updated_wall_s": 1517156040.961784
+      },
+      {
+        "task_id": "c556525c10bb4f0092b9dfb10d83cc77",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c556525c10bb4f0092b9dfb10d83cc77",
+          "command_id": "56754bb4cfaa4bdda876bbfac4bf24ad",
+          "x": 0.419875201918694,
+          "y": -0.25634992613818264,
+          "id": "27b38732eb8f4874a53c004b2986e8ce"
+        },
+        "state": "failed",
+        "result": "shared_core:start_blocked",
+        "created_wall_s": 1517156267.8687007,
+        "updated_wall_s": 1517156267.9436898
+      },
+      {
+        "task_id": "5290ea7923474f2d90e7d685411fcfd9",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "5290ea7923474f2d90e7d685411fcfd9",
+          "command_id": "7c8d8d1cb575421eafce39dae786b6ed",
+          "x": 0.5895076482811075,
+          "y": -0.19012786496271586,
+          "id": "fe37dbb4199a4e61b7981422843026c8"
+        },
+        "state": "failed",
+        "result": "shared_core:start_blocked",
+        "created_wall_s": 1517156353.3712502,
+        "updated_wall_s": 1517156353.4368877
+      },
+      {
+        "task_id": "0bc9c5b3b1834fbcb8e09e930b645329",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "0bc9c5b3b1834fbcb8e09e930b645329",
+          "command_id": "13d685648a434899a34500e78d52a399",
+          "x": 0.9865996692525162,
+          "y": -0.002886676658238871,
+          "id": "80745bbc322440f0a56117a49d206ba8"
+        },
+        "state": "failed",
+        "result": "shared_core:start_blocked",
+        "created_wall_s": 1517156443.569041,
+        "updated_wall_s": 1517156443.6622243
+      },
+      {
+        "task_id": "cb582451cc504c448dac2b0ddec346a2",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "cb582451cc504c448dac2b0ddec346a2",
+          "command_id": "ab8eca5e3d714e488dd4ac97f3affcab",
+          "x": 0.8538999876629945,
+          "y": 0.0013429203679664744,
+          "id": "c22011fb03f9452c831f77c7bc468ba4"
+        },
+        "state": "failed",
+        "result": "stuck",
+        "created_wall_s": 1517156508.5086067,
+        "updated_wall_s": 1517156528.4947972
+      },
+      {
+        "task_id": "ef70ba532cfd4d7eb616ac33b6a87a6d",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "ef70ba532cfd4d7eb616ac33b6a87a6d",
+          "command_id": "84b4be6f414d4703aaeaf4ff59f916db",
+          "x": 0.951089140346117,
+          "y": -0.013460261735161665,
+          "id": "2e136034ddf94651be5b9de336f63116"
+        },
+        "state": "failed",
+        "result": "stuck",
+        "created_wall_s": 1517156597.1843417,
+        "updated_wall_s": 1517156605.5619543
+      },
+      {
+        "task_id": "b4a196bac6334b38ae5301c079751a74",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b4a196bac6334b38ae5301c079751a74",
+          "command_id": "aa2f3fde399f4f9db024b2304db5ff34",
+          "x": 0.9993999995598278,
+          "y": -0.0010296705972795501,
+          "id": "cf8e0b4d0a3f4da487515c2d32d4de56"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155502.5082443,
+        "updated_wall_s": 1517155502.6588428
+      },
+      {
+        "task_id": "802e1b3937d1432998ddbe21c656cc9f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "802e1b3937d1432998ddbe21c656cc9f",
+          "command_id": "6be2cec2095845a3b31efcbdb6c694b1",
+          "x": 0.7601889624152386,
+          "y": 0.017798409059929667,
+          "id": "ac36505ac4d84918b73ec0b119fa4fb3"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517155627.810595,
+        "updated_wall_s": 1517155632.5227396
+      },
+      {
+        "task_id": "92605c7c07f34aec9479e98b966b850f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "92605c7c07f34aec9479e98b966b850f",
+          "command_id": "a87e2930b1b345998a62fab6f4a05335",
+          "x": 1.40022861723567,
+          "y": -0.007248239751574515,
+          "id": "1dbfacd23a834311ac98f4fdcd4f64a7"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155641.7526698,
+        "updated_wall_s": 1517155642.8570552
+      },
+      {
+        "task_id": "a49b971a2c8941998c8d14dd0a9fd845",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a49b971a2c8941998c8d14dd0a9fd845",
+          "command_id": "614581ed79b449ab9042f7ee149256a8",
+          "x": 1.3320968637352242,
+          "y": -0.008061820652778872,
+          "id": "285966bd5dd84bd0bb0143a36e8aebe8"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155643.5019627,
+        "updated_wall_s": 1517155736.293885
+      },
+      {
+        "task_id": "7126f4f8198e463ba08563a4631e05a0",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "7126f4f8198e463ba08563a4631e05a0",
+          "command_id": "5f88a9d0144e469a987798fc89625cd5",
+          "x": 2.1578663593086853,
+          "y": -0.048498246642831574,
+          "id": "a589302d84d44d289cf89c57e805bb14"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517155737.468965,
+        "updated_wall_s": 1517155743.1506667
+      },
+      {
+        "task_id": "b62284ea896143b1a1e229cb8bc5a397",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b62284ea896143b1a1e229cb8bc5a397",
+          "command_id": "4f2a63d3835a48ae846af72910f7ed72",
+          "x": 1.8680994840938898,
+          "y": -0.016784218550021955,
+          "id": "065b51943a76428d90caf57c4e979db1"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155814.452768,
+        "updated_wall_s": 1517155897.3991046
+      },
+      {
+        "task_id": "3c91ca5c38b64cca8f66be502a5c4d1e",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3c91ca5c38b64cca8f66be502a5c4d1e",
+          "command_id": "d092596ea1594fad85d22474ef0f92ba",
+          "x": 1.7957934737311885,
+          "y": -0.015212823692188217,
+          "id": "51a8530342d24ecbaa815357eac0da8f"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517155898.1452255,
+        "updated_wall_s": 1517155903.4858716
+      },
+      {
+        "task_id": "b6240db5dcfd48b4a33828685f2fce2b",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b6240db5dcfd48b4a33828685f2fce2b",
+          "command_id": "3b0bbf4e609e4b63a895370de42b257d",
+          "x": 3.6553340348539654,
+          "y": 0.03507667776959095,
+          "id": "4907a11512ff49b6aa882c5fbc90a38e"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155970.4053636,
+        "updated_wall_s": 1517155970.4053643
+      },
+      {
+        "task_id": "3b72420739e84596a9641be062c30521",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3b72420739e84596a9641be062c30521",
+          "command_id": "c5a40b5391d5480ea31832967df09c52",
+          "x": 3.517174231680661,
+          "y": 0.046075286892076545,
+          "id": "994c662d017e46488a0c8547091eb758"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155995.8690012,
+        "updated_wall_s": 1517155995.9541783
+      },
+      {
+        "task_id": "79d2c74f4cd445e89459c3e109dd0d7f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "79d2c74f4cd445e89459c3e109dd0d7f",
+          "command_id": "bc133ec07e49441e90633353860666ec",
+          "x": 3.5187036616425926,
+          "y": 0.04173643936848999,
+          "id": "576198fc324e483aa0de1bbcaf4f9d11"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517156065.570731,
+        "updated_wall_s": 1517156065.660597
+      },
+      {
+        "task_id": "1e8020c7af90444b84e95b637f062c5c",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1e8020c7af90444b84e95b637f062c5c",
+          "command_id": "ed7d0d2990e349ba8cbf82f916c05e6b",
+          "x": 2.0014999997532597,
+          "y": 0.000631415926534606,
+          "id": "333f7210355346ada11f575677234237"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517156130.862859,
+        "updated_wall_s": 1517156140.719599
+      },
+      {
+        "task_id": "603f789c98314eac80a4d7f25be0d161",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "603f789c98314eac80a4d7f25be0d161",
+          "command_id": "3d648c07572c443b98503e9bd55bd6f7",
+          "x": 3.498481466742091,
+          "y": -0.018993578809069267,
+          "id": "965a03c56b374efebb3eed9605c158d4"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517156150.1629906,
+        "updated_wall_s": 1517156150.5182426
+      },
+      {
+        "task_id": "63822090b5d24929997965c3bd7606c8",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "63822090b5d24929997965c3bd7606c8",
+          "command_id": "8b01450cdbc7447d91057886b3fa8fc2",
+          "x": 3.360898749872596,
+          "y": -0.022774426382983076,
+          "id": "2886a82708f64784a0d7faf2275ea7cc"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156159.3866808,
+        "updated_wall_s": 1517156201.4115338
+      },
+      {
+        "task_id": "ac0e60428f3a4e87a8b348e2fb270e67",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "ac0e60428f3a4e87a8b348e2fb270e67",
+          "command_id": "923e1fbaf6054523bcdde21c85776c0b",
+          "x": 3.2186526475617834,
+          "y": -0.04661247071471096,
+          "id": "02d60f8a9a46409e824eeab790d9d8ad"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517156202.5269997,
+        "updated_wall_s": 1517156210.578558
+      },
+      {
+        "task_id": "74bca8f26f2149b19db649941536483c",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "74bca8f26f2149b19db649941536483c",
+          "command_id": "00f52dfa8b324f59bee690c2cc70cf9f",
+          "x": 4.31070558194696,
+          "y": -0.13404440001877332,
+          "id": "a6fd228fc59349f98d74f5fdbee9f745"
+        },
+        "state": "rejected",
+        "result": "first_motion_battery_low",
+        "created_wall_s": 1517156265.9787693,
+        "updated_wall_s": 1517156265.9787703
+      },
+      {
+        "task_id": "1795335467895-3-9746b4fca7e99",
+        "kind": "GOTO",
+        "request": {
+          "x": 5.35406921536915,
+          "y": 0.3033737465300895,
+          "command": "GOTO",
+          "task_id": "1795335467895-3-9746b4fca7e99",
+          "command_id": "1795335467895-4-c231b9b933729"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517155468.5202484,
+        "updated_wall_s": 1517155468.5202491
+      },
+      {
+        "task_id": "1795335474293-6-a91ec774125bd",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335474293-6-a91ec774125bd",
+          "command_id": "1795335474293-7-c8949b996e5b8"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155474.966454,
+        "updated_wall_s": 1517155474.9664547
+      },
+      {
+        "task_id": "1795335476079-8-d56cefb5ce0ed",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335476079-8-d56cefb5ce0ed",
+          "command_id": "1795335476079-9-718fb3deff0c48"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155476.6422822,
+        "updated_wall_s": 1517155476.642283
+      },
+      {
+        "task_id": "1795335477311-10-b73ba02ba4631",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335477311-10-b73ba02ba4631",
+          "command_id": "1795335477311-11-d62b35cb6821b"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155477.9624627,
+        "updated_wall_s": 1517155477.9624634
+      },
+      {
+        "task_id": "1795335478525-12-25bd900c35a83",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335478525-12-25bd900c35a83",
+          "command_id": "1795335478525-13-295e5be6042e9"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155479.08574,
+        "updated_wall_s": 1517155479.085741
+      },
+      {
+        "task_id": "1795335484826-14-0dc56af24faa6",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335484826-14-0dc56af24faa6",
+          "command_id": "1795335484826-15-1964f4c8935468"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155485.418061,
+        "updated_wall_s": 1517155485.4180617
+      },
+      {
+        "task_id": "1795335486732-16-86c7e5d0387fa8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335486732-16-86c7e5d0387fa8",
+          "command_id": "1795335486732-17-01a9236ac277b8"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155487.3538475,
+        "updated_wall_s": 1517155487.3538482
+      },
+      {
+        "task_id": "1795335487990-18-92d5c422e1aaa8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335487990-18-92d5c422e1aaa8",
+          "command_id": "1795335487990-19-c88f056f2461e"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155488.5098364,
+        "updated_wall_s": 1517155488.5098374
+      },
+      {
+        "task_id": "1795335488934-20-252a398fbe2",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335488934-20-252a398fbe2",
+          "command_id": "1795335488934-21-246c649537fa68"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155489.527877,
+        "updated_wall_s": 1517155489.5278778
+      },
+      {
+        "task_id": "1795335531945-22-b76190579bcc7",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795335531945-22-b76190579bcc7",
+          "command_id": "1795335531945-23-d99944bcb626d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155532.5831163,
+        "updated_wall_s": 1517155583.059408
+      },
+      {
+        "task_id": "1795335604646-25-0366734e8f18d",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795335604646-25-0366734e8f18d",
+          "command_id": "1795335604646-26-2cf1ea3141f648"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155605.1866937,
+        "updated_wall_s": 1517155633.1386406
+      },
+      {
+        "task_id": "1795335635115-28-29c91ab05d5f58",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795335635115-28-29c91ab05d5f58",
+          "command_id": "1795335635115-29-22e056ca6dcf78"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155635.6934454,
+        "updated_wall_s": 1517155671.006303
+      },
+      {
+        "task_id": "3da8ebe8dcb948a8acdbff47bbf36ca6",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3da8ebe8dcb948a8acdbff47bbf36ca6",
+          "command_id": "966d4d518f1643e0a01b48ecf6ab9ae5",
+          "x": -3.2736974720147534,
+          "y": -0.653350605899313,
+          "id": "137b5bace3fd45c3abb320853098c8d7"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155602.382296,
+        "updated_wall_s": 1517155602.6012614
+      },
+      {
+        "task_id": "1c0679986a07413a9a79f5e61e041b3a",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1c0679986a07413a9a79f5e61e041b3a",
+          "command_id": "e261b362fab945b798a20c921d02708e",
+          "x": -3.2792097682874073,
+          "y": -0.584395096880603,
+          "id": "da4e1a10f64f4d33bb2a53e5368c74e5"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155603.7823923,
+        "updated_wall_s": 1517155603.9246683
+      },
+      {
+        "task_id": "bf5c35ebbaff44eea546f6196fb21fce",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bf5c35ebbaff44eea546f6196fb21fce",
+          "command_id": "6f28ff8806574a12a315841e1056fa63",
+          "x": -3.2803778560986787,
+          "y": -0.5655588585807222,
+          "id": "c60e8ef3342d4c49a8e59a9db6a15ce9"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155605.201106,
+        "updated_wall_s": 1517155605.3498712
+      },
+      {
+        "task_id": "a191f6af314544d48bf3325fb146ffc7",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a191f6af314544d48bf3325fb146ffc7",
+          "command_id": "4703ad636d3f4ab6b637dc41cf166bb0",
+          "x": -3.2102394436139656,
+          "y": -0.945630037239281,
+          "id": "22d2030d862543cdad06754486a6483e"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155698.3203893,
+        "updated_wall_s": 1517155698.5115182
+      },
+      {
+        "task_id": "45f89fa1c8584e4ebd8cfe21f60dc044",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "45f89fa1c8584e4ebd8cfe21f60dc044",
+          "command_id": "e10cc277309e4b33b7cb59ed3e218db7",
+          "x": -3.131199435510883,
+          "y": -1.439984420756821,
+          "id": "0aeea27b05b34141a46acd43681a2f43"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155699.0213478,
+        "updated_wall_s": 1517155699.1536689
+      },
+      {
+        "task_id": "266aad414f654908ae13acb1a9f650b2",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "266aad414f654908ae13acb1a9f650b2",
+          "command_id": "13f2bcccac114e06961ce8354db91d6b",
+          "x": -2.756333021668723,
+          "y": -1.3264618179387897,
+          "id": "619d392ecd154425a2a6e2a3675fed02"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155699.6906838,
+        "updated_wall_s": 1517155699.9026124
+      },
+      {
+        "task_id": "70bdcce7afc8440a8f047838ee5b68a0",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "70bdcce7afc8440a8f047838ee5b68a0",
+          "command_id": "38c216cd326445b99e1a523691f377eb",
+          "x": -3.5215702121408916,
+          "y": -1.452294271708533,
+          "id": "d1b5f3b607a9407188373b0e6bb37bbe"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155700.356974,
+        "updated_wall_s": 1517155700.4455867
+      },
+      {
+        "task_id": "bd4d3a80dcc640a8858ba40d1c0fd6cb",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bd4d3a80dcc640a8858ba40d1c0fd6cb",
+          "command_id": "39e5b526d242407ca9bd8bd0bdea9917",
+          "x": -3.2425342691951675,
+          "y": -0.7478710303065793,
+          "id": "23fb84d2f7aa47109a67aca0de1632a8"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155701.0186257,
+        "updated_wall_s": 1517155701.185605
+      },
+      {
+        "task_id": "b0a3a55c86634aaaaced7dfc25ef42c1",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b0a3a55c86634aaaaced7dfc25ef42c1",
+          "command_id": "9a59122e019647a7b53b6ecfa00f4b50",
+          "x": -3.2913696701778923,
+          "y": -0.45242320352902876,
+          "id": "95c3c893c071413093c2d0510786318b"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155701.8084664,
+        "updated_wall_s": 1517155701.9069397
+      },
+      {
+        "task_id": "f2ef51e0ea61488880e1e637352e9177",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "f2ef51e0ea61488880e1e637352e9177",
+          "command_id": "40045582b6a940b5adf12c0fad00ecb7",
+          "x": -3.2120135048326657,
+          "y": -0.9459421744536983,
+          "id": "546ce16d30f54627a767154b5ea50dbe"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155703.0799134,
+        "updated_wall_s": 1517155703.259772
+      },
+      {
+        "task_id": "966028974d82491a89fd06e391d7f0a8",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "966028974d82491a89fd06e391d7f0a8",
+          "command_id": "06fb634d86b94438b3f82d2f4f370000",
+          "x": -3.129978007892637,
+          "y": -1.4388645315430197,
+          "id": "9a80c7d8458f48a9a0ba25d193a7d373"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155703.8295166,
+        "updated_wall_s": 1517155703.9572935
+      },
+      {
+        "task_id": "c9c12b941c4d46c592f8777832f6928a",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c9c12b941c4d46c592f8777832f6928a",
+          "command_id": "c6c04bde6d7b43eaa6e2f8e894387711",
+          "x": -2.75480677607972,
+          "y": -1.3250499650917382,
+          "id": "3b277e6ab4484d8ba09f61f857e65e7c"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155704.546365,
+        "updated_wall_s": 1517155704.7171304
+      },
+      {
+        "task_id": "592515343fd644d5b58246a8c6f4956f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "592515343fd644d5b58246a8c6f4956f",
+          "command_id": "a789a5b0c72b441792d17b215a513e92",
+          "x": -3.522801472929564,
+          "y": -1.4515911534507389,
+          "id": "a8063f73ef48462f95845f51ca467170"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155705.3744514,
+        "updated_wall_s": 1517155705.5946462
+      },
+      {
+        "task_id": "27c2b54e49b34fbe98dfc0b040aea554",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "27c2b54e49b34fbe98dfc0b040aea554",
+          "command_id": "2525c808c37b4d4391dc50bcb105024e",
+          "x": -3.243252181757941,
+          "y": -0.7488739653186921,
+          "id": "1307a90c4ac54e15a734f9685f7d047e"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155706.2296085,
+        "updated_wall_s": 1517155706.3590465
+      },
+      {
+        "task_id": "c7f29d684ae14be6b949f05f7c2fd6aa",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c7f29d684ae14be6b949f05f7c2fd6aa",
+          "command_id": "0837e82748684b8fb4282085dea7c5d8",
+          "x": -3.2916593359642126,
+          "y": -0.45242151051434,
+          "id": "72b769c747494047b64857185c7ebdf4"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155707.2010314,
+        "updated_wall_s": 1517155707.4041688
+      },
+      {
+        "task_id": "4a5a566d40d942d4a1389c749bb88286",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "4a5a566d40d942d4a1389c749bb88286",
+          "command_id": "e9404a2ee78a437f91c9be35a9d1b4be",
+          "x": -3.21234622984733,
+          "y": -0.9454475356383213,
+          "id": "9082c7de10734c9182d0bbcde6aa0472"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155708.7287455,
+        "updated_wall_s": 1517155708.931421
+      },
+      {
+        "task_id": "3bf5603407974e1ea6ffce46b8b8c543",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3bf5603407974e1ea6ffce46b8b8c543",
+          "command_id": "ba6aa952395e49e0b6fa19057c5d1edb",
+          "x": -3.130167673702597,
+          "y": -1.4392628383840387,
+          "id": "fc530d5f28684bc5b38a0c896f6c9ead"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155709.664517,
+        "updated_wall_s": 1517155709.8532784
+      },
+      {
+        "task_id": "a0258ed98bd64bfbbdbe1cf5390af60b",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a0258ed98bd64bfbbdbe1cf5390af60b",
+          "command_id": "ea5755fa51e84124b8ba9db1167d2e52",
+          "x": -2.7558423560533427,
+          "y": -1.3259208696036222,
+          "id": "cdf1f11c0a4b4aa2a76bacc478e887de"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155710.4774709,
+        "updated_wall_s": 1517155710.680207
+      },
+      {
+        "task_id": "a008c54f0f5940e3aa6a6ef1a41045c3",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a008c54f0f5940e3aa6a6ef1a41045c3",
+          "command_id": "219aba21df4e48e4ad5e0755706fcb25",
+          "x": -3.5220155056035916,
+          "y": -1.4509997270842396,
+          "id": "2884c1301136437f958d2cb10c27f5c9"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155711.3917296,
+        "updated_wall_s": 1517155711.6235611
+      },
+      {
+        "task_id": "e5ec2eb8d83142b5bcbee83e253c130f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "e5ec2eb8d83142b5bcbee83e253c130f",
+          "command_id": "22cc1d47b8ea40e9bcbf12f46a7d5c66",
+          "x": -3.243438402857589,
+          "y": -0.7474717076531397,
+          "id": "80ff9910018d481788591a86c9a52b63"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155712.2697365,
+        "updated_wall_s": 1517155712.4879193
+      },
+      {
+        "task_id": "e7c62311f7204114850c766037098b42",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "e7c62311f7204114850c766037098b42",
+          "command_id": "9c0768580cdd4b548377cfa31095880f",
+          "x": -3.2925576135987136,
+          "y": -0.4527212283241825,
+          "id": "5d0070d173e844df8818e6c8e0ed7ef6"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155713.171771,
+        "updated_wall_s": 1517155713.323917
+      },
+      {
+        "task_id": "0c34e43057ed4fe1b6c23eb0456e4ed9",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "0c34e43057ed4fe1b6c23eb0456e4ed9",
+          "command_id": "898115eb69c74f0fa6a1572b219bf8a3",
+          "x": 0.9995999988896695,
+          "y": 0.0008471238897864059,
+          "id": "c1023b0278e343dea7fd14cd14bf51ae"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155823.6941218,
+        "updated_wall_s": 1517155825.5224528
+      },
+      {
+        "task_id": "e546f215f20d4efe896da5ae4bedc0e6",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "e546f215f20d4efe896da5ae4bedc0e6",
+          "command_id": "38abd12677124c4fbb18ac8a9b3b6d21",
+          "x": 0.9990999961922823,
+          "y": 0.0006872664624889544,
+          "id": "274906c58161412b8f83296d6f044d86"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155826.2699184,
+        "updated_wall_s": 1517155828.1203206
+      },
+      {
+        "task_id": "c2db756d9edd44c8903a3f666061d49a",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c2db756d9edd44c8903a3f666061d49a",
+          "command_id": "0fcc4db681704afca11d63e06dd39cd7",
+          "x": 0.9997999988896695,
+          "y": 0.0010471238897864059,
+          "id": "b7a52e8a2593498dbe18fd11767fc123"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155828.861201,
+        "updated_wall_s": 1517155838.9087734
+      },
+      {
+        "task_id": "bd448e32622748bbae9451e237617080",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bd448e32622748bbae9451e237617080",
+          "command_id": "f96173b82fc74aa6958375abc848069c",
+          "x": 0.8847994840938899,
+          "y": 0.006084218550021956,
+          "id": "c7a30f0868d0461f8ec528c3908f7118"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155990.7394102,
+        "updated_wall_s": 1517155992.5325315
+      },
+      {
+        "task_id": "0a75535fddba411ca9c38868ae9cdfe0",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "0a75535fddba411ca9c38868ae9cdfe0",
+          "command_id": "c7b8084d2adc4ab68e358c27b60f1e23",
+          "x": 0.885199438820134,
+          "y": 0.006240585342213546,
+          "id": "867c2289cfd248b9b96e9d4066f1a4bb"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155993.3034933,
+        "updated_wall_s": 1517155994.93662
+      },
+      {
+        "task_id": "1cf9c140592a4d6c86a5fd5dbb4d22fb",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1cf9c140592a4d6c86a5fd5dbb4d22fb",
+          "command_id": "143302bafb31436a9db9e8227946e5b1",
+          "x": 0.8853994126352256,
+          "y": 0.006116150746716528,
+          "id": "2e933921e33d490ca6482b514e045c4f"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155996.3841977,
+        "updated_wall_s": 1517156008.1244323
+      },
+      {
+        "task_id": "1795351002011-3-fa54195a2fdec8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795351002011-3-fa54195a2fdec8",
+          "command_id": "1795351002011-4-513cb6d8572598"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156115.6999288,
+        "updated_wall_s": 1517156342.4783611
+      },
+      {
+        "task_id": "6a66eb8498044eedb58a945aaf14aca7",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "6a66eb8498044eedb58a945aaf14aca7",
+          "command_id": "c1b9fc3e8acc4e47afc8410a374ad037",
+          "x": 4.8217411804610855,
+          "y": 2.1778573622428343,
+          "id": "6e0c212be72a402ea20a338043108e09"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156428.5290132,
+        "updated_wall_s": 1517156430.6909533
+      },
+      {
+        "task_id": "bfd8f9486ce64bf8b93fbfb501c7eb29",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bfd8f9486ce64bf8b93fbfb501c7eb29",
+          "command_id": "9e098b24c47e4912b2291cbae7d564bf",
+          "x": 4.82278105527056,
+          "y": 2.1779681569107483,
+          "id": "750b6536f75e4d48a866de821dec8543"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156431.5556276,
+        "updated_wall_s": 1517156433.480924
+      },
+      {
+        "task_id": "1b963cd0de614d3791d0223e17ff7dcf",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1b963cd0de614d3791d0223e17ff7dcf",
+          "command_id": "bc73c2aebee449b5852ecab9b791fc3d",
+          "x": 4.8199930803614155,
+          "y": 2.177765998270993,
+          "id": "d4489e7c3fae40fb9049b41b5d93e14d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156434.8579154,
+        "updated_wall_s": 1517156442.4167545
+      },
+      {
+        "task_id": "a2889e4a4ae1486f853e66c4a3fd04e5",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a2889e4a4ae1486f853e66c4a3fd04e5",
+          "command_id": "a4a97d939e0e4639ba1160b65a0de98c",
+          "x": 4.786419651091366,
+          "y": 2.062875927628891,
+          "id": "354b975a627146c1b5a2f52d6d952b0d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156557.9823859,
+        "updated_wall_s": 1517156559.8405676
+      },
+      {
+        "task_id": "9494f8ecc8c643059bd02dbc031d8353",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "9494f8ecc8c643059bd02dbc031d8353",
+          "command_id": "9d2515f33951497c954b02c6f2e9a79c",
+          "x": 4.787569479670916,
+          "y": 2.0623670425200045,
+          "id": "f2abbd994b1a4400add4f81bb392cdd1"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156560.7330728,
+        "updated_wall_s": 1517156562.4595969
+      },
+      {
+        "task_id": "067b421d672c42daa790885af36f02d4",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "067b421d672c42daa790885af36f02d4",
+          "command_id": "7efa5aabd25d40c5868b6fde7ee650d9",
+          "x": 4.7879660432315925,
+          "y": 2.062467655367104,
+          "id": "b24e57043642456b8fe6294fdc362776"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156563.9604352,
+        "updated_wall_s": 1517156571.8189878
+      },
+      {
+        "task_id": "c3e31310bcb04a85bb1535d313d98705",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c3e31310bcb04a85bb1535d313d98705",
+          "command_id": "ce10e3ca436f4052948e38c8131bf94c",
+          "x": 4.757816577837824,
+          "y": 1.9462028451881048,
+          "id": "f712e6e78bc04e01bb3f096a059039cc"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156634.8465862,
+        "updated_wall_s": 1517156636.872704
+      },
+      {
+        "task_id": "132f241f38b34acd88494fad11b400ea",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "132f241f38b34acd88494fad11b400ea",
+          "command_id": "0755c3b4ac1a4070ba2d1e93649aa2be",
+          "x": 4.757526636156123,
+          "y": 1.9461837586463873,
+          "id": "0720b8e28d354cbd95289409cb5dbc66"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156637.6531956,
+        "updated_wall_s": 1517156639.5642354
+      },
+      {
+        "task_id": "a458e3d769294de6bffd517fde61f425",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a458e3d769294de6bffd517fde61f425",
+          "command_id": "14e772b1f5b2483ea8d5b1436fdaa01c",
+          "x": 4.757502561081182,
+          "y": 1.9460879348778675,
+          "id": "0ed6a892fcb24650885c97ff24865def"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156641.0433905,
+        "updated_wall_s": 1517156650.021183
+      }
+    ],
+    "location": "onboard",
+    "shadow": false,
+    "motion_output_enabled": true,
+    "last_stop": {},
+    "stage_observer": {
+      "source": "navigation_core.race_stages.RaceStageManager",
+      "stage_id": "S0",
+      "state": "ready",
+      "attempts": 0,
+      "path_version": null,
+      "observer_only": true,
+      "motion_gate_validated": false,
+      "stage_passed": false,
+      "completion_evidence": "pending_field_evaluator"
+    },
+    "last_reobserve": null,
+    "rescue": {
+      "state": "idle",
+      "reason": "",
+      "goal": null,
+      "retries": 0,
+      "targets": [],
+      "target_states": []
+    },
+    "victim_tracks": [],
+    "rescue_target_records": [],
+    "vision_worker": {
+      "pending": 0,
+      "dropped": 0,
+      "errors": 0,
+      "isolated_from_navigation_tick": true
+    },
+    "candidate": {
+      "linear_m_s": 0.0,
+      "angular_rad_s": 0.0,
+      "safety_core_suggestion": [
+        0.0,
+        0.0
+      ],
+      "created_monotonic_s": 2291.037326428,
+      "valid_until_monotonic_s": 2291.237326428,
+      "sequence": 21,
+      "shadow": true,
+      "motion_output_enabled": false,
+      "zero_reason": "stale_state",
+      "authority": "shadow_no_sdk",
+      "task_id": null,
+      "task_state": null,
+      "safety_core_zero_reason": "state_timeout",
+      "raw_navigation_suggestion": null
+    },
+    "control_samples": [
+      {
+        "monotonic_s": 2290.628240049,
+        "compute_s": 0.001031157999932475,
+        "interval_s": 0.03598094100016169,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.669222823,
+        "compute_s": 0.0010145169999304926,
+        "interval_s": 0.04098277399998551,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.708582715,
+        "compute_s": 0.0010186770000473189,
+        "interval_s": 0.039359891999993124,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.755414379,
+        "compute_s": 0.001028437000059057,
+        "interval_s": 0.046831663999910234,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.787982353,
+        "compute_s": 0.0014458539999395725,
+        "interval_s": 0.032567974000357935,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.831481019,
+        "compute_s": 0.0010851110000658082,
+        "interval_s": 0.043498665999777586,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.868195256,
+        "compute_s": 0.0013831329997628927,
+        "interval_s": 0.03671423700006926,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.907600365,
+        "compute_s": 0.0012869070001215732,
+        "interval_s": 0.0394051089997447,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2290.949497462,
+        "compute_s": 0.0011431920001996332,
+        "interval_s": 0.04189709700040112,
+        "input_fault": "operator_link_timeout"
+      },
+      {
+        "monotonic_s": 2291.036610861,
+        "compute_s": 0.001112406999709492,
+        "interval_s": 0.08711339899991799,
+        "input_fault": "operator_link_timeout"
+      }
+    ]
+  },
+  "onboard_tasks": {
+    "active_task_id": null,
+    "tasks": [
+      {
+        "task_id": "240231ce2d3d4b41a390ebe243cceebf",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "task_id": "240231ce2d3d4b41a390ebe243cceebf",
+          "command_id": "eca4dd1630b04e99b5f0940e809e9996",
+          "x": 1.0,
+          "y": 2.0,
+          "yaw_deg": 0.0
+        },
+        "state": "rejected",
+        "result": "operator_link_timeout",
+        "created_wall_s": 1517155503.7815075,
+        "updated_wall_s": 1517155503.7815084
+      },
+      {
+        "task_id": "5a76ade756b846bb95c379808afee478",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "task_id": "5a76ade756b846bb95c379808afee478",
+          "command_id": "24618a8bc8dd4dc5a8cb99ca2dfa70b6",
+          "x": 0.2,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        },
+        "state": "rejected",
+        "result": "operator_link_timeout",
+        "created_wall_s": 1517155200.234966,
+        "updated_wall_s": 1517155200.2349668
+      },
+      {
+        "task_id": "e80243f1332e4d469108ad899c448358",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "task_id": "e80243f1332e4d469108ad899c448358",
+          "command_id": "b7dcb037b8144d1ca4ba55b4185e0bd8",
+          "x": 0.2,
+          "y": 0.0,
+          "yaw_deg": 0.0
+        },
+        "state": "rejected",
+        "result": "operator_link_timeout",
+        "created_wall_s": 1517155236.8732119,
+        "updated_wall_s": 1517155236.8732123
+      },
+      {
+        "task_id": "e2e-goto-f1ba0a8beaf6",
+        "kind": "GOTO",
+        "request": {
+          "command": "GOTO",
+          "x": 1.0,
+          "y": 0.0,
+          "task_id": "e2e-goto-f1ba0a8beaf6",
+          "command_id": "e2e-goto-f1ba0a8beaf6"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517155402.53568,
+        "updated_wall_s": 1517155402.535681
+      },
+      {
+        "task_id": "1795249985551-46-7e4eb193d5e5e",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249985551-46-7e4eb193d5e5e",
+          "command_id": "1795249985551-47-1fe84040ea7b8"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156098.1764934,
+        "updated_wall_s": 1517156098.1764941
+      },
+      {
+        "task_id": "1795249986382-48-57fcbe150b9f7",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249986382-48-57fcbe150b9f7",
+          "command_id": "1795249986382-49-d7a8f85309356"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156099.0069706,
+        "updated_wall_s": 1517156099.0069714
+      },
+      {
+        "task_id": "1795249986906-50-862a33abdaf3f",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249986906-50-862a33abdaf3f",
+          "command_id": "1795249986906-51-98fcd0955f9d28"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156099.529304,
+        "updated_wall_s": 1517156099.5293047
+      },
+      {
+        "task_id": "1795249987484-52-2ce41c919dd5e",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795249987484-52-2ce41c919dd5e",
+          "command_id": "1795249987484-53-db176f7334b938"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517156100.1045384,
+        "updated_wall_s": 1517156100.104539
+      },
+      {
+        "task_id": "1795251201400-59-771437e038bfe8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.0012198467113453,
+          "y": -2.108355694040645,
+          "command": "GOTO",
+          "task_id": "1795251201400-59-771437e038bfe8",
+          "command_id": "1795251201400-60-d49758d9c0c9a8"
+        },
+        "state": "failed",
+        "result": "sim_ported:goal_blocked",
+        "created_wall_s": 1517157314.0215075,
+        "updated_wall_s": 1517157315.172141
+      },
+      {
+        "task_id": "1795255699644-61-781cb743913978",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795255699644-61-781cb743913978",
+          "command_id": "1795255699644-62-4f0645df187ab"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155606.4489677,
+        "updated_wall_s": 1517155651.53811
+      },
+      {
+        "task_id": "1795255878868-72-752ffcaf85cfd8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795255878868-72-752ffcaf85cfd8",
+          "command_id": "1795255878868-73-36bd6373aed938"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155785.708381,
+        "updated_wall_s": 1517155963.450971
+      },
+      {
+        "task_id": "1795256157300-6-5f0c926f755cb",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795256157300-6-5f0c926f755cb",
+          "command_id": "1795256157300-7-4e1cad2252c8d"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156064.1258726,
+        "updated_wall_s": 1517156712.6027327
+      },
+      {
+        "task_id": "1795256855388-4-7de647a9de653",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795256855388-4-7de647a9de653",
+          "command_id": "1795256855388-5-86b865a1cdf7e"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156762.157674,
+        "updated_wall_s": 1517156883.4566703
+      },
+      {
+        "task_id": "1795257018745-4-c1dcecc1c7db78",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795257018745-4-c1dcecc1c7db78",
+          "command_id": "1795257018745-5-889d3a475fc088"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156925.5311365,
+        "updated_wall_s": 1517157309.2311797
+      },
+      {
+        "task_id": "1795257567053-4-d327cd1e745f48",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795257567053-4-d327cd1e745f48",
+          "command_id": "1795257567053-5-c61da0bdfc9be"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517157473.8219106,
+        "updated_wall_s": 1517158184.077639
+      },
+      {
+        "task_id": "1795258418733-4-56a08bec6d9c9",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795258418733-4-56a08bec6d9c9",
+          "command_id": "1795258418733-5-86debc9c184db8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158325.4618645,
+        "updated_wall_s": 1517158690.4639354
+      },
+      {
+        "task_id": "1795258946988-4-fce672fdee062",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795258946988-4-fce672fdee062",
+          "command_id": "1795258946988-5-f490f66eee34f8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158853.6864,
+        "updated_wall_s": 1517159313.2861462
+      },
+      {
+        "task_id": "1795259820381-5-a9a60c25239f9",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795259820381-5-a9a60c25239f9",
+          "command_id": "1795259820381-6-672d3f7a41afa8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155307.1544645,
+        "updated_wall_s": 1517155794.489907
+      },
+      {
+        "task_id": "1795260519535-13-4ea0da270cdd18",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795260519535-13-4ea0da270cdd18",
+          "command_id": "1795260519535-14-ca11a5be193d68"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156006.296518,
+        "updated_wall_s": 1517156210.869398
+      },
+      {
+        "task_id": "1795260830440-27-8fc680c145a4e",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795260830440-27-8fc680c145a4e",
+          "command_id": "1795260830440-28-08a92541658cb8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156317.2097552,
+        "updated_wall_s": 1517156486.6409826
+      },
+      {
+        "task_id": "1795261311195-38-198d6f79db768",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795261311195-38-198d6f79db768",
+          "command_id": "1795261311195-39-b137a870887bf8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156797.9985054,
+        "updated_wall_s": 1517156939.8209875
+      },
+      {
+        "task_id": "1795261705813-57-fc5bd9dfa19db8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795261705813-57-fc5bd9dfa19db8",
+          "command_id": "1795261705813-58-12e80c5cc0ec88"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517157192.576508,
+        "updated_wall_s": 1517158155.076023
+      },
+      {
+        "task_id": "1795262839899-5-0998cd85f6dae",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795262839899-5-0998cd85f6dae",
+          "command_id": "1795262839899-6-7edf7e0962e1e8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158326.6141999,
+        "updated_wall_s": 1517158767.3325148
+      },
+      {
+        "task_id": "1795263637210-24-5153ddb2e9cb58",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795263637210-24-5153ddb2e9cb58",
+          "command_id": "1795263637210-25-83358dfcf8b728"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517159123.881705,
+        "updated_wall_s": 1517159547.106001
+      },
+      {
+        "task_id": "1795266079620-6-8be510d0c8ad",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795266079620-6-8be510d0c8ad",
+          "command_id": "1795266079620-7-d6e4af16731fa"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156554.1365829,
+        "updated_wall_s": 1517157321.2195063
+      },
+      {
+        "task_id": "1795268688140-8-97523d4c9025b",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795268688140-8-97523d4c9025b",
+          "command_id": "1795268688140-9-2ff15ac334122"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517156026.829991,
+        "updated_wall_s": 1517156411.7640574
+      },
+      {
+        "task_id": "1795269937749-4-8cfefe449362e8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795269937749-4-8cfefe449362e8",
+          "command_id": "1795269937749-5-d520272c546078"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517157276.40563,
+        "updated_wall_s": 1517157515.7796004
+      },
+      {
+        "task_id": "1795319745251-5-e35b7a1189c5a8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795319745251-5-e35b7a1189c5a8",
+          "command_id": "1795319745251-6-c0b3ee2aa4b058"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517155759.03641,
+        "updated_wall_s": 1517158396.4042296
+      },
+      {
+        "task_id": "1795322479067-11-60ac62f8928a38",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795322479067-11-60ac62f8928a38",
+          "command_id": "1795322479067-12-0fac3c32d9a2c8"
+        },
+        "state": "interrupted",
+        "result": "process_restart",
+        "created_wall_s": 1517158492.8657222,
+        "updated_wall_s": 1517155121.0954094
+      },
+      {
+        "task_id": "1795331202531-3-884e560d77bef8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331202531-3-884e560d77bef8",
+          "command_id": "1795331202531-4-5e486b97d8e978"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517160469.472658,
+        "updated_wall_s": 1517160469.4726586
+      },
+      {
+        "task_id": "1795331206247-6-cfae2c62475818",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331206247-6-cfae2c62475818",
+          "command_id": "1795331206247-7-fd1972babba728"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160473.2073057,
+        "updated_wall_s": 1517160473.3282545
+      },
+      {
+        "task_id": "1795331207395-8-fe8d9962065d98",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331207395-8-fe8d9962065d98",
+          "command_id": "1795331207395-9-a6f7b0011ff66"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160474.345943,
+        "updated_wall_s": 1517160474.4538682
+      },
+      {
+        "task_id": "1795331208223-10-d9672ca323ff9",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.4301818539564146,
+          "y": -1.084447199702248,
+          "command": "GOTO",
+          "task_id": "1795331208223-10-d9672ca323ff9",
+          "command_id": "1795331208223-11-32ff24ec7a8a5"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160475.148136,
+        "updated_wall_s": 1517160475.2429645
+      },
+      {
+        "task_id": "1795331216209-12-a405b5b4fb072",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.615488137569269,
+          "y": -0.48312459099048466,
+          "command": "GOTO",
+          "task_id": "1795331216209-12-a405b5b4fb072",
+          "command_id": "1795331216209-13-eac4fa3b897fa8"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160483.1873057,
+        "updated_wall_s": 1517160483.2498348
+      },
+      {
+        "task_id": "1795331217000-14-244164a285e0c",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.615488137569269,
+          "y": -0.48312459099048466,
+          "command": "GOTO",
+          "task_id": "1795331217000-14-244164a285e0c",
+          "command_id": "1795331217000-15-5738d3ab277b5"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked",
+        "created_wall_s": 1517160483.8929887,
+        "updated_wall_s": 1517160483.98681
+      },
+      {
+        "task_id": "9503238e264044a1af18f1892df77074",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "9503238e264044a1af18f1892df77074",
+          "command_id": "ec93252ea2e349459d3ea76145999729",
+          "x": 1.0017736498074932,
+          "y": 0.2588198458321301,
+          "id": "a26133d9692745068c336eaa1d700bae"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517155879.305732,
+        "updated_wall_s": 1517155884.1621447
+      },
+      {
+        "task_id": "acaeae35a8ac4c33b2338655052b7e60",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "acaeae35a8ac4c33b2338655052b7e60",
+          "command_id": "41b24af27707458a83c9468b706639b3",
+          "x": 1.0851654754116904,
+          "y": 0.22667148803491632,
+          "id": "d379a2db4df8445a878f4f284c1d5960"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517155967.5351014,
+        "updated_wall_s": 1517155974.0709925
+      },
+      {
+        "task_id": "a14e270f3146444b906503978057cf8e",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a14e270f3146444b906503978057cf8e",
+          "command_id": "f783cf1a455d413586492dc06bd13946",
+          "x": 1.6201426729294475,
+          "y": 0.3981812411597992,
+          "id": "8d98b197de144f9885ddc53094c1c03d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155982.6988583,
+        "updated_wall_s": 1517156035.6944866
+      },
+      {
+        "task_id": "a2a2a658ccdd4d72b1dfb6c1683ca847",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a2a2a658ccdd4d72b1dfb6c1683ca847",
+          "command_id": "70090143dfda4ed6ab09aab59ad777ff",
+          "x": 1.6167859044521522,
+          "y": 0.40166767115929913,
+          "id": "630994d56c8446f69113cc7ddb359f77"
+        },
+        "state": "failed",
+        "result": "blocked",
+        "created_wall_s": 1517156036.324332,
+        "updated_wall_s": 1517156040.961784
+      },
+      {
+        "task_id": "c556525c10bb4f0092b9dfb10d83cc77",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c556525c10bb4f0092b9dfb10d83cc77",
+          "command_id": "56754bb4cfaa4bdda876bbfac4bf24ad",
+          "x": 0.419875201918694,
+          "y": -0.25634992613818264,
+          "id": "27b38732eb8f4874a53c004b2986e8ce"
+        },
+        "state": "failed",
+        "result": "shared_core:start_blocked",
+        "created_wall_s": 1517156267.8687007,
+        "updated_wall_s": 1517156267.9436898
+      },
+      {
+        "task_id": "5290ea7923474f2d90e7d685411fcfd9",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "5290ea7923474f2d90e7d685411fcfd9",
+          "command_id": "7c8d8d1cb575421eafce39dae786b6ed",
+          "x": 0.5895076482811075,
+          "y": -0.19012786496271586,
+          "id": "fe37dbb4199a4e61b7981422843026c8"
+        },
+        "state": "failed",
+        "result": "shared_core:start_blocked",
+        "created_wall_s": 1517156353.3712502,
+        "updated_wall_s": 1517156353.4368877
+      },
+      {
+        "task_id": "0bc9c5b3b1834fbcb8e09e930b645329",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "0bc9c5b3b1834fbcb8e09e930b645329",
+          "command_id": "13d685648a434899a34500e78d52a399",
+          "x": 0.9865996692525162,
+          "y": -0.002886676658238871,
+          "id": "80745bbc322440f0a56117a49d206ba8"
+        },
+        "state": "failed",
+        "result": "shared_core:start_blocked",
+        "created_wall_s": 1517156443.569041,
+        "updated_wall_s": 1517156443.6622243
+      },
+      {
+        "task_id": "cb582451cc504c448dac2b0ddec346a2",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "cb582451cc504c448dac2b0ddec346a2",
+          "command_id": "ab8eca5e3d714e488dd4ac97f3affcab",
+          "x": 0.8538999876629945,
+          "y": 0.0013429203679664744,
+          "id": "c22011fb03f9452c831f77c7bc468ba4"
+        },
+        "state": "failed",
+        "result": "stuck",
+        "created_wall_s": 1517156508.5086067,
+        "updated_wall_s": 1517156528.4947972
+      },
+      {
+        "task_id": "ef70ba532cfd4d7eb616ac33b6a87a6d",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "ef70ba532cfd4d7eb616ac33b6a87a6d",
+          "command_id": "84b4be6f414d4703aaeaf4ff59f916db",
+          "x": 0.951089140346117,
+          "y": -0.013460261735161665,
+          "id": "2e136034ddf94651be5b9de336f63116"
+        },
+        "state": "failed",
+        "result": "stuck",
+        "created_wall_s": 1517156597.1843417,
+        "updated_wall_s": 1517156605.5619543
+      },
+      {
+        "task_id": "b4a196bac6334b38ae5301c079751a74",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b4a196bac6334b38ae5301c079751a74",
+          "command_id": "aa2f3fde399f4f9db024b2304db5ff34",
+          "x": 0.9993999995598278,
+          "y": -0.0010296705972795501,
+          "id": "cf8e0b4d0a3f4da487515c2d32d4de56"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155502.5082443,
+        "updated_wall_s": 1517155502.6588428
+      },
+      {
+        "task_id": "802e1b3937d1432998ddbe21c656cc9f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "802e1b3937d1432998ddbe21c656cc9f",
+          "command_id": "6be2cec2095845a3b31efcbdb6c694b1",
+          "x": 0.7601889624152386,
+          "y": 0.017798409059929667,
+          "id": "ac36505ac4d84918b73ec0b119fa4fb3"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517155627.810595,
+        "updated_wall_s": 1517155632.5227396
+      },
+      {
+        "task_id": "92605c7c07f34aec9479e98b966b850f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "92605c7c07f34aec9479e98b966b850f",
+          "command_id": "a87e2930b1b345998a62fab6f4a05335",
+          "x": 1.40022861723567,
+          "y": -0.007248239751574515,
+          "id": "1dbfacd23a834311ac98f4fdcd4f64a7"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155641.7526698,
+        "updated_wall_s": 1517155642.8570552
+      },
+      {
+        "task_id": "a49b971a2c8941998c8d14dd0a9fd845",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a49b971a2c8941998c8d14dd0a9fd845",
+          "command_id": "614581ed79b449ab9042f7ee149256a8",
+          "x": 1.3320968637352242,
+          "y": -0.008061820652778872,
+          "id": "285966bd5dd84bd0bb0143a36e8aebe8"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155643.5019627,
+        "updated_wall_s": 1517155736.293885
+      },
+      {
+        "task_id": "7126f4f8198e463ba08563a4631e05a0",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "7126f4f8198e463ba08563a4631e05a0",
+          "command_id": "5f88a9d0144e469a987798fc89625cd5",
+          "x": 2.1578663593086853,
+          "y": -0.048498246642831574,
+          "id": "a589302d84d44d289cf89c57e805bb14"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517155737.468965,
+        "updated_wall_s": 1517155743.1506667
+      },
+      {
+        "task_id": "b62284ea896143b1a1e229cb8bc5a397",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b62284ea896143b1a1e229cb8bc5a397",
+          "command_id": "4f2a63d3835a48ae846af72910f7ed72",
+          "x": 1.8680994840938898,
+          "y": -0.016784218550021955,
+          "id": "065b51943a76428d90caf57c4e979db1"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155814.452768,
+        "updated_wall_s": 1517155897.3991046
+      },
+      {
+        "task_id": "3c91ca5c38b64cca8f66be502a5c4d1e",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3c91ca5c38b64cca8f66be502a5c4d1e",
+          "command_id": "d092596ea1594fad85d22474ef0f92ba",
+          "x": 1.7957934737311885,
+          "y": -0.015212823692188217,
+          "id": "51a8530342d24ecbaa815357eac0da8f"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517155898.1452255,
+        "updated_wall_s": 1517155903.4858716
+      },
+      {
+        "task_id": "b6240db5dcfd48b4a33828685f2fce2b",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b6240db5dcfd48b4a33828685f2fce2b",
+          "command_id": "3b0bbf4e609e4b63a895370de42b257d",
+          "x": 3.6553340348539654,
+          "y": 0.03507667776959095,
+          "id": "4907a11512ff49b6aa882c5fbc90a38e"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155970.4053636,
+        "updated_wall_s": 1517155970.4053643
+      },
+      {
+        "task_id": "3b72420739e84596a9641be062c30521",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3b72420739e84596a9641be062c30521",
+          "command_id": "c5a40b5391d5480ea31832967df09c52",
+          "x": 3.517174231680661,
+          "y": 0.046075286892076545,
+          "id": "994c662d017e46488a0c8547091eb758"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155995.8690012,
+        "updated_wall_s": 1517155995.9541783
+      },
+      {
+        "task_id": "79d2c74f4cd445e89459c3e109dd0d7f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "79d2c74f4cd445e89459c3e109dd0d7f",
+          "command_id": "bc133ec07e49441e90633353860666ec",
+          "x": 3.5187036616425926,
+          "y": 0.04173643936848999,
+          "id": "576198fc324e483aa0de1bbcaf4f9d11"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517156065.570731,
+        "updated_wall_s": 1517156065.660597
+      },
+      {
+        "task_id": "1e8020c7af90444b84e95b637f062c5c",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1e8020c7af90444b84e95b637f062c5c",
+          "command_id": "ed7d0d2990e349ba8cbf82f916c05e6b",
+          "x": 2.0014999997532597,
+          "y": 0.000631415926534606,
+          "id": "333f7210355346ada11f575677234237"
+        },
+        "state": "succeeded",
+        "result": "arrived",
+        "created_wall_s": 1517156130.862859,
+        "updated_wall_s": 1517156140.719599
+      },
+      {
+        "task_id": "603f789c98314eac80a4d7f25be0d161",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "603f789c98314eac80a4d7f25be0d161",
+          "command_id": "3d648c07572c443b98503e9bd55bd6f7",
+          "x": 3.498481466742091,
+          "y": -0.018993578809069267,
+          "id": "965a03c56b374efebb3eed9605c158d4"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517156150.1629906,
+        "updated_wall_s": 1517156150.5182426
+      },
+      {
+        "task_id": "63822090b5d24929997965c3bd7606c8",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "63822090b5d24929997965c3bd7606c8",
+          "command_id": "8b01450cdbc7447d91057886b3fa8fc2",
+          "x": 3.360898749872596,
+          "y": -0.022774426382983076,
+          "id": "2886a82708f64784a0d7faf2275ea7cc"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156159.3866808,
+        "updated_wall_s": 1517156201.4115338
+      },
+      {
+        "task_id": "ac0e60428f3a4e87a8b348e2fb270e67",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "ac0e60428f3a4e87a8b348e2fb270e67",
+          "command_id": "923e1fbaf6054523bcdde21c85776c0b",
+          "x": 3.2186526475617834,
+          "y": -0.04661247071471096,
+          "id": "02d60f8a9a46409e824eeab790d9d8ad"
+        },
+        "state": "failed",
+        "result": "cancelled",
+        "created_wall_s": 1517156202.5269997,
+        "updated_wall_s": 1517156210.578558
+      },
+      {
+        "task_id": "74bca8f26f2149b19db649941536483c",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "74bca8f26f2149b19db649941536483c",
+          "command_id": "00f52dfa8b324f59bee690c2cc70cf9f",
+          "x": 4.31070558194696,
+          "y": -0.13404440001877332,
+          "id": "a6fd228fc59349f98d74f5fdbee9f745"
+        },
+        "state": "rejected",
+        "result": "first_motion_battery_low",
+        "created_wall_s": 1517156265.9787693,
+        "updated_wall_s": 1517156265.9787703
+      },
+      {
+        "task_id": "1795335467895-3-9746b4fca7e99",
+        "kind": "GOTO",
+        "request": {
+          "x": 5.35406921536915,
+          "y": 0.3033737465300895,
+          "command": "GOTO",
+          "task_id": "1795335467895-3-9746b4fca7e99",
+          "command_id": "1795335467895-4-c231b9b933729"
+        },
+        "state": "rejected",
+        "result": "execution_not_armed",
+        "created_wall_s": 1517155468.5202484,
+        "updated_wall_s": 1517155468.5202491
+      },
+      {
+        "task_id": "1795335474293-6-a91ec774125bd",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335474293-6-a91ec774125bd",
+          "command_id": "1795335474293-7-c8949b996e5b8"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155474.966454,
+        "updated_wall_s": 1517155474.9664547
+      },
+      {
+        "task_id": "1795335476079-8-d56cefb5ce0ed",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335476079-8-d56cefb5ce0ed",
+          "command_id": "1795335476079-9-718fb3deff0c48"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155476.6422822,
+        "updated_wall_s": 1517155476.642283
+      },
+      {
+        "task_id": "1795335477311-10-b73ba02ba4631",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335477311-10-b73ba02ba4631",
+          "command_id": "1795335477311-11-d62b35cb6821b"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155477.9624627,
+        "updated_wall_s": 1517155477.9624634
+      },
+      {
+        "task_id": "1795335478525-12-25bd900c35a83",
+        "kind": "GOTO",
+        "request": {
+          "x": 8.885091153929835,
+          "y": 0.5340452874052132,
+          "command": "GOTO",
+          "task_id": "1795335478525-12-25bd900c35a83",
+          "command_id": "1795335478525-13-295e5be6042e9"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155479.08574,
+        "updated_wall_s": 1517155479.085741
+      },
+      {
+        "task_id": "1795335484826-14-0dc56af24faa6",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335484826-14-0dc56af24faa6",
+          "command_id": "1795335484826-15-1964f4c8935468"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155485.418061,
+        "updated_wall_s": 1517155485.4180617
+      },
+      {
+        "task_id": "1795335486732-16-86c7e5d0387fa8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335486732-16-86c7e5d0387fa8",
+          "command_id": "1795335486732-17-01a9236ac277b8"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155487.3538475,
+        "updated_wall_s": 1517155487.3538482
+      },
+      {
+        "task_id": "1795335487990-18-92d5c422e1aaa8",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335487990-18-92d5c422e1aaa8",
+          "command_id": "1795335487990-19-c88f056f2461e"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155488.5098364,
+        "updated_wall_s": 1517155488.5098374
+      },
+      {
+        "task_id": "1795335488934-20-252a398fbe2",
+        "kind": "GOTO",
+        "request": {
+          "x": 2.8735756285916065,
+          "y": 0.9483367547059934,
+          "command": "GOTO",
+          "task_id": "1795335488934-20-252a398fbe2",
+          "command_id": "1795335488934-21-246c649537fa68"
+        },
+        "state": "rejected",
+        "result": "first_motion_distance_cap",
+        "created_wall_s": 1517155489.527877,
+        "updated_wall_s": 1517155489.5278778
+      },
+      {
+        "task_id": "1795335531945-22-b76190579bcc7",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795335531945-22-b76190579bcc7",
+          "command_id": "1795335531945-23-d99944bcb626d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155532.5831163,
+        "updated_wall_s": 1517155583.059408
+      },
+      {
+        "task_id": "1795335604646-25-0366734e8f18d",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795335604646-25-0366734e8f18d",
+          "command_id": "1795335604646-26-2cf1ea3141f648"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155605.1866937,
+        "updated_wall_s": 1517155633.1386406
+      },
+      {
+        "task_id": "1795335635115-28-29c91ab05d5f58",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795335635115-28-29c91ab05d5f58",
+          "command_id": "1795335635115-29-22e056ca6dcf78"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155635.6934454,
+        "updated_wall_s": 1517155671.006303
+      },
+      {
+        "task_id": "3da8ebe8dcb948a8acdbff47bbf36ca6",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3da8ebe8dcb948a8acdbff47bbf36ca6",
+          "command_id": "966d4d518f1643e0a01b48ecf6ab9ae5",
+          "x": -3.2736974720147534,
+          "y": -0.653350605899313,
+          "id": "137b5bace3fd45c3abb320853098c8d7"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155602.382296,
+        "updated_wall_s": 1517155602.6012614
+      },
+      {
+        "task_id": "1c0679986a07413a9a79f5e61e041b3a",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1c0679986a07413a9a79f5e61e041b3a",
+          "command_id": "e261b362fab945b798a20c921d02708e",
+          "x": -3.2792097682874073,
+          "y": -0.584395096880603,
+          "id": "da4e1a10f64f4d33bb2a53e5368c74e5"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155603.7823923,
+        "updated_wall_s": 1517155603.9246683
+      },
+      {
+        "task_id": "bf5c35ebbaff44eea546f6196fb21fce",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bf5c35ebbaff44eea546f6196fb21fce",
+          "command_id": "6f28ff8806574a12a315841e1056fa63",
+          "x": -3.2803778560986787,
+          "y": -0.5655588585807222,
+          "id": "c60e8ef3342d4c49a8e59a9db6a15ce9"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155605.201106,
+        "updated_wall_s": 1517155605.3498712
+      },
+      {
+        "task_id": "a191f6af314544d48bf3325fb146ffc7",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a191f6af314544d48bf3325fb146ffc7",
+          "command_id": "4703ad636d3f4ab6b637dc41cf166bb0",
+          "x": -3.2102394436139656,
+          "y": -0.945630037239281,
+          "id": "22d2030d862543cdad06754486a6483e"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155698.3203893,
+        "updated_wall_s": 1517155698.5115182
+      },
+      {
+        "task_id": "45f89fa1c8584e4ebd8cfe21f60dc044",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "45f89fa1c8584e4ebd8cfe21f60dc044",
+          "command_id": "e10cc277309e4b33b7cb59ed3e218db7",
+          "x": -3.131199435510883,
+          "y": -1.439984420756821,
+          "id": "0aeea27b05b34141a46acd43681a2f43"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155699.0213478,
+        "updated_wall_s": 1517155699.1536689
+      },
+      {
+        "task_id": "266aad414f654908ae13acb1a9f650b2",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "266aad414f654908ae13acb1a9f650b2",
+          "command_id": "13f2bcccac114e06961ce8354db91d6b",
+          "x": -2.756333021668723,
+          "y": -1.3264618179387897,
+          "id": "619d392ecd154425a2a6e2a3675fed02"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155699.6906838,
+        "updated_wall_s": 1517155699.9026124
+      },
+      {
+        "task_id": "70bdcce7afc8440a8f047838ee5b68a0",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "70bdcce7afc8440a8f047838ee5b68a0",
+          "command_id": "38c216cd326445b99e1a523691f377eb",
+          "x": -3.5215702121408916,
+          "y": -1.452294271708533,
+          "id": "d1b5f3b607a9407188373b0e6bb37bbe"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155700.356974,
+        "updated_wall_s": 1517155700.4455867
+      },
+      {
+        "task_id": "bd4d3a80dcc640a8858ba40d1c0fd6cb",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bd4d3a80dcc640a8858ba40d1c0fd6cb",
+          "command_id": "39e5b526d242407ca9bd8bd0bdea9917",
+          "x": -3.2425342691951675,
+          "y": -0.7478710303065793,
+          "id": "23fb84d2f7aa47109a67aca0de1632a8"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155701.0186257,
+        "updated_wall_s": 1517155701.185605
+      },
+      {
+        "task_id": "b0a3a55c86634aaaaced7dfc25ef42c1",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "b0a3a55c86634aaaaced7dfc25ef42c1",
+          "command_id": "9a59122e019647a7b53b6ecfa00f4b50",
+          "x": -3.2913696701778923,
+          "y": -0.45242320352902876,
+          "id": "95c3c893c071413093c2d0510786318b"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155701.8084664,
+        "updated_wall_s": 1517155701.9069397
+      },
+      {
+        "task_id": "f2ef51e0ea61488880e1e637352e9177",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "f2ef51e0ea61488880e1e637352e9177",
+          "command_id": "40045582b6a940b5adf12c0fad00ecb7",
+          "x": -3.2120135048326657,
+          "y": -0.9459421744536983,
+          "id": "546ce16d30f54627a767154b5ea50dbe"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155703.0799134,
+        "updated_wall_s": 1517155703.259772
+      },
+      {
+        "task_id": "966028974d82491a89fd06e391d7f0a8",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "966028974d82491a89fd06e391d7f0a8",
+          "command_id": "06fb634d86b94438b3f82d2f4f370000",
+          "x": -3.129978007892637,
+          "y": -1.4388645315430197,
+          "id": "9a80c7d8458f48a9a0ba25d193a7d373"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155703.8295166,
+        "updated_wall_s": 1517155703.9572935
+      },
+      {
+        "task_id": "c9c12b941c4d46c592f8777832f6928a",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c9c12b941c4d46c592f8777832f6928a",
+          "command_id": "c6c04bde6d7b43eaa6e2f8e894387711",
+          "x": -2.75480677607972,
+          "y": -1.3250499650917382,
+          "id": "3b277e6ab4484d8ba09f61f857e65e7c"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155704.546365,
+        "updated_wall_s": 1517155704.7171304
+      },
+      {
+        "task_id": "592515343fd644d5b58246a8c6f4956f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "592515343fd644d5b58246a8c6f4956f",
+          "command_id": "a789a5b0c72b441792d17b215a513e92",
+          "x": -3.522801472929564,
+          "y": -1.4515911534507389,
+          "id": "a8063f73ef48462f95845f51ca467170"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155705.3744514,
+        "updated_wall_s": 1517155705.5946462
+      },
+      {
+        "task_id": "27c2b54e49b34fbe98dfc0b040aea554",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "27c2b54e49b34fbe98dfc0b040aea554",
+          "command_id": "2525c808c37b4d4391dc50bcb105024e",
+          "x": -3.243252181757941,
+          "y": -0.7488739653186921,
+          "id": "1307a90c4ac54e15a734f9685f7d047e"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155706.2296085,
+        "updated_wall_s": 1517155706.3590465
+      },
+      {
+        "task_id": "c7f29d684ae14be6b949f05f7c2fd6aa",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c7f29d684ae14be6b949f05f7c2fd6aa",
+          "command_id": "0837e82748684b8fb4282085dea7c5d8",
+          "x": -3.2916593359642126,
+          "y": -0.45242151051434,
+          "id": "72b769c747494047b64857185c7ebdf4"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155707.2010314,
+        "updated_wall_s": 1517155707.4041688
+      },
+      {
+        "task_id": "4a5a566d40d942d4a1389c749bb88286",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "4a5a566d40d942d4a1389c749bb88286",
+          "command_id": "e9404a2ee78a437f91c9be35a9d1b4be",
+          "x": -3.21234622984733,
+          "y": -0.9454475356383213,
+          "id": "9082c7de10734c9182d0bbcde6aa0472"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155708.7287455,
+        "updated_wall_s": 1517155708.931421
+      },
+      {
+        "task_id": "3bf5603407974e1ea6ffce46b8b8c543",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "3bf5603407974e1ea6ffce46b8b8c543",
+          "command_id": "ba6aa952395e49e0b6fa19057c5d1edb",
+          "x": -3.130167673702597,
+          "y": -1.4392628383840387,
+          "id": "fc530d5f28684bc5b38a0c896f6c9ead"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155709.664517,
+        "updated_wall_s": 1517155709.8532784
+      },
+      {
+        "task_id": "a0258ed98bd64bfbbdbe1cf5390af60b",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a0258ed98bd64bfbbdbe1cf5390af60b",
+          "command_id": "ea5755fa51e84124b8ba9db1167d2e52",
+          "x": -2.7558423560533427,
+          "y": -1.3259208696036222,
+          "id": "cdf1f11c0a4b4aa2a76bacc478e887de"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155710.4774709,
+        "updated_wall_s": 1517155710.680207
+      },
+      {
+        "task_id": "a008c54f0f5940e3aa6a6ef1a41045c3",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a008c54f0f5940e3aa6a6ef1a41045c3",
+          "command_id": "219aba21df4e48e4ad5e0755706fcb25",
+          "x": -3.5220155056035916,
+          "y": -1.4509997270842396,
+          "id": "2884c1301136437f958d2cb10c27f5c9"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155711.3917296,
+        "updated_wall_s": 1517155711.6235611
+      },
+      {
+        "task_id": "e5ec2eb8d83142b5bcbee83e253c130f",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "e5ec2eb8d83142b5bcbee83e253c130f",
+          "command_id": "22cc1d47b8ea40e9bcbf12f46a7d5c66",
+          "x": -3.243438402857589,
+          "y": -0.7474717076531397,
+          "id": "80ff9910018d481788591a86c9a52b63"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155712.2697365,
+        "updated_wall_s": 1517155712.4879193
+      },
+      {
+        "task_id": "e7c62311f7204114850c766037098b42",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "e7c62311f7204114850c766037098b42",
+          "command_id": "9c0768580cdd4b548377cfa31095880f",
+          "x": -3.2925576135987136,
+          "y": -0.4527212283241825,
+          "id": "5d0070d173e844df8818e6c8e0ed7ef6"
+        },
+        "state": "failed",
+        "result": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "created_wall_s": 1517155713.171771,
+        "updated_wall_s": 1517155713.323917
+      },
+      {
+        "task_id": "0c34e43057ed4fe1b6c23eb0456e4ed9",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "0c34e43057ed4fe1b6c23eb0456e4ed9",
+          "command_id": "898115eb69c74f0fa6a1572b219bf8a3",
+          "x": 0.9995999988896695,
+          "y": 0.0008471238897864059,
+          "id": "c1023b0278e343dea7fd14cd14bf51ae"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155823.6941218,
+        "updated_wall_s": 1517155825.5224528
+      },
+      {
+        "task_id": "e546f215f20d4efe896da5ae4bedc0e6",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "e546f215f20d4efe896da5ae4bedc0e6",
+          "command_id": "38abd12677124c4fbb18ac8a9b3b6d21",
+          "x": 0.9990999961922823,
+          "y": 0.0006872664624889544,
+          "id": "274906c58161412b8f83296d6f044d86"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155826.2699184,
+        "updated_wall_s": 1517155828.1203206
+      },
+      {
+        "task_id": "c2db756d9edd44c8903a3f666061d49a",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c2db756d9edd44c8903a3f666061d49a",
+          "command_id": "0fcc4db681704afca11d63e06dd39cd7",
+          "x": 0.9997999988896695,
+          "y": 0.0010471238897864059,
+          "id": "b7a52e8a2593498dbe18fd11767fc123"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155828.861201,
+        "updated_wall_s": 1517155838.9087734
+      },
+      {
+        "task_id": "bd448e32622748bbae9451e237617080",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bd448e32622748bbae9451e237617080",
+          "command_id": "f96173b82fc74aa6958375abc848069c",
+          "x": 0.8847994840938899,
+          "y": 0.006084218550021956,
+          "id": "c7a30f0868d0461f8ec528c3908f7118"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155990.7394102,
+        "updated_wall_s": 1517155992.5325315
+      },
+      {
+        "task_id": "0a75535fddba411ca9c38868ae9cdfe0",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "0a75535fddba411ca9c38868ae9cdfe0",
+          "command_id": "c7b8084d2adc4ab68e358c27b60f1e23",
+          "x": 0.885199438820134,
+          "y": 0.006240585342213546,
+          "id": "867c2289cfd248b9b96e9d4066f1a4bb"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155993.3034933,
+        "updated_wall_s": 1517155994.93662
+      },
+      {
+        "task_id": "1cf9c140592a4d6c86a5fd5dbb4d22fb",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1cf9c140592a4d6c86a5fd5dbb4d22fb",
+          "command_id": "143302bafb31436a9db9e8227946e5b1",
+          "x": 0.8853994126352256,
+          "y": 0.006116150746716528,
+          "id": "2e933921e33d490ca6482b514e045c4f"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517155996.3841977,
+        "updated_wall_s": 1517156008.1244323
+      },
+      {
+        "task_id": "1795351002011-3-fa54195a2fdec8",
+        "kind": "START",
+        "request": {
+          "command": "START",
+          "task_id": "1795351002011-3-fa54195a2fdec8",
+          "command_id": "1795351002011-4-513cb6d8572598"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156115.6999288,
+        "updated_wall_s": 1517156342.4783611
+      },
+      {
+        "task_id": "6a66eb8498044eedb58a945aaf14aca7",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "6a66eb8498044eedb58a945aaf14aca7",
+          "command_id": "c1b9fc3e8acc4e47afc8410a374ad037",
+          "x": 4.8217411804610855,
+          "y": 2.1778573622428343,
+          "id": "6e0c212be72a402ea20a338043108e09"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156428.5290132,
+        "updated_wall_s": 1517156430.6909533
+      },
+      {
+        "task_id": "bfd8f9486ce64bf8b93fbfb501c7eb29",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "bfd8f9486ce64bf8b93fbfb501c7eb29",
+          "command_id": "9e098b24c47e4912b2291cbae7d564bf",
+          "x": 4.82278105527056,
+          "y": 2.1779681569107483,
+          "id": "750b6536f75e4d48a866de821dec8543"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156431.5556276,
+        "updated_wall_s": 1517156433.480924
+      },
+      {
+        "task_id": "1b963cd0de614d3791d0223e17ff7dcf",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "1b963cd0de614d3791d0223e17ff7dcf",
+          "command_id": "bc73c2aebee449b5852ecab9b791fc3d",
+          "x": 4.8199930803614155,
+          "y": 2.177765998270993,
+          "id": "d4489e7c3fae40fb9049b41b5d93e14d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156434.8579154,
+        "updated_wall_s": 1517156442.4167545
+      },
+      {
+        "task_id": "a2889e4a4ae1486f853e66c4a3fd04e5",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a2889e4a4ae1486f853e66c4a3fd04e5",
+          "command_id": "a4a97d939e0e4639ba1160b65a0de98c",
+          "x": 4.786419651091366,
+          "y": 2.062875927628891,
+          "id": "354b975a627146c1b5a2f52d6d952b0d"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156557.9823859,
+        "updated_wall_s": 1517156559.8405676
+      },
+      {
+        "task_id": "9494f8ecc8c643059bd02dbc031d8353",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "9494f8ecc8c643059bd02dbc031d8353",
+          "command_id": "9d2515f33951497c954b02c6f2e9a79c",
+          "x": 4.787569479670916,
+          "y": 2.0623670425200045,
+          "id": "f2abbd994b1a4400add4f81bb392cdd1"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156560.7330728,
+        "updated_wall_s": 1517156562.4595969
+      },
+      {
+        "task_id": "067b421d672c42daa790885af36f02d4",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "067b421d672c42daa790885af36f02d4",
+          "command_id": "7efa5aabd25d40c5868b6fde7ee650d9",
+          "x": 4.7879660432315925,
+          "y": 2.062467655367104,
+          "id": "b24e57043642456b8fe6294fdc362776"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156563.9604352,
+        "updated_wall_s": 1517156571.8189878
+      },
+      {
+        "task_id": "c3e31310bcb04a85bb1535d313d98705",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "c3e31310bcb04a85bb1535d313d98705",
+          "command_id": "ce10e3ca436f4052948e38c8131bf94c",
+          "x": 4.757816577837824,
+          "y": 1.9462028451881048,
+          "id": "f712e6e78bc04e01bb3f096a059039cc"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156634.8465862,
+        "updated_wall_s": 1517156636.872704
+      },
+      {
+        "task_id": "132f241f38b34acd88494fad11b400ea",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "132f241f38b34acd88494fad11b400ea",
+          "command_id": "0755c3b4ac1a4070ba2d1e93649aa2be",
+          "x": 4.757526636156123,
+          "y": 1.9461837586463873,
+          "id": "0720b8e28d354cbd95289409cb5dbc66"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156637.6531956,
+        "updated_wall_s": 1517156639.5642354
+      },
+      {
+        "task_id": "a458e3d769294de6bffd517fde61f425",
+        "kind": "GOTO",
+        "request": {
+          "type": "task",
+          "command": "GOTO",
+          "task_id": "a458e3d769294de6bffd517fde61f425",
+          "command_id": "14e772b1f5b2483ea8d5b1436fdaa01c",
+          "x": 4.757502561081182,
+          "y": 1.9460879348778675,
+          "id": "0ed6a892fcb24650885c97ff24865def"
+        },
+        "state": "cancelled",
+        "result": "task_cancelled",
+        "created_wall_s": 1517156641.0433905,
+        "updated_wall_s": 1517156650.021183
+      }
+    ]
+  },
+  "runtime": {
+    "location": "onboard",
+    "shadow": false,
+    "motion_output_enabled": true,
+    "readiness": {
+      "observer_only": true,
+      "stage": "BOOT",
+      "mode": "execute",
+      "arm_allowed": false,
+      "velocity_allowed": false,
+      "arm_blocking": [
+        "stale_state",
+        "operator_link_timeout"
+      ],
+      "velocity_blocking": [
+        "stale_state",
+        "operator_link_timeout",
+        "control_lease_missing",
+        "execution_not_armed",
+        "map_invalid",
+        "localization_invalid",
+        "stale_lidar",
+        "stale_depth",
+        "obstacle_source_missing"
+      ],
+      "blocking": {
+        "arm": "stale_state",
+        "velocity": "stale_state"
+      },
+      "obstacle_source": "missing",
+      "obstacle_affects": "nonzero_velocity_only",
+      "obstacle_guard": {
+        "mode": "diagnostic_only",
+        "source": "missing",
+        "ready": false
+      },
+      "at_monotonic_s": 2291.063469916
+    }
+  },
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_goto_distance_m": 0.0,
+    "min_battery_percent": 0.0,
+    "max_travel_m": 0.0,
+    "active": true
+  },
+  "nav2": null,
+  "connected": false,
+  "ros": false,
+  "bridge": false,
+  "navigation": {
+    "state": "NOT_READY",
+    "reasons": [
+      "stale_map",
+      "no_fresh_timestamp_matched_tf"
+    ],
+    "goal_id": null
+  },
+  "readiness": {
+    "observer_only": true,
+    "stage": "BOOT",
+    "mode": "execute",
+    "arm_allowed": false,
+    "velocity_allowed": false,
+    "arm_blocking": [
+      "stale_state",
+      "operator_link_timeout"
+    ],
+    "velocity_blocking": [
+      "stale_state",
+      "operator_link_timeout",
+      "control_lease_missing",
+      "execution_not_armed",
+      "map_invalid",
+      "localization_invalid",
+      "stale_lidar",
+      "stale_depth",
+      "obstacle_source_missing"
+    ],
+    "blocking": {
+      "arm": "stale_state",
+      "velocity": "stale_state"
+    },
+    "obstacle_source": "missing",
+    "obstacle_affects": "nonzero_velocity_only",
+    "obstacle_guard": {
+      "mode": "diagnostic_only",
+      "source": "missing",
+      "ready": false
+    },
+    "at_monotonic_s": 2291.063469916
+  },
+  "topics": {
+    "map": false,
+    "odom": false,
+    "tf": false,
+    "obstacles": true
+  }
+}

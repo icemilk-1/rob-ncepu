@@ -1,0 +1,229 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2018-01-28-16-43-51-169530-af999c6368ea-18
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [controller_server-1]: process started with pid [59]
+[INFO] [smoother_server-2]: process started with pid [61]
+[INFO] [planner_server-3]: process started with pid [63]
+[INFO] [behavior_server-4]: process started with pid [65]
+[INFO] [bt_navigator-5]: process started with pid [67]
+[INFO] [waypoint_follower-6]: process started with pid [69]
+[INFO] [velocity_smoother-7]: process started with pid [77]
+[INFO] [lifecycle_manager-8]: process started with pid [84]
+[planner_server-3] [INFO] [1517157833.400625069] [airace_nav2.planner_server]: 
+[planner_server-3] 	planner_server lifecycle node launched. 
+[planner_server-3] 	Waiting on external lifecycle transitions to activate
+[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1517157833.487780837] [airace_nav2.planner_server]: Creating
+[behavior_server-4] [INFO] [1517157833.780158256] [airace_nav2.behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1517157833.877058515] [airace_nav2.controller_server]: 
+[controller_server-1] 	controller_server lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[lifecycle_manager-8] [INFO] [1517157833.951696646] [airace_nav2.lifecycle_manager_navigation]: Creating
+[smoother_server-2] [INFO] [1517157833.966625565] [airace_nav2.smoother_server]: 
+[smoother_server-2] 	smoother_server lifecycle node launched. 
+[smoother_server-2] 	Waiting on external lifecycle transitions to activate
+[smoother_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1517157833.971793257] [airace_nav2.global_costmap.global_costmap]: 
+[planner_server-3] 	global_costmap lifecycle node launched. 
+[planner_server-3] 	Waiting on external lifecycle transitions to activate
+[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1517157833.978586518] [airace_nav2.global_costmap.global_costmap]: Creating Costmap
+[smoother_server-2] [INFO] [1517157834.038604344] [airace_nav2.smoother_server]: Creating smoother server
+[lifecycle_manager-8] [INFO] [1517157834.045261571] [airace_nav2.lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[controller_server-1] [INFO] [1517157834.061435700] [airace_nav2.controller_server]: Creating controller server
+[velocity_smoother-7] [INFO] [1517157834.061900830] [airace_nav2.velocity_smoother]: 
+[velocity_smoother-7] 	velocity_smoother lifecycle node launched. 
+[velocity_smoother-7] 	Waiting on external lifecycle transitions to activate
+[velocity_smoother-7] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[waypoint_follower-6] [INFO] [1517157834.201345335] [airace_nav2.waypoint_follower]: 
+[waypoint_follower-6] 	waypoint_follower lifecycle node launched. 
+[waypoint_follower-6] 	Waiting on external lifecycle transitions to activate
+[waypoint_follower-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1517157834.208998326] [airace_nav2.bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1517157834.209470304] [airace_nav2.bt_navigator]: Creating
+[waypoint_follower-6] [INFO] [1517157834.209574530] [airace_nav2.waypoint_follower]: Creating
+[controller_server-1] [INFO] [1517157834.249947019] [airace_nav2.local_costmap.local_costmap]: 
+[controller_server-1] 	local_costmap lifecycle node launched. 
+[controller_server-1] 	Waiting on external lifecycle transitions to activate
+[controller_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-1] [INFO] [1517157834.259712535] [airace_nav2.local_costmap.local_costmap]: Creating Costmap
+[lifecycle_manager-8] [INFO] [1517157834.891504129] [airace_nav2.lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-8] [INFO] [1517157834.891688741] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-1] [INFO] [1517157834.896466120] [airace_nav2.controller_server]: Configuring controller interface
+[controller_server-1] [INFO] [1517157834.896958834] [airace_nav2.controller_server]: getting goal checker plugins..
+[controller_server-1] [INFO] [1517157834.897167991] [airace_nav2.controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-1] [INFO] [1517157834.897291609] [airace_nav2.local_costmap.local_costmap]: Configuring
+[controller_server-1] [INFO] [1517157834.946888483] [airace_nav2.local_costmap.local_costmap]: Using plugin "static_layer"
+[controller_server-1] [INFO] [1517157834.989428281] [airace_nav2.local_costmap.local_costmap]: Subscribing to the map topic (/airace_nav2/map) with transient local durability
+[controller_server-1] [INFO] [1517157835.000942825] [airace_nav2.local_costmap.local_costmap]: Initialized plugin "static_layer"
+[controller_server-1] [INFO] [1517157835.001155885] [airace_nav2.local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[controller_server-1] [INFO] [1517157835.002429992] [airace_nav2.local_costmap.local_costmap]: Subscribed to Topics: lidar
+[controller_server-1] [INFO] [1517157835.014326592] [airace_nav2.local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[controller_server-1] [INFO] [1517157835.014463554] [airace_nav2.local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-1] [INFO] [1517157835.016149893] [airace_nav2.local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-1] [INFO] [1517157835.075652957] [airace_nav2.local_costmap.local_costmap]: StaticLayer: Resizing static layer to 275 X 463 at 0.050000 m/pix
+[controller_server-1] [INFO] [1517157835.077887180] [airace_nav2.controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-1] [INFO] [1517157835.080447617] [airace_nav2.controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-1] [INFO] [1517157835.081176272] [airace_nav2.controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-1] [INFO] [1517157835.087164653] [airace_nav2.controller_server]: Created controller : FollowPath of type nav2_mppi_controller::MPPIController
+[controller_server-1] [INFO] [1517157835.090708343] [airace_nav2.controller_server]: Controller period is equal to model dt. Control sequence shifting is ON
+[controller_server-1] [INFO] [1517157835.101153520] [airace_nav2.controller_server]: ConstraintCritic instantiated with 1 power and 4.000000 weight.
+[controller_server-1] [INFO] [1517157835.101298515] [airace_nav2.controller_server]: Critic loaded : mppi::critics::ConstraintCritic
+[controller_server-1] [INFO] [1517157835.107679064] [airace_nav2.controller_server]: ObstaclesCritic instantiated with 1 power and 20.000000 / 1.500000 weights. Critic will collision check based on footprint cost.
+[controller_server-1] [INFO] [1517157835.107821243] [airace_nav2.controller_server]: Critic loaded : mppi::critics::ObstaclesCritic
+[controller_server-1] [INFO] [1517157835.108477833] [airace_nav2.controller_server]: GoalCritic instantiated with 1 power and 5.000000 weight.
+[controller_server-1] [INFO] [1517157835.108549226] [airace_nav2.controller_server]: Critic loaded : mppi::critics::GoalCritic
+[controller_server-1] [INFO] [1517157835.109224857] [airace_nav2.controller_server]: GoalAngleCritic instantiated with 1 power, 3.000000 weight, and 0.200000 angular threshold.
+[controller_server-1] [INFO] [1517157835.109295930] [airace_nav2.controller_server]: Critic loaded : mppi::critics::GoalAngleCritic
+[controller_server-1] [INFO] [1517157835.110364240] [airace_nav2.controller_server]: ReferenceTrajectoryCritic instantiated with 1 power and 10.000000 weight
+[controller_server-1] [INFO] [1517157835.110435282] [airace_nav2.controller_server]: Critic loaded : mppi::critics::PathAlignCritic
+[controller_server-1] [INFO] [1517157835.111115872] [airace_nav2.controller_server]: Critic loaded : mppi::critics::PathFollowCritic
+[controller_server-1] [INFO] [1517157835.118907010] [airace_nav2.controller_server]: PathAngleCritic instantiated with 1 power and 2.000000 weight. Reversing not allowed.
+[controller_server-1] [INFO] [1517157835.119071558] [airace_nav2.controller_server]: Critic loaded : mppi::critics::PathAngleCritic
+[controller_server-1] [INFO] [1517157835.121611195] [airace_nav2.controller_server]: PreferForwardCritic instantiated with 1 power and 5.000000 weight.
+[controller_server-1] [INFO] [1517157835.121730845] [airace_nav2.controller_server]: Critic loaded : mppi::critics::PreferForwardCritic
+[controller_server-1] [INFO] [1517157835.140502020] [airace_nav2.controller_server]: Optimizer reset
+[controller_server-1] [INFO] [1517157835.171247013] [MPPIController]: Configured MPPI Controller: FollowPath
+[controller_server-1] [INFO] [1517157835.171359527] [airace_nav2.controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-8] [INFO] [1517157835.224760159] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[smoother_server-2] [INFO] [1517157835.226984110] [airace_nav2.smoother_server]: Configuring smoother server
+[smoother_server-2] [INFO] [1517157835.288525872] [airace_nav2.smoother_server]: Created smoother : simple_smoother of type nav2_smoother::SimpleSmoother
+[smoother_server-2] [INFO] [1517157835.293227474] [airace_nav2.smoother_server]: Smoother Server has simple_smoother  smoothers available.
+[lifecycle_manager-8] [INFO] [1517157835.365011785] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-3] [INFO] [1517157835.366828463] [airace_nav2.planner_server]: Configuring
+[planner_server-3] [INFO] [1517157835.366981778] [airace_nav2.global_costmap.global_costmap]: Configuring
+[planner_server-3] [INFO] [1517157835.413931972] [airace_nav2.global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-3] [INFO] [1517157835.446476842] [airace_nav2.global_costmap.global_costmap]: Subscribing to the map topic (/airace_nav2/map) with transient local durability
+[planner_server-3] [INFO] [1517157835.456550844] [airace_nav2.global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-3] [INFO] [1517157835.456687135] [airace_nav2.global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-3] [INFO] [1517157835.457831447] [airace_nav2.global_costmap.global_costmap]: Subscribed to Topics: lidar
+[planner_server-3] [INFO] [1517157835.474327599] [airace_nav2.global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-3] [INFO] [1517157835.474575764] [airace_nav2.global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-3] [INFO] [1517157835.476490652] [airace_nav2.global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-3] [INFO] [1517157835.528268786] [airace_nav2.planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner/NavfnPlanner
+[planner_server-3] [INFO] [1517157835.528428054] [airace_nav2.planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1517157835.529417194] [airace_nav2.planner_server]: Planner Server has GridBased  planners available.
+[planner_server-3] [INFO] [1517157835.541959664] [airace_nav2.global_costmap.global_costmap]: StaticLayer: Resizing costmap to 275 X 463 at 0.050000 m/pix
+[lifecycle_manager-8] [INFO] [1517157835.601091519] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1517157835.605198261] [airace_nav2.behavior_server]: Configuring
+[behavior_server-4] [INFO] [1517157835.692409422] [airace_nav2.behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
+[behavior_server-4] [INFO] [1517157835.702107416] [airace_nav2.behavior_server]: Configuring spin
+[behavior_server-4] [INFO] [1517157835.726160845] [airace_nav2.behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
+[behavior_server-4] [INFO] [1517157835.731763586] [airace_nav2.behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1517157835.760376246] [airace_nav2.behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
+[behavior_server-4] [INFO] [1517157835.769594710] [airace_nav2.behavior_server]: Configuring drive_on_heading
+[behavior_server-4] [INFO] [1517157835.796226529] [airace_nav2.behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors/AssistedTeleop
+[behavior_server-4] [INFO] [1517157835.817837859] [airace_nav2.behavior_server]: Configuring assisted_teleop
+[behavior_server-4] [INFO] [1517157835.870868916] [airace_nav2.behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
+[behavior_server-4] [INFO] [1517157835.879908176] [airace_nav2.behavior_server]: Configuring wait
+[lifecycle_manager-8] [INFO] [1517157835.903815234] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1517157835.907064198] [airace_nav2.bt_navigator]: Configuring
+[lifecycle_manager-8] [INFO] [1517157836.363494123] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring waypoint_follower[0m[0m
+[waypoint_follower-6] [INFO] [1517157836.366509833] [airace_nav2.waypoint_follower]: Configuring
+[waypoint_follower-6] [INFO] [1517157836.462342838] [airace_nav2.waypoint_follower]: Created waypoint_task_executor : wait_at_waypoint of type nav2_waypoint_follower::WaitAtWaypoint
+[lifecycle_manager-8] [INFO] [1517157836.483883703] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring velocity_smoother[0m[0m
+[velocity_smoother-7] [INFO] [1517157836.485106992] [airace_nav2.velocity_smoother]: Configuring velocity smoother
+[lifecycle_manager-8] [INFO] [1517157836.523383533] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-1] [INFO] [1517157836.524369954] [airace_nav2.controller_server]: Activating
+[controller_server-1] [INFO] [1517157836.524522373] [airace_nav2.local_costmap.local_costmap]: Activating
+[controller_server-1] [INFO] [1517157836.524582438] [airace_nav2.local_costmap.local_costmap]: Checking transform
+[controller_server-1] [INFO] [1517157836.524937358] [airace_nav2.local_costmap.local_costmap]: start
+[controller_server-1] [WARN] [1517157836.677749501] [airace_nav2.controller_server]: Parameter controller_server.verbose not found
+[controller_server-1] [INFO] [1517157836.690242914] [airace_nav2.controller_server]: Optimizer reset
+[controller_server-1] [INFO] [1517157836.690843630] [MPPIController]: Activated MPPI Controller: FollowPath
+[controller_server-1] [INFO] [1517157836.690923600] [airace_nav2.controller_server]: Creating bond (controller_server) to lifecycle manager.
+[lifecycle_manager-8] [INFO] [1517157836.808488833] [airace_nav2.lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-8] [INFO] [1517157836.810428425] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[smoother_server-2] [INFO] [1517157836.812779834] [airace_nav2.smoother_server]: Activating
+[smoother_server-2] [INFO] [1517157836.812931934] [airace_nav2.smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[controller_server-1] [WARN] [1517157836.900663457] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.37 seconds, and it should be updated every 0.30 seconds.
+[lifecycle_manager-8] [INFO] [1517157836.945596105] [airace_nav2.lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[lifecycle_manager-8] [INFO] [1517157836.945810126] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-3] [INFO] [1517157836.947603987] [airace_nav2.planner_server]: Activating
+[planner_server-3] [INFO] [1517157836.947787415] [airace_nav2.global_costmap.global_costmap]: Activating
+[planner_server-3] [INFO] [1517157836.947866041] [airace_nav2.global_costmap.global_costmap]: Checking transform
+[planner_server-3] [INFO] [1517157836.948112222] [airace_nav2.global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 1517157832.907282 but the earliest data is at time 1517157835.495812, when looking up transform from frame [base_link] to frame [map]
+[controller_server-1] [INFO] [1517157836.971223967] [airace_nav2.local_costmap.local_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517157836.594 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [WARN] [1517157837.275665446] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.31 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157837.400964632] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.43 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517157837.448203856] [airace_nav2.global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 1517157833.413218 but the earliest data is at time 1517157835.495812, when looking up transform from frame [base_link] to frame [map]
+[controller_server-1] [WARN] [1517157837.901922588] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.40 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517157837.948154143] [airace_nav2.global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 1517157833.908678 but the earliest data is at time 1517157835.495812, when looking up transform from frame [base_link] to frame [map]
+[controller_server-1] [WARN] [1517157838.025689295] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.53 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157838.150848030] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.65 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517157838.448165744] [airace_nav2.global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 1517157834.614892 but the earliest data is at time 1517157835.495812, when looking up transform from frame [base_link] to frame [map]
+[planner_server-3] [INFO] [1517157838.948236098] [airace_nav2.global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 1517157835.407192 but the earliest data is at time 1517157835.495812, when looking up transform from frame [base_link] to frame [map]
+[controller_server-1] [WARN] [1517157839.275640551] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.41 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157839.400612178] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.53 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517157839.448449591] [airace_nav2.global_costmap.global_costmap]: start
+[controller_server-1] [WARN] [1517157839.525560221] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.66 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157839.650553033] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.78 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157839.776715310] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.91 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157839.900563138] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 1.03 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517157839.943389822] [airace_nav2.global_costmap.global_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517157839.595 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [INFO] [1517157839.953687956] [airace_nav2.local_costmap.local_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517157839.595 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-3] [INFO] [1517157840.000866635] [airace_nav2.planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1517157840.010141453] [airace_nav2.planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-8] [INFO] [1517157840.133587640] [airace_nav2.lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-8] [INFO] [1517157840.133774652] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-4] [INFO] [1517157840.134707728] [airace_nav2.behavior_server]: Activating
+[behavior_server-4] [INFO] [1517157840.134817234] [airace_nav2.behavior_server]: Activating spin
+[behavior_server-4] [INFO] [1517157840.134888147] [airace_nav2.behavior_server]: Activating backup
+[behavior_server-4] [INFO] [1517157840.134934548] [airace_nav2.behavior_server]: Activating drive_on_heading
+[behavior_server-4] [INFO] [1517157840.134980821] [airace_nav2.behavior_server]: Activating assisted_teleop
+[behavior_server-4] [INFO] [1517157840.135036246] [airace_nav2.behavior_server]: Activating wait
+[behavior_server-4] [INFO] [1517157840.135093816] [airace_nav2.behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-8] [INFO] [1517157840.261751846] [airace_nav2.lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-8] [INFO] [1517157840.261937226] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1517157840.266040704] [airace_nav2.bt_navigator]: Activating
+[bt_navigator-5] [INFO] [1517157840.664605711] [airace_nav2.bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[controller_server-1] [WARN] [1517157840.775646840] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.40 seconds, and it should be updated every 0.30 seconds.
+[lifecycle_manager-8] [INFO] [1517157840.798225263] [airace_nav2.lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-8] [INFO] [1517157840.798400626] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating waypoint_follower[0m[0m
+[waypoint_follower-6] [INFO] [1517157840.799586827] [airace_nav2.waypoint_follower]: Activating
+[waypoint_follower-6] [INFO] [1517157840.799723278] [airace_nav2.waypoint_follower]: Creating bond (waypoint_follower) to lifecycle manager.
+[controller_server-1] [WARN] [1517157840.900604035] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.52 seconds, and it should be updated every 0.30 seconds.
+[lifecycle_manager-8] [INFO] [1517157840.930852538] [airace_nav2.lifecycle_manager_navigation]: Server waypoint_follower connected with bond.
+[lifecycle_manager-8] [INFO] [1517157840.931053438] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating velocity_smoother[0m[0m
+[velocity_smoother-7] [INFO] [1517157840.932877028] [airace_nav2.velocity_smoother]: Activating
+[velocity_smoother-7] [INFO] [1517157840.933083528] [airace_nav2.velocity_smoother]: Creating bond (velocity_smoother) to lifecycle manager.
+[lifecycle_manager-8] [INFO] [1517157841.071442282] [airace_nav2.lifecycle_manager_navigation]: Server velocity_smoother connected with bond.
+[lifecycle_manager-8] [INFO] [1517157841.071625358] [airace_nav2.lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-8] [INFO] [1517157841.071681743] [airace_nav2.lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[planner_server-3] [WARN] [1517157841.449759508] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.53 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157841.779556427] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.30 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157841.901404469] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.43 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157842.025616465] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.55 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157842.150574140] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.68 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517157842.448886691] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.68 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157842.900852458] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.36 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [INFO] [1517157842.947824893] [airace_nav2.local_costmap.local_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517157842.595 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-3] [WARN] [1517157842.950148973] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 1.18 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157843.025823862] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.48 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157843.150775713] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.61 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517157843.196049808] [airace_nav2.global_costmap.global_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517157842.794 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [WARN] [1517157843.275649194] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.73 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157843.400977597] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.86 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517157843.449457263] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.38 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157843.900734633] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.33 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517157843.951329191] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.38 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157844.025572849] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.46 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517157844.401312421] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.33 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517157844.459683909] [airace_nav2.planner_server]: No planners specified in action call. Server will use only plugin GridBased  in server. This warning will appear once.
+[bt_navigator-5] [INFO] [1517157844.514454298] [airace_nav2.bt_navigator]: Begin navigating from current location (-0.00, 0.00) to (0.77, 0.02)
+[controller_server-1] [WARN] [1517157844.526085101] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.46 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [INFO] [1517157844.540404503] [airace_nav2.controller_server]: Received a goal, begin computing control effort.
+[controller_server-1] [WARN] [1517157844.540572474] [airace_nav2.controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[controller_server-1] [INFO] [1517157844.665362402] [airace_nav2.controller_server]: Optimizer reset
+[controller_server-1] [WARN] [1517157844.714380351] [airace_nav2.controller_server]: Control loop missed its desired rate of 20.0000Hz
+[controller_server-1] [INFO] [1517157844.767331150] [airace_nav2.controller_server]: Goal was canceled. Stopping the robot.
+[controller_server-1] [INFO] [1517157844.767542131] [airace_nav2.controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1517157844.771361474] [airace_nav2.bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1517157844.771942574] [airace_nav2.bt_navigator]: Goal canceled
+[controller_server-1] [WARN] [1517157845.275628236] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.39 seconds, and it should be updated every 0.30 seconds.

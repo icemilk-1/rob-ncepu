@@ -1,0 +1,22 @@
+﻿MAP 312x385 res=0.050 origin=(-12.10,-14.65)
+CENTER_TOPICS ['/octomap_point_cloud_centers']
+POSE -1.707 -4.131 yaw=-1.7110
+CLUSTERS 6
+C0 cells=99 center=(-1.15,-5.52) free_neighbors=78
+C1 cells=11 center=(-4.00,-6.55) free_neighbors=65
+C2 cells=10 center=(-2.60,-5.22) free_neighbors=63
+TARGET cell=(219,182) centroid=(-1.15,-5.52)
+CENTERS total=27106 near_0.1m=79
+BEFORE value=-1 count=99 stamp=1517156056.528
+SET false rc=0
+AB value=-1 count=99 stamp=1517156072.728
+SET true rc=0
+RESTORED value=-1 count=99
+T5s value=-1 count=99 stamp=1517156088.328
+T10s value=-1 count=99 stamp=1517156093.928
+T15s value=-1 count=99 stamp=1517156098.528
+T20s value=-1 count=99 stamp=1517156103.930
+T25s value=-1 count=99 stamp=1517156107.329
+T30s value=-1 count=99 stamp=1517156112.929
+DONE
+=== END ===

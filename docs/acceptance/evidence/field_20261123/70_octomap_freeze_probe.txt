@@ -1,0 +1,51 @@
+﻿=== ros log dirs (newest) ===
+总用量 599260
+-rw-rw-r-- 1 ysc  ysc      4096 11月 19  2026 airace_host_ui_14616_1795081804626.log
+-rw-rw-r-- 1 ysc  ysc      1117 11月 19  2026 airace_host_ui_14084_1795081791456.log
+-rw-rw-r-- 1 ysc  ysc      6422 11月 19  2026 airace_host_ui_11159_1795081396387.log
+newest_logdir=/home/ysc/.ros/log/592d6e72-e3fd-11f1-a041-f93b0ef297f6/
+总用量 72
+-rw-rw-r-- 1 ysc ysc  1924 11月 19  2026 map2odom_publisher-6.log
+-rw-rw-r-- 1 ysc ysc 34609 11月 19  2026 roslaunch-ysc-desktop-11563.log
+-rw-rw-r-- 1 ysc ysc     0 11月 19  2026 map2odom_publisher-6-stdout.log
+-rw-rw-r-- 1 ysc ysc     0 11月 19  2026 hdl_graph_slam_nodelet-5-stdout.log
+-rw-rw-r-- 1 ysc ysc     0 11月 19  2026 scan_matching_odometry_nodelet-4-stdout.log
+=== octomap node log tail ===
+octomap_log=
+tail: 无法打开'' 读取数据: 没有那个文件或目录
+=== projected_map header x2 (8s apart) ===
+seq: 1953
+stamp: 
+  secs: 1517156634
+  nsecs: 544474000
+frame_id: "map"
+---
+seq: 1960
+stamp: 
+  secs: 1517156645
+  nsecs: 537464000
+frame_id: "map"
+---
+=== rostopic hz projected_map (10s) ===
+subscribed to [/projected_map]
+average rate: 24.164
+	min: 0.041s max: 0.041s std dev: 0.00000s window: 2
+average rate: 1.127
+	min: 0.041s max: 1.734s std dev: 0.84628s window: 3
+no new messages
+average rate: 0.985
+	min: 0.041s max: 1.734s std dev: 0.71419s window: 4
+average rate: 0.890
+	min: 0.041s max: 1.734s std dev: 0.64628s window: 5
+average rate: 0.849
+	min: 0.041s max: 1.734s std dev: 0.58794s window: 6
+no new messages
+average rate: 0.824
+	min: 0.041s max: 1.734s std dev: 0.54276s window: 7
+no new messages
+=== load / mem ===
+18.77 14.29 10.35 9/947 30533
+              总计         已用        空闲      共享    缓冲/缓存    可用
+内存：        7771        2548        3660          32        1562        4990
+交换：        3885          24        3860
+=== END ===

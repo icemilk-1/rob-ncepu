@@ -1,0 +1,93 @@
+﻿=== nproc / loadavg ===
+6
+9.08 9.70 7.20 24/864 24256
+=== top -bn1 ===
+top - 00:16:17 up 18 min,  1 user,  load average: 9.08, 9.70, 7.20
+任务: 344 total,   2 running, 342 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 71.0 us, 10.4 sy,  0.3 ni, 13.3 id,  1.6 wa,  1.8 hi,  1.6 si,  0.0 st
+KiB Mem :  7957792 total,  3376164 free,  2154976 used,  2426652 buff/cache
+KiB Swap:  3978888 total,  3978888 free,        0 used.  5571088 avail Mem 
+
+进� USER      PR  NI    VIRT    RES    SHR �  %CPU %MEM     TIME+ COMMAND
+ 9288 ysc       20   0 2127736 114816  69264 S 115.0  1.4  17:21.58 nodelet
+ 9329 ysc       20   0  598396  77540  41516 R 100.0  1.0  15:58.33 octomap_se+
+ 7465 root      20   0 1931036  86556  35944 S  85.0  1.1  14:13.87 python3
+ 6039 ysc       20   0 1481992  82200  21108 S  80.0  1.0  13:22.74 python3.10
+ 9272 ysc       20   0 10.058g 133600  70876 S  45.0  1.7   6:26.83 nodelet
+ 8864 ysc       20   0 2208532  99304  12888 S  30.0  1.2   7:18.01 python
+24257 ysc       20   0   10624   3432   2736 R  20.0  0.0   0:00.09 top
+ 5997 ysc       20   0 1114712  48480  14772 S  15.0  0.6   2:45.40 python3
+ 8679 root      20   0 1831296  59100   6888 S  10.0  0.7   1:06.52 rosmaster
+  847 root      20   0       0      0      0 S   5.0  0.0   0:20.35 nvmap-bz
+ 8981 nx        20   0  520184  71056   8400 S   5.0  0.9   0:04.27 nxserver.b+
+ 9269 ysc       20   0  414852  11556  10248 S   5.0  0.1   0:36.35 rslidar_no+
+ 9270 ysc       20   0  340892  12564   9724 S   5.0  0.2   1:09.66 cloud_node
+=== onboard config subset (nav/nav2_motion/first_motion/limits) ===
+{
+  "nav": {
+    "adaptive_lookahead_enabled": true,
+    "adaptive_lookahead_min_m": 0.3,
+    "adaptive_lookahead_time_s": 0.8,
+    "allow_unknown": true,
+    "collision_horizon_s": 2.0,
+    "enabled": true,
+    "inflate_m": 0.45,
+    "lookahead_m": 0.6,
+    "max_speed_m_s": 0.5,
+    "max_yaw_rad_s": 0.4,
+    "motion_source": "nav2",
+    "tolerance_m": 0.3,
+    "yaw_tolerance_deg": 15.0
+  },
+  "nav2_motion": {
+    "enabled": true,
+    "fresh_s": 0.2,
+    "result_actionable_s": 0.0,
+    "silence_reconnect_s": 0.0,
+    "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock",
+    "stale_s": 0.3
+  },
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_goto_distance_m": 0.0,
+    "max_travel_m": 0.0,
+    "max_yaw_rad_s": 3.0,
+    "min_battery_percent": 0.0
+  },
+  "limits": {
+    "max_accel_m_s2": 0.6,
+    "max_forward_m_s": 3.0,
+    "max_reverse_m_s": 3.0,
+    "max_yaw_accel_rad_s2": 1.0,
+    "max_yaw_rad_s": 3.0,
+    "teleop_angular_rad_s": 0.85,
+    "teleop_linear_m_s": 0.84
+  }
+}
+=== releases dir ===
+总用量 40
+drwxrwxr-x  2 ysc ysc 4096 1月  29  2018 corridor-ab-20261121
+drwxrwxr-x  6 ysc ysc 4096 1月  29 00:10 corridor-algorithms-20261121
+drwxrwxr-x  4 ysc ysc 4096 1月  29  2018 execution-caps-2-20261121
+drwxrwxr-x  4 ysc ysc 4096 1月  29  2018 frontier-retry-20261121
+drwxrwxr-x  5 ysc ysc 4096 1月  29  2018 lidar-freshness-20261121
+drwxrwxr-x  4 ysc ysc 4096 1月  29  2018 motion-sliders-20261121
+drwx------ 12 ysc ysc 4096 1月  29  2018 nav2-slam-field.yhNyjRBN
+drwxrwxr-x  5 ysc ysc 4096 1月  29  2018 pointcloud-tf-deadline-20261121
+drwxrwxr-x  4 ysc ysc 4096 1月  29  2018 slam-toolbox-melodic-20261121
+drwx------  4 ysc ysc 4096 1月  29  2018 teleop-explore-hotfix.1lcad8k5
+=== launcher hashes ===
+a736fb42acf54517b8f52cf32853ff0adc5699706210dc5b06d3247a817bced1  /home/ysc/agent_a_nav2_field_test/nav2/run_xavier_nav2_field.sh
+5bbb6b74cd44e74c3a19a20b3f6b2f74a9eb6a0b788da56c9f4a9c24b8adbf61  /home/ysc/agent_a_nav2_syntax/run_xavier_nav2_field.sh
+bbf42673ff0c2bf482cdf7b4ac9064e9bc1d69dd861c3f747463535daab27510  /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh
+=== nav2 workspace src ===
+总用量 12
+drwxrwxr-x 5 ysc ysc 4096 1月  29  2018 angles
+drwxrwxr-x 8 ysc ysc 4096 1月  29  2018 explore
+drwxrwxr-x 3 ysc ysc 4096 1月  29  2018 explore_lite_msgs
+=== roslaunch proc (pid 8800 area) ===
+ 7426 Sun Jan 28 23:58:29 2018 /usr/bin/python /opt/ros/melodic/bin/roslaunch dispatch dispatch.launch
+ 8800 Sun Jan 28 23:58:53 2018 /usr/bin/python /opt/ros/melodic/bin/roslaunch --wait /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/navigation_mapping.launch start_lidar_driver:=true enable_self_filter:=true
+ 9002 Sun Jan 28 23:58:55 2018 /usr/bin/python /opt/ros/melodic/bin/roslaunch --wait realsense2_camera rs_camera_424_240.launch
+=== END ===

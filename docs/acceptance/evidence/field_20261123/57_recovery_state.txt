@@ -1,0 +1,33 @@
+﻿=== host ===
+ysc-desktop
+2018年 01月 29日 星期一 00:00:12 CST
+ 00:00:12 up 1 min,  1 user,  load average: 8.94, 3.27, 1.19
+=== units ===
+--- airace-vendor-bridge
+MainPID=5915
+ExecMainStartTimestamp=Sun 2018-01-28 23:58:23 CST
+ActiveState=active
+SubState=running
+--- airace-nav-stack
+MainPID=6029
+ExecMainStartTimestamp=Sun 2018-01-28 23:58:24 CST
+ActiveState=active
+SubState=running
+--- airace-web-console
+MainPID=6062
+ExecMainStartTimestamp=Sun 2018-01-28 23:58:24 CST
+ActiveState=active
+SubState=running
+=== files ===
+ac10bd9a2bc4f2799129443ae9237f9e46f12663addf134848bbcfce9a07759e  /home/ysc/airace_p6_onboard/source/host_ui/app/nav.py
+31a858faceab068565682c762bcf728dd0325583f7aba3bd69580f3ab5c56978  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+c4e761837ab45c8e8b2dfe39bed62c912a4c3023f18b78eeb937379ce624c5f9  /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+=== keys ===
+motion_source='custom' goal_snap_radius_m=0.8 goal_snap_allow_blocked=True inflate_m=0.45
+nav2_enabled=False stale_s=0.3
+=== container ===
+NO_CONTAINER
+=== status ===
+onboard_pid=6062
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom", "goal_snap_radius_m": 0.8, "goal_snap_allow_blocked": true}, "nav2": null, "loc_valid": true, "exact_tf": true, "armed": false, "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+=== END ===

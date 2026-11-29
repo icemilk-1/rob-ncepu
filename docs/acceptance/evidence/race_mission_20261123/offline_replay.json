@@ -1,0 +1,256 @@
+{
+  "module": "race_mission.py",
+  "module_sha256": "0251452d238205617d548d5ef646f5840b8d1f4aaf1dc8015ec9c74155126a2f",
+  "scenarios": 12,
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "name": "course_straight_turn_straight",
+      "passed": true,
+      "details": {
+        "statuses": [
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "finishing",
+          "finish_pending",
+          "completed"
+        ],
+        "segments": 8,
+        "completed": true,
+        "finish_report": {
+          "task_id": "race-replay",
+          "status": "finished",
+          "finish_region": {
+            "x": 11.5,
+            "y": 7.75,
+            "radius_m": 0.5
+          },
+          "pose": [
+            11.303746558013213,
+            7.731748471685714
+          ],
+          "first_confirmed_at": 21.0,
+          "attempt": 0,
+          "dedupe_key": "race-finish:race-replay"
+        },
+        "goal_count": 9
+      }
+    },
+    {
+      "name": "dynamic_map_short_goals",
+      "passed": true,
+      "details": {
+        "completed": true,
+        "segments": 8,
+        "free_cells_first": 3992,
+        "free_cells_min": 3629,
+        "free_cells_max": 5939,
+        "statuses": [
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "driving",
+          "finishing",
+          "finish_pending",
+          "completed"
+        ]
+      }
+    },
+    {
+      "name": "obstacle_wide_corner_expected_fail_closed",
+      "passed": true,
+      "details": {
+        "blocked_seen": true,
+        "selected_after_block": [
+          [
+            5.628879997614161,
+            3.4070176974357707
+          ],
+          [
+            7.42887999761416,
+            3.4070176974357693
+          ],
+          [
+            8.80775999522832,
+            2.2499999999999987
+          ],
+          [
+            8.911948901828477,
+            1.6591153481926737
+          ]
+        ],
+        "legal": true,
+        "final_status": "failed",
+        "final_reason": "no_safe_goal_timeout",
+        "segments": 5,
+        "expected_fail_closed": true,
+        "stop_on_fail": true,
+        "note": "V1 safety exit: the blocked goal was re-selected legally, but the greedy short-goal selector chose the south branch at the wide corner and ended in no_safe_goal_timeout with stop=true.  This is the expected fail-closed regression, not a 'continue anyway' case."
+      }
+    },
+    {
+      "name": "duplicate_start",
+      "passed": true,
+      "details": {
+        "status": "driving",
+        "segment": 0
+      }
+    },
+    {
+      "name": "estop_pause_resume",
+      "passed": true,
+      "details": {
+        "paused": "paused",
+        "resumed": "driving"
+      }
+    },
+    {
+      "name": "paused_requires_explicit_resume",
+      "passed": true,
+      "details": {
+        "held": "paused",
+        "held_goal": null,
+        "held_stop": true,
+        "resumed": "driving"
+      }
+    },
+    {
+      "name": "goal_rejected_limit",
+      "passed": true,
+      "details": {
+        "status": "failed",
+        "reason": "goal_rejected_limit",
+        "goal": null,
+        "failures": 3
+      }
+    },
+    {
+      "name": "goal_timeout_limit",
+      "passed": true,
+      "details": {
+        "status": "failed",
+        "reason": "goal_timeout_limit",
+        "failures": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "input_fault_timeout",
+      "passed": true,
+      "details": {
+        "waiting": "waiting_for_map",
+        "failed": "failed",
+        "reason": "input_fault_timeout:localization_invalid"
+      }
+    },
+    {
+      "name": "no_safe_goal_timeout",
+      "passed": true,
+      "details": {
+        "waiting": "waiting_for_clearance",
+        "failed": "failed",
+        "reason": "no_safe_goal_timeout"
+      }
+    },
+    {
+      "name": "finish_requires_stationary",
+      "passed": true,
+      "details": {
+        "status": "finishing",
+        "reason": "finish_waiting_for_stationary"
+      }
+    },
+    {
+      "name": "finish_ack_lost_retry",
+      "passed": true,
+      "details": {
+        "first": "finish_pending",
+        "retry": "finish_pending",
+        "attempt": 1,
+        "final": "completed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+﻿---restore_ts---
+1517160406
+RESTORE_OK
+---sha---
+c4e761837ab45c8e8b2dfe39bed62c912a4c3023f18b78eeb937379ce624c5f9  /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+55aa1e4724144d36f619e87fd8332a87cd6f59869d4a24ef3b8955c0056272d6  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+---mtime---
+-rw------- 1 ysc ysc  3443 2018-01-29 01:06:15.510440519 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw-rw-r-- 1 ysc ysc 18593 2018-01-29 00:48:49.000000000 +0800 /home/ysc/airace_p6_onboard/source/lite2_sim/onboard/nav2_suggestion.py
+---config_diff_vs_backup---
+CONFIG_IDENTICAL
+---END---

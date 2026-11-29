@@ -1,0 +1,128 @@
+Replay logs: /tmp/airace-nav2-field.IxjZ7Ejr
+Field inputs map=765x436 odom=odom->base_link cloud=27503 points in rslidar; local=120x120 global=765x436
+Robot in map (13.656, 1.256) grid row=243 col=520
+Near-field costmap cells: traversable=534, occupied_or_inscribed=894, unknown=0
+planner candidate status=6
+planner candidate status=6
+planner candidate status=6
+planner candidate status=6
+planner candidate status=6
+planner candidate status=6
+
+-- stderr --
+[sudo] ysc 的密码： Traceback (most recent call last):
+  File "/field/nav2/../tests/nav2_field_probe.py", line 275, in <module>
+    main()
+  File "/field/nav2/../tests/nav2_field_probe.py", line 241, in main
+    path = probe.plan()
+  File "/field/nav2/../tests/nav2_field_probe.py", line 189, in plan
+    raise RuntimeError(f"No near-field path on captured map ({len(candidates)} free candidates)")
+RuntimeError: No near-field path on captured map (11 free candidates)
+--- planner/error lines ---
+[INFO] [planner_server-3]: process started with pid [50]
+[planner_server-3] [INFO] [1517156915.645885883] [airace_nav2.planner_server]: 
+[planner_server-3] 	planner_server lifecycle node launched. 
+[planner_server-3] 	Waiting on external lifecycle transitions to activate
+[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1517156915.671040007] [airace_nav2.planner_server]: Creating
+[planner_server-3] [INFO] [1517156915.769804240] [airace_nav2.global_costmap.global_costmap]: 
+[planner_server-3] 	global_costmap lifecycle node launched. 
+[planner_server-3] 	Waiting on external lifecycle transitions to activate
+[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1517156915.774362447] [airace_nav2.global_costmap.global_costmap]: Creating Costmap
+[lifecycle_manager-8] [INFO] [1517156916.157196087] [airace_nav2.lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-3] [INFO] [1517156916.160262679] [airace_nav2.planner_server]: Configuring
+[planner_server-3] [INFO] [1517156916.160433914] [airace_nav2.global_costmap.global_costmap]: Configuring
+[planner_server-3] [INFO] [1517156916.202409669] [airace_nav2.global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-3] [INFO] [1517156916.233006050] [airace_nav2.global_costmap.global_costmap]: Subscribing to the map topic (/airace_nav2/map) with transient local durability
+[planner_server-3] [INFO] [1517156916.238820347] [airace_nav2.global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-3] [INFO] [1517156916.238947358] [airace_nav2.global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-3] [INFO] [1517156916.240709155] [airace_nav2.global_costmap.global_costmap]: Subscribed to Topics: lidar
+[planner_server-3] [INFO] [1517156916.254607780] [airace_nav2.global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-3] [INFO] [1517156916.254863242] [airace_nav2.global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-3] [INFO] [1517156916.258300433] [airace_nav2.global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-3] [INFO] [1517156916.310920633] [airace_nav2.global_costmap.global_costmap]: StaticLayer: Resizing costmap to 765 X 436 at 0.050000 m/pix
+[planner_server-3] [INFO] [1517156916.313442446] [airace_nav2.planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner/NavfnPlanner
+[planner_server-3] [INFO] [1517156916.313594577] [airace_nav2.planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1517156916.327090730] [airace_nav2.planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-8] [INFO] [1517156917.665494453] [airace_nav2.lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-3] [INFO] [1517156917.667529663] [airace_nav2.planner_server]: Activating
+[planner_server-3] [INFO] [1517156917.667727139] [airace_nav2.global_costmap.global_costmap]: Activating
+[planner_server-3] [INFO] [1517156917.667910695] [airace_nav2.global_costmap.global_costmap]: Checking transform
+[planner_server-3] [INFO] [1517156917.668156908] [airace_nav2.global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 1517156915.562166 but the earliest data is at time 1517156916.222258, when looking up transform from frame [base_link] to frame [map]
+[planner_server-3] [INFO] [1517156918.168163805] [airace_nav2.global_costmap.global_costmap]: Timed out waiting for transform from base_link to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 1517156916.162305 but the earliest data is at time 1517156916.222258, when looking up transform from frame [base_link] to frame [map]
+[planner_server-3] [INFO] [1517156918.669386439] [airace_nav2.global_costmap.global_costmap]: start
+[planner_server-3] [INFO] [1517156918.722698494] [airace_nav2.planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1517156918.725401814] [airace_nav2.planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-8] [INFO] [1517156918.854732380] [airace_nav2.lifecycle_manager_navigation]: Server planner_server connected with bond.
+[planner_server-3] [WARN] [1517156919.171938732] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.50 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517156919.349014453] [airace_nav2.global_costmap.global_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517156918.961 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-3] [WARN] [1517156919.672340613] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 1.00 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156920.172090801] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 1.50 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156920.672250180] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.00 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156921.172055569] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.50 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156921.671944479] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.00 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517156921.863175087] [airace_nav2.global_costmap.global_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517156921.467 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[planner_server-3] [WARN] [1517156922.175202771] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.50 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156922.773490627] [airace_nav2.planner_server]: No planners specified in action call. Server will use only plugin GridBased  in server. This warning will appear once.
+[planner_server-3] [WARN] [1517156922.789445039] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.789677940] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.48, 1.73)
+[planner_server-3] [WARN] [1517156922.789756502] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.805662209] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.805895398] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.48, 1.08)
+[planner_server-3] [WARN] [1517156922.805981672] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.817801470] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.818017571] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.43, 1.03)
+[planner_server-3] [WARN] [1517156922.818091332] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.836598246] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.836813802] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.33, 1.93)
+[planner_server-3] [WARN] [1517156922.836884300] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.852346702] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.852532274] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.33, 0.58)
+[planner_server-3] [WARN] [1517156922.852616756] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.891969703] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.892165643] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (13.08, 0.73)
+[planner_server-3] [WARN] [1517156922.892339503] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156923.180945804] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.52 seconds, and it should be updated every 0.30 seconds.
+--- nav2.log tail ---
+[planner_server-3] [WARN] [1517156921.172055569] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 2.50 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156921.254016316] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.00 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156921.378989320] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.12 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156921.504102902] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.25 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156921.629298406] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.37 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156921.671944479] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.00 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156921.755473803] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.50 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [INFO] [1517156921.863175087] [airace_nav2.global_costmap.global_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517156921.467 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [WARN] [1517156921.878989464] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.62 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156922.005182045] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.75 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156922.129094674] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 4.87 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156922.175202771] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 3.50 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156922.254023485] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 5.00 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156922.381790243] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 5.13 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156922.773490627] [airace_nav2.planner_server]: No planners specified in action call. Server will use only plugin GridBased  in server. This warning will appear once.
+[planner_server-3] [WARN] [1517156922.789445039] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.789677940] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.48, 1.73)
+[planner_server-3] [WARN] [1517156922.789756502] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.805662209] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.805895398] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.48, 1.08)
+[planner_server-3] [WARN] [1517156922.805981672] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.817801470] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.818017571] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.43, 1.03)
+[planner_server-3] [WARN] [1517156922.818091332] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.836598246] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.836813802] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.33, 1.93)
+[planner_server-3] [WARN] [1517156922.836884300] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.852346702] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.852532274] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (14.33, 0.58)
+[planner_server-3] [WARN] [1517156922.852616756] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[planner_server-3] [WARN] [1517156922.891969703] [airace_nav2.planner_server]: GridBased: failed to create plan with tolerance 0.10.
+[planner_server-3] [WARN] [1517156922.892165643] [airace_nav2.planner_server]: Planning algorithm  failed to generate a valid path to (13.08, 0.73)
+[planner_server-3] [WARN] [1517156922.892339503] [airace_nav2.planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[controller_server-1] [WARN] [1517156923.018216269] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.36 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [INFO] [1517156923.036111586] [airace_nav2.local_costmap.local_costmap]: Message Filter dropping message: frame 'rslidar' at time 1517156922.660 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[controller_server-1] [WARN] [1517156923.131637384] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.47 seconds, and it should be updated every 0.30 seconds.
+[planner_server-3] [WARN] [1517156923.180945804] [airace_nav2.global_costmap.global_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.52 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156923.254136736] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.59 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156923.379937661] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.72 seconds, and it should be updated every 0.30 seconds.
+[controller_server-1] [WARN] [1517156923.504130456] [airace_nav2.local_costmap.local_costmap]: The /airace_nav2/rslidar_points observation buffer has not been updated for 0.84 seconds, and it should be updated every 0.30 seconds.
+--- input.log tail ---

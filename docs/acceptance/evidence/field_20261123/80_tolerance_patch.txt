@@ -1,0 +1,22 @@
+﻿=== backup ===
+BACKUP_OK
+906f552440098a5f2b78c34d88e94e31856be998cabcd312f5ed9409ed9ad18f  /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_tolerance_pre_20261123
+=== patch ===
+tolerance_m=0.5 yaw_tolerance_deg=25.0 written; goal_snap keys preserved
+=== diff ===
+--- /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_tolerance_pre_20261123	2018-01-29 00:06:36.338593966 +0800
++++ /home/ysc/airace_p6_onboard/source/host_ui/config.json	2018-01-29 00:36:24.527847042 +0800
+@@ -50,8 +50,8 @@
+     "enabled": true,
+     "max_speed_m_s": 0.54,
+     "max_yaw_rad_s": 0.51,
+-    "tolerance_m": 0.3,
+-    "yaw_tolerance_deg": 15.0,
++    "tolerance_m": 0.5,
++    "yaw_tolerance_deg": 25.0,
+     "lookahead_m": 0.6,
+     "adaptive_lookahead_enabled": true,
+     "adaptive_lookahead_min_m": 0.3,
+=== new hash ===
+d277c2179a3b8e90d25cdb92326ea2bb2f02a881887c3febc70d875db77f51b1  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== END ===

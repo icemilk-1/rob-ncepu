@@ -1,0 +1,165 @@
+{
+  "started_at": "2018-01-29 00:00:57",
+  "base": "http://127.0.0.1:8720",
+  "distance_m": 2.0,
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_goto_distance_m": 3.0,
+    "min_battery_percent": 25.0,
+    "max_travel_m": 2.5,
+    "active": true
+  },
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": true,
+      "detail": "kind=onboard detail=机载 ROS 数据",
+      "at": 1517155259.039
+    },
+    {
+      "name": "状态帧增长",
+      "ok": true,
+      "detail": "4193 -> 4235",
+      "at": 1517155259.039
+    },
+    {
+      "name": "状态帧龄 ≤1.0s",
+      "ok": true,
+      "detail": "age=0.017 s",
+      "at": 1517155259.039
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": true,
+      "detail": "depth_age=0.086 s",
+      "at": 1517155259.039
+    },
+    {
+      "name": "定位有效",
+      "ok": true,
+      "detail": "reason=matched_at_cloud_stamp",
+      "at": 1517155259.039
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1517155259.039
+    },
+    {
+      "name": "电量满足首动下限",
+      "ok": true,
+      "detail": "98.0% ≥ 25%",
+      "at": 1517155259.039
+    },
+    {
+      "name": "first_motion profile 生效",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"max_forward_m_s\": 3.0, \"max_yaw_rad_s\": 3.0, \"max_goto_distance_m\": 3.0, \"min_battery_percent\": 25.0, \"max_travel_m\": 2.5, \"active\": true}",
+      "at": 1517155259.039
+    },
+    {
+      "name": "验收距离不超过机侧上限",
+      "ok": true,
+      "detail": "distance=2 m cap=3 m",
+      "at": 1517155259.039
+    },
+    {
+      "name": "取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517155259.384
+    },
+    {
+      "name": "起立请求",
+      "ok": true,
+      "detail": "正在起立…",
+      "at": 1517155259.746
+    },
+    {
+      "name": "起立确认 basic=6",
+      "ok": false,
+      "detail": "basic=1",
+      "at": 1517155291.919
+    },
+    {
+      "name": "使能请求",
+      "ok": false,
+      "detail": "机载使能被拒绝：onboard_acquire_not_ready",
+      "at": 1517155293.081
+    },
+    {
+      "name": "使能确认",
+      "ok": false,
+      "detail": "{\"armed\": false, \"mode_confirmed\": false, \"reason\": \"onboard_control_unavailable\", \"depth_age_s\": 0.08, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517155325.351
+    },
+    {
+      "name": "运动验收中断",
+      "ok": false,
+      "detail": "RuntimeError: arm not confirmed",
+      "at": 1517155352.714
+    }
+  ],
+  "passed": 11,
+  "failed": 4,
+  "grades": {
+    "autonomous_goto_motion": "NEEDS-HW",
+    "manual_teleop_link": "VERIFIED 2026-11-21 (两小时交付记录)",
+    "obstacle_stop": "DEFERRED（操作员 2026-11-21 决定关闭障碍门禁，探索前部署 obstacle_sensor_node + 标定）"
+  },
+  "read_only": {
+    "link": {
+      "kind": "onboard",
+      "age_s": 0.017
+    },
+    "health": {
+      "execution_reason": "onboard_control_unavailable",
+      "armed": false,
+      "mode_confirmed": false,
+      "depth_age_s": 0.086,
+      "bridge_depth_age_s": 0.086,
+      "camera_depth_age_s": 0.086,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 23.213136126,
+        "heartbeat_sent": 716,
+        "generation": 1,
+        "paused_reason": "release",
+        "heartbeat_age_s": 0.063,
+        "active": true,
+        "last_heartbeat": 166.575689755
+      },
+      "error_state": 0,
+      "battery_percent": 98.0,
+      "low_battery": false,
+      "temperature_c": null,
+      "temperature_source": null,
+      "joint_temperature_c": null,
+      "reconnect_attempts": 0,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": null
+      },
+      "system": {}
+    },
+    "battery": {
+      "percent": 98.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 1,
+    "first_motion": {
+      "enabled": true,
+      "max_forward_m_s": 3.0,
+      "max_yaw_rad_s": 3.0,
+      "max_goto_distance_m": 3.0,
+      "min_battery_percent": 25.0,
+      "max_travel_m": 2.5,
+      "active": true
+    }
+  }
+}

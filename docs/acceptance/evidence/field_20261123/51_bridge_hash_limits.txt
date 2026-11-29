@@ -1,0 +1,51 @@
+﻿=== bridge file hashes ===
+b7b2992173ba8d2fb5a4331c7ad5fab9c1b952256bafc034cd44102c0056af8c  /home/ysc/airace_deployment_20261114/hardware/lite2_live.py
+b7b2992173ba8d2fb5a4331c7ad5fab9c1b952256bafc034cd44102c0056af8c  /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/lite2_live.py
+=== bridge proc ===
+  PID                  STARTED COMMAND
+ 5997 Sun Jan 28 23:58:25 2018 python3 -u lite2_live.py bridge --onboard-control-socket /home/ysc/.local/state/airace/onboard-control.sock
+cwd=/home/ysc/airace_deployment_20261114/hardware
+exe=/usr/bin/python3.6
+=== status execution/limits ===
+{
+ "execution": {
+  "armed": false,
+  "mode_confirmed": false,
+  "reason": "onboard_control_unavailable",
+  "depth_age_s": 0.054,
+  "depth_fresh": true,
+  "pending": null,
+  "last_error": ""
+ },
+ "link_execution_limits": {
+  "max_forward_m_s": 3.0,
+  "max_reverse_m_s": 3.0,
+  "max_yaw_rad_s": 3.0
+ },
+ "link_execution_command_source": "onboard_local",
+ "config_limits": {
+  "max_forward_m_s": 3.0,
+  "max_reverse_m_s": 1.0,
+  "max_yaw_rad_s": 3.0,
+  "max_accel_m_s2": 0.6,
+  "max_yaw_accel_rad_s2": 1.0,
+  "teleop_linear_m_s": 0.84,
+  "teleop_angular_rad_s": 0.85
+ },
+ "nav_config": {
+  "enabled": true,
+  "max_speed_m_s": 0.5,
+  "max_yaw_rad_s": 0.4,
+  "tolerance_m": 0.3,
+  "yaw_tolerance_deg": 15.0,
+  "lookahead_m": 0.6,
+  "adaptive_lookahead_enabled": true,
+  "adaptive_lookahead_min_m": 0.3,
+  "adaptive_lookahead_time_s": 0.8,
+  "collision_horizon_s": 2.0,
+  "inflate_m": 0.45,
+  "allow_unknown": true,
+  "motion_source": "custom"
+ }
+}
+=== END ===

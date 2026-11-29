@@ -1,0 +1,23 @@
+﻿=== bridge.service unit ===
+# /lib/systemd/system/bridge.service
+[Unit]
+Description=bridge_server
+After=multi-user.target
+
+[Service]
+Type=forking
+ExecStart=/bin/bash -ic "/etc/bridge_start"
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
+=== children of 7465 ===
+  PID  PPID USER     %CPU                  STARTED COMMAND
+=== 7465 open dirs (ls -l, no sudo) ===
+ls: 无法读取符号链接'/proc/7465/cwd': 权限不够
+ls: 无法读取符号链接'/proc/7465/root': 权限不够
+ls: 无法读取符号链接'/proc/7465/exe': 权限不够
+lrwxrwxrwx 1 root root 0 1月  29 00:00 /proc/7465/cwd
+lrwxrwxrwx 1 root root 0 1月  29 00:00 /proc/7465/exe
+lrwxrwxrwx 1 root root 0 1月  29 00:00 /proc/7465/root
+=== END ===

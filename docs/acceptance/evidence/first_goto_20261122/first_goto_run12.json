@@ -1,0 +1,388 @@
+{
+  "started_at": "2018-01-29 00:13:12",
+  "base": "http://127.0.0.1:8720",
+  "distance_m": 2.0,
+  "first_motion": {
+    "enabled": true,
+    "max_forward_m_s": 3.0,
+    "max_yaw_rad_s": 3.0,
+    "max_goto_distance_m": 3.0,
+    "min_battery_percent": 25.0,
+    "max_travel_m": 2.5,
+    "active": true
+  },
+  "checks": [
+    {
+      "name": "链路连接",
+      "ok": true,
+      "detail": "kind=onboard detail=机载 ROS 数据",
+      "at": 1517155994.144
+    },
+    {
+      "name": "状态帧增长",
+      "ok": true,
+      "detail": "112 -> 145",
+      "at": 1517155994.144
+    },
+    {
+      "name": "状态帧龄 ≤1.0s",
+      "ok": true,
+      "detail": "age=0.027 s",
+      "at": 1517155994.144
+    },
+    {
+      "name": "深度心跳 ≤0.5s",
+      "ok": true,
+      "detail": "depth_age=0.037 s",
+      "at": 1517155994.144
+    },
+    {
+      "name": "定位有效",
+      "ok": true,
+      "detail": "reason=matched_at_cloud_stamp",
+      "at": 1517155994.144
+    },
+    {
+      "name": "急停未锁存",
+      "ok": true,
+      "detail": "estop=False",
+      "at": 1517155994.144
+    },
+    {
+      "name": "电量满足首动下限",
+      "ok": true,
+      "detail": "35.0% ≥ 25%",
+      "at": 1517155994.144
+    },
+    {
+      "name": "first_motion profile 生效",
+      "ok": true,
+      "detail": "{\"enabled\": true, \"max_forward_m_s\": 3.0, \"max_yaw_rad_s\": 3.0, \"max_goto_distance_m\": 3.0, \"min_battery_percent\": 25.0, \"max_travel_m\": 2.5, \"active\": true}",
+      "at": 1517155994.145
+    },
+    {
+      "name": "验收距离不超过机侧上限",
+      "ok": true,
+      "detail": "distance=2 m cap=3 m",
+      "at": 1517155994.145
+    },
+    {
+      "name": "取得操控权",
+      "ok": true,
+      "detail": "已取得操控权",
+      "at": 1517155994.439
+    },
+    {
+      "name": "使能请求",
+      "ok": true,
+      "detail": "已请求机载使能，等待厂商自动模式回执",
+      "at": 1517155994.672
+    },
+    {
+      "name": "使能确认",
+      "ok": true,
+      "detail": "{\"armed\": true, \"mode_confirmed\": true, \"reason\": \"enabled\", \"depth_age_s\": 0.034, \"depth_fresh\": true, \"pending\": null, \"last_error\": \"\"}",
+      "at": 1517155995.587
+    },
+    {
+      "name": "主 GOTO 任务受理",
+      "ok": false,
+      "detail": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+      "at": 1517155996.078
+    }
+  ],
+  "passed": 12,
+  "failed": 1,
+  "grades": {
+    "autonomous_goto_motion": "NEEDS-HW",
+    "manual_teleop_link": "VERIFIED 2026-11-21 (两小时交付记录)",
+    "obstacle_stop": "DEFERRED（操作员 2026-11-21 决定关闭障碍门禁，探索前部署 obstacle_sensor_node + 标定）"
+  },
+  "read_only": {
+    "link": {
+      "kind": "onboard",
+      "age_s": 0.027
+    },
+    "health": {
+      "execution_reason": "onboard_control_unavailable",
+      "armed": false,
+      "mode_confirmed": false,
+      "depth_age_s": 0.037,
+      "bridge_depth_age_s": 0.037,
+      "camera_depth_age_s": 0.037,
+      "depth_fresh": true,
+      "control_session": {
+        "started_at": 22.301466654,
+        "heartbeat_sent": 4379,
+        "generation": 19,
+        "paused_reason": "",
+        "heartbeat_age_s": 0.117,
+        "active": true,
+        "last_heartbeat": 900.883383952
+      },
+      "error_state": 0,
+      "battery_percent": 35.0,
+      "low_battery": false,
+      "temperature_c": null,
+      "temperature_source": null,
+      "joint_temperature_c": null,
+      "reconnect_attempts": 0,
+      "bridge_ok": true,
+      "versions": {
+        "host_ui": "1.4.1",
+        "robot": null
+      },
+      "system": {}
+    },
+    "battery": {
+      "percent": 35.0,
+      "low": false,
+      "charging": null
+    },
+    "basic": 6,
+    "first_motion": {
+      "enabled": true,
+      "max_forward_m_s": 3.0,
+      "max_yaw_rad_s": 3.0,
+      "max_goto_distance_m": 3.0,
+      "min_battery_percent": 25.0,
+      "max_travel_m": 2.5,
+      "active": true
+    }
+  },
+  "motion": {
+    "goto": {
+      "label": "主 GOTO",
+      "ok": false,
+      "task_id": "3b72420739e84596a9641be062c30521",
+      "target": [
+        3.517,
+        0.046
+      ],
+      "ack": {
+        "ok": false,
+        "message": "shared_core:goal_blocked（目标点位于障碍/未知膨胀区内，0.30 m 内无可通行落点）",
+        "state": "failed",
+        "motion_output_enabled": true,
+        "shadow": false,
+        "goal_diagnosis": {
+          "cell": [
+            315,
+            65
+          ],
+          "raw_value": 0,
+          "pose": [
+            3.517174231680661,
+            0.046075286892076545
+          ],
+          "frame_id": "map",
+          "origin": [
+            -12.250000381469727,
+            -3.2499999046325683,
+            0.0
+          ],
+          "resolution": 0.05000000074505806,
+          "map_identity": "5959e3e4a62604563e39005a5276b084230e8dc8a4f1e57e733b133a11cf7b09",
+          "revision": 1517155994.322174,
+          "physical_source": "unconfirmed",
+          "nearby_sources": {
+            "occupied": [
+              {
+                "cell": [
+                  315,
+                  61
+                ],
+                "center": [
+                  3.524999853596091,
+                  -0.1749998588114976
+                ],
+                "center_distance_m": 0.22121360809457405,
+                "grid_center_distance_m": 0.20000000298023224
+              },
+              {
+                "cell": [
+                  308,
+                  67
+                ],
+                "center": [
+                  3.1749998483806845,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.35115871328798687,
+                "grid_center_distance_m": 0.36400549988813047
+              },
+              {
+                "cell": [
+                  315,
+                  58
+                ],
+                "center": [
+                  3.524999853596091,
+                  -0.3249998610466718
+                ],
+                "center_distance_m": 0.37115765622727925,
+                "grid_center_distance_m": 0.3500000052154064
+              },
+              {
+                "cell": [
+                  307,
+                  66
+                ],
+                "center": [
+                  3.1249998476356264,
+                  0.0750001449137927
+                ],
+                "center_distance_m": 0.39323961513646966,
+                "grid_center_distance_m": 0.4031128934217776
+              },
+              {
+                "cell": [
+                  317,
+                  57
+                ],
+                "center": [
+                  3.624999855086207,
+                  -0.37499986179172984
+                ],
+                "center_distance_m": 0.43466153027601173,
+                "grid_center_distance_m": 0.41231056870567223
+              },
+              {
+                "cell": [
+                  319,
+                  57
+                ],
+                "center": [
+                  3.724999856576323,
+                  -0.37499986179172984
+                ],
+                "center_distance_m": 0.4695697724538517,
+                "grid_center_distance_m": 0.44721360216395983
+              },
+              {
+                "cell": [
+                  320,
+                  57
+                ],
+                "center": [
+                  3.774999857321381,
+                  -0.37499986179172984
+                ],
+                "center_distance_m": 0.4937391356537563,
+                "grid_center_distance_m": 0.47169906363169384
+              },
+              {
+                "cell": [
+                  313,
+                  55
+                ],
+                "center": [
+                  3.424999852105975,
+                  -0.47499986328184596
+                ],
+                "center_distance_m": 0.5291648404597137,
+                "grid_center_distance_m": 0.5099019589574096
+              },
+              {
+                "cell": [
+                  311,
+                  55
+                ],
+                "center": [
+                  3.3249998506158587,
+                  -0.47499986328184596
+                ],
+                "center_distance_m": 0.5553830253675528,
+                "grid_center_distance_m": 0.5385164887379713
+              },
+              {
+                "cell": [
+                  321,
+                  56
+                ],
+                "center": [
+                  3.8249998580664393,
+                  -0.4249998625367879
+                ],
+                "center_distance_m": 0.5627329852329821,
+                "grid_center_distance_m": 0.5408326993786335
+              },
+              {
+                "cell": [
+                  326,
+                  67
+                ],
+                "center": [
+                  4.07499986179173,
+                  0.12500014565885076
+                ],
+                "center_distance_m": 0.5633813690034183,
+                "grid_center_distance_m": 0.5590170027049498
+              },
+              {
+                "cell": [
+                  326,
+                  71
+                ],
+                "center": [
+                  4.07499986179173,
+                  0.325000148639083
+                ],
+                "center_distance_m": 0.6236734017972846,
+                "grid_center_distance_m": 0.6264982136426341
+              },
+              {
+                "cell": [
+                  323,
+                  55
+                ],
+                "center": [
+                  3.9249998595565554,
+                  -0.47499986328184596
+                ],
+                "center_distance_m": 0.6616955907977197,
+                "grid_center_distance_m": 0.6403124332846835
+              }
+            ],
+            "unknown": []
+          },
+          "inflation_sources": {
+            "occupied": {
+              "cell": [
+                315,
+                61
+              ],
+              "center": [
+                3.524999853596091,
+                -0.1749998588114976
+              ],
+              "center_distance_m": 0.22121360809457405,
+              "grid_center_distance_m": 0.20000000298023224
+            }
+          },
+          "inflation": {
+            "0.45": true
+          },
+          "status": "goal_blocked",
+          "tf_valid": null,
+          "sensor_fresh": null,
+          "diagnosis_code": "GOAL_BLOCKED_UNKNOWN_SOURCE",
+          "footprint": "circle configuration; body envelope and self returns require physical evidence",
+          "role": "goal",
+          "map_data_sha256": "f69d5497104670d164031e06e7e310004bae4039fc3522b55fecf8bf3166d006",
+          "map_source_stamp_s": 1517155994.322174,
+          "inflation_radius_m": 0.45,
+          "requested_goal_xy": [
+            3.517174231680661,
+            0.046075286892076545
+          ]
+        },
+        "task_id": "3b72420739e84596a9641be062c30521",
+        "command_id": "c5a40b5391d5480ea31832967df09c52",
+        "type": "ack",
+        "id": "994c662d017e46488a0c8547091eb758"
+      },
+      "state": "failed"
+    }
+  }
+}

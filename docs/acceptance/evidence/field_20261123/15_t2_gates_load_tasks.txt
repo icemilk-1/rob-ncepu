@@ -1,0 +1,51 @@
+﻿=== loadavg sample 1 ===
+13.86 11.66 9.24 13/882 2860
+1517156763
+=== task/safety recheck ===
+active_task_id='1795433730314-10-8c0abdf0cbd9b8'
+states={'rejected': 28, 'failed': 43, 'interrupted': 20, 'succeeded': 4, 'cancelled': 28, 'paused': 1}
+active_task_detail={"task_id": "1795433730314-10-8c0abdf0cbd9b8", "kind": "GOTO", "state": "paused"}
+safety.output={"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}
+safety.nav_active=False motion_enabled=False
+nav.state='cancelled'
+execution.armed=False reason='onboard_control_unavailable'
+=== sleeping 30 s for load sample 2 ===
+=== loadavg sample 2 ===
+11.99 11.45 9.24 9/883 3252
+1517156793
+=== top 6 ===
+  PID USER     %CPU                  STARTED COMMAND
+ 9288 ysc       100 Sun Jan 28 23:59:00 2018 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=velodyne_nodelet_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/velodyne_nodelet_manager-5.log
+ 9329 ysc      92.9 Sun Jan 28 23:59:00 2018 /home/ysc/jueying_mapping_localization_ws/devel/lib/octomap_server/octomap_server_node cloud_in:=/filtered_points __name:=octomap_server __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/octomap_server-10.log
+ 7465 root     81.2 Sun Jan 28 23:58:30 2018 python3 -u main.py
+ 6039 ysc      76.0 Sun Jan 28 23:58:25 2018 /home/ysc/airace_p6_onboard/venv/bin/python3.10 -m lite2_sim.onboard --config /home/ysc/airace_p6_onboard/source/host_ui/config.json --ledger /home/ysc/airace_p6_onboard/source/onboard_data/tasks.json --socket /tmp/airace-p6-ingress.sock --port 8720 --control-socket /home/ysc/.local/state/airace/onboard-control.sock --mode execute
+ 8864 ysc      42.1 Sun Jan 28 23:58:54 2018 /usr/bin/python /home/ysc/airace_p6_onboard/source/lite2_sim/hardware/onboard_ros_ingress.py --socket /tmp/airace-p6-ingress.sock --report /home/ysc/airace_p6_onboard/evidence/ingress_status.json
+ 9272 ysc      37.0 Sun Jan 28 23:59:00 2018 /opt/ros/melodic/lib/nodelet/nodelet manager __name:=realsense2_camera_manager __log:=/home/ysc/.ros/log/1c79a63c-0444-11e8-a4bc-48b02d67567b/camera-realsense2_camera_manager-1.log
+=== export dir ===
+ls: 无法访问'/dev/shm/airace-nav2-export/': 没有那个文件或目录
+=== END ===
+=== T2 appendix: paused task goal/time check ===
+active_task_id='1795433730314-10-8c0abdf0cbd9b8'
+{
+ "task_id": "1795433730314-10-8c0abdf0cbd9b8",
+ "kind": "GOTO",
+ "state": "paused",
+ "created_at": null,
+ "updated_at": null,
+ "goal": null,
+ "request": {
+  "x": 2.009620307690045,
+  "y": -2.280930651909131,
+  "command": "GOTO",
+  "task_id": "1795433730314-10-8c0abdf0cbd9b8",
+  "command_id": "1795433730314-11-dbc26b9b72c94"
+ },
+ "started_at": null,
+ "finished_at": null,
+ "paused_reason": null,
+ "message": null,
+ "command_id": null
+}
+nav_active=False nav_state='cancelled' exec_armed=False
+output={"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}
+=== END ===

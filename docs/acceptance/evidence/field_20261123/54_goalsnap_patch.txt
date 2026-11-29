@@ -1,0 +1,27 @@
+﻿=== backup ===
+BACKUP_OK
+5be63e5903b936e87161d1d31fa0b69686361862690a6197a855066274827068  /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_goalsnap_pre_20261123
+=== patch ===
+before: inflate_m=0.45 allow_unknown=True tolerance_m=0.3 goal_snap_radius_m=None motion_source='custom'
+=== diff ===
+=== new hash ===
+5be63e5903b936e87161d1d31fa0b69686361862690a6197a855066274827068  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== END ===
+=== patch ===
+before inflate=0.45 allow_unknown=True tolerance=0.3 snap=None
+after goal_snap_radius_m=0.8
+=== diff ===
+--- /home/ysc/airace_p6_onboard/source/host_ui/config.json.bak_goalsnap_pre_20261123	2018-01-29 01:32:20.719675874 +0800
++++ /home/ysc/airace_p6_onboard/source/host_ui/config.json	2018-01-29 01:35:33.591693948 +0800
+@@ -57,6 +57,7 @@
+     "adaptive_lookahead_min_m": 0.3,
+     "adaptive_lookahead_time_s": 0.8,
+     "collision_horizon_s": 2.0,
++    "goal_snap_radius_m": 0.8,
+     "inflate_m": 0.45,
+     "allow_unknown": true,
+     "motion_source": "custom"
+=== new hash/mtime ===
+0881b83982baf9ccff46b23ea136038f4d01610c2b3a7d756f45b6748287c393  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc 3477 2018-01-29 01:35:33.591693948 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== END ===

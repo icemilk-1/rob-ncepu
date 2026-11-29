@@ -1,0 +1,13 @@
+image_id=sha256:224372d372b5eb4c999c9ba3118d92ee25eda6c8b3e2b489abe27fc0c79f3a8a
+a6563eb344424ca6aeba5f5bfb0bc66d5763f1e26a0f67e53f92802c4d40a91d  /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/run_xavier_nav2_field.sh
+ccd3c03c8d2569a1b00de831b7beea11170f32d0125747fff26de28a361f543f  /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/nav2/run_field_replay.sh
+dbe22ce513a6aa26412580a0b4e3904a2fe8888f87a0147215fa99dc4c7d60ae  /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/nav2/shadow_params.yaml
+a444e485ec06589f73424abcb1f3d443cb4efe9a48de9fd43bd6abd40a7af101  /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_controller.so
+d1c6fdac4a00f36a16396333624340bd3f4d1b4538414b9d4208ac6e970ff630  /home/ysc/airace_p6_onboard/releases/nav2-slam-field.yhNyjRBN/mppi-release/opt/ros/humble/lib/libmppi_critics.so
+airace-frontier-build-1122b | Exited (255) 28 minutes ago
+airace-frontier-build-1122 | Exited (2) Less than a second ago
+airace-explore-build | Exited (2) Less than a second ago
+airace-frontier-build-persist-1122b | Exited (0) 5 minutes ago
+airace-frontier-build-persist-1122 | Exited (2) 10 minutes ago
+airace-frontier-build-1122c | Exited (0) 13 minutes ago
+[sudo] ysc 的密码： 

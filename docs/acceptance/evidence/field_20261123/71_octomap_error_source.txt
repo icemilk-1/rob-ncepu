@@ -1,0 +1,14 @@
+﻿---find_octomap_log---
+/home/ysc/.ros/log/bfa0800a-6149-11eb-a09c-48b02d05c96c/octomap_server-4-stdout.log
+/home/ysc/.ros/log/153222be-0444-11e8-9ab9-48b02d358352/octomap_server-1-stdout.log
+/home/ysc/.ros/log/14e49c9c-0444-11e8-8807-48b02d358356/octomap_server-1-stdout.log
+/home/ysc/.ros/log/14e49c9c-0444-11e8-8807-48b02d358356/octomap_server-40-stdout.log
+/home/ysc/.ros/log/14e49c9c-0444-11e8-8807-48b02d358356/octomap_server-11-stdout.log
+---latest_dir_by_time---
+/home/ysc/.ros/log/592d6e72-e3fd-11f1-a041-f93b0ef297f6/
+/home/ysc/.ros/log/5f9a1116-e3fd-11f1-a182-b9989000ba78/
+/home/ysc/.ros/log/2d1add06-e3f8-11f1-b7b4-c3c14455ab1e/
+---journal_full_line---
+1月 29 00:24:09 ysc-desktop run_nav_stack.sh[6029]: [ERROR] [1517156649.557353017]: An error has occurred during frame callback: Error occured during execution of the processing block! See the log for more info
+---errors_by_minute---
+---END---

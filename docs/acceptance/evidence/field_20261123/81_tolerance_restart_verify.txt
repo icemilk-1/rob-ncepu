@@ -1,0 +1,10 @@
+﻿=== unit ===
+MainPID=23667
+ExecMainStartTimestamp=Mon 2018-01-29 00:36:38 CST
+ActiveState=active
+=== file ===
+bd416c227848bfc19f5f5a87daa5e5c204a274b9a1bcbc614969c87ba16208ff  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc 3517 2018-01-29 00:36:35.100067291 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== runtime readback ===
+tolerance_m=0.3 yaw_tolerance_deg=15.0 max_speed=0.82 max_yaw=0.63 snap=0.8 blocked=True motion_source='custom'
+END

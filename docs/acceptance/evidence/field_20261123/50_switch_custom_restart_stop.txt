@@ -1,0 +1,35 @@
+﻿=== install ===
+INSTALL_OK
+b8fe0653a6157d848ffc8085a2192b0d8acedbdc05050c26ba951f8925db10ee  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc 3446 2018-01-29 01:29:53.800615132 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+loadavg_before_stop: 17.12 17.27 17.66 16/1083 22122
+=== restart ===
+=== docker stop ===
+airace-nav2-field-test
+=== verify ===
+=== unit ===
+MainPID=22321
+ExecMainStartTimestamp=Mon 2018-01-29 01:29:56 CST
+ActiveState=active
+=== file ===
+b8fe0653a6157d848ffc8085a2192b0d8acedbdc05050c26ba951f8925db10ee  /home/ysc/airace_p6_onboard/source/host_ui/config.json
+-rw------- 1 ysc ysc 3446 2018-01-29 01:29:53.800615132 +0800 /home/ysc/airace_p6_onboard/source/host_ui/config.json
+=== nav2_motion values ===
+motion_source= custom nav2_enabled= False stale_s= 0.3
+=== loadavg after stop ===
+16.18 17.07 17.59 18/892 23090
+=== container/procs ===
+NO_CONTAINER_CLI
+NO_LAUNCHER
+=== status ===
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom"}, "nav2": null, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- W 1 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom"}, "nav2": null, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- W 2 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom"}, "nav2": null, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- W 3 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom"}, "nav2": null, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- W 4 ---
+{"nav_config": {"enabled": true, "max_speed_m_s": 0.5, "max_yaw_rad_s": 0.4, "tolerance_m": 0.3, "yaw_tolerance_deg": 15.0, "lookahead_m": 0.6, "adaptive_lookahead_enabled": true, "adaptive_lookahead_min_m": 0.3, "adaptive_lookahead_time_s": 0.8, "collision_horizon_s": 2.0, "inflate_m": 0.45, "allow_unknown": true, "motion_source": "custom"}, "nav2": null, "loc_valid": true, "exact_tf": true, "loc_reason": "matched_at_cloud_stamp", "armed": false, "exec_reason": "onboard_control_unavailable", "estop": false, "output": {"linear": 0.0, "angular": 0.0, "source": "idle", "zero_reason": "mode_not_ready", "flags": {"basic": 1, "ready_basic": 6}}}
+--- W 5 ---
+=== END ===

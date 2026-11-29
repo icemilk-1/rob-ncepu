@@ -1,0 +1,42 @@
+=== status samples ===
+t=0.4 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.029400228999975297 graph_active=True age=0.38640577490491523 gate=shadow
+t=1.1 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.00780973099995208 graph_active=True age=0.2755919068733874 gate=shadow
+t=1.8 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.023845424999990428 graph_active=True age=0.302180301393264 gate=shadow
+t=2.4 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.014751156000102128 graph_active=True age=0.1700323249781377 gate=shadow
+t=3.1 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.08689285100012967 graph_active=True age=0.21887544787750812 gate=shadow
+t=3.9 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.022045292000029804 graph_active=True age=0.2327531130308671 gate=shadow
+t=4.6 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.029293346000031306 graph_active=True age=0.21821549551259523 gate=shadow
+t=5.3 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.0752455680001276 graph_active=True age=0.2567391887789654 gate=shadow
+t=6.1 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.006174080999926446 graph_active=True age=0.23630862534400876 gate=shadow
+t=6.8 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.02697253000019373 graph_active=True age=0.2807778960006999 gate=shadow
+t=7.5 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.0027841859998716245 graph_active=True age=0.21691112446023908 gate=shadow
+t=8.1 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.0219099930000084 graph_active=True age=0.18419431177017032 gate=shadow
+t=8.9 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.017110499999944295 graph_active=True age=0.26934148746090614 gate=shadow
+t=9.5 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.015057178000006388 graph_active=True age=0.24286007513160257 gate=shadow
+t=10.3 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.019600600999865492 graph_active=True age=0.2112909657075761 gate=shadow
+t=11.0 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.02420597600007568 graph_active=True age=0.2812446313653254 gate=shadow
+t=11.8 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.013716189999968265 graph_active=True age=0.33206713773506635 gate=shadow
+t=12.5 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.016633595000030255 graph_active=True age=0.2738530777903634 gate=shadow
+t=13.2 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.006165856000052372 graph_active=True age=0.205285566199791 gate=shadow
+t=13.9 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.027874788999952216 graph_active=True age=0.18075655440839 gate=shadow
+t=14.6 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.007936805000099412 graph_active=True age=0.28851306262686194 gate=shadow
+t=15.3 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.021606690999988132 graph_active=True age=0.2586538998443757 gate=shadow
+t=16.0 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.0031942430000526656 graph_active=True age=0.27103118713830554 gate=shadow
+t=16.7 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.003127009000081671 graph_active=True age=0.15537521582041336 gate=shadow
+t=17.4 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.016273011000066617 graph_active=True age=0.2637975209133856 gate=shadow
+t=18.1 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.0017809970001962938 graph_active=True age=0.25946825462551715 gate=shadow
+t=18.8 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.016799357999843778 graph_active=True age=0.2367632169227818 gate=shadow
+t=19.5 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.02458412800001497 graph_active=True age=0.23635633488493113 gate=shadow
+t=20.2 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.017857556000080876 graph_active=True age=0.20133801248903183 gate=shadow
+t=21.0 valid=True reason=matched_at_cloud_stamp corr=original_graph_correction_and_mapper_active graph_age=0.0046507849999670725 graph_active=True age=0.24703567318260866 gate=shadow
+=== read_until hz ===
+average rate: 21.780
+	min: 0.000s max: 0.142s std dev: 0.04943s window: 174
+average rate: 21.510
+	min: 0.000s max: 0.143s std dev: 0.04986s window: 190
+=== read_until frame ===
+=== raw read_until header (first msg) ===
+seq: 0
+stamp: 
+frame_id: "/rslidar_points_self_filtered"
+[sudo] ysc 的密码： 

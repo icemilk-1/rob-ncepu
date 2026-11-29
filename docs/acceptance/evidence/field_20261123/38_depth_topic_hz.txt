@@ -1,0 +1,59 @@
+﻿=== depth/camera topics ===
+/camera/aligned_depth_to_color/camera_info
+/camera/aligned_depth_to_color/image_raw
+/camera/color/camera_info
+/camera/color/image_raw
+/camera/depth/camera_info
+/camera/depth/color/points
+/camera/depth/image_rect_raw
+/camera/extrinsics/depth_to_color
+/camera/motion_module/parameter_descriptions
+/camera/motion_module/parameter_updates
+/camera/pointcloud/parameter_descriptions
+/camera/pointcloud/parameter_updates
+/camera/realsense2_camera_manager/bond
+/camera/rgb_camera/auto_exposure_roi/parameter_descriptions
+/camera/rgb_camera/auto_exposure_roi/parameter_updates
+/camera/rgb_camera/parameter_descriptions
+/camera/rgb_camera/parameter_updates
+/camera/stereo_module/auto_exposure_roi/parameter_descriptions
+/camera/stereo_module/auto_exposure_roi/parameter_updates
+/camera/stereo_module/parameter_descriptions
+/camera/stereo_module/parameter_updates
+=== rostopic info aligned_depth ===
+Type: sensor_msgs/Image
+
+Publishers: 
+ * /camera/realsense2_camera_manager (http://192.168.1.103:39457/)
+
+Subscribers: 
+ * /airace_vendor_bridge (http://192.168.1.103:34647/)
+ * /p6_onboard_ros_ingress (http://192.168.1.103:39151/)
+
+
+=== hz aligned_depth (12 s) ===
+subscribed to [/camera/aligned_depth_to_color/image_raw]
+average rate: 26.701
+	min: 0.020s max: 0.084s std dev: 0.01642s window: 16
+average rate: 17.689
+	min: 0.020s max: 0.237s std dev: 0.04909s window: 27
+average rate: 19.934
+	min: 0.012s max: 0.237s std dev: 0.04419s window: 52
+average rate: 22.203
+	min: 0.012s max: 0.237s std dev: 0.03750s window: 80
+average rate: 22.045
+	min: 0.012s max: 0.237s std dev: 0.03598s window: 95
+average rate: 20.900
+	min: 0.010s max: 0.336s std dev: 0.04332s window: 117
+average rate: 21.320
+	min: 0.003s max: 0.336s std dev: 0.04013s window: 141
+average rate: 21.692
+	min: 0.003s max: 0.336s std dev: 0.03775s window: 165
+average rate: 21.960
+	min: 0.003s max: 0.336s std dev: 0.03614s window: 189
+average rate: 22.470
+	min: 0.003s max: 0.336s std dev: 0.03435s window: 216
+average rate: 21.955
+	min: 0.003s max: 0.336s std dev: 0.03577s window: 222
+hz_rc=124
+=== END ===

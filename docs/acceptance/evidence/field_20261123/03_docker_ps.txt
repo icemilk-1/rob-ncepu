@@ -1,0 +1,7 @@
+﻿--- sudo -n docker ps ---
+sudo: 需要密码
+sudo_rc=1
+--- docker ps as user ---
+Got permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get http://%2Fvar%2Frun%2Fdocker.sock/v1.39/containers/json: dial unix /var/run/docker.sock: connect: permission denied
+docker_rc=1
+--- END ---

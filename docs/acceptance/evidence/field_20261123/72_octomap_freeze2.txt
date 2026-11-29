@@ -1,0 +1,37 @@
+﻿=== current ros log dir ===
+总用量 368
+drwxr-xr-x    2 ysc ysc   4096 1月  29 00:17 .
+drwxr-xr-x 2008 ysc ysc 274432 1月  29 00:24 ..
+-rw-r--r--    1 ysc ysc      0 1月  28 23:58 base_laser_tf_broadcaster-3-stdout.log
+-rw-r--r--    1 ysc ysc      0 1月  28 23:58 camera-realsense2_camera-2-stdout.log
+-rw-r--r--    1 ysc ysc      0 1月  28 23:58 hdl_graph_slam_nodelet-9-stdout.log
+-rw-rw-r--    1 ysc ysc   2422 1月  29 00:17 lite2_navigation-relay-2.log
+-rw-r--r--    1 ysc ysc   3200 1月  29 00:18 map2odom_publisher-10.log
+-rw-r--r--    1 ysc ysc      0 1月  28 23:58 map2odom_publisher-10-stdout.log
+-rw-r--r--    1 ysc ysc      0 1月  28 23:58 prefiltering_nodelet-7-stdout.log
+-rw-rw-r--    1 ysc ysc  12649 1月  29 00:17 roslaunch-ysc-desktop-15154.log
+-rw-r--r--    1 ysc ysc  49946 1月  28 23:58 roslaunch-ysc-desktop-8795.log
+=== message source search ===
+=== errors per minute (short-iso) ===
+      3 2018-01-29T00:00
+      2 2018-01-29T00:03
+      1 2018-01-29T00:04
+      4 2018-01-29T00:09
+      3 2018-01-29T00:11
+      1 2018-01-29T00:12
+      3 2018-01-29T00:14
+      5 2018-01-29T00:15
+      5 2018-01-29T00:16
+     22 2018-01-29T00:17
+     13 2018-01-29T00:18
+      1 2018-01-29T00:21
+      8 2018-01-29T00:22
+    185 2018-01-29T00:23
+     78 2018-01-29T00:24
+     56 2018-01-29T00:25
+=== errors last 2 min ===
+294
+=== map content sample x2 ===
+SNAP1 stamp=1517156685.137 seq=1984 occ=6495 free=36061 unk=77564 sum32=571936
+SNAP2 stamp=1517156685.137 seq=1984 occ=6495 free=36061 unk=77564 sum32=571936
+=== END ===

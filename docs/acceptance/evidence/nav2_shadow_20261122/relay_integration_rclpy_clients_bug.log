@@ -1,0 +1,44 @@
+Replay logs: /tmp/airace-nav2-field.cZVwnu5M
+Field inputs map=207x211 odom=odom->base_link cloud=27222 points in rslidar; local=120x120 global=207x211
+Robot in map (-0.453, -0.201) grid row=188 col=120
+Near-field costmap cells: traversable=190, occupied_or_inscribed=1074, unknown=138
+NavFn path: 33 poses
+Default Nav2 tree to disconnected MPPI output: vx=0.016 m/s, wz=0.012 rad/s
+START socket=/dev/shm/airace-nav2-export/airace-nav2.sock
+TICK t=0 samples=0 seq=-1 rejected=0 err=connect:[Errno 2] No such file or directory
+CONNECTED t=5.4
+TICK t=10 samples=0 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+TICK t=20 samples=0 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+TICK t=30 samples=0 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+TICK t=40 samples=0 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+TICK t=50 samples=0 seq=-1 rejected=0 err=connect:[Errno 111] Connection refused
+SUMMARY {"connected_ever": true, "status": {"enabled": true, "connected": false, "socket_path": "/dev/shm/airace-nav2-export/airace-nav2.sock", "messages": 0, "rejected": 0, "last_seq": -1, "age_s": null, "last_error": "connect:[Errno 111] Connection refused", "result": null}, "sample_count": 0, "first_samples": [], "last_samples": [], "min_linear": null, "max_linear": null, "max_abs_angular": null, "max_age_s": null, "results": []}
+--- relay.log (host export) ---
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 581, in _wait_for_ready_callbacks
+    clients.extend(filter(self.can_execute, node.clients))
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 514, in can_execute
+    return not entity._executor_event and entity.callback_group.can_execute(entity)
+AttributeError: 'socket' object has no attribute '_executor_event'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/field/nav2/cmd_vel_relay.py", line 182, in <module>
+    main()
+  File "/field/nav2/cmd_vel_relay.py", line 177, in main
+    node.destroy_node()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1689, in destroy_node
+    self.destroy_client(self._clients[0])
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1599, in destroy_client
+    client.destroy()
+AttributeError: 'socket' object has no attribute 'destroy'
+
+-- stderr --
+[sudo] ysc 的密码： 

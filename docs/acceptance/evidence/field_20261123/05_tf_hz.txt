@@ -1,0 +1,91 @@
+﻿=== ROS env ===
+ROS_MASTER_URI=http://localhost:11311
+ROS_IP=
+=== tf_echo map base_link (timeout 12) ===
+At time 1517156125.346
+- Translation: [-0.293, -0.022, -0.023]
+- Rotation: in Quaternion [0.004, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.001, -0.034]
+            in RPY (degree) [0.404, 0.080, -1.959]
+At time 1517156125.745
+- Translation: [-0.293, -0.023, -0.025]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.006, 0.002, -0.034]
+            in RPY (degree) [0.362, 0.120, -1.972]
+At time 1517156126.745
+- Translation: [-0.292, -0.024, -0.025]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.006, 0.002, -0.034]
+            in RPY (degree) [0.363, 0.120, -1.974]
+At time 1517156127.744
+- Translation: [-0.293, -0.018, -0.024]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.001, -0.035]
+            in RPY (degree) [0.392, 0.079, -1.979]
+At time 1517156128.844
+- Translation: [-0.293, -0.022, -0.024]
+- Rotation: in Quaternion [0.004, 0.000, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.001, -0.034]
+            in RPY (degree) [0.401, 0.058, -1.962]
+At time 1517156129.745
+- Translation: [-0.293, -0.021, -0.024]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.001, -0.034]
+            in RPY (degree) [0.375, 0.075, -1.970]
+At time 1517156130.744
+- Translation: [-0.294, -0.024, -0.025]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.006, 0.002, -0.034]
+            in RPY (degree) [0.362, 0.109, -1.955]
+At time 1517156131.745
+- Translation: [-0.294, -0.019, -0.024]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.002, -0.034]
+            in RPY (degree) [0.378, 0.086, -1.962]
+At time 1517156132.747
+- Translation: [-0.293, -0.023, -0.024]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.006, 0.003, -0.034]
+            in RPY (degree) [0.365, 0.167, -1.971]
+At time 1517156133.745
+- Translation: [-0.291, -0.027, -0.024]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.001, -0.034]
+            in RPY (degree) [0.391, 0.079, -1.971]
+At time 1517156134.746
+- Translation: [-0.292, -0.024, -0.024]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.002, -0.034]
+            in RPY (degree) [0.375, 0.120, -1.968]
+At time 1517156135.744
+- Translation: [-0.292, -0.026, -0.025]
+- Rotation: in Quaternion [0.003, 0.001, -0.017, 1.000]
+            in RPY (radian) [0.007, 0.002, -0.034]
+            in RPY (degree) [0.396, 0.091, -1.976]
+tf_echo_rc=124
+=== rostopic hz /projected_map (timeout 12) ===
+subscribed to [/projected_map]
+average rate: 1.477
+	min: 0.677s max: 0.677s std dev: 0.00000s window: 2
+average rate: 1.462
+	min: 0.677s max: 0.691s std dev: 0.00674s window: 3
+average rate: 1.441
+	min: 0.677s max: 0.713s std dev: 0.01284s window: 5
+average rate: 1.398
+	min: 0.677s max: 0.802s std dev: 0.04471s window: 6
+average rate: 1.386
+	min: 0.677s max: 0.802s std dev: 0.04294s window: 7
+average rate: 1.366
+	min: 0.677s max: 0.802s std dev: 0.04173s window: 9
+average rate: 1.368
+	min: 0.677s max: 0.802s std dev: 0.03943s window: 10
+average rate: 1.366
+	min: 0.677s max: 0.802s std dev: 0.03754s window: 11
+average rate: 1.373
+	min: 0.677s max: 0.802s std dev: 0.03517s window: 13
+average rate: 1.380
+	min: 0.677s max: 0.802s std dev: 0.03623s window: 14
+average rate: 1.381
+	min: 0.677s max: 0.802s std dev: 0.03502s window: 15
+hz_rc=124
+=== END ===

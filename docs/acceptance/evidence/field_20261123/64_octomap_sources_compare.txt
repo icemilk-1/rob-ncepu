@@ -1,0 +1,22 @@
+﻿=== jueying ws sources ===
+5088f9111b0feace41c633207ad0c2175fc7c6fea52582bef81bf5db355a564c  /home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/src/OctomapServer.cpp
+8f60baea9a3473d3c44f1e0792d76e695e5a9510b973b78638d7bbb1be233cee  /home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/include/octomap_server/OctomapServer.h
+89ab8fc921dcf6b6f6d8e6ecb585247fbae59db5f86afe9cbb5b47982afeb89f  /home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/cfg/OctomapServer.cfg
+-rw-rw-r-- 1 ysc ysc  2405 2018-01-29 00:27:50.746425720 +0800 /home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/cfg/OctomapServer.cfg
+-rw-rw-r-- 1 ysc ysc 11743 2018-01-29 00:27:48.698383053 +0800 /home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/include/octomap_server/OctomapServer.h
+-rw-rw-r-- 1 ysc ysc 54361 2018-01-29 00:27:46.662340637 +0800 /home/ysc/jueying_mapping_localization_ws/src/octomap/octomap_server/src/OctomapServer.cpp
+=== corridor ws sources ===
+14b764077dc5515dbce529996ca4d03e427fa73f305f365db25c8a325602e83b  /home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/octomap_ws/src/octomap_server/src/OctomapServer.cpp
+e7ca3ae3b8a5760fd8a795c588c14b64555a6414b1048bb1bf03467cf4e7e498  /home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/octomap_ws/src/octomap_server/include/octomap_server/OctomapServer.h
+3c533e833b3a002078e0a23dd1eaf88707aec8e8f0f010d81ea6b27a0cc22bce  /home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/octomap_ws/src/octomap_server/cfg/OctomapServer.cfg
+-rw-rw-r-- 1 ysc ysc 53189 2018-01-29 00:02:53.729698085 +0800 /home/ysc/airace_p6_onboard/releases/corridor-algorithms-20261121/octomap_ws/src/octomap_server/src/OctomapServer.cpp
+=== source/ros1_ws exists? ===
+ls: 无法访问'/home/ysc/airace_p6_onboard/source/ros1_ws': 没有那个文件或目录
+=== vendor path search ===
+=== jueying ws src listing ===
+总用量 16
+drwxrwxrwx  4 ysc ysc 4096 1月  23  2021 .
+drwxrwxr-x 13 ysc ysc 4096 1月  29  2018 ..
+drwxrwxrwx  5 ysc ysc 4096 5月   7  2020 cloud_to_map
+drwxrwxrwx  9 ysc ysc 4096 12月 14  2020 octomap_server
+=== END ===

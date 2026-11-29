@@ -1,0 +1,814 @@
+INFO:     Started server process [16942]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8720 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48792 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48806 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48830 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48836 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48834 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48838 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48832 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48840 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48862 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48864 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:48862 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48862 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48886 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:48862 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48908 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48918 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:48908 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48908 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48908 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48908 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48966 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49016 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49016 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49016 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49034 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49048 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49034 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49016 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49034 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49034 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49034 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49112 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49156 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49164 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49156 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49156 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49156 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49156 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49080 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49156 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49156 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49074 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49280 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49074 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49416 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49552 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49554 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49634 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49554 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49670 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49554 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49692 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49690 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49760 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49690 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49790 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:49690 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49690 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49554 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49692 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49796 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49796 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49692 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49554 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49796 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49796 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49688 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49554 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49796 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49870 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49980 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50098 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50214 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50334 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50526 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50532 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50536 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50534 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50538 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50540 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50538 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50538 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50556 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:50538 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50540 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50596 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:50640 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:50710 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:50782 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50788 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:50782 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50794 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50800 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50800 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50800 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50800 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51780 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51790 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51812 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51812 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51814 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51830 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51834 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51832 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51832 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51848 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51862 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51862 - "GET /api/maps HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51862 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51908 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51910 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "POST /api/link HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52184 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52184 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52184 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52184 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52184 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52184 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52028 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52458 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52464 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52466 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52466 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52466 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52484 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52484 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52484 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52466 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:52538 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52540 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52778 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52972 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52982 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53190 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53196 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53474 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53476 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53478 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53480 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53482 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53484 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53494 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53496 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53506 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53506 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53506 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53528 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53506 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53550 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53552 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53558 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53566 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53552 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53552 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53580 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53584 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53582 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53578 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53608 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53606 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53612 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53612 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53634 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53612 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53612 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53664 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53718 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53808 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53812 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53814 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:53812 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53812 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53808 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53808 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53812 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53856 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53856 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53812 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53808 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53928 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54070 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54076 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54084 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54090 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54092 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54094 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54096 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54098 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54096 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54108 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54096 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54098 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54134 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54136 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54136 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54160 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54136 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54166 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54172 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54182 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54076 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54076 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54206 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54202 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54182 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54228 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54226 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54076 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54206 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54202 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54234 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54236 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54234 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54206 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54234 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54202 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54076 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54262 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54204 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54202 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54262 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54076 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54234 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54206 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54324 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54398 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54642 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54648 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54650 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54654 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54656 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54652 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54652 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54670 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54652 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54652 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54690 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54698 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54698 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54716 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54726 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54698 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:54732 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54746 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54746 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54746 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54780 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54856 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54968 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54790 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55034 - "GET /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55050 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55102 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54982 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55230 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:54982 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55348 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55462 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55242 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55592 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55590 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55598 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55600 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55608 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55606 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55610 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55610 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55616 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55610 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55610 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55638 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55644 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55644 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55664 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55676 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55644 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:55682 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55728 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55734 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55468 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55804 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55856 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55916 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55928 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55984 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     127.0.0.1:55982 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56044 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56128 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56154 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56160 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56270 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56298 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56304 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56316 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56320 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56318 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56322 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56324 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56326 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56342 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:56340 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56340 - "GET /api/maps HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56340 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56368 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56368 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56390 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56396 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56368 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56402 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:56404 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56426 - "POST /api/tasks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56464 - "GET /api/nav/path HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56478 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56520 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56538 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56642 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56654 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56872 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56880 - "GET /static/workspace.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56878 - "GET /static/style.css?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56886 - "GET /static/workspace.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56884 - "GET /static/app.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56882 - "GET /static/map.js?v=d2292e6ff27ae21c82172ab4b22fad85 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56892 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:56898 - "WebSocket /ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:56878 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56878 - "GET /api/maps HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56914 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:56916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56922 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:56924 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56916 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56946 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56956 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56958 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56972 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56956 - "POST /api/link HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57038 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57118 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57186 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57192 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55740 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57326 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:55740 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57366 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57506 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57560 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57584 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57594 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57668 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57336 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57778 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57786 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57678 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57868 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57678 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57994 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58004 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58022 - "WebSocket /ws" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57876 - "GET /api/sensors HTTP/1.1" 200 OK

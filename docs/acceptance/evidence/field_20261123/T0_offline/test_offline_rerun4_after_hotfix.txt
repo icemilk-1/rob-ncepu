@@ -1,0 +1,52 @@
+All checks passed!
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 42%]
+...................................................F.................... [ 51%]
+........................................................s............... [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+................................................                         [100%]
+================================== FAILURES ===================================
+_______________ test_mock_runs_two_seconds_with_map_and_motion ________________
+
+    def test_mock_runs_two_seconds_with_map_and_motion():
+        recorder = Recorder()
+        transport = make_transport(recorder)
+        transport.start()
+        try:
+            assert transport.status()["connected"] is True
+            assert wait_until(lambda: len(recorder.maps) >= 1, 1.0)
+            grid = recorder.maps[0]
+            assert (grid.width, grid.height) == (360, 240)
+            assert grid.resolution == pytest.approx(0.05)
+    
+            time.sleep(0.4)
+            start_pose = transport.status()["pose"]
+            transport.send_velocity(0.3, 0.25)
+            time.sleep(1.6)
+    
+            assert recorder.frame_count() >= 50
+            status = transport.status()
+>           assert status["pose"][0] > start_pose[0] + 0.05
+E           assert 0.0381 > (-0.0004 + 0.05)
+
+host_ui\tests\test_mock_transport.py:98: AssertionError
+=========================== short test summary info ===========================
+FAILED host_ui/tests/test_mock_transport.py::test_mock_runs_two_seconds_with_map_and_motion
+1 failed, 838 passed, 1 skipped, 1 deselected in 63.75s (0:01:03)
+Traceback (most recent call last):
+  File "F:\airace_clean\scripts\test_offline.py", line 32, in <module>
+    main()
+  File "F:\airace_clean\scripts\test_offline.py", line 23, in main
+    run(python, "-m", "coverage", "run", "--append", "-m", "pytest", "-q",
+  File "F:\airace_clean\scripts\test_offline.py", line 11, in run
+    subprocess.run(command, cwd=ROOT, check=True)
+  File "F:\Anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('F:\\Anaconda3\\python.exe', '-m', 'coverage', 'run', '--append', '-m', 'pytest', '-q', '--basetemp', 'F:\\airace_clean\\tmp\\offline-tests-4xy3zn38\\host_ui', '-m', 'not performance', 'host_ui/tests')' returned non-zero exit status 1.
+EXITCODE_OF_TEST_OFFLINE=1
