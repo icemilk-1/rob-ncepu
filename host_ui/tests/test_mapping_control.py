@@ -258,7 +258,7 @@ def test_exploration_failure_event_carries_goal_diagnosis(
     assert failures
     detail = failures[-1]["detail"]
     assert detail["goal_diagnosis"] == diagnosis
-    assert detail["inflate_m"] == node.config.get("nav.inflate_m") == 0.45
+    assert detail["inflate_m"] == node.config.get("nav.inflate_m") == 0.30
     assert detail["allow_unknown"] is False
     assert detail["map_revision"] == node.map_revision
 

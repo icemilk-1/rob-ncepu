@@ -21,7 +21,7 @@ def test_host_shared_explorer_plans_only_through_existing_nav_and_safety():
     node,transport,world=make_shared()
     assert isinstance(node.explorer,HostExplorationAdapter)
     assert node.nav.nav['shared_exploration_core_enabled'] is True
-    assert node.explorer.core.cfg['inflate_m']==node.config.get('nav.inflate_m')==.45
+    assert node.explorer.core.cfg['inflate_m']==node.config.get('nav.inflate_m')==.30
     assert node.start_exploration()[0]
     node.tick()
     assert node._exploration_goal is not None
@@ -106,7 +106,7 @@ def test_shared_frontier_goal_failure_event_carries_diagnosis(monkeypatch):
     assert failures
     detail=failures[-1]['detail']
     assert detail['goal_diagnosis']==diagnosis
-    assert detail['inflate_m']==node.config.get('nav.inflate_m')==0.45
+    assert detail['inflate_m']==node.config.get('nav.inflate_m')==0.30
     assert detail['allow_unknown'] is False
     assert detail['map_revision']==node.map_revision
     assert node.exploration_state['state']=='active'

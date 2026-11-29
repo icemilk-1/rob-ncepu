@@ -175,7 +175,7 @@ class ControlNode:
         explore_cfg.setdefault("inflate_m", (config.get("nav") or {}).get("inflate_m", 0.30))
         if (explore_cfg.get("shared_core_enabled", False) or
                 explore_cfg.get("exploration_controller") == "sim_ported"):
-            explore_cfg["inflate_m"] = config.get("nav.inflate_m", 0.45)
+            explore_cfg["inflate_m"] = config.get("nav.inflate_m", 0.30)
             explore_cfg["arrival_tolerance_m"] = config.get("nav.tolerance_m", 0.30)
         # 未知区可通行语义跟随 nav 唯一开关，三候选（legacy/shared/sim_ported）
         # 的选点与规划据此统一；未接线前 legacy 选点与 nav 规划语义分裂。

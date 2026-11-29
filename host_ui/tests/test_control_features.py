@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
-from host_ui.app.config import Config
+from host_ui.app.config import Config, normalize
 from host_ui.app.server import _operator_gate, create_app
 
 
@@ -88,10 +88,17 @@ def test_explore_config_defaults_and_clamp() -> None:
     assert explore["blacklist_ttl_s"] == 30.0
 
 
-def test_navigation_clearance_covers_lite2_body_corners() -> None:
+def test_navigation_default_inflation_is_narrow_corridor_and_warns() -> None:
+    # 2026-11-29 操作员决定：仓库默认档按窄通道取 0.30 m。机身 0.60×0.44 m 的外接半径
+    # sqrt(0.30²+0.22²)=0.372 m，0.30 低于它 → 车角不在膨胀保护区内，因此 normalize()
+    # 必须持续发告警；口径见 docs/operations/deployment-checklist.md 与
+    # docs/subsystems/onboard/TEB_MIGRATION_20261125.md（P1-a 已被本决定取代）。
     config = Config({})
-    assert config.get("nav.inflate_m") == 0.45
-    assert config.get("nav.inflate_m") > math.hypot(0.30, 0.22)
+    corner_radius = math.hypot(0.30, 0.22)
+    assert config.get("nav.inflate_m") == 0.30
+    assert config.get("nav.inflate_m") < corner_radius
+    _, warnings = normalize({})
+    assert any("机身外接半径" in w for w in warnings)
     assert config.get("nav.max_speed_m_s") == 1.00
     assert config.get("nav.tolerance_m") == 0.30
     assert config.get("nav.collision_horizon_s") == 2.0

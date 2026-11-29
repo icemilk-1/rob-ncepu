@@ -57,7 +57,7 @@
     "adaptive_lookahead_min_m": 0.6,
     "adaptive_lookahead_time_s": 0.8,
     "collision_horizon_s": 2.0,
-    "inflate_m": 0.20,
+    "inflate_m": 0.30,
     "allow_unknown": true,
     "goal_snap_radius_m": 0.0,
     "goal_snap_allow_blocked": false,

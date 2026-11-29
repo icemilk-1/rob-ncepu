@@ -876,7 +876,11 @@ def test_goto_keeps_goal_at_zero_during_localization_grace(tmp_path, monkeypatch
 @pytest.mark.parametrize(("behind_value", "label"), [(100, "占用格"), (-1, "未知格")])
 def test_blocked_start_with_open_space_ahead_reports_rear_cell_and_holds(
         tmp_path, monkeypatch, behind_value, label):
-    settings = Config({"explore": {"exploration_controller": "legacy",
+    # 场景按膨胀半径 0.45 m 校准（起点后 3 格=0.30 m 落在保护区内、前方 9 格净空），
+    # 断言里的"膨胀半径 0.45 m"也来自这个值。仓库默认档 2026-11-29 起是 0.30，
+    # 所以这里显式钉住，避免操作员调默认值时把这条契约测试带崩。
+    settings = Config({"nav": {"inflate_m": 0.45},
+                       "explore": {"exploration_controller": "legacy",
                                    "shared_core_enabled": True,
                                    "start_escape_autonomy": True}})
     node, transport, calls, clock = live_node(tmp_path, monkeypatch, settings)

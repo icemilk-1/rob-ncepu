@@ -14,7 +14,10 @@ def test_defaults_disabled_and_backward_compatible():
     assert data["limits"]["max_forward_m_s"] == pytest.approx(3.0)
     assert data["limits"]["max_reverse_m_s"] == pytest.approx(3.0)
     assert data["nav"]["max_speed_m_s"] == pytest.approx(1.0)
-    assert warnings == []
+    # 唯一允许的是 2026-11-29 起默认窄通道档 inflate_m=0.30 触发的机身外接半径告警；
+    # 其它告警仍一律不允许（本测试守的是 first_motion 的向后兼容）。
+    assert [w for w in warnings if "机身外接半径" not in w] == []
+    assert any("机身外接半径" in w for w in warnings)
 
 
 def test_enabled_tightens_limits_nav_and_teleop():
