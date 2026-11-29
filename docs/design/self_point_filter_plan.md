@@ -7,7 +7,7 @@
 ## P0（配置级，已部分生效）
 
 - `explore.start_inflate_m=0.10`（已部署）、`explore.start_exit_m=0.0→0.60`（建议改为 0.60，扩大起点气泡区）、
-  `nav.allow_unknown=true`（已部署，规划/跟踪/起点气泡全链路已贯通）、`nav.inflate_m` 本批按 0.45 保持，**2026-11-29 操作员改仓库默认为 0.30**（窄通道档，低于机身外接半径 0.372，启动即告警）。
+  `nav.allow_unknown=true`（已部署，规划/跟踪/起点气泡全链路已贯通）、`nav.inflate_m=0.45` 保持不变（2026-11-29 曾短暂试 `0.20`/`0.30`，均已回到 `0.45`）。
 - 依据：`docs/acceptance/first_goto_20261122.md` run4/run9/run14。
 
 ## P1（建图参数，需重启 nav-stack 并重建地图）
