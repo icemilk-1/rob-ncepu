@@ -191,6 +191,34 @@ DEFAULTS: dict[str, Any] = {
             "require_localization": True,
         },
     },
+    "competition_report": {
+        # 赛事目标上报证据链（离线可测，默认关闭；接线见
+        # docs/subsystems/onboard/COMPETITION_TARGET_REPORTING_20261130.md）。
+        "enabled": False,
+        # 本轮文件根目录（相对 data_root），每轮一个 <task_id>/ 子目录。
+        "round_dir": "host_ui/rounds",
+        # 外发上报是尽力而为：URL/鉴权/字段名全部在这里配，未定接口时留空即可，
+        # 留空 = 完全不外发，只落盘本地证据。
+        "reporter": {
+            "url": "",
+            "method": "POST",
+            "headers": {},
+            # 鉴权字段名与取值都不硬编码；token/username/password 优先读
+            # *_env 指定的环境变量名，避免把密钥写进 config.json。
+            "auth": {"scheme": "none", "header": "Authorization", "token_env": "",
+                      "username_env": "", "password_env": ""},
+            # 内部语义事件名 -> 官方事件名（未定接口时留空，原样透传）。
+            "events": {"task_started": "", "target_detected": "", "task_finished": ""},
+            # 内部字段名 -> 官方 payload 字段名（未定接口时留空，原样透传）。
+            "field_map": {},
+            "timeout_s": 3.0,
+            "retries": 3,
+            "retry_backoff_s": [0.5, 2.0],
+            "queue_capacity": 64,
+            # 目标是公网 IP 字面量时直接拦截，只允许局域网/回环/链路本地地址。
+            "block_public_destinations": True,
+        },
+    },
 }
 
 
@@ -466,6 +494,32 @@ def normalize(config: dict) -> tuple[dict, list[str]]:
     data["link"]["kind"] = kind
     if not isinstance(data["link"].get("options"), dict):
         data["link"]["options"] = {}
+
+    competition = data["competition_report"]
+    competition["enabled"] = bool(competition.get("enabled", False))
+    competition["round_dir"] = str(competition.get("round_dir") or "host_ui/rounds")
+    reporter = competition.get("reporter")
+    if not isinstance(reporter, dict):
+        reporter = dict(DEFAULTS["competition_report"]["reporter"])
+    reporter["url"] = str(reporter.get("url") or "").strip()
+    reporter["method"] = (str(reporter.get("method") or "POST").strip().upper() or "POST")
+    if not isinstance(reporter.get("headers"), dict):
+        reporter["headers"] = {}
+    if not isinstance(reporter.get("auth"), dict):
+        reporter["auth"] = dict(DEFAULTS["competition_report"]["reporter"]["auth"])
+    if not isinstance(reporter.get("events"), dict):
+        reporter["events"] = {}
+    if not isinstance(reporter.get("field_map"), dict):
+        reporter["field_map"] = {}
+    reporter["timeout_s"] = _clamp(_number(reporter.get("timeout_s"), 3.0), 0.1, 30.0)
+    reporter["retries"] = int(_clamp(_number(reporter.get("retries"), 3), 0, 10))
+    backoff = reporter.get("retry_backoff_s")
+    if not isinstance(backoff, (list, tuple)):
+        backoff = [0.5, 2.0]
+    reporter["retry_backoff_s"] = [_clamp(_number(value, 0.), 0., 30.) for value in backoff]
+    reporter["queue_capacity"] = int(_clamp(_number(reporter.get("queue_capacity"), 64), 1, 1024))
+    reporter["block_public_destinations"] = reporter.get("block_public_destinations", True) is not False
+    competition["reporter"] = reporter
     return data, warnings
 
 

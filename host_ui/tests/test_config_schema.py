@@ -23,7 +23,18 @@ def validate(value, schema, path=""):
     elif type(schema) is float:
         assert type(value) in (int, float) and math.isfinite(value), path
     elif isinstance(schema, list):
-        assert isinstance(value, list) and all(type(item) is str for item in value), path
+        assert isinstance(value, list), path
+        if schema and all(type(item) is str for item in schema):
+            assert all(type(item) is str for item in value), path
+        elif schema and all(type(item) in (int, float) for item in schema):
+            # 数值列表（如 competition_report.reporter.retry_backoff_s）：
+            # 之前只支持字符串列表，这里按 schema 自己的元素类型放宽。
+            assert all(type(item) in (int, float) and math.isfinite(item)
+                       for item in value), path
+        elif not schema:
+            pass
+        else:
+            raise AssertionError("schema 列表元素类型未覆盖: " + path)
     elif schema is None:
         assert value is None or isinstance(value, str), path
     else:

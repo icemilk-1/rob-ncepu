@@ -23,6 +23,7 @@
 
 **机载（onboard）**
 - [机载架构](subsystems/onboard/ONBOARD_ARCHITECTURE.md) · [ROS 节点图](subsystems/onboard/ROS_NODE_GRAPH.md)
+- [赛事目标上报证据链 2026-11-30](subsystems/onboard/COMPETITION_TARGET_REPORTING_20261130.md)（同帧 JPEG+检测框落盘、只走局域网的事件上报、U 盘拷贝清单；离线单测通过，未上真机，赛事接口未定）
 - [机载验收](subsystems/onboard/ACCEPTANCE.md) · [S0 实机运动门禁](subsystems/onboard/S0_REAL_ACCEPTANCE.md)
 - [TEB 导航迁移 2026-11-25](subsystems/onboard/TEB_MIGRATION_20261125.md)（前两批已部署；第三批 execute TEB-only + 停滞诊断本地完成、**未部署**；真机低速验收 NEEDS-HW）
 - [CMU 隧道导航轨 2026-11-29](subsystems/onboard/CMU_NAVIGATION_TRACK_20261129.md)（工作树备选后端：`LITE2_PLANNER_BACKEND/LITE2_MAPPING_BACKEND=cmu` 才启用，默认仍 teb/octomap；**未提交、未编译、未上机**）

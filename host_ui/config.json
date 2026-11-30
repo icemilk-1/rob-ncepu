@@ -157,5 +157,32 @@
       "require_image_valid": true,
       "require_localization": true
     }
+  },
+  "competition_report": {
+    "enabled": false,
+    "round_dir": "host_ui/rounds",
+    "reporter": {
+      "url": "",
+      "method": "POST",
+      "headers": {},
+      "auth": {
+        "scheme": "none",
+        "header": "Authorization",
+        "token_env": "",
+        "username_env": "",
+        "password_env": ""
+      },
+      "events": {
+        "task_started": "",
+        "target_detected": "",
+        "task_finished": ""
+      },
+      "field_map": {},
+      "timeout_s": 3.0,
+      "retries": 3,
+      "retry_backoff_s": [0.5, 2.0],
+      "queue_capacity": 64,
+      "block_public_destinations": true
+    }
   }
 }

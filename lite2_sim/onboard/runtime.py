@@ -9,6 +9,7 @@ from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 import multiprocessing
+from pathlib import Path
 import subprocess
 import threading
 import time
@@ -20,11 +21,14 @@ from host_ui.app.navigation_backend import LocalNavigationBackend
 from host_ui.app.node import ControlNode
 from host_ui.app.nav import PlanResult
 from host_ui.app.map_identity import is_significant_correction
+from host_ui.app.paths import data_root, resolve_path
 from host_ui.app.types import wrap_deg
 
 from .planner_suggestion import GOAL_FAILURE_STATUSES, PlannerSuggestion
 from .teb_backend import TebSuggestionBackend
 from .missions import MissionLedger, TERMINAL_STATES
+from .target_reporting import (EVENT_TARGET_DETECTED, EVENT_TASK_FINISHED, EVENT_TASK_STARTED,
+                               LanEventReporter, RoundEvidenceWriter)
 from .transport import OnboardExecutionTransport, ShadowRosTransport, finite_payload
 from .readiness import derive as derive_readiness
 from .recorder import AsyncRecorder
@@ -275,6 +279,17 @@ class OnboardNode(ControlNode):
         self._vision_thread = threading.Thread(target=self._vision_worker,
             name="onboard-rescue-targets", daemon=True)
         self._vision_thread.start()
+        competition = self.config.get("competition_report") or {}
+        round_dir = resolve_path(competition.get("round_dir"), data_root())
+        self.competition_evidence = RoundEvidenceWriter(
+            round_dir if round_dir is not None else Path("host_ui") / "rounds",
+            enabled=bool(competition.get("enabled", False)))
+        reporter_settings = dict(competition.get("reporter") or {})
+        reporter_settings["enabled"] = bool(competition.get("enabled", False))
+        self.competition_reporter = LanEventReporter(
+            reporter_settings,
+            on_failure_path=lambda: self.competition_evidence.directory,
+            event_sink=self.add_event)
 
     def _stage_snapshot(self):
         manager = self.stage_manager
@@ -1272,9 +1287,13 @@ class OnboardNode(ControlNode):
                 self._set_exploration("cancelled", self._fault_message(reason))
                 if self.rescue_mission.state not in ("completed", "failed", "cancelled", "idle"):
                     self.rescue_mission.cancel(reason)
+                self._finish_competition_round(task["task_id"], "cancelled", reason)
             elif task_state == "failed" and task["kind"] == "START":
                 if self.rescue_mission.state not in ("completed", "failed", "cancelled", "idle"):
                     self.rescue_mission.fail(reason)
+                self._finish_competition_round(task["task_id"], "failed", reason)
+            elif task_state == "succeeded" and task["kind"] == "START":
+                self._finish_competition_round(task["task_id"], "succeeded", reason)
             self.ledger.transition(task["task_id"], task_state, reason)
         self._arm_auto_resume(task, task_state, reason)
 
@@ -1473,8 +1492,11 @@ class OnboardNode(ControlNode):
             if ok:
                 # 新任务取代任何旧的自动续跑意图。
                 self._auto_resume = None
+                if command == "START":
+                    self._begin_competition_round(task_id, request)
             if command == "START" and not ok:
                 self.rescue_mission.fail(message)
+                self._finish_competition_round(task_id, "failed", message)
             self.ledger.transition(task_id, "running" if ok else "failed", "" if ok else message)
             response = {"ok": ok, "message": message, "state": "running" if ok else "failed",
                         "motion_output_enabled": self.motion_output_enabled, "shadow": not self.motion_output_enabled}
@@ -2277,6 +2299,54 @@ class OnboardNode(ControlNode):
                     points=bounded_path_points(self.plan_preview())))
             return result
 
+    def _begin_competition_round(self, task_id, request=None):
+        if not self.competition_evidence.enabled:
+            return
+        metadata = {}
+        if isinstance(request, dict):
+            metadata["request"] = {key: value for key, value in request.items() if key != "token"}
+        directory = self.competition_evidence.open_round(task_id, metadata=metadata)
+        round_no = self.competition_evidence.status()["round_no"]
+        self.competition_reporter.submit(EVENT_TASK_STARTED, dict(
+            task_id=task_id, round_id=task_id, round_no=round_no))
+        self.add_event("info", "competition_round_started", f"赛事上报：本轮开始（{task_id}）",
+                       task_id=task_id, round_no=round_no,
+                       round_dir=str(directory) if directory else "")
+
+    def _report_competition_target(self, task_id, event):
+        if not self.competition_evidence.enabled:
+            return None
+        evidence = self.victim_tracker.evidence_for(event["target_id"])
+        row = self.competition_evidence.record_confirmation(
+            task_id=task_id, target_id=event["target_id"],
+            timestamp_s=event["timestamp_s"], evidence=evidence)
+        self.competition_reporter.submit(EVENT_TARGET_DETECTED, dict(
+            task_id=task_id, round_id=row["round_id"], round_no=row["round_no"],
+            target_id=row["target_id"], timestamp_s=row["timestamp_s"],
+            confidence=row["confidence"], label=row["label"], bbox_xyxy=row["bbox_xyxy"]))
+        missing = bool(row["evidence_missing"])
+        self.add_event("warn" if missing else "info", "competition_target_evidence",
+                       (f"赛事上报：目标 {row['target_id']} 已确认，同帧证据缺失（{row['evidence_reason']}）"
+                        if missing else f"赛事上报：目标 {row['target_id']} 已确认，同帧图已落盘"),
+                       task_id=task_id, target_id=row["target_id"],
+                       evidence_path=row.get("evidence_path"), evidence_missing=missing,
+                       evidence_reason=row.get("evidence_reason"))
+        return row
+
+    def _finish_competition_round(self, task_id, status, reason=""):
+        if not self.competition_evidence.enabled:
+            return
+        summary = self.competition_evidence.close_round(status, reason=reason)
+        if summary is None:
+            return
+        self.competition_reporter.submit(EVENT_TASK_FINISHED, dict(
+            task_id=task_id, round_id=task_id, round_no=summary["round_no"],
+            status=status, reason=reason))
+        self.add_event("info", "competition_round_finished",
+                       f"赛事上报：本轮结束（{task_id}，{status}）", task_id=task_id,
+                       status=status, reason=reason, written=summary.get("written"),
+                       missing=summary.get("missing"))
+
     def receive_detection(self, payload):
         """Queue detector output for the current rescue generation."""
         if not isinstance(payload, dict):
@@ -2392,6 +2462,7 @@ class OnboardNode(ControlNode):
                               last_seen_s=snapshot.get("last_seen_s"))
                 self.rescue_mission.target_confirmed(target)
                 self.ledger.record_target(task["task_id"], target)
+                self._report_competition_target(task["task_id"], event)
                 # Reporting is idempotent. A confirmed 2-D target may be
                 # reported as UNLOCATED and enriched later if valid TF arrives.
                 record = self.victim_tracker.mark_reported(event["target_id"], event["timestamp_s"])
@@ -2995,4 +3066,5 @@ class OnboardNode(ControlNode):
             self._vision_stopping = True
             self._detection_ready.notify_all()
         self._vision_thread.join(timeout=2.)
+        self.competition_reporter.shutdown()
         super().shutdown()

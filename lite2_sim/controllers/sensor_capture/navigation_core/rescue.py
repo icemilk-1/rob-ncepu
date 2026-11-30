@@ -153,7 +153,8 @@ class RescueTargetTracker:
                     camera=camera, track_id=None if item.get("track_id") is None else str(item["track_id"]),
                     center=None, xyz_map=None, camera_xyz_m=None, depth_m=None,
                     localization_status="UNLOCATED", location_stamp=None, map_frame=None,
-                    uncertainty_m=None, image_reference=None,
+                    uncertainty_m=None, image_reference=None, image_bbox_xyxy=None,
+                    image_confidence=None, image_label=None,
                     lost_reported=False, bbox_xyxy=None, reason="")
                 self._next_id += 1
                 self._tracks.append(track)
@@ -177,9 +178,19 @@ class RescueTargetTracker:
             track["bbox_xyxy"] = item.get("bbox_xyxy", track["bbox_xyxy"])
             reference = item.get("image_reference") or frame_event.get("image_reference")
             if isinstance(reference, str) and reference:
+                # The evidence fields below are only ever assigned together, in
+                # one branch, from one detection item and one frame stamp. A
+                # later frame that never carried a reference must not be able to
+                # change the box/confidence paired with an earlier frame's image.
                 track["image_reference"] = reference
                 track["image_timestamp_s"] = stamp
                 track["image_camera"] = camera
+                bbox = item.get("bbox_xyxy")
+                track["image_bbox_xyxy"] = ([float(value) for value in bbox]
+                    if isinstance(bbox, (list, tuple)) and len(bbox) == 4
+                    and all(math.isfinite(float(value)) for value in bbox) else None)
+                track["image_confidence"] = confidence
+                track["image_label"] = str(item.get("label", ""))
             if item.get("xyz_map") is not None and frame_event.get("localization_valid") is True:
                 xyz = tuple(float(v) for v in item["xyz_map"])
                 if len(xyz) == 3 and all(math.isfinite(v) for v in xyz):
@@ -253,6 +264,25 @@ class RescueTargetTracker:
             image_timestamp_s=track.get("image_timestamp_s"),
             image_camera=track.get("image_camera"),
             temporary_track_id=track["track_id"], reason=track["reason"])
+
+    def evidence_for(self, target_id):
+        """Return the same-frame JPEG reference and its matching detection box.
+
+        ``image_reference`` and ``image_bbox_xyxy``/``image_confidence``/
+        ``image_label`` are only ever written together, from one detection item
+        on one frame, so they cannot describe two different frames. A target
+        that was never captured alongside an image returns ``None``; callers
+        must record that as missing evidence rather than substituting a box or
+        an image from another frame.
+        """
+        track = next((item for item in self._tracks if item["id"] == target_id), None)
+        if track is None:
+            return None
+        return dict(target_id=target_id, image_reference=track["image_reference"],
+                    image_timestamp_s=track.get("image_timestamp_s"),
+                    source_camera=track.get("image_camera"),
+                    bbox_xyxy=track["image_bbox_xyxy"], confidence=track["image_confidence"],
+                    label=track["image_label"])
 
     def snapshot(self):
         return [dict(target_id=t["id"], track_id=t["track_id"], state=t["state"], hits=t["hits"],
