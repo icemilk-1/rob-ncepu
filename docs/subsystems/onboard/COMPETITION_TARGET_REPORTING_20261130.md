@@ -33,9 +33,18 @@
 `EvidenceCapture` 抓到、或文件已不存在）就在 `report.jsonl` 里记
 `evidence_missing=true` 与 `evidence_reason`，**不伪造、不用别的帧顶替**。
 
-`EvidenceCapture` 本身是限流的采样式抓拍（默认 ≤1 张/秒、限量），不保证每条
-`TargetConfirmed` 都有对应 JPEG；真要实现"每条确认都有同帧图"，需要后续把视觉侧
-抓拍改成"检测到候选球就存帧"（当前未做，见"已知缺口"）。
+`EvidenceCapture` 现在按"该帧有球类检测项（label ∈
+`ball/soccer_ball/football/sports_ball`）就存图"抓拍，不再限流采样；每条
+`TargetConfirmed` 原则上都对应一次同帧存图。磁盘占用靠容量上限保护：视觉侧
+`~evidence_dir` 目录按文件名里的序号轮转（FIFO），保留最近 `~evidence_limit`
+张（默认 300），超限先删最旧一张，不会因为写满而拒绝新帧。
+`evidence_for()` 取的是该 track 最近一次成对写入的 `image_reference`（每帧新
+检测都会覆盖成更新的图，见 `rescue.py` 的同一 `if` 分支），所以拷贝时引用的
+永远是最新写入、离淘汰点（最旧的一张）最远的一端；正常帧率下不会被轮转误删，
+只有当视觉发布到机载拷贝之间的延迟远超"写满 `~evidence_limit` 张"的时间才可能
+撞上这个窗口，真机上需按现场帧率核对（见"证据分级"）。
+`event["image_reference"]` 本身只是路径字符串（不含图片字节），进
+`/rescue/detections`（`std_msgs/String` JSON）的报文体积不受此改动影响。
 
 ## 本轮目录结构（U 盘要拷的东西）
 
@@ -109,8 +118,9 @@ for line in (round_dir / "report.jsonl").read_text(encoding="utf-8").splitlines(
 
 ## 已知缺口（不是本轮范围）
 
-- 视觉侧 `run_rescue_vision.py` 的 `EvidenceCapture` 仍是限流采样，不保证每条
-  确认都有同帧 JPEG；要 100% 覆盖需改成"有候选球即存帧"，属后续工作。
+- 视觉侧抓拍策略已改成"有候选球即存帧 + FIFO 轮转封顶"（见上文），但真机上
+  连续检测的帧率、现场磁盘余量、以及轮转窗口与机载拷贝延迟的关系，都还没在
+  Xavier 上跑过，不能只凭离线用例断定"每条确认一定有同帧图"。
 - 赛事正式接口文档（《Go2 接口文档》第 9 节、《线下目标上报规范》1.4 A2 证据）
   尚未拿到；`events`/`field_map`/`auth` 目前是空的可替换适配层，拿到官方字段名
   后只改 `config.json`，不改代码。
@@ -122,6 +132,7 @@ for line in (round_dir / "report.jsonl").read_text(encoding="utf-8").splitlines(
 | --- | --- | --- |
 | 同帧绑定、jsonl 逐行 schema、外发失败不丢本地证据 | **OFFLINE-ONLY** | `lite2_sim/tests/test_target_reporting.py` 15 项离线单测 + 全量离线回归通过 |
 | 机载接线（开始/确认/结束 → 落盘 + 事件流） | OFFLINE-ONLY | 同上，用 `ShadowRosTransport` 假链路，非真机 |
-| 真机每轮确认都有同帧图 | **NEEDS-HW** | 取决于视觉侧抓拍策略与现场磁盘，未上机 |
+| 抓拍策略（有球即存、非球帧跳过、超上限轮转、重启后收敛到上限内） | **OFFLINE-ONLY** | `lite2_sim/tests/test_rescue_mission.py` 4 项新用例，用假 `cv2` 走真实 `EvidenceCapture` 逻辑；`.venv-host-tests` 无 opencv，真实 JPEG 编码那一项仍跳过，仅在装有 cv2 的环境（如真机）才会执行 |
+| 真机每轮确认都有同帧图 | **NEEDS-HW** | 取决于现场帧率、磁盘余量、轮转窗口与拷贝延迟，未上机 |
 | 真实赛事接口外发连通性 | **BLOCKED** | 接口文档未定，无法端到端验证 |
 | U 盘拷贝核验流程 | UNVERIFIED | 只有文档与脚本示例，无现场取证 |

@@ -17,23 +17,56 @@ def camera_transform_matrix(transform, quaternion_matrix):
     return build(transform, quaternion_matrix)
 
 
-class EvidenceCapture:
-    """Store a bounded number of candidate frames without rotating old evidence."""
+BALL_LABELS = ("ball", "soccer_ball", "football", "sports_ball")
 
-    def __init__(self, directory, limit=300, interval_s=1.):
+
+def _sequence_of(filename):
+    """Recover the capture order from ``rescue-<seq>-<uuid>.jpg``."""
+    try:
+        return int(filename.split("-")[1])
+    except (IndexError, ValueError):
+        return -1
+
+
+class EvidenceCapture:
+    """Save every ball-candidate frame, evicting the oldest past a file-count cap.
+
+    Downstream ``RescueTargetTracker.evidence_for()`` only has same-frame JPEG
+    when the capture actually happened for that exact detection, so the old
+    time-throttled sampling left confirmed targets without evidence. Instead of
+    throttling by time, this keeps the last ``limit`` frames: every ball-class
+    detection frame gets written, and writing a new one past the cap deletes
+    the oldest file, so the directory stays bounded without ever refusing a
+    fresh capture (unlike a hard stop-when-full, which would silently re-open
+    the same gap once the cap was reached).
+    """
+
+    def __init__(self, directory, limit=300):
         self.directory = Path(directory).resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
-        self.remaining = max(0, limit - sum(1 for _ in self.directory.glob("rescue-*.jpg")))
-        self.interval_s = interval_s
-        self.next_capture = 0.
+        self.limit = max(0, int(limit))
+        existing = sorted(self.directory.glob("rescue-*.jpg"),
+                          key=lambda path: _sequence_of(path.name))
+        self._files = deque(existing)
+        self._sequence = max((_sequence_of(path.name) for path in existing), default=-1) + 1
+        self._evict_to_limit()
 
-    def save(self, image, event, now):
-        if not event["detections"] or not self.remaining or now < self.next_capture:
+    def _evict_to_limit(self):
+        while self.limit and len(self._files) > self.limit:
+            self._files.popleft().unlink(missing_ok=True)
+
+    @staticmethod
+    def _has_ball(event):
+        return any(str(item.get("label", "")).lower() in BALL_LABELS
+                   for item in event.get("detections") or ())
+
+    def save(self, image, event):
+        if not self.limit or not self._has_ball(event):
             return None
         import cv2
 
-        self.next_capture = now + self.interval_s
-        path = self.directory / ("rescue-" + uuid.uuid4().hex + ".jpg")
+        path = self.directory / ("rescue-%08d-%s.jpg" % (self._sequence, uuid.uuid4().hex))
+        self._sequence += 1
         ok, encoded = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 85])
         if not ok:
             return None
@@ -43,7 +76,8 @@ class EvidenceCapture:
             temp.replace(path)
         finally:
             temp.unlink(missing_ok=True)
-        self.remaining -= 1
+        self._files.append(path)
+        self._evict_to_limit()
         return str(path)
 
 
@@ -71,7 +105,8 @@ def main():
     map_frame = rospy.get_param("~map_frame", "map")
     ball_radius = rospy.get_param("~ball_radius_m", 0.)
     evidence_dir = rospy.get_param("~evidence_dir", "")
-    capture = EvidenceCapture(evidence_dir) if evidence_dir else None
+    capture = (EvidenceCapture(evidence_dir, limit=int(rospy.get_param("~evidence_limit", 300)))
+               if evidence_dir else None)
     bridge = cv_bridge.CvBridge()
     transforms = tf2_ros.Buffer()
     listener = tf2_ros.TransformListener(transforms)
@@ -156,7 +191,7 @@ def main():
                 event["reason"] = "aligned_depth_or_intrinsics_unavailable"
             if capture and 0 <= now() - stamp.to_sec() <= max_age:
                 try:
-                    reference = capture.save(color, event, time.monotonic())
+                    reference = capture.save(color, event)
                     if reference:
                         event["image_reference"] = reference
                 except Exception as error:

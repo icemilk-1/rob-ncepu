@@ -16,19 +16,94 @@ from navigation_core.soccer_vision import (UltralyticsSoccerDetector, localize_d
                                            robust_bbox_depth)
 
 
-def test_ros_evidence_capture_writes_decodable_jpeg_and_keeps_disk_limit(tmp_path):
+@pytest.fixture
+def fake_cv2(monkeypatch):
+    """Stand in for opencv so the capture policy is testable without cv2 installed.
+
+    ``.venv-host-tests`` has no opencv; ``EvidenceCapture.save()`` imports ``cv2``
+    lazily, so a stub in ``sys.modules`` exercises the real ball-filter/rotation
+    logic while skipping actual JPEG encoding.
+    """
+    class Encoded:
+        def tobytes(self):
+            return b"fake-jpeg-bytes"
+
+    class Fake:
+        IMWRITE_JPEG_QUALITY = 1
+
+        @staticmethod
+        def imencode(extension, image, params):
+            return True, Encoded()
+
+    monkeypatch.setitem(sys.modules, "cv2", Fake())
+    return Fake
+
+
+def test_ros_evidence_capture_writes_decodable_jpeg(tmp_path):
     cv2 = pytest.importorskip("cv2")
     from lite2_sim.scripts.run_rescue_vision import EvidenceCapture
 
-    capture = EvidenceCapture(tmp_path, limit=2)
+    capture = EvidenceCapture(tmp_path, limit=10)
     image = np.zeros((32, 48, 3), dtype=np.uint8)
-    event = {"detections": [{"label": "ball"}]}
-    first = capture.save(image, event, 1.)
-    assert cv2.imread(first).shape == image.shape
-    assert capture.save(image, event, 1.5) is None
-    assert capture.save(image, event, 2.)
-    assert EvidenceCapture(tmp_path, limit=2).save(image, event, 3.) is None
-    assert len(list(tmp_path.iterdir())) == 2
+    path = capture.save(image, {"detections": [{"label": "sports_ball"}]})
+    assert cv2.imread(path).shape == image.shape
+
+
+def test_ros_evidence_capture_saves_every_ball_frame(tmp_path, fake_cv2):
+    from lite2_sim.scripts.run_rescue_vision import EvidenceCapture
+
+    capture = EvidenceCapture(tmp_path, limit=10)
+    image = np.zeros((16, 16, 3), dtype=np.uint8)
+    event = {"detections": [{"label": "sports_ball", "confidence": .9,
+                              "bbox_xyxy": [0., 0., 8., 8.]}]}
+    first = capture.save(image, event)
+    # Consecutive ball frames are no longer throttled by a time interval.
+    second = capture.save(image, event)
+    third = capture.save(image, event)
+    assert len({first, second, third}) == 3
+    assert {Path(p).name for p in (first, second, third)} == {
+        p.name for p in tmp_path.glob("rescue-*.jpg")}
+
+
+def test_ros_evidence_capture_skips_frames_without_a_ball(tmp_path, fake_cv2):
+    from lite2_sim.scripts.run_rescue_vision import EvidenceCapture
+
+    capture = EvidenceCapture(tmp_path, limit=10)
+    image = np.zeros((16, 16, 3), dtype=np.uint8)
+    assert capture.save(image, {"detections": []}) is None
+    assert capture.save(image, {"detections": [{"label": "h"}]}) is None
+    assert capture.save(image, {"detections": [{"label": "person", "confidence": .8}]}) is None
+    assert capture.save(image, {}) is None
+    assert not list(tmp_path.glob("rescue-*.jpg"))
+
+
+def test_ros_evidence_capture_rotates_oldest_past_the_disk_limit(tmp_path, fake_cv2):
+    from lite2_sim.scripts.run_rescue_vision import EvidenceCapture
+
+    capture = EvidenceCapture(tmp_path, limit=3)
+    image = np.zeros((16, 16, 3), dtype=np.uint8)
+    event = {"detections": [{"label": "sports_ball"}]}
+    saved = [capture.save(image, event) for _ in range(6)]
+    assert all(saved)
+    remaining = {p.name for p in tmp_path.glob("rescue-*.jpg")}
+    assert remaining == {Path(p).name for p in saved[-3:]}
+    assert len(remaining) == 3
+
+
+def test_ros_evidence_capture_bounds_preexisting_files_on_restart(tmp_path, fake_cv2):
+    from lite2_sim.scripts.run_rescue_vision import EvidenceCapture
+
+    for index in range(5):
+        (tmp_path / f"rescue-{index:08d}-legacy{index}.jpg").write_bytes(b"not a real jpeg")
+    capture = EvidenceCapture(tmp_path, limit=2)
+    assert {p.name for p in tmp_path.glob("rescue-*.jpg")} == {
+        "rescue-00000003-legacy3.jpg", "rescue-00000004-legacy4.jpg"}
+    image = np.zeros((16, 16, 3), dtype=np.uint8)
+    saved = capture.save(image, {"detections": [{"label": "sports_ball"}]})
+    assert saved is not None
+    remaining = sorted(tmp_path.glob("rescue-*.jpg"), key=lambda p: p.name)
+    assert len(remaining) == 2
+    assert remaining[-1].name == Path(saved).name
 
 
 def test_ros_transform_rejects_zero_quaternion_before_conversion():
