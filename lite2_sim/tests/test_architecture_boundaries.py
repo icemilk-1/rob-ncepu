@@ -26,9 +26,11 @@ NAVIGATION_CORE_DIR = (
 )
 
 #: 扫描排除目录。tmp/tmp_test 是本地临时脚本，dist 是发布快照，
+#: .claude 里是 app 自动建的工作树（会话分支的整份副本），
 #: 其余为外部工作区、裁剪文档、历史基准结果和 venv。
 _EXCLUDED_DIR_NAMES = frozenset({
     ".git",
+    ".claude",
     "__pycache__",
     ".pytest_cache",
     ".ruff_cache",
