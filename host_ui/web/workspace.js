@@ -87,7 +87,7 @@
       img.hidden = false;
       $(name + "-detail").textContent = name === "depth"
         ? `有效 ${data.valid_percent}% · 中值 ${data.median_m ?? "--"} m`
-        : `${data.width} × ${data.height} · 预览 ≤ 2 fps`;
+        : `${data.width} × ${data.height} · ${data.annotated ? "足球 / H 检测" : "预览"} ≤ 2 fps`;
     }
   }
 

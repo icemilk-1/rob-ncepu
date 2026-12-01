@@ -717,7 +717,17 @@ def create_app(config: Config | None = None, auto_connect: bool = True,
     def api_sensors():
         transport = app.state.node.transport
         snapshot = getattr(transport, "sensor_snapshot", None)
-        return snapshot() if snapshot else {}
+        if snapshot:
+            return snapshot()
+        if hasattr(os, "getuid"):
+            path = Path("/dev/shm") / ("airace-vision-%d" % os.getuid()) / "color.json"
+            try:
+                frame = json.loads(path.read_bytes())
+                frame["age_s"] = max(0., time.monotonic() - frame.pop("captured_monotonic_s"))
+                return {"color": frame}
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        return {}
 
     @app.get("/api/config")
     def api_config():

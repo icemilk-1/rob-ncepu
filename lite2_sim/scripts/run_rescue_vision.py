@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """ROS1 camera adapter for the independent rescue detector."""
 import argparse
+import base64
+import os
 import importlib
 import json
 from collections import Counter, deque
@@ -81,6 +83,45 @@ class EvidenceCapture:
         return str(path)
 
 
+class DetectionPreview:
+    """Latest annotated color frame for the onboard console, capped at 2 Hz."""
+
+    def __init__(self):
+        self.directory = Path("/dev/shm") / ("airace-vision-%d" % os.getuid())
+        self.next_frame = 0.
+
+    def update(self, color, event, age_s):
+        now = time.monotonic()
+        if now < self.next_frame:
+            return
+        self.next_frame = now + .5
+        import cv2
+
+        image = color.copy()
+        for item in event["detections"]:
+            label = item["label"]
+            if label not in ("h", "sports_ball"):
+                continue
+            x1, y1, x2, y2 = (int(round(v)) for v in item["bbox_xyxy"])
+            ink = (30, 220, 255) if label == "h" else (70, 235, 100)
+            title = "%s %.0f%%" % ("H" if label == "h" else "Ball", 100 * item["confidence"])
+            cv2.rectangle(image, (x1, y1), (x2, y2), ink, 2)
+            origin = (max(0, min(x1, image.shape[1] - 95)), max(16, y1 - 4))
+            cv2.putText(image, title, origin, cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 0, 0), 3)
+            cv2.putText(image, title, origin, cv2.FONT_HERSHEY_SIMPLEX, .5, ink, 1)
+        ok, encoded = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        if not ok:
+            return
+        frame = dict(width=image.shape[1], height=image.shape[0], annotated=True,
+                     frame_sequence=event["frame_sequence"], timestamp_s=event["timestamp_s"],
+                     captured_monotonic_s=now-age_s,
+                     jpeg=base64.b64encode(encoded).decode("ascii"))
+        self.directory.mkdir(mode=0o700, exist_ok=True)
+        temp = self.directory / ("color-%d.tmp" % os.getpid())
+        temp.write_text(json.dumps(frame))
+        temp.replace(self.directory / "color.json")
+
+
 def main():
     import cv_bridge
     import rospy
@@ -131,6 +172,7 @@ def main():
         rospy.Subscriber(rospy.get_param("~depth_topic"), Image, save_depth, queue_size=1),
         rospy.Subscriber(rospy.get_param("~info_topic"), CameraInfo, save_info, queue_size=1),
     ]
+    preview = DetectionPreview()
     counts = Counter()
     inference_samples = deque(maxlen=128)
     next_status = 0.
@@ -199,6 +241,10 @@ def main():
             if 0 <= now() - stamp.to_sec() <= max_age:
                 publisher.publish(String(data=json.dumps(event, allow_nan=False)))
                 counts["events_published"] += 1
+                try:
+                    preview.update(color, event, now() - stamp.to_sec())
+                except Exception as error:
+                    rospy.logwarn_throttle(10., "Detection preview unavailable: %s", error)
                 counts["frames_with_candidates"] += bool(event["detections"])
                 counts["frames_with_locations"] += event["localization_valid"]
                 if event.get("reason"):
