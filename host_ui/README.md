@@ -230,10 +230,10 @@ $env:HOST_UI_SSH_PASSWORD = "..."
 ## 7. 测试与验收工具
 
 ```powershell
-python -m pytest host_ui/tests -q
+.\lite2_sim\.venv-host-tests\Scripts\python.exe -m pytest host_ui/tests -q
 ```
 
-覆盖：厂商协议编解码（含关节温度/角度复杂包）、UDP 回环、SSH 流解析/使能命令、地图管线、ROS 适配、SafetyCore 状态矩阵、HostNode 使能/姿态/急停、操控权、鉴权、链路参数白名单。当前基线：**152 passed**（以实际输出为准）。
+覆盖：厂商协议编解码（含关节温度/角度复杂包）、UDP 回环、SSH 流解析/使能命令、地图管线、ROS 适配、SafetyCore 状态矩阵、HostNode 使能/姿态/急停、操控权、鉴权、链路参数白名单。当前基线（2026-12-01，Python 3.12.4 / pytest 7.4.4）：**858 passed / 2 skipped**（以实际输出为准；全量口径见根 [README 的测试流程](../README.md#4-测试流程)）。
 
 实机验收一条命令（默认只读，不发运动指令）：
 
@@ -319,4 +319,4 @@ _版本 1.3.0 · 2026-11-14_
 
 SSH 停止时关闭正在建立的连接和已建立的通道，保留尚未退出的线程引用，旧线程退出前禁止重启同一个传输对象。断线后清空控制回执和旧状态，新的急停请求重新等待回执。UDP 接收端口独占绑定。上位机按连接实例校验数据回调，已停止链路的迟到数据会被丢弃。
 
-离线回归可在工作区根目录运行 `python -m pytest host_ui/tests -q`。通信专项测试位于 `tests/test_communication_stability.py` 和 `tests/test_communication_frontend.py`，覆盖假 SSH 通道、浏览器连接看门狗和本机 UDP 端口占用。
+离线回归可在工作区根目录运行 `.\lite2_sim\.venv-host-tests\Scripts\python.exe -m pytest host_ui/tests -q`。通信专项测试位于 `tests/test_communication_stability.py` 和 `tests/test_communication_frontend.py`，覆盖假 SSH 通道、浏览器连接看门狗和本机 UDP 端口占用。
