@@ -4,7 +4,7 @@
 
 **当前机载配置采用 10 Hz 雷达前端和 5 Hz TensorRT 视觉检测。** 这套组合已经在静止真机上测过。足球的地图坐标、运动中识别 H 后结束探索，以及自主通过整段斜坡，仍需分别验收。
 
-[本地启动](#本地启动) · [真机实测](#真机实测) · [部署与现场清单](docs/operations/deployment-checklist.md) · [文档索引](docs/README.md)
+[比赛真机测试手册](docs/operations/field-rehearsal.md) · [本地启动](#本地启动) · [真机实测](#真机实测) · [部署与现场清单](docs/operations/deployment-checklist.md) · [文档索引](docs/README.md)
 
 ## 本地启动
 

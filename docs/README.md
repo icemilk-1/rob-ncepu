@@ -7,6 +7,7 @@
 | 目的 | 权威文件 |
 | --- | --- |
 | 首次运行与 Xavier 视觉、建图实测速率 | [项目首页与 mock 启动说明](../README.md) · [TensorRT 视觉启动配置](../deploy/lite2_autostart/rescue_vision/) |
+| 赛前分项训练、全程彩排与记录表 | [比赛真机测试手册](operations/field-rehearsal.md) |
 | 现场部署与执行顺序 | [部署与现场清单](operations/deployment-checklist.md) |
 | 2026-11-18 验收矩阵与证据等级 | [验收状态矩阵](audit/验收状态矩阵_20261118.md) |
 | 当前架构与调用链 | [架构审计](design/architecture_audit.md) |
