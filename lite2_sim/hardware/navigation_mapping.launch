@@ -94,7 +94,8 @@
   <arg name="keyframe_rebuild_output_topic" default="/airace/rebuilt_map" />
   <param name="/host_ui/map_topic" value="$(eval '/p5_dynamic_map' if arg('enable_dynamic_map_layer') else '/projected_map')" />
   <arg name="points_topic" default="$(eval '/rslidar_points_self_filtered' if arg('enable_self_filter') else '/rslidar_points')" />
-  <arg name="slam_points_topic" default="$(eval '/filtered_points' if arg('use_shared_filtered_cloud') else arg('points_topic'))" />
+  <arg name="unique_points_topic" default="$(eval '/airace/slam_points' if arg('decimate_slam_cloud') else arg('points_topic'))" />
+  <arg name="slam_points_topic" default="$(eval '/filtered_points' if arg('use_shared_filtered_cloud') else arg('unique_points_topic'))" />
 
   <!-- lidar 与 base_link 的静态 TF（snapshot 原值：x 0.243、z 0.058） -->
   <node pkg="tf2_ros" type="static_transform_publisher" name="base_laser_tf_broadcaster" args="0.243 0 0.058 0 0 0 base_link rslidar" />
@@ -132,14 +133,14 @@
     <remap from="~output" to="/rslidar_points_self_filtered" />
   </node>
 
-  <!-- Prefilter every other scan by default. Bypass the drop process to feed
-       full-rate clouds directly into the shared manager when self-filtering. -->
-  <node pkg="topic_tools" type="drop" name="slam_cloud_decimator"
-        args="$(arg points_topic) 1 2 /airace/slam_points" required="true"
-        if="$(arg decimate_slam_cloud)" />
+  <node pkg="lite2_sim" type="lidar_stamp_dedup.py" name="lidar_stamp_dedup"
+        if="$(arg decimate_slam_cloud)" respawn="true" respawn_delay="1.0">
+    <remap from="~input" to="$(arg points_topic)" />
+    <remap from="~output" to="/airace/slam_points" />
+  </node>
   <node pkg="nodelet" type="nodelet" name="prefiltering_nodelet" args="load hdl_graph_slam/PrefilteringNodelet $(arg nodelet_manager)">
     <remap from="/velodyne_points"
-           to="$(eval '/airace/slam_points' if arg('decimate_slam_cloud') else arg('points_topic'))" />
+           to="$(arg unique_points_topic)" />
     <!-- in case base_link_frame is blank, mapping will be performed in the lidar frame -->
     <param name="base_link_frame" value="base_link" />
     <!-- distance filter -->
@@ -340,18 +341,6 @@
     <remap from="/airace/terrain_obstacles" to="/airace/mapping/terrain_obstacles" />
   </node>
 
-  <!-- 地形链路去重（2026-11-29 Xavier 实测）。self_filter_harness_crop_box 把同一帧
-       点云发布了两次：/rslidar_points_self_filtered 实测 21 Hz（输入 10 Hz），
-       相邻两帧的 header.stamp 成对相同。SLAM 侧被 slam_cloud_decimator 的 1/2
-       抽帧掩盖，地形链路没有保护，local_terrain_classifier 等于对每帧做两遍射线
-       投射。重复帧逐字节相同，抽掉一半与原始 10 Hz 扫描等价，零信息损失。
-       抽帧语义与 slam_cloud_decimator 相同（输入 21 Hz→输出实测 9.98 Hz）。
-       根因（pcl_ros/CropBox 为何双发）未定，修好后可删除本节点。 -->
-  <node pkg="topic_tools" type="drop" name="terrain_cloud_dedup"
-        args="$(arg points_topic) 1 2 /airace/local_terrain_cloud"
-        respawn="true" respawn_delay="1.0"
-        if="$(eval arg('mapping_backend') == 'octomap' and arg('occupancy_profile') == 'indoor_ground')" />
-
   <!-- STVL marks only within 3 m. Keep a margin for the lidar offset and
        the floor fit, preserving all returns inside the classification box. -->
   <node pkg="nodelet" type="nodelet" name="terrain_range_crop"
@@ -363,8 +352,7 @@
     <param name="max_y" value="3.5" />
     <param name="min_z" value="-3.5" />
     <param name="max_z" value="3.5" />
-    <!-- 经 terrain_cloud_dedup 抽帧后的 10 Hz 点云，不再是原始的 21 Hz 双发流。 -->
-    <remap from="~input" to="/airace/local_terrain_cloud" />
+    <remap from="~input" to="$(arg unique_points_topic)" />
     <remap from="~output" to="/airace/local_terrain_input" />
   </node>
 

@@ -9,7 +9,7 @@ set_target_properties(navigation_height_node PROPERTIES CXX_STANDARD 14 CXX_STAN
 target_include_directories(navigation_height_node PRIVATE ${catkin_INCLUDE_DIRS} ${OCTOMAP_INCLUDE_DIRS})
 target_link_libraries(navigation_height_node PRIVATE ${catkin_LIBRARIES} ${OCTOMAP_LIBRARIES})
 install(TARGETS navigation_height_node RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
-catkin_install_python(PROGRAMS scripts/run_onboard_navigation.py
+catkin_install_python(PROGRAMS scripts/run_onboard_navigation.py scripts/lidar_stamp_dedup.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 install(DIRECTORY launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 install(PROGRAMS scripts/run_rescue_vision.py DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})

@@ -88,7 +88,6 @@ esac
 occupancy_profile="${LITE2_OCCUPANCY_PROFILE:-indoor_ground}"
 if [ "${LITE2_KEYFRAME_REBUILD:-false}" = "true" ] || [ "${LITE2_KEYFRAME_REBUILD:-false}" = "1" ]; then
     chmod +x "$ROOT/lite2_sim/hardware/online_keyframe_rebuild_node.py"
-    export ROS_PACKAGE_PATH="$ROOT/lite2_sim${ROS_PACKAGE_PATH:+:$ROS_PACKAGE_PATH}"
 fi
 export LITE2_OCCUPANCY_PROFILE="$occupancy_profile"
 if [ "$occupancy_profile" != baseline ] && [ -n "${LITE2_OCTOMAP_SETUP:-}" ]; then
@@ -119,6 +118,7 @@ for _ in $(seq 1 60); do
     if rosnode list >/dev/null 2>&1; then master_up=1; break; fi
     sleep 1
 done
+export ROS_PACKAGE_PATH="$ROOT/lite2_sim${ROS_PACKAGE_PATH:+:$ROS_PACKAGE_PATH}"
 mapping_args=(
     "start_lidar_driver:=$start_lidar"
     "enable_self_filter:=$self_filter"
@@ -202,7 +202,7 @@ if [ "$depth_publishers" -eq 0 ]; then
         if [ -f "$USER_HOME/realsense-driver-jetson/devel/setup.bash" ]; then
             source "$USER_HOME/realsense-driver-jetson/devel/setup.bash"
         fi
-        exec roslaunch --wait realsense2_camera rs_camera_424_240.launch depth_fps:=15 color_fps:=15 align_depth:=true
+        exec roslaunch --wait realsense2_camera rs_camera_424_240.launch depth_fps:=15 color_fps:=15 align_depth:=true enable_pointcloud:=false
     ) &
     camera_pid=$!
 else

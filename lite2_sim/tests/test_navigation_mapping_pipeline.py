@@ -85,21 +85,17 @@ def test_imu_ekf_preserves_standalone_tf_remap(launch):
     }
 
 
-def test_prefiltering_can_bypass_the_decimator(launch):
-    decimator = launch.find("node[@name='slam_cloud_decimator']")
-    assert decimator is not None
-    assert (decimator.get("pkg"), decimator.get("type")) == ("topic_tools", "drop")
-    assert decimator.get("args") == "$(arg points_topic) 1 2 /airace/slam_points"
-    assert decimator.get("if") == "$(arg decimate_slam_cloud)"
-
-    prefilter = launch.find("node[@name='prefiltering_nodelet']")
-    assert prefilter is not None
-    assert prefilter.get("args") == "load hdl_graph_slam/PrefilteringNodelet $(arg nodelet_manager)"
-    remap = prefilter.find("remap[@from='/velodyne_points']")
-    assert remap is not None
-    assert remap.get("to") == (
+def test_prefiltering_can_bypass_the_stamp_filter(launch):
+    dedup = launch.find("node[@name='lidar_stamp_dedup']")
+    assert dedup.get("if") == "$(arg decimate_slam_cloud)"
+    assert dedup.find("remap[@from='~input']").get("to") == "$(arg points_topic)"
+    assert dedup.find("remap[@from='~output']").get("to") == "/airace/slam_points"
+    assert launch.find("node[@type='drop']") is None
+    assert launch.find("arg[@name='unique_points_topic']").get("default") == (
         "$(eval '/airace/slam_points' if arg('decimate_slam_cloud') else arg('points_topic'))"
     )
+    prefilter = launch.find("node[@name='prefiltering_nodelet']")
+    assert prefilter.find("remap[@from='/velodyne_points']").get("to") == "$(arg unique_points_topic)"
 
     octomap_input = launch.find("node[@name='octomap_server']/remap[@from='cloud_in']")
     assert octomap_input is not None
@@ -109,7 +105,7 @@ def test_prefiltering_can_bypass_the_decimator(launch):
 def test_slam_consumers_share_cloud_selection_and_bind_registration_threads(launch):
     defaults = {arg.attrib["name"]: arg.get("default") for arg in launch.findall("arg")}
     assert defaults["slam_points_topic"] == (
-        "$(eval '/filtered_points' if arg('use_shared_filtered_cloud') else arg('points_topic'))"
+        "$(eval '/filtered_points' if arg('use_shared_filtered_cloud') else arg('unique_points_topic'))"
     )
 
     odom = launch.find("node[@name='scan_matching_odometry_nodelet']")
@@ -208,13 +204,7 @@ def test_ground_profile_is_default_and_band_widens_with_range(launch):
     local = launch.find("node[@name='local_terrain_classifier']")
     assert local.get("respawn") == "true" and local.get("required") is None
     crop = launch.find("node[@name='terrain_range_crop']")
-    # The harness CropBox publishes every cloud twice (same header.stamp), so the
-    # terrain path decimates once before the crop; SLAM is covered separately by
-    # slam_cloud_decimator. Keep the dedup on the same source as the crop.
-    dedup = launch.find("node[@name='terrain_cloud_dedup']")
-    assert dedup is not None
-    assert dedup.get("args") == "$(arg points_topic) 1 2 /airace/local_terrain_cloud"
-    assert crop.find("remap[@from='~input']").get("to") == "/airace/local_terrain_cloud"
+    assert crop.find("remap[@from='~input']").get("to") == "$(arg unique_points_topic)"
     assert local.find("remap[@from='cloud_in']").get("to") == crop.find("remap[@from='~output']").get("to")
     for name in ("ground_tolerance_m", "ground_tolerance_slope_per_m",
                  "below_ground_tolerance_m", "below_tolerance_slope_per_m",
@@ -338,3 +328,11 @@ def test_ramp_profile_is_wired_and_cpp_unit_runs(tmp_path):
         check=True, capture_output=True, text=True)
     result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
     assert "RAMP_PROFILE_TESTS_PASSED" in result.stdout
+
+def test_adjacent_lidar_stamp_filter():
+    from lite2_sim.scripts.lidar_stamp_dedup import StampFilter
+
+    stamps = StampFilter()
+    inputs = [100, 200, 200, 300, 300, 50, 0, 0, 50]
+    assert [x for x in inputs if stamps.accept(x)] == [100, 200, 300, 50, 0, 0, 50]
+    assert (stamps.received, stamps.forwarded) == (9, 7)
