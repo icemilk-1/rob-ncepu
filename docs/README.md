@@ -6,8 +6,9 @@
 
 | 目的 | 权威文件 |
 | --- | --- |
+| 首次运行与 Xavier 视觉、建图实测速率 | [项目首页与 mock 启动说明](../README.md) · [TensorRT 视觉启动配置](../deploy/lite2_autostart/rescue_vision/) |
 | 现场部署与执行顺序 | [部署与现场清单](operations/deployment-checklist.md) |
-| 当前验收状态与证据等级 | [验收状态矩阵](audit/验收状态矩阵_20261118.md) |
+| 2026-11-18 验收矩阵与证据等级 | [验收状态矩阵](audit/验收状态矩阵_20261118.md) |
 | 当前架构与调用链 | [架构审计](design/architecture_audit.md) |
 | 长期结构治理 | [内聚/耦合治理路线图](design/cohesion_coupling_roadmap_20261122.md) |
 | 工作区目录归类（机载/上位机/离线评测/文档/工程支撑） | [workspace_taxonomy_20261129.md](design/workspace_taxonomy_20261129.md) |
